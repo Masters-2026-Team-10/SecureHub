@@ -26,13 +26,30 @@ services:
   platform:
     <<: *api
     environment: {SERVICE_NAME: platform, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false"}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], interval: 10s, timeout: 3s, retries: 20}
+  telegram-adapter:
+    <<: *api
+    environment: {SERVICE_NAME: telegram-adapter, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false", TELEGRAM_MODE: webhook}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
   postgres:
     image: postgres:16.4-alpine
     restart: unless-stopped
     environment: {POSTGRES_USER: securehub, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: securehub}
     volumes: [pgdata:/var/lib/postgresql/data, ../../services/platform/migrations:/docker-entrypoint-initdb.d:ro]
     healthcheck: {test: [CMD-SHELL, pg_isready -U securehub], interval: 10s, timeout: 3s, retries: 20}
+    networks: [control]
+  migrate:
+    image: postgres:16.4-alpine
+    restart: "no"
+    env_file: ${SECUREHUB_ENV_FILE:-../../.env.cloud}
+    environment: {PGPASSWORD: "${POSTGRES_PASSWORD}"}
+    volumes: [../../services/platform/migrations:/migrations:ro]
+    command: [sh, -c, "for f in /migrations/*.sql; do psql -v ON_ERROR_STOP=1 -h postgres -U securehub -d securehub -f $$f; done"]
+    depends_on:
+      postgres: {condition: service_healthy}
     networks: [control]
   redis:
     image: redis:7.4.0-alpine

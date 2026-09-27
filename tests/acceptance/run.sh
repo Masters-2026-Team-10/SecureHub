@@ -1,14 +1,35 @@
 #!/bin/sh
 set -eu
 base=http://platform:8000
-user=owner@demo.local
+email=owner@demo.local
+password=${LOCAL_DEMO_PASSWORD:-SecureHubLocal2026!}
 curl -fsS "$base/health" | grep -q '"status":"ok"'
+curl -fsS -H 'Content-Type: application/json' -d "{\"email\":\"$email\",\"password\":\"$password\"}" "$base/api/v1/auth/login" > /tmp/login
+user=$(sed -n 's/.*"token":"\([^"]*\)".*/\1/p' /tmp/login)
+test -n "$user"
+curl -fsS -H "X-Demo-User: $user" "$base/api/v1/auth/me" | grep -q "$email"
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects" | grep -q 'SecureHub Demo'
-curl -fsS -H 'X-Demo-User: viewer@demo.local' -H 'Content-Type: application/json' -d '{"target_type":"SAST","target":"demo/source"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/scans" -o /tmp/viewer -w '%{http_code}' | grep -q 403
+curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/security-documents" | grep -q '^\['
+curl -fsS -H "X-Demo-User: $user" "$base/api/v1/security-documents" | grep -q '"canManage":true'
+curl -fsS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"title":"Blocked local document","url":"https://127.0.0.1/security.txt"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/security-documents" -o /tmp/document-ssrf -w '%{http_code}' | grep -q 400
+curl -fsS -H 'X-Demo-User: invalid-session' -H 'Content-Type: application/json' -d '{"target_type":"SAST","target":"demo/source"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/scans" -o /tmp/viewer -w '%{http_code}' | grep -q 401
 curl -fsS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"target_type":"DAST","target":"http://127.0.0.1"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/scans" -o /tmp/ssrf -w '%{http_code}' | grep -q 400
 curl -fsS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"question":"What should I prioritize?"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai/chat" | grep -q 'Deterministic offline provider'
+finding=$(curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
+if [ -n "$finding" ]; then
+  curl -fsS -X PATCH -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"review_state":"TO_FIX","assignee":"owner@demo.local"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings/$finding" | grep -q '"reviewState":"TO_FIX"'
+  viewer=$(curl -fsS -H 'Content-Type: application/json' -d "{\"email\":\"viewer@demo.local\",\"password\":\"$password\"}" "$base/api/v1/auth/login" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+  curl -fsS -H "X-Demo-User: $viewer" -H 'Content-Type: application/json' -d '{"title":"Unauthorized global document","url":"https://owasp.org/"}' "$base/api/v1/security-documents" -o /tmp/global-document-viewer -w '%{http_code}' | grep -q 403
+  curl -fsS -X PATCH -H "X-Demo-User: $viewer" -H 'Content-Type: application/json' -d '{"review_state":"ACCEPTED"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings/$finding" -o /tmp/finding-viewer -w '%{http_code}' | grep -q 403
+  curl -fsS -X PATCH -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"review_state":"NEEDS_REVIEW"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings/$finding" | grep -q '"reviewState":"NEEDS_REVIEW"'
+  curl -fsS -X POST -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings/$finding/analysis" | grep -q 'falsePositiveAssessment'
+  curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/analyses?finding_id=$finding" | grep -q 'deterministic-v1'
+fi
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/members" | grep -q 'viewer@demo.local'
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/integrations" | grep -q 'GitHub App'
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/notifications" | grep -q 'Welcome to SecureHub'
-curl -fsS -H 'X-Demo-User: viewer@demo.local' -H 'Content-Type: application/json' -d '{"email":"blocked@example.com","role":"VIEWER"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/invitations" -o /tmp/invite -w '%{http_code}' | grep -q 403
+curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/telegram" | grep -q '"configured":true'
+curl -fsS -H 'Content-Type: application/json' -d '{}' "$base/api/v1/telegram/webhook" -o /tmp/telegram-webhook -w '%{http_code}' | grep -q 403
+curl -fsS -X POST -H "X-Demo-User: $user" "$base/api/v1/auth/logout" -o /tmp/logout
+curl -fsS -H "X-Demo-User: $user" "$base/api/v1/auth/me" -o /tmp/expired -w '%{http_code}' | grep -q 401
 echo 'Baseline acceptance: PASS'

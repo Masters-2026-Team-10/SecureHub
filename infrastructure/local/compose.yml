@@ -35,6 +35,10 @@ services:
   platform:
     <<: *api
     environment: {SERVICE_NAME: platform, PORT: 8000, SEMGREP_WORKER_URL: "http://semgrep-worker:8000", ZAP_WORKER_URL: "http://zap-worker:8000"}
+    depends_on:
+      postgres: {condition: service_healthy}
+      semgrep-worker: {condition: service_healthy}
+      zap-worker: {condition: service_healthy}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
   scan-orchestrator:
     <<: *api
@@ -58,10 +62,12 @@ services:
     build: ../../workers/semgrep
     environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}"}
     volumes: [../../fixtures/source:/fixtures/source:ro]
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
     networks: [control]
   zap-worker:
     build: ../../workers/zap
     environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", ZAP_TARGET_ALLOWLIST: vulnerable-web}
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
     networks: [control, scanner]
   vulnerable-web:
     build: ../../fixtures/vulnerable-web
@@ -74,6 +80,7 @@ services:
   acceptance:
     image: curlimages/curl:8.10.1
     profiles: [test]
+    env_file: ../../.env
     volumes: [../../tests/acceptance/run.sh:/run.sh:ro]
     entrypoint: [sh, /run.sh]
     networks: [control]

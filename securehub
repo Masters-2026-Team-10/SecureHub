@@ -24,8 +24,11 @@ generate_env() {
   db=$(openssl rand -hex 20)
   mq=$(openssl rand -hex 20)
   s3=$(openssl rand -hex 20)
-  sed -e "s/SESSION_SECRET=generated-by-setup/SESSION_SECRET=$session/" -e "s/INTERNAL_TOKEN=generated-by-setup/INTERNAL_TOKEN=$internal/" -e "s/securehub:generated@postgres/securehub:$db@postgres/" -e "s/securehub:generated@rabbitmq/securehub:$mq@rabbitmq/" -e "s/S3_SECRET_KEY=generated-by-setup/S3_SECRET_KEY=$s3/" "$ROOT/.env.example" > "$ROOT/.env"
+  telegram_webhook=$(openssl rand -hex 32)
+  local_password=$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-20)
+  sed -e "s/SESSION_SECRET=generated-by-setup/SESSION_SECRET=$session/" -e "s/INTERNAL_TOKEN=generated-by-setup/INTERNAL_TOKEN=$internal/" -e "s/LOCAL_DEMO_PASSWORD=generated-by-setup/LOCAL_DEMO_PASSWORD=$local_password/" -e "s/securehub:generated@postgres/securehub:$db@postgres/" -e "s/securehub:generated@rabbitmq/securehub:$mq@rabbitmq/" -e "s/S3_SECRET_KEY=generated-by-setup/S3_SECRET_KEY=$s3/" -e "s/TELEGRAM_WEBHOOK_SECRET=generated-by-setup/TELEGRAM_WEBHOOK_SECRET=$telegram_webhook/" "$ROOT/.env.example" > "$ROOT/.env"
   printf 'POSTGRES_PASSWORD=%s\nRABBITMQ_PASSWORD=%s\nMINIO_ROOT_PASSWORD=%s\n' "$db" "$mq" "$s3" >> "$ROOT/.env"
+  printf 'Local login: owner@demo.local / %s\n' "$local_password"
 }
 migrate_local() {
   for migration in "$ROOT"/services/platform/migrations/*.sql; do
@@ -49,14 +52,29 @@ doctor() {
   else
     echo "[missing] Docker"
   fi
+  if command -v ollama >/dev/null 2>&1; then
+    echo "[ok] Ollama $(ollama --version 2>/dev/null | sed 's/^ollama version is //' || true)"
+    if curl -fsS http://localhost:11434/api/version >/dev/null 2>&1; then
+      echo "[ok] Ollama service http://localhost:11434"
+      if ollama list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qx 'qwen2.5-coder:3b'; then
+        echo "[ok] Ollama model qwen2.5-coder:3b"
+      else
+        echo "[missing] Ollama model qwen2.5-coder:3b (run: ollama pull qwen2.5-coder:3b)"
+      fi
+    else
+      echo "[error] Ollama is installed but its service is not running (macOS: brew services start ollama)"
+    fi
+  else
+    echo "[optional] Ollama is not installed; required when AI_PROVIDER=ollama"
+  fi
   df -h "$ROOT" | tail -1
 }
 confirm() { printf '%s [type yes]: ' "$1"; read answer; [ "$answer" = yes ] || { echo cancelled; exit 1; }; }
 cmd=${1:-help}; sub=${2:-}
 case "$cmd:$sub" in
-  setup:) need_docker; generate_env; $COMPOSE up -d --build; migrate_local; "$0" local test ;;
+  setup:) need_docker; generate_env; $COMPOSE up -d postgres; migrate_local; $COMPOSE up -d --build; "$0" local test ;;
   doctor:) doctor ;;
-  local:up) need_docker; generate_env; $COMPOSE up -d --build; migrate_local ;;
+  local:up) need_docker; generate_env; $COMPOSE up -d postgres; migrate_local; $COMPOSE up -d --build ;;
   local:down) need_docker; $COMPOSE down ;;
   local:status) need_docker; $COMPOSE ps ;;
   local:logs) need_docker; $COMPOSE logs -f --tail=200 ;;
