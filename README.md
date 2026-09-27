@@ -12,12 +12,14 @@ Important: local Semgrep and ZAP requests are dispatched directly from the Platf
 - [Repository location](#repository-location)
 - [Prerequisites](#prerequisites)
 - [First-time local setup](#first-time-local-setup)
+  - [Windows with PowerShell and Docker Desktop](#windows-with-powershell-and-docker-desktop)
+  - [macOS and Linux](#macos-and-linux)
 - [Local database login](#local-database-login)
-- [Using the current UI](#using-the-current-ui) bu
+- [Using the current UI](#using-the-current-ui)
 - [Local data and persistence](#local-data-and-persistence)
 - [Local command reference](#local-command-reference)
 - [Configuration](#configuration)
-- [Free local AI with Ollama](#free-local-ai-with-ollama)
+- [Free local AI with Ollama (macOS and Linux)](#free-local-ai-with-ollama-macos-and-linux)
 - [Telegram delivery and bot interaction](#telegram-delivery-and-bot-interaction)
 - [DigitalOcean infrastructure](#digitalocean-infrastructure)
 - [Validation performed](#validation-performed)
@@ -26,13 +28,7 @@ Important: local Semgrep and ZAP requests are dispatched directly from the Platf
 
 ## Repository location
 
-Run all commands from the project root:
-
-```bash
-cd /Users/bhaarathan/git_repos/Master_Project_2026/SecureHub
-```
-
-Do not use `/Users/bhaarathan/git_repos/ASS_PM`. Inside this repository, `securehub` is an executable file, not a directory.
+Open PowerShell, Terminal, or your Linux shell in the checked-out `SecureHub` directory. Commands in this guide assume the repository root is the current working directory.
 
 ## Repository layout
 
@@ -60,15 +56,20 @@ The named API containers currently reuse `services/platform`. They are deploymen
 
 Application runtimes and dependencies run inside containers. Host installations of Java, Node.js, Python, PostgreSQL, Redis, RabbitMQ, MinIO, Semgrep, and ZAP are not required.
 
-You currently need:
+Host requirements depend on the workflow for your operating system:
 
-- macOS or Linux with a POSIX-compatible shell.
-- OpenSSL for generating local secrets.
-- Docker Desktop on macOS, or Docker Engine on Linux.
+- Windows: Docker Desktop for Windows using its WSL 2 engine with Linux containers enabled. Follow the [Windows setup](#windows-with-powershell-and-docker-desktop).
+- macOS or Linux: a POSIX-compatible shell and OpenSSL for the `securehub` wrapper. Follow [macOS and Linux setup](#macos-and-linux).
 - Docker Compose v2, invoked as `docker compose`.
 - At least 8 GB of available memory recommended for the complete container set.
 - At least 15 GB of free disk space recommended for images and volumes.
 - Terraform 1.5 or later only for DigitalOcean planning.
+
+### Install Docker Desktop on Windows
+
+Install [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/) and use its WSL 2 engine with Linux containers enabled. The PowerShell workflow below does not require opening an Ubuntu terminal. Start Docker Desktop, then verify it from PowerShell with `docker version` and `docker compose version`; `docker version` should show both a client and a server.
+
+Windows setup has not yet been verified in this repository's validation record.
 
 ### Install Docker on macOS
 
@@ -100,6 +101,8 @@ The Linux bootstrap path has not yet been verified on a clean host.
 
 ## Preflight check
 
+This `securehub` wrapper check applies to macOS/Linux. Windows users can verify Docker Desktop with `docker version` and `docker compose version` in the [Windows setup](#windows-with-powershell-and-docker-desktop).
+
 ```bash
 ./securehub doctor
 ```
@@ -108,7 +111,62 @@ This reports the operating system and CPU architecture, OpenSSL availability, Do
 
 ## First-time local setup
 
-After Docker is installed and running, optionally install the free local AI runtime and model. This is required only when selecting `AI_PROVIDER=ollama`:
+Choose the subsection for your host operating system. Both workflows run the application in Docker containers; the setup commands differ by platform.
+
+### Windows with PowerShell and Docker Desktop
+
+Run the following commands from the repository root in PowerShell. Node.js, Python, PostgreSQL, and the scanner tools do not need to be installed on Windows.
+
+Create `.env` from the example if it does not already exist:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+The example file contains placeholders such as `generated`; replace them before starting the containers. Use unique random values for `LOCAL_DEMO_PASSWORD`, `SESSION_SECRET`, `INTERNAL_TOKEN`, and `TELEGRAM_WEBHOOK_SECRET`. Set the database password in `DATABASE_URL` and add `POSTGRES_PASSWORD` with the same value. Do the same for the password in `RABBITMQ_URL` and `RABBITMQ_PASSWORD`. Set `S3_SECRET_KEY` and `MINIO_ROOT_PASSWORD` to the same value. For example, if the database password is `your-random-value`, the relevant settings are:
+
+```dotenv
+DATABASE_URL=postgresql://securehub:your-random-value@postgres:5432/securehub
+POSTGRES_PASSWORD=your-random-value
+```
+
+Keep `.env` private. Leave `AI_PROVIDER=demo` to use the local demo provider without configuring Ollama or an external AI key.
+
+Build and start SecureHub:
+
+```powershell
+docker compose --env-file .env -f infrastructure/local/compose.yml up -d --build
+```
+
+On a fresh database volume, PostgreSQL applies the SQL files mounted from `services/platform/migrations` during its initial setup. Check container status with:
+
+```powershell
+docker compose --env-file .env -f infrastructure/local/compose.yml ps
+```
+
+To follow service logs while diagnosing startup, use:
+
+```powershell
+docker compose --env-file .env -f infrastructure/local/compose.yml logs -f --tail=200
+```
+
+Press `Ctrl+C` to stop following logs; the containers continue running.
+
+Open <http://localhost:8080>. Sign in as `owner@demo.local` with the password set in `LOCAL_DEMO_PASSWORD`.
+
+To stop the services while keeping their data:
+
+```powershell
+docker compose --env-file .env -f infrastructure/local/compose.yml down
+```
+
+Adding `-v` deletes the local database and other named-volume data. The `securehub` shell wrapper is not used in these PowerShell steps.
+
+### macOS and Linux
+
+The commands in this section use a POSIX-compatible shell and the `securehub` wrapper. Windows users should follow the PowerShell instructions above.
+
+The default `AI_PROVIDER=demo` does not need an external model. If you choose `AI_PROVIDER=ollama`, install Ollama and pull the configured model before continuing. On macOS:
 
 ```bash
 brew install ollama
@@ -116,17 +174,15 @@ brew services start ollama
 ollama pull qwen2.5-coder:3b
 ```
 
-Confirm Docker, Ollama, and the model are ready:
+From the repository root, confirm Docker is ready. If using Ollama, this also checks the local service and model:
 
 ```bash
-cd /Users/bhaarathan/git_repos/Master_Project_2026/SecureHub
 ./securehub doctor
 ```
 
 Then start SecureHub:
 
 ```bash
-cd /Users/bhaarathan/git_repos/Master_Project_2026/SecureHub
 ./securehub setup
 ```
 
@@ -140,7 +196,7 @@ The command:
 6. Waits for the Platform health dependency through Compose.
 7. Runs the baseline HTTP acceptance script.
 
-New `.env` files default to the deterministic `AI_PROVIDER=demo`, so first-time setup does not depend on an external model. To use the locally installed model, change `AI_PROVIDER=ollama`; Ollama runs on macOS while SecureHub reaches it from Docker through `host.docker.internal`. The existing workstation configuration uses Ollama with `qwen2.5-coder:3b`.
+New `.env` files default to the deterministic `AI_PROVIDER=demo`, so first-time setup does not depend on an external model. To use Ollama, change `AI_PROVIDER=ollama`; the Platform container reaches the host service through `host.docker.internal`. Linux Ollama setup is described in [Free local AI with Ollama](#free-local-ai-with-ollama-macos-and-linux).
 
 Existing `.env` credentials are preserved. Ordinary startup does not regenerate them. The initial build downloads several large images and can take several minutes.
 
@@ -286,21 +342,15 @@ The model is advisory. It cannot change finding state, modify code, start scans,
 
 PostgreSQL is the current system of record for users, session digests, projects, memberships, invitations, repositories, scan requests, findings, comments, AI analyses, security-document snapshots, notification preferences, Telegram links, and Telegram delivery attempts. The database runs locally in Docker and is not an external hosted database.
 
-Docker named volumes preserve PostgreSQL, RabbitMQ, and MinIO state across `./securehub local down`. `./securehub local reset` removes those volumes after explicit confirmation. Browser session tokens remain in browser storage until sign-out or expiry; only their SHA-256 digests are stored by the server.
+Docker named volumes preserve PostgreSQL, RabbitMQ, and MinIO state across `./securehub local down` or `docker compose down`. The wrapper's `local reset` command, or `docker compose down -v`, removes those volumes. Browser session tokens remain in browser storage until sign-out or expiry; only their SHA-256 digests are stored by the server.
 
 Security-document contents are downloaded once and stored as bounded snapshots. Repository source is cloned into a disposable worker directory for each scan. Scanner evidence is currently stored in normalized PostgreSQL finding records; MinIO artifact persistence is not connected yet.
 
 ## Local command reference
 
-Run project commands from the repository root:
+Run commands from the repository root. The `securehub` wrapper uses POSIX shell and is intended for macOS/Linux. Windows PowerShell users should use the direct Docker Compose commands in [Windows setup](#windows-with-powershell-and-docker-desktop). The wrapper selects the Compose file and `.env`, applies database migrations during startup, and handles Docker Desktop's bundled CLI path on macOS.
 
-```bash
-cd /Users/bhaarathan/git_repos/Master_Project_2026/SecureHub
-```
-
-`./securehub` is the supported wrapper around Docker Compose. It selects the correct Compose file and `.env`, applies database migrations during startup, and handles Docker Desktop's bundled CLI path on macOS.
-
-### SecureHub command catalog
+### macOS/Linux `securehub` command catalog
 
 | Command | What it does | Data impact |
 |---|---|---|
@@ -324,7 +374,7 @@ cd /Users/bhaarathan/git_repos/Master_Project_2026/SecureHub
 | `./securehub cloud upgrade` | Placeholder; hosted upgrade automation is not implemented. | None |
 | `./securehub cloud rollback` | Placeholder; hosted rollback automation is not implemented. | None |
 
-### Common lifecycle sequences
+### Common lifecycle sequences (macOS/Linux)
 
 First installation:
 
@@ -391,7 +441,7 @@ Completely discard local application data and rebuild:
 
 Use this only when permanent deletion of local Docker volume data is intended.
 
-### Supporting host and diagnostic commands
+### Supporting host and diagnostic commands (macOS/Linux)
 
 | Command | What it does |
 |---|---|
@@ -408,9 +458,9 @@ Use this only when permanent deletion of local Docker volume data is intended.
 | `curl -fsS http://localhost:8080/api/v1/auth/config` | Confirms that Nginx and Platform respond and prints the non-secret authentication mode. `-f` fails on HTTP errors, `-sS` suppresses progress but preserves errors. |
 | `./scripts/validate-deployment.sh` | Validates hosted Compose interpolation and Terraform formatting without deploying infrastructure. |
 
-### Direct Docker Compose diagnostics
+### Direct Docker Compose diagnostics (macOS/Linux shell)
 
-Use direct Compose commands only for targeted debugging; prefer `./securehub` for normal lifecycle operations.
+Use direct Compose commands only for targeted debugging; prefer `./securehub` for normal lifecycle operations. On Windows, run the same Compose arguments on one PowerShell command line, as shown in the Windows setup section.
 
 ```bash
 docker compose --env-file .env \
@@ -435,13 +485,14 @@ Displays services from the local Compose project using the same environment file
 
 ## Configuration
 
-Local configuration is stored in the Git-ignored `.env` file. Generate it without starting containers using:
+Local configuration is stored in the Git-ignored `.env` file. On macOS/Linux, create it without starting containers using:
 
 ```bash
 ./securehub configure integrations
 ```
 
 This currently generates the file and prints guidance. It is not an interactive integration wizard and does not validate external accounts.
+Windows users should create and configure `.env` as described in the [Windows setup](#windows-with-powershell-and-docker-desktop).
 
 | Variable | Purpose |
 |---|---|
@@ -477,7 +528,9 @@ This currently generates the file and prints guidance. It is not an interactive 
 
 Never commit `.env`, provider credentials, bot tokens, private keys, or secret Terraform variable files.
 
-### Free local AI with Ollama
+### Free local AI with Ollama (macOS and Linux)
+
+The default `AI_PROVIDER=demo` requires no local AI runtime. The commands below are for macOS and Linux. Windows users can install Ollama for Windows, use the same `.env` settings, and restart the stack with the PowerShell Compose command in [Windows setup](#windows-with-powershell-and-docker-desktop).
 
 On macOS, install Ollama, start it as a background service, and pull the default model:
 
@@ -632,13 +685,20 @@ Telegram's `getMe` endpoint accepted the locally configured bot credentials, the
 
 ## Troubleshooting
 
+Commands below that use `./securehub`, Homebrew, or Bash line continuations are for macOS/Linux. Windows PowerShell users should use the direct Compose commands in [Windows setup](#windows-with-powershell-and-docker-desktop).
+
 ### Docker is missing or not ready
 
-Install and start Docker, then run:
+Start Docker Desktop on Windows or macOS, or the Docker Engine on Linux. Then run:
 
 ```bash
 docker version
 docker compose version
+```
+
+On macOS/Linux, also run the wrapper's read-only check:
+
+```bash
 ./securehub doctor
 ```
 
@@ -658,9 +718,18 @@ Stop the conflicting process if appropriate, or change `8080:80` in `infrastruct
 
 ### A container restarts or fails health checks
 
+On macOS/Linux, inspect the stack with:
+
 ```bash
 ./securehub local status
 ./securehub local logs
+```
+
+In Windows PowerShell, use:
+
+```powershell
+docker compose --env-file .env -f infrastructure/local/compose.yml ps
+docker compose --env-file .env -f infrastructure/local/compose.yml logs --tail=200
 ```
 
 Common causes include an invalid `.env`, unavailable container registry, insufficient Docker memory, or database initialization failure.
@@ -718,6 +787,13 @@ Only when existing local data can be permanently deleted:
 ```bash
 ./securehub local reset
 ./securehub setup
+```
+
+Windows PowerShell equivalent:
+
+```powershell
+docker compose --env-file .env -f infrastructure/local/compose.yml down -v
+docker compose --env-file .env -f infrastructure/local/compose.yml up -d --build
 ```
 
 ## Current implementation status
