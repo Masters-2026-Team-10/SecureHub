@@ -1,0 +1,12 @@
+.env
+.env.cloud
+.env.cloud.validation
+.local/
+backups/
+dist/
+node_modules/
+__pycache__/
+*.pyc
+*.tfvars
+!*.tfvars.example
+.terraform/

@@ -1,0 +1,73 @@
+#!/bin/sh
+set -eu
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+DOCKER=docker
+if [ -x /Applications/Docker.app/Contents/Resources/bin/docker ]; then
+  DOCKER_DESKTOP_RESOURCES=/Applications/Docker.app/Contents/Resources
+  export PATH="$DOCKER_DESKTOP_RESOURCES/bin:$PATH"
+  export DOCKER_CLI_PLUGIN_EXTRA_DIRS="$DOCKER_DESKTOP_RESOURCES/cli-plugins"
+  if ! command -v docker >/dev/null 2>&1; then
+    DOCKER="$DOCKER_DESKTOP_RESOURCES/bin/docker"
+  fi
+fi
+COMPOSE="$DOCKER compose -f $ROOT/infrastructure/local/compose.yml --env-file $ROOT/.env"
+need_docker() {
+  [ -x "$DOCKER" ] || command -v "$DOCKER" >/dev/null 2>&1 || { echo "Docker is required. On macOS install Docker Desktop from https://docs.docker.com/desktop/install/mac-install/" >&2; exit 1; }
+  $DOCKER compose version >/dev/null 2>&1 || { echo "Docker Compose v2 is required" >&2; exit 1; }
+  $DOCKER info >/dev/null 2>&1 || { echo "Docker Desktop is installed but its engine is not ready. Open /Applications/Docker.app and wait until Docker reports that it is running, then retry." >&2; exit 1; }
+}
+generate_env() {
+  [ -f "$ROOT/.env" ] && return
+  umask 077
+  session=$(openssl rand -hex 32)
+  internal=$(openssl rand -hex 32)
+  db=$(openssl rand -hex 20)
+  mq=$(openssl rand -hex 20)
+  s3=$(openssl rand -hex 20)
+  sed -e "s/SESSION_SECRET=generated-by-setup/SESSION_SECRET=$session/" -e "s/INTERNAL_TOKEN=generated-by-setup/INTERNAL_TOKEN=$internal/" -e "s/securehub:generated@postgres/securehub:$db@postgres/" -e "s/securehub:generated@rabbitmq/securehub:$mq@rabbitmq/" -e "s/S3_SECRET_KEY=generated-by-setup/S3_SECRET_KEY=$s3/" "$ROOT/.env.example" > "$ROOT/.env"
+  printf 'POSTGRES_PASSWORD=%s\nRABBITMQ_PASSWORD=%s\nMINIO_ROOT_PASSWORD=%s\n' "$db" "$mq" "$s3" >> "$ROOT/.env"
+}
+migrate_local() {
+  for migration in "$ROOT"/services/platform/migrations/*.sql; do
+    $COMPOSE exec -T postgres psql -v ON_ERROR_STOP=1 -U securehub -d securehub < "$migration" >/dev/null
+  done
+  echo "Database migrations applied"
+}
+doctor() {
+  echo "SecureHub doctor"
+  echo "OS: $(uname -s) $(uname -m)"
+  command -v openssl >/dev/null && echo "[ok] openssl" || echo "[missing] openssl"
+  if [ -x "$DOCKER" ] || command -v "$DOCKER" >/dev/null 2>&1; then
+    if $DOCKER info >/dev/null 2>&1; then
+      $DOCKER version --format '[ok] Docker client {{.Client.Version}} server {{.Server.Version}}'
+    else
+      version=$($DOCKER version --format '{{.Client.Version}}' 2>/dev/null || true)
+      echo "[ok] Docker client ${version:-installed}"
+      echo "[error] Docker Desktop is installed but its engine is not ready"
+    fi
+    $DOCKER compose version 2>/dev/null || echo "[missing] Docker Compose v2"
+  else
+    echo "[missing] Docker"
+  fi
+  df -h "$ROOT" | tail -1
+}
+confirm() { printf '%s [type yes]: ' "$1"; read answer; [ "$answer" = yes ] || { echo cancelled; exit 1; }; }
+cmd=${1:-help}; sub=${2:-}
+case "$cmd:$sub" in
+  setup:) need_docker; generate_env; $COMPOSE up -d --build; migrate_local; "$0" local test ;;
+  doctor:) doctor ;;
+  local:up) need_docker; generate_env; $COMPOSE up -d --build; migrate_local ;;
+  local:down) need_docker; $COMPOSE down ;;
+  local:status) need_docker; $COMPOSE ps ;;
+  local:logs) need_docker; $COMPOSE logs -f --tail=200 ;;
+  local:test) need_docker; $COMPOSE run --rm acceptance ;;
+  local:backup) need_docker; mkdir -p "$ROOT/backups"; stamp=$(date -u +%Y%m%dT%H%M%SZ); $COMPOSE exec -T postgres pg_dump -U securehub securehub | gzip > "$ROOT/backups/db-$stamp.sql.gz"; echo "Created backups/db-$stamp.sql.gz" ;;
+  local:restore) need_docker; [ -n "${3:-}" ] || { echo "usage: ./securehub local restore FILE"; exit 2; }; confirm "Overwrite the local database?"; gunzip -c "$3" | $COMPOSE exec -T postgres psql -U securehub securehub ;;
+  local:reset) need_docker; confirm "Delete all SecureHub local volumes?"; $COMPOSE down -v ;;
+  configure:integrations) generate_env; echo "Edit $ROOT/.env. Required live values: OIDC client credentials, GitHub App credentials, AI provider key, Telegram token, DigitalOcean token/domain. Secrets are never printed." ;;
+  cloud:plan) terraform -chdir="$ROOT/infrastructure/digitalocean" init -backend=false; terraform -chdir="$ROOT/infrastructure/digitalocean" validate; terraform -chdir="$ROOT/infrastructure/digitalocean" plan ;;
+  cloud:deploy) echo "Cloud deployment is not implemented. Review cloud plan and infrastructure/digitalocean/README.md; do not apply billable changes without explicit authorization."; exit 2 ;;
+  cloud:status) terraform -chdir="$ROOT/infrastructure/digitalocean" output ;;
+  cloud:*) echo "Cloud operation '$sub' requires an existing deployment; see docs/operations.md"; exit 2 ;;
+  *) echo "usage: ./securehub {setup|doctor|configure integrations|local {up|down|status|logs|test|backup|restore|reset}|cloud {plan|deploy|status|logs|backup|restore|upgrade|rollback}}" ;;
+esac

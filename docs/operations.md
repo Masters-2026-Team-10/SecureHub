@@ -1,0 +1,13 @@
+# Operations and recovery
+
+- `./securehub doctor` performs non-mutating prerequisite checks.
+- `./securehub local status` and `logs` inspect the local deployment.
+- `./securehub local backup` creates a timestamped compressed logical PostgreSQL dump. MinIO backup coordination is not implemented yet, so this is not a complete evidence backup.
+- Restore requires typing `yes`; reset also requires confirmation and removes named volumes.
+- Do not treat image rollback as database rollback. Only deploy backward-compatible migrations; capture a database/object manifest before upgrade.
+- Inspect RabbitMQ dead letters through the private management endpoint or container CLI. Controlled replay is not implemented.
+- Rotate secrets by stopping services, updating `.env` without printing values, updating dependent credentials, restarting, and validating readiness.
+- Ordinary startup never regenerates `.env`. The file is mode 0600 and ignored.
+
+Recovery limits: no point-in-time recovery, off-site copy, automated retention cleanup, or restore verification exists in the baseline.
+

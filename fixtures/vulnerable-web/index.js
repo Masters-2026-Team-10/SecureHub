@@ -1,0 +1,1 @@
+const http=require('http');http.createServer((q,r)=>{r.setHeader('Content-Type','text/html');if(q.url==='/search'){r.end(`<h1>Search</h1><p>${new URL(q.url,'http://x').searchParams.get('q')||''}</p>`)}else{r.end('<h1>SecureHub isolated demo target</h1><form action=/search><input name=q><button>Search</button></form>')}}).listen(3000);

@@ -1,0 +1,1 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","required":["tool","projectId","delegatedUserId","arguments"],"properties":{"tool":{"enum":["finding.get","scan.summary","evidence.excerpt"]},"projectId":{"type":"string","format":"uuid"},"delegatedUserId":{"type":"string","format":"uuid"},"arguments":{"type":"object","maxProperties":10}}}

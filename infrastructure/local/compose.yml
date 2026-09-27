@@ -1,0 +1,83 @@
+name: securehub
+x-api: &api
+  build: ../../services/platform
+  env_file: ../../.env
+  restart: unless-stopped
+  depends_on:
+    postgres: {condition: service_healthy}
+  networks: [control]
+x-health: &health
+  interval: 5s
+  timeout: 3s
+  retries: 20
+services:
+  postgres:
+    image: postgres:16.4-alpine
+    environment: {POSTGRES_USER: securehub, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: securehub}
+    volumes: [pgdata:/var/lib/postgresql/data, ../../services/platform/migrations:/docker-entrypoint-initdb.d:ro]
+    healthcheck: {test: [CMD-SHELL, pg_isready -U securehub], <<: *health}
+    networks: [control]
+  redis:
+    image: redis:7.4.0-alpine
+    command: [redis-server, --maxmemory, 128mb, --maxmemory-policy, allkeys-lru]
+    networks: [control]
+  rabbitmq:
+    image: rabbitmq:3.13.7-management-alpine
+    environment: {RABBITMQ_DEFAULT_USER: securehub, RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD}"}
+    volumes: [rabbitdata:/var/lib/rabbitmq]
+    networks: [control]
+  minio:
+    # Archived community image: local development only; replace before production.
+    image: bitnamilegacy/minio:2025.7.23-debian-12-r5
+    environment: {MINIO_ROOT_USER: securehub, MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD}"}
+    volumes: [miniodata:/bitnami/minio/data]
+    networks: [control]
+  platform:
+    <<: *api
+    environment: {SERVICE_NAME: platform, PORT: 8000, SEMGREP_WORKER_URL: "http://semgrep-worker:8000", ZAP_WORKER_URL: "http://zap-worker:8000"}
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+  scan-orchestrator:
+    <<: *api
+    environment: {SERVICE_NAME: scan-orchestrator, PORT: 8000}
+  findings:
+    <<: *api
+    environment: {SERVICE_NAME: findings, PORT: 8000}
+  ai-assistant:
+    <<: *api
+    environment: {SERVICE_NAME: ai-assistant, PORT: 8000}
+  ai-tools:
+    <<: *api
+    environment: {SERVICE_NAME: ai-tools, PORT: 8000}
+  notifications:
+    <<: *api
+    environment: {SERVICE_NAME: notifications, PORT: 8000}
+  telegram-adapter:
+    <<: *api
+    environment: {SERVICE_NAME: telegram-adapter, PORT: 8000}
+  semgrep-worker:
+    build: ../../workers/semgrep
+    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}"}
+    volumes: [../../fixtures/source:/fixtures/source:ro]
+    networks: [control]
+  zap-worker:
+    build: ../../workers/zap
+    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", ZAP_TARGET_ALLOWLIST: vulnerable-web}
+    networks: [control, scanner]
+  vulnerable-web:
+    build: ../../fixtures/vulnerable-web
+    networks: [scanner]
+  web:
+    build: ../../apps/web
+    ports: [8080:80]
+    depends_on: {platform: {condition: service_healthy}}
+    networks: [control]
+  acceptance:
+    image: curlimages/curl:8.10.1
+    profiles: [test]
+    volumes: [../../tests/acceptance/run.sh:/run.sh:ro]
+    entrypoint: [sh, /run.sh]
+    networks: [control]
+volumes: {pgdata: {}, rabbitdata: {}, miniodata: {}}
+networks:
+  control: {}
+  scanner: {internal: true}

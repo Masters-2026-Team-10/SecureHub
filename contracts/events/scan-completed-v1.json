@@ -1,0 +1,1 @@
+{"schema":"securehub.scan-completed.v1","eventId":"uuid","occurredAt":"RFC3339 UTC","projectId":"uuid","requestId":"uuid","outcome":"SUCCEEDED|PARTIAL|FAILED|INCOMPLETE|CANCELLED","jobs":[]}

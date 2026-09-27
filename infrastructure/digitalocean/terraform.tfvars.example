@@ -1,0 +1,4 @@
+do_token = "set-with-TF_VAR_do_token-instead"
+ssh_fingerprint = "aa:bb:cc:..."
+domain = "example.com"
+image_version = "git-sha-or-release"

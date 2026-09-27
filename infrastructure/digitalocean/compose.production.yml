@@ -1,0 +1,55 @@
+name: securehub-production
+x-api: &api
+  build: ../../services/platform
+  env_file: ${SECUREHUB_ENV_FILE:-../../.env.cloud}
+  restart: unless-stopped
+  depends_on:
+    postgres: {condition: service_healthy}
+  networks: [control]
+services:
+  caddy:
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    env_file: ${SECUREHUB_ENV_FILE:-../../.env.cloud}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web]
+    networks: [control]
+  web:
+    build: ../../apps/web
+    restart: unless-stopped
+    depends_on: {platform: {condition: service_healthy}}
+    networks: [control]
+  platform:
+    <<: *api
+    environment: {SERVICE_NAME: platform, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false"}
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], interval: 10s, timeout: 3s, retries: 20}
+  postgres:
+    image: postgres:16.4-alpine
+    restart: unless-stopped
+    environment: {POSTGRES_USER: securehub, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: securehub}
+    volumes: [pgdata:/var/lib/postgresql/data, ../../services/platform/migrations:/docker-entrypoint-initdb.d:ro]
+    healthcheck: {test: [CMD-SHELL, pg_isready -U securehub], interval: 10s, timeout: 3s, retries: 20}
+    networks: [control]
+  redis:
+    image: redis:7.4.0-alpine
+    restart: unless-stopped
+    command: [redis-server, --maxmemory, 256mb, --maxmemory-policy, allkeys-lru]
+    volumes: [redisdata:/data]
+    networks: [control]
+  rabbitmq:
+    image: rabbitmq:3.13.7-management-alpine
+    restart: unless-stopped
+    environment: {RABBITMQ_DEFAULT_USER: securehub, RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD}"}
+    volumes: [rabbitdata:/var/lib/rabbitmq]
+    networks: [control]
+  semgrep-worker:
+    build: ../../workers/semgrep
+    restart: unless-stopped
+    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}"}
+    networks: [control]
+volumes: {pgdata: {}, redisdata: {}, rabbitdata: {}, caddy_data: {}, caddy_config: {}}
+networks: {control: {}}

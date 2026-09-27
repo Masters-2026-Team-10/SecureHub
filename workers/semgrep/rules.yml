@@ -1,0 +1,13 @@
+rules:
+  - id: securehub.javascript.command-injection
+    message: User-controlled input may reach a child-process execution sink.
+    severity: ERROR
+    languages: [javascript, typescript]
+    patterns:
+      - pattern-either:
+          - pattern: $CP.execSync(...)
+          - pattern: $CP.exec(...)
+    metadata:
+      cwe: CWE-78
+      confidence: HIGH
+
