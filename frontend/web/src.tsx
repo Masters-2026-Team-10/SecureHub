@@ -297,6 +297,7 @@ function App() {
     ["Reports", "▤"],
     ["Insights", "◉"],
     ["Knowledge Base", "▥"],
+    ["AI Assistant", "✦"],
     ["AI Guardrails", "⚿"],
     ["Settings", "⚙"],
   ];
@@ -536,6 +537,7 @@ function App() {
           )}{" "}
           {page === "Insights" && <Insights projects={projects} scans={scans} findings={findings} metrics={insightsData} />}
           {page === "Knowledge Base" && <KnowledgeBase documents={documents} globalDocuments={globalDocuments} onManage={() => { setPage("Project"); setProjectTab("Sources"); }} />}
+          {page === "AI Assistant" && <AIChat project={project} findings={findings} api={api} />}
           {page === "AI Guardrails" && <Guardrails settings={aiGuardrails} governance={governanceData} api={api} reload={loadProject} />}
           {page === "Settings" && (
             <Settings
@@ -1531,6 +1533,14 @@ function FindingDetail({ finding, role, members, api, reload }: any) {
     setProblem("");
     setAssigning(false);
     setAssignee(finding?.assignee || members[0]?.email || "");
+    if (!finding?.id) return;
+    let active=true;
+    setBusy(true);
+    api(`/v1/projects/${localStorage.project || DEMO}/analyses?finding_id=${encodeURIComponent(finding.id)}`)
+      .then((items:any[])=>{if(active)setAnalysis(items.find((item:any)=>item.status==="COMPLETED")||null)})
+      .catch((e:any)=>{if(active)setProblem(e.message)})
+      .finally(()=>{if(active)setBusy(false)});
+    return ()=>{active=false};
   }, [finding?.id]);
   if (!finding)
     return (
@@ -1542,18 +1552,10 @@ function FindingDetail({ finding, role, members, api, reload }: any) {
     setBusy(true);
     setProblem("");
     try {
-      let r = await fetch(
-        `/api/v1/projects/${localStorage.project || DEMO}/findings/${finding.id}/analysis`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Demo-User": localStorage.authToken || "",
-          },
-        },
+      const body=await api(
+        `/v1/projects/${localStorage.project || DEMO}/findings/${finding.id}/analysis${analysis?"?force=true":""}`,
+        {method:"POST"},
       );
-      let body = await r.json();
-      if (!r.ok) throw Error(body.detail || r.statusText);
       setAnalysis(body);
     } catch (e: any) {
       setProblem(e.message);
@@ -1590,7 +1592,7 @@ function FindingDetail({ finding, role, members, api, reload }: any) {
         </div>
         <div>
           <button className="primary" disabled={busy} onClick={explain}>
-            {busy ? "Analyzing…" : "Explain with AI"}
+            {busy ? "Loading AI recommendation…" : analysis ? "Regenerate AI recommendation" : "Explain with AI"}
           </button>
           <button
             className="secondary"
@@ -1683,6 +1685,7 @@ function FindingDetail({ finding, role, members, api, reload }: any) {
                 </b>
                 <br />
                 {a.summary}
+                <small className="analysisstamp">Saved {new Date(analysis.createdAt).toLocaleString()}{analysis.reused ? " · reused" : ""}</small>
               </div>
               <dl>
                 <dt>False-positive assessment</dt>
@@ -1845,6 +1848,28 @@ function Insights({ projects, scans, findings, metrics }: any) {
 function KnowledgeBase({ documents, globalDocuments, onManage }: any) {
   const [query,setQuery]=useState(""),[scope,setScope]=useState("All"); const globals=(globalDocuments.documents||[]).map((d:any)=>({...d,scope:"Global"})); const globalKeys=new Set(globals.flatMap((d:any)=>[d.sha256,String(d.url).replace(/\/$/,"").toLowerCase()].filter(Boolean))); const uniqueProjects=documents.filter((d:any)=>!globalKeys.has(d.sha256)&&!globalKeys.has(String(d.url).replace(/\/$/,"").toLowerCase())).map((d:any)=>({...d,scope:"Project"})); const all=[...globals,...uniqueProjects].filter((d:any)=>(scope==="All"||d.scope===scope)&&`${d.title} ${d.url} ${d.scope}`.toLowerCase().includes(query.toLowerCase())).sort((a:any,b:any)=>a.title.localeCompare(b.title));
   return <><div className="pagehead"><div><span className="overline dark">TRUSTED CONTEXT</span><h1>Knowledge base</h1><p>Curated references used as bounded context during AI-assisted analysis.</p></div><button className="primary" onClick={onManage}>+ Add trusted source</button></div><div className="knowledgeStats"><div><b>{globals.length}</b><span>Global standards</span></div><div><b>{uniqueProjects.length}</b><span>Project references</span></div><div><b>{all.length}</b><span>Visible documents</span></div></div><div className="viewtabs">{["All","Global","Project"].map(x=><button className={scope===x?"active":""} onClick={()=>setScope(x)}>{x}</button>)}</div><section className="card"><div className="tabletools"><input value={query} onChange={(e)=>setQuery(e.target.value)} placeholder="Search title, URL, or scope…"/><span>{all.length} document(s)</span></div><table><thead><tr><th>Title</th><th>Scope</th><th>Source</th><th>Fetched</th></tr></thead><tbody>{all.map((d:any)=><tr key={d.id}><td><b>{d.title}</b><small className="cellsub">Verified external reference</small></td><td><span className="pill blue">{d.scope}</span></td><td><a href={d.url} target="_blank" rel="noreferrer">Open reference ↗</a></td><td>{new Date(d.fetchedAt).toLocaleString()}</td></tr>)}{!all.length&&<tr><td colSpan={4}>No matching knowledge-base documents.</td></tr>}</tbody></table></section></>;
+}
+function AIChat({ project, findings, api }: any) {
+  const [conversations,setConversations]=useState<any[]>([]),[conversationId,setConversationId]=useState<string|null>(null),[messages,setMessages]=useState<any[]>([]),[question,setQuestion]=useState(""),[findingId,setFindingId]=useState(""),[busy,setBusy]=useState(false),[problem,setProblem]=useState("");
+  const projectId=project?.id||localStorage.project||DEMO;
+  const loadMessages=async(id:string)=>{setConversationId(id);setProblem("");try{setMessages(await api(`/v1/projects/${projectId}/ai/conversations/${id}/messages`))}catch(e:any){setProblem(e.message)}};
+  const loadConversations=async(selectLatest=true)=>{try{const items=await api(`/v1/projects/${projectId}/ai/conversations`);setConversations(items);if(selectLatest&&items[0])await loadMessages(items[0].id)}catch(e:any){setProblem(e.message)}};
+  useEffect(()=>{setConversationId(null);setMessages([]);loadConversations()},[projectId]);
+  const newConversation=()=>{setConversationId(null);setMessages([]);setQuestion("");setProblem("")};
+  const send=async()=>{
+    const text=question.trim(); if(!text||busy)return;
+    setBusy(true);setProblem("");setQuestion("");setMessages(current=>[...current,{id:`pending-user-${Date.now()}`,role:"user",content:text,createdAt:new Date().toISOString()}]);
+    try{
+      const result=await api(`/v1/projects/${projectId}/ai/chat`,{method:"POST",body:JSON.stringify({question:text,finding_id:findingId||null,conversation_id:conversationId||null})});
+      setConversationId(String(result.conversationId));
+      setMessages(current=>[...current,{id:`assistant-${Date.now()}`,role:"assistant",content:result.answer,provider:result.provider,model:result.model,citations:result.citations||[],createdAt:new Date().toISOString()}]);
+      const items=await api(`/v1/projects/${projectId}/ai/conversations`);setConversations(items);
+    }catch(e:any){setProblem(e.message)}finally{setBusy(false)}
+  };
+  return <><div className="pagehead"><div><span className="overline dark">SECURITY COPILOT</span><h1>AI Assistant</h1><p>Ask questions about scans, findings, risk, remediation, and verification in {project?.name||"this project"}.</p></div><button className="secondary" onClick={newConversation}>+ New conversation</button></div>
+    <div className="aichatlayout"><aside className="card chatthreads"><h3>Conversations</h3>{conversations.map((item:any)=><button key={item.id} className={String(item.id)===String(conversationId)?"active":""} onClick={()=>loadMessages(item.id)}><b>{item.title}</b><small>{new Date(item.updatedAt).toLocaleString()}</small></button>)}{!conversations.length&&<div className="empty">Your project conversations will appear here.</div>}</aside>
+      <section className="card chatpanel"><div className="chatnotice">AI can explain authorized project evidence but cannot change findings, run scans, or replace human review.</div><div className="chatmessages">{messages.map((message:any)=><article key={message.id} className={"chatmessage "+message.role}><div>{message.content}</div>{message.role==="assistant"&&<small>{message.provider} · {message.model}{message.citations?.length?` · ${message.citations.length} finding citation(s)`:""}</small>}</article>)}{!messages.length&&<div className="chatwelcome"><b>How can I help with this project's security?</b><span>Try “Summarize the highest-risk findings”, “Could this be a false positive?”, or “Give me remediation and verification steps.”</span></div>}</div>
+        {problem&&<div className="alert danger">{problem}</div>}<div className="chatcontext"><label>Optional finding context<select value={findingId} onChange={(e)=>setFindingId(e.target.value)}><option value="">Recent project findings</option>{findings.slice(0,100).map((finding:any)=><option key={finding.id} value={finding.id}>{finding.severity} — {finding.title}</option>)}</select></label></div><div className="chatcomposer"><textarea value={question} onChange={(e)=>setQuestion(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}}} placeholder="Ask about scan results, risk, false positives, remediation…" rows={3}/><button className="primary" disabled={busy||question.trim().length<2} onClick={send}>{busy?"Thinking…":"Send →"}</button></div></section></div></>;
 }
 function Guardrails({ settings, governance, api, reload }: any) {
   const [form,setForm]=useState(settings),[msg,setMsg]=useState(""),[tab,setTab]=useState("Controls"); useEffect(()=>setForm(settings),[settings]);

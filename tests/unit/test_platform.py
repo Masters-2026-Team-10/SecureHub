@@ -101,5 +101,10 @@ def test_gateway_domain_routing():
     assert gateway.owner("/api/v1/projects/p/repositories")=="projects"
 
 def test_shared_route_ownership_matches_gateway():
-    paths=["/api/v1/auth/login","/api/v1/projects/p/scans","/api/v1/projects/p/findings","/api/v1/projects/p/ai-guardrails","/api/v1/projects/p/telegram"]
+    paths=["/api/v1/auth/login","/api/v1/projects/p/scans","/api/v1/projects/p/findings","/api/v1/projects/p/ai-guardrails","/api/v1/projects/p/ai/conversations","/api/v1/projects/p/telegram"]
     assert [app.route_owner(path) for path in paths]==[gateway.owner(path) for path in paths]
+
+def test_chat_input_supports_persisted_conversation_context():
+    payload=app.ChatIn(question="How should this finding be remediated?",finding_id="finding-1",conversation_id="conversation-1")
+    assert payload.finding_id=="finding-1"
+    assert payload.conversation_id=="conversation-1"
