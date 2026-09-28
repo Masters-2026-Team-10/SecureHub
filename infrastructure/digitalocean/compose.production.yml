@@ -1,11 +1,14 @@
 name: securehub-production
-x-api: &api
-  build: ../../services/platform
+x-backend: &backend
   env_file: ${SECUREHUB_ENV_FILE:-../../.env.cloud}
   restart: unless-stopped
-  depends_on:
-    postgres: {condition: service_healthy}
   networks: [control]
+  depends_on:
+    migrate: {condition: service_completed_successfully}
+x-health: &health
+  interval: 10s
+  timeout: 3s
+  retries: 20
 services:
   caddy:
     image: caddy:2.8.4-alpine
@@ -19,26 +22,64 @@ services:
     depends_on: [web]
     networks: [control]
   web:
-    build: ../../apps/web
+    build: ../../frontend/web
     restart: unless-stopped
-    depends_on: {platform: {condition: service_healthy}}
+    depends_on: {api-gateway: {condition: service_healthy}}
     networks: [control]
-  platform:
-    <<: *api
-    environment: {SERVICE_NAME: platform, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false"}
+  identity:
+    <<: *backend
+    build: {context: ../../backend, dockerfile: services/identity/Dockerfile}
+    environment: {SERVICE_NAME: identity, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false"}
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+  projects:
+    <<: *backend
+    build: {context: ../../backend, dockerfile: services/projects/Dockerfile}
+    environment: {SERVICE_NAME: projects, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false"}
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+  scans:
+    <<: *backend
+    build: {context: ../../backend, dockerfile: services/scans/Dockerfile}
+    environment: {SERVICE_NAME: scans, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false", SEMGREP_WORKER_URL: "http://semgrep-worker:8000", AI_SERVICE_URL: "http://ai-analysis:8000"}
+    depends_on: {migrate: {condition: service_completed_successfully}, semgrep-worker: {condition: service_started}, ai-analysis: {condition: service_healthy}}
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+  findings:
+    <<: *backend
+    build: {context: ../../backend, dockerfile: services/findings/Dockerfile}
+    environment: {SERVICE_NAME: findings, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false"}
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+  ai-analysis:
+    <<: *backend
+    build: {context: ../../backend, dockerfile: services/ai-analysis/Dockerfile}
+    environment: {SERVICE_NAME: ai-analysis, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false"}
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+  notifications:
+    <<: *backend
+    build: {context: ../../backend, dockerfile: services/notifications/Dockerfile}
+    environment: {SERVICE_NAME: notifications, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false"}
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+  telegram:
+    <<: *backend
+    build: {context: ../../backend, dockerfile: services/telegram/Dockerfile}
+    environment: {SERVICE_NAME: telegram, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false", TELEGRAM_MODE: webhook}
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+  api-gateway:
+    build: {context: ../../backend, dockerfile: services/api-gateway/Dockerfile}
+    restart: unless-stopped
+    networks: [control]
     depends_on:
-      migrate: {condition: service_completed_successfully}
-    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], interval: 10s, timeout: 3s, retries: 20}
-  telegram-adapter:
-    <<: *api
-    environment: {SERVICE_NAME: telegram-adapter, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false", TELEGRAM_MODE: webhook}
-    depends_on:
-      migrate: {condition: service_completed_successfully}
+      identity: {condition: service_healthy}
+      projects: {condition: service_healthy}
+      scans: {condition: service_healthy}
+      findings: {condition: service_healthy}
+      ai-analysis: {condition: service_healthy}
+      notifications: {condition: service_healthy}
+      telegram: {condition: service_healthy}
+    healthcheck: {test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"], <<: *health}
   postgres:
     image: postgres:16.4-alpine
     restart: unless-stopped
     environment: {POSTGRES_USER: securehub, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: securehub}
-    volumes: [pgdata:/var/lib/postgresql/data, ../../services/platform/migrations:/docker-entrypoint-initdb.d:ro]
+    volumes: [pgdata:/var/lib/postgresql/data, ../../backend/database/migrations:/docker-entrypoint-initdb.d:ro]
     healthcheck: {test: [CMD-SHELL, pg_isready -U securehub], interval: 10s, timeout: 3s, retries: 20}
     networks: [control]
   migrate:
@@ -46,25 +87,27 @@ services:
     restart: "no"
     env_file: ${SECUREHUB_ENV_FILE:-../../.env.cloud}
     environment: {PGPASSWORD: "${POSTGRES_PASSWORD}"}
-    volumes: [../../services/platform/migrations:/migrations:ro]
+    volumes: [../../backend/database/migrations:/migrations:ro]
     command: [sh, -c, "for f in /migrations/*.sql; do psql -v ON_ERROR_STOP=1 -h postgres -U securehub -d securehub -f $$f; done"]
     depends_on:
       postgres: {condition: service_healthy}
     networks: [control]
   redis:
     image: redis:7.4.0-alpine
+    profiles: [future-infrastructure]
     restart: unless-stopped
     command: [redis-server, --maxmemory, 256mb, --maxmemory-policy, allkeys-lru]
     volumes: [redisdata:/data]
     networks: [control]
   rabbitmq:
     image: rabbitmq:3.13.7-management-alpine
+    profiles: [future-infrastructure]
     restart: unless-stopped
     environment: {RABBITMQ_DEFAULT_USER: securehub, RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD}"}
     volumes: [rabbitdata:/var/lib/rabbitmq]
     networks: [control]
   semgrep-worker:
-    build: ../../workers/semgrep
+    build: ../../services/scanners/semgrep
     restart: unless-stopped
     environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}"}
     networks: [control]

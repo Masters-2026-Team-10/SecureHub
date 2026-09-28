@@ -31,7 +31,7 @@ generate_env() {
   printf 'Local login: owner@demo.local / %s\n' "$local_password"
 }
 migrate_local() {
-  for migration in "$ROOT"/services/platform/migrations/*.sql; do
+  for migration in "$ROOT"/backend/database/migrations/*.sql; do
     $COMPOSE exec -T postgres psql -v ON_ERROR_STOP=1 -U securehub -d securehub < "$migration" >/dev/null
   done
   echo "Database migrations applied"
@@ -56,10 +56,11 @@ doctor() {
     echo "[ok] Ollama $(ollama --version 2>/dev/null | sed 's/^ollama version is //' || true)"
     if curl -fsS http://localhost:11434/api/version >/dev/null 2>&1; then
       echo "[ok] Ollama service http://localhost:11434"
-      if ollama list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qx 'qwen2.5-coder:3b'; then
-        echo "[ok] Ollama model qwen2.5-coder:3b"
+      model=${OLLAMA_MODEL:-qwen2.5-coder:7b}
+      if ollama list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qx "$model"; then
+        echo "[ok] Ollama model $model"
       else
-        echo "[missing] Ollama model qwen2.5-coder:3b (run: ollama pull qwen2.5-coder:3b)"
+        echo "[missing] Ollama model $model (run: ollama pull $model)"
       fi
     else
       echo "[error] Ollama is installed but its service is not running (macOS: brew services start ollama)"

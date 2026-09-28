@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-base=http://platform:8000
+base=http://api-gateway:8000
 email=owner@demo.local
 password=${LOCAL_DEMO_PASSWORD:-SecureHubLocal2026!}
 curl -fsS "$base/health" | grep -q '"status":"ok"'

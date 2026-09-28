@@ -1,10 +1,17 @@
-import http.server,json,subprocess,os,urllib.parse
+import http.server,json,subprocess,os,urllib.parse,socket,ipaddress
+def authorized_target(target):
+ parsed=urllib.parse.urlparse(target); host=parsed.hostname
+ if target=='http://vulnerable-web:3000': return True
+ if parsed.scheme!='https' or not host or parsed.username or parsed.password or parsed.port not in (None,443) or parsed.fragment: return False
+ try: addresses={x[4][0] for x in socket.getaddrinfo(host,443,type=socket.SOCK_STREAM)}
+ except socket.gaierror: return False
+ return bool(addresses) and all(ipaddress.ip_address(x).is_global for x in addresses)
 class H(http.server.BaseHTTPRequestHandler):
  def do_GET(self): self.send_response(200);self.end_headers();self.wfile.write(b'{"status":"ok","scanner":"zap","contract":"v1"}')
  def do_POST(self):
   if self.headers.get('Authorization')!='Bearer '+os.environ.get('INTERNAL_TOKEN',''): self.send_error(401);return
-  body=json.loads(self.rfile.read(int(self.headers.get('content-length','0')))); target=body.get('target',''); host=urllib.parse.urlparse(target).hostname
-  if host not in os.environ.get('ZAP_TARGET_ALLOWLIST','').split(','): self.send_error(400,'target not authorized');return
+  body=json.loads(self.rfile.read(int(self.headers.get('content-length','0')))); target=body.get('target','')
+  if not authorized_target(target): self.send_error(400,'target not authorized');return
   report='/zap/wrk/report.json'
   try: os.remove(report)
   except FileNotFoundError: pass

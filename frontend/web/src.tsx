@@ -15,6 +15,8 @@ function App() {
     [projects, setProjects] = useState<any[]>([]),
     [dashboard, setDashboard] = useState<any>({}),
     [scans, setScans] = useState<any[]>([]),
+    [scanProfiles, setScanProfiles] = useState<any[]>([]),
+    [scanTypes, setScanTypes] = useState<any[]>([]),
     [findings, setFindings] = useState<any[]>([]),
     [repos, setRepos] = useState<any[]>([]),
     [documents, setDocuments] = useState<any[]>([]),
@@ -32,11 +34,16 @@ function App() {
       configured: false,
       connected: false,
     }),
+    [aiSettings, setAiSettings] = useState<any>({ providers: [] }),
+    [aiGuardrails, setAiGuardrails] = useState<any>({}),
+    [insightsData, setInsightsData] = useState<any>({}),
+    [governanceData, setGovernanceData] = useState<any>({ auditLogs: [] }),
     [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null),
     [error, setError] = useState(""),
     [search, setSearch] = useState(""),
     [searchOpen, setSearchOpen] = useState(false),
     [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const api = async (path: string, options: RequestInit = {}) => {
     let r = await fetch("/api" + path, {
       ...options,
@@ -68,8 +75,14 @@ function App() {
       api(`/v1/projects/${projectId}/integrations`),
       api(`/v1/projects/${projectId}/notifications`),
       api(`/v1/projects/${projectId}/telegram`),
+      api(`/v1/projects/${projectId}/ai-settings`),
+      api(`/v1/projects/${projectId}/ai-guardrails`),
+      api(`/v1/projects/${projectId}/scan-profiles`),
+      api(`/v1/projects/${projectId}/insights`),
+      api(`/v1/projects/${projectId}/governance`),
+      api(`/v1/projects/${projectId}/scan-types`),
     ])
-      .then(([d, s, f, r, docs, globalDocs, m, i, n, tg]) => {
+      .then(([d, s, f, r, docs, globalDocs, m, i, n, tg, ai, guardrails, profiles, insight, governance, types]) => {
         setDashboard(d);
         setScans(s);
         setFindings(f);
@@ -80,6 +93,12 @@ function App() {
         setIntegrations(i);
         setNotifications(n);
         setTelegram(tg);
+        setAiSettings(ai);
+        setAiGuardrails(guardrails);
+        setScanProfiles(profiles);
+        setInsightsData(insight);
+        setGovernanceData(governance);
+        setScanTypes(types);
         setLastSyncedAt(new Date());
         setError("");
       })
@@ -96,8 +115,14 @@ function App() {
       api(`/v1/projects/${projectId}/integrations`),
       api(`/v1/projects/${projectId}/notifications`),
       api(`/v1/projects/${projectId}/telegram`),
+      api(`/v1/projects/${projectId}/ai-settings`),
+      api(`/v1/projects/${projectId}/ai-guardrails`),
+      api(`/v1/projects/${projectId}/scan-profiles`),
+      api(`/v1/projects/${projectId}/insights`),
+      api(`/v1/projects/${projectId}/governance`),
+      api(`/v1/projects/${projectId}/scan-types`),
     ])
-      .then(([d, s, f, r, docs, globalDocs, m, i, n, tg]) => {
+      .then(([d, s, f, r, docs, globalDocs, m, i, n, tg, ai, guardrails, profiles, insight, governance, types]) => {
         setDashboard(d);
         setScans(s);
         setFindings(f);
@@ -108,6 +133,12 @@ function App() {
         setIntegrations(i);
         setNotifications(n);
         setTelegram(tg);
+        setAiSettings(ai);
+        setAiGuardrails(guardrails);
+        setScanProfiles(profiles);
+        setInsightsData(insight);
+        setGovernanceData(governance);
+        setScanTypes(types);
         setSelectedScan((current: any) =>
           current
             ? s.find((scan: any) => scan.id === current.id) || current
@@ -264,28 +295,31 @@ function App() {
     ["Policies", "✓"],
     ["Integrations", "⌁"],
     ["Reports", "▤"],
+    ["Insights", "◉"],
+    ["Knowledge Base", "▥"],
+    ["AI Guardrails", "⚿"],
     ["Settings", "⚙"],
   ];
   return (
-    <div className="shell">
+    <div className={"shell " + (sidebarCollapsed ? "navcollapsed" : "")}>
       <aside className="sidebar">
         <div className="brand">
-          <span>◈</span>
+          <div className="brandmark"><span /></div>
           <b>
             Secure<span>Hub</span>
           </b>
-          <small>Application Security</small>
+          <small>See risk. Secure faster.</small>
+          <button className="navtoggle" title="Toggle navigation" onClick={()=>setSidebarCollapsed(!sidebarCollapsed)}>{sidebarCollapsed?"›":"‹"}</button>
         </div>
         <nav>
           {nav.map(([n, i]) => (
-            <button
-              key={n}
-              className={page === n ? "active" : ""}
-              onClick={() => setPage(n)}
-            >
-              <Icon>{i}</Icon>
-              {n}
-            </button>
+            <React.Fragment key={n}>
+              {n === "Insights" && <small className="sidegroup">INTELLIGENCE</small>}
+              {n === "AI Guardrails" && <small className="sidegroup">GOVERNANCE</small>}
+              <button className={page === n ? "active" : ""} onClick={() => setPage(n)}>
+                <Icon>{i}</Icon>{n}
+              </button>
+            </React.Fragment>
           ))}
         </nav>
         <div className="sidefoot">
@@ -413,6 +447,7 @@ function App() {
             <Dashboard
               projects={projects}
               scans={scans}
+              scanProfiles={scanProfiles}
               findings={findings}
               onProject={chooseProject}
               onScan={() => {
@@ -423,6 +458,11 @@ function App() {
                 setPage("Project");
                 setProjectTab("Settings");
                 setSelectedScan(null);
+              }}
+              onViewScan={(scan: any) => {
+                setSelectedScan(scan);
+                setPage("Project");
+                setProjectTab("Findings");
               }}
             />
           )}
@@ -444,11 +484,14 @@ function App() {
               documents={documents}
               globalDocuments={globalDocuments}
               scans={scans}
+              scanProfiles={scanProfiles}
+              scanTypes={scanTypes}
               findings={findings}
               members={members}
               integrations={integrations}
               notifications={notifications}
               telegram={telegram}
+              aiSettings={aiSettings}
               selectedScan={selectedScan}
               setSelectedScan={setSelectedScan}
               api={api}
@@ -483,17 +526,24 @@ function App() {
           )}{" "}
           {page === "Policies" && <Policies />}
           {page === "Integrations" && (
-            <IntegrationPage items={integrations} />
+            <IntegrationPage items={integrations} onManage={(item: any) => {
+              setPage("Project");
+              setProjectTab(item.id === "github" ? "Sources" : "Settings");
+            }} />
           )}{" "}
           {page === "Reports" && (
             <Reports project={project} findings={findings} scans={scans} />
           )}{" "}
+          {page === "Insights" && <Insights projects={projects} scans={scans} findings={findings} metrics={insightsData} />}
+          {page === "Knowledge Base" && <KnowledgeBase documents={documents} globalDocuments={globalDocuments} onManage={() => { setPage("Project"); setProjectTab("Sources"); }} />}
+          {page === "AI Guardrails" && <Guardrails settings={aiGuardrails} governance={governanceData} api={api} reload={loadProject} />}
           {page === "Settings" && (
             <Settings
               project={project}
               members={members}
               notifications={notifications}
               telegram={telegram}
+              aiSettings={aiSettings}
               api={api}
               reload={loadProject}
             />
@@ -507,6 +557,7 @@ function Login({ onLogin }: { onLogin: (session: any) => void }) {
   const [email, setEmail] = useState("owner@demo.local"),
     [password, setPassword] = useState(""),
     [provider, setProvider] = useState("database"),
+    [showPassword, setShowPassword] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   useEffect(() => {
@@ -536,65 +587,43 @@ function Login({ onLogin }: { onLogin: (session: any) => void }) {
   };
   return (
     <div className="login">
-      <aside>
-        <div className="brand big">
-          <span>◈</span>
-          <b>
-            Secure<span>Hub</span>
-          </b>
+      <aside className="login-story">
+        <div className="login-brand"><div className="brandmark"><span /></div><b>Secure<span>Hub</span></b><em>APPLICATION SECURITY</em></div>
+        <div className="login-copy">
+          <span className="login-eyebrow">SECURITY OPERATIONS, UNIFIED</span>
+          <h1>Protect every release.<br/><span>Move at enterprise speed.</span></h1>
+          <p>Bring source and website scanning, governed AI analysis, and remediation workflows into one trusted command center.</p>
+          <div className="login-capabilities">
+            <div><i>⌁</i><span><b>Continuous assurance</b><small>Scheduled SAST, DAST, and extensible scanner workers</small></span></div>
+            <div><i>✦</i><span><b>Human-governed AI</b><small>Bounded context, redaction, budgets, and audit trails</small></span></div>
+            <div><i>✓</i><span><b>Evidence you can trust</b><small>Project RBAC and traceable security decisions</small></span></div>
+          </div>
         </div>
-        <h2>
-          Application security
-          <br />
-          for your team
-        </h2>
-        <div className="shield">◇</div>
-        <ul>
-          <li>Find and fix risks faster</li>
-          <li>Keep your applications secure</li>
-          <li>Built for modern teams</li>
-        </ul>
-        <small>
-          SecureHub local demo
-          <br />
-          Project workspace
-        </small>
+        <img className="login-visual" src="/securehub-security-hero.png" alt="SecureHub application security shield" />
+        <div className="login-proof"><span><b>24/7</b> security visibility</span><span><b>100%</b> human controlled</span><span><b>Zero</b> hidden model memory</span></div>
+        <small className="login-edition">SECUREHUB · LOCAL ENTERPRISE WORKSPACE</small>
       </aside>
       <main>
         <div className="login-card">
-          <div className="login-logo">◈</div>
-          <h1>
-            Secure<span>Hub</span>
-          </h1>
-          <p>Application security for your team</p>
+          <div className="login-mobile-brand"><div className="brandmark"><span /></div><b>Secure<span>Hub</span></b></div>
+          <span className="login-kicker">SECURE WORKSPACE ACCESS</span>
+          <h1>Welcome back</h1>
+          <p>Sign in to monitor risk, review findings, and protect your applications.</p>
           <form onSubmit={submit}>
-            <h3>Continue with your organisation</h3>
+            <div className="login-form-head"><span className="login-lock">⌾</span><span><b>Continue to your organisation</b><small>Use your authorised company account</small></span></div>
             {provider === "okta" && (
-              <button className="primary" type="button">
-                ◈ Sign in with Okta <b>›</b>
+              <button className="sso-button" type="button">
+                <span>◈</span> Sign in with Okta <b>›</b>
               </button>
             )}
             {provider === "okta" && <div className="or">or</div>}
             <label>
               Email address
-              <input
-                type="email"
-                autoComplete="username"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
+              <div className="login-input"><span>＠</span><input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" required /></div>
             </label>
             <label>
-              Password
-              <input
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={8}
-              />
+              <span className="label-row"><span>Password</span><small>Protected access</small></span>
+              <div className="login-input"><span>⌑</span><input type={showPassword?"text":"password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" required minLength={8}/><button type="button" aria-label={showPassword?"Hide password":"Show password"} onClick={()=>setShowPassword(!showPassword)}>{showPassword?"Hide":"Show"}</button></div>
             </label>
             {error && <div className="alert danger">{error}</div>}
             <button
@@ -602,13 +631,11 @@ function Login({ onLogin }: { onLogin: (session: any) => void }) {
               type="submit"
               disabled={busy || provider !== "database"}
             >
-              {busy ? "Signing in…" : "Sign in"}
+              {busy ? "Verifying access…" : "Sign in securely →"}
             </button>
-            <small>
-              ▣ Authentication provider: {provider}. Access is enforced by
-              project membership.
-            </small>
+            <div className="login-trust"><span>✓</span><p><b>Enterprise access controls</b><small>Authentication via {provider}. Permissions are enforced for every project request.</small></p></div>
           </form>
+          <p className="login-help">Need access? Contact your SecureHub workspace owner.</p>
         </div>
       </main>
     </div>
@@ -617,16 +644,22 @@ function Login({ onLogin }: { onLogin: (session: any) => void }) {
 function Dashboard({
   projects,
   scans,
+  scanProfiles,
   findings,
   onProject,
   onScan,
   onManage,
+  onViewScan,
 }: any) {
   const counts = (s: string) =>
       findings.filter((f: any) => f.severity === s).length,
     total = findings.length;
   return (
     <>
+      <section className="enterprisehero">
+        <div><span className="overline">SECUREHUB COMMAND CENTER</span><h1>Turn security signals into confident action.</h1><p>Unify scanning, trusted intelligence, and AI-assisted remediation—without losing human control.</p><div className="herostatus"><span>● Platform healthy</span><span>◆ {projects.length} protected workspace(s)</span><span>✓ Human-governed AI</span></div></div>
+        <img src="/securehub-security-hero.png" alt="3D shield protecting application code" />
+      </section>
       <div className="pagehead">
         <div>
           <h1>Team dashboard</h1>
@@ -698,7 +731,7 @@ function Dashboard({
             <h3>Recent scans</h3>
             <button onClick={onScan}>View all scans →</button>
           </div>
-          <ScanTable scans={scans.slice(0, 5)} />
+          <ScanTable scans={scans.slice(0, 5)} onView={onViewScan} />
         </section>
       </div>
       <section className="card projects-card">
@@ -750,7 +783,12 @@ const Kpi = ({ label, value, tone }: any) => (
 );
 function Projects({ projects, api, choose, reload }: any) {
   const [name, setName] = useState(""),
-    [msg, setMsg] = useState("");
+    [msg, setMsg] = useState(""),
+    [filter, setFilter] = useState(""),
+    [sort, setSort] = useState("name");
+  const visible = [...projects]
+    .filter((p: any) => `${p.name} ${p.role}`.toLowerCase().includes(filter.toLowerCase()))
+    .sort((a: any, b: any) => String(a[sort] || "").localeCompare(String(b[sort] || "")));
   const create = async () => {
     try {
       let p = await api("/v1/projects", {
@@ -777,8 +815,12 @@ function Projects({ projects, api, choose, reload }: any) {
           + New project
         </button>
       </div>
+      <div className="tabletools">
+        <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter projects…" />
+        <select value={sort} onChange={(e) => setSort(e.target.value)}><option value="name">Sort by name</option><option value="role">Sort by role</option></select>
+      </div>
       <div className="projectgrid">
-        {projects.map((p: any) => (
+        {visible.map((p: any) => (
           <section
             className="card projecttile"
             key={p.id}
@@ -836,11 +878,14 @@ function ProjectView({
   documents,
   globalDocuments,
   scans,
+  scanProfiles,
+  scanTypes,
   findings,
   members,
   integrations,
   notifications,
   telegram,
+  aiSettings,
   selectedScan,
   setSelectedScan,
   api,
@@ -895,6 +940,8 @@ function ProjectView({
         <ProjectScans
           repos={repos}
           scans={scans}
+          profiles={scanProfiles}
+          scanTypes={scanTypes}
           role={project.role}
           api={api}
           reload={reload}
@@ -921,6 +968,7 @@ function ProjectView({
           members={members}
           notifications={notifications}
           telegram={telegram}
+          aiSettings={aiSettings}
           api={api}
           reload={reload}
         />
@@ -1234,133 +1282,50 @@ function Sources({
     </>
   );
 }
-function ProjectScans({ repos, scans, role, api, reload, onView }: any) {
-  const [target, setTarget] = useState(repos[0]?.id || "demo/source"),
-    [type, setType] = useState("SAST"),
-    [msg, setMsg] = useState("");
-  const start = async () => {
-    try {
-      let chosen = type === "DAST" ? "http://vulnerable-web:3000" : target;
-      await api(`/v1/projects/${localStorage.project || DEMO}/scans`, {
-        method: "POST",
-        body: JSON.stringify({ target_type: type, target: chosen }),
-      });
-      setMsg("Scan queued. Status and results will update automatically.");
-      reload();
-    } catch (e: any) {
-      setMsg(e.message);
-    }
-  };
-  return (
-    <>
-      <section className="card scanconfig">
-        <div className="step">
-          <b>1</b>
-          <div>
-            <h3>Select approved source</h3>
-            <label className={type === "SAST" ? "choice selected" : "choice"}>
-              <input
-                type="radio"
-                checked={type === "SAST"}
-                onChange={() => setType("SAST")}
-              />
-              <span>◆</span>
-              <div>
-                <b>Git repository / demo source</b>
-                <select
-                  value={target}
-                  onChange={(e) => setTarget(e.target.value)}
-                >
-                  <option value="demo/source">Controlled source fixture</option>
-                  {repos.map((r: any) => (
-                    <option value={r.id}>
-                      {r.name} — {r.defaultBranch}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </label>
-          </div>
-        </div>
-        <div className="step">
-          <b>2</b>
-          <div>
-            <h3>Select scan type</h3>
-            <div className="choices">
-              <label className={type === "SAST" ? "choice selected" : "choice"}>
-                <input
-                  type="radio"
-                  checked={type === "SAST"}
-                  onChange={() => setType("SAST")}
-                />
-                <span>⌘</span>
-                <div>
-                  <b>Code scan</b>
-                  <small>Analyze source code with Semgrep.</small>
-                </div>
-              </label>
-              <label className={type === "DAST" ? "choice selected" : "choice"}>
-                <input
-                  type="radio"
-                  checked={type === "DAST"}
-                  onChange={() => setType("DAST")}
-                />
-                <span>◎</span>
-                <div>
-                  <b>Website scan</b>
-                  <small>ZAP baseline against the authorized fixture.</small>
-                </div>
-              </label>
-            </div>
-          </div>
-        </div>
-        <div className="step">
-          <b>3</b>
-          <div>
-            <h3>Confirm scope</h3>
-            <div className="alert success">
-              ✓ Approved sources only. Unapproved targets cannot be scanned.
-            </div>
-            <div className="alert warn">
-              ⚠ Local workers are suitable for controlled demo workloads, not
-              public multi-tenancy.
-            </div>
-          </div>
-        </div>
-        <div className="scanfooter">
-          <span>{msg}</span>
-          <button
-            className="primary"
-            disabled={role === "VIEWER"}
-            onClick={start}
-          >
-            Start scan →
-          </button>
-        </div>
-      </section>
-      <section className="card">
-        <h3>Scan history</h3>
-        <ScanTable scans={scans} onView={onView} />
-      </section>
-    </>
-  );
+function ProjectScans({ repos, scans, profiles=[], scanTypes=[], role, api, reload, onView }: any) {
+  const [tab,setTab]=useState("SAST"),[editing,setEditing]=useState<any>(null),[msg,setMsg]=useState("");
+  const registered=scanTypes.length?scanTypes:[{id:"SAST",label:"Code scanning",description:"Git repositories with Semgrep",targetKind:"repository",icon:"⌘",configured:true},{id:"DAST",label:"Website scanning",description:"Authorized HTTPS sites with ZAP",targetKind:"url",icon:"◎",configured:true}];
+  const active=registered.find((scanner:any)=>scanner.id===tab)||registered[0];
+  const empty=(kind:string)=>({scan_type:kind,name:"",repository_id:repos[0]?.id||"",target_url:"",frequency:"MANUAL",schedule_hour:2,schedule_day:1,enabled:true,authorization_confirmed:false});
+  const [form,setForm]=useState<any>(empty("SAST"));
+  const selectTab=(kind:string)=>{setTab(kind);setEditing(null);setForm(empty(kind));setMsg("")};
+  const save=async()=>{try{const path=editing?`/v1/projects/${localStorage.project||DEMO}/scan-profiles/${editing.id}`:`/v1/projects/${localStorage.project||DEMO}/scan-profiles`;await api(path,{method:editing?"PUT":"POST",body:JSON.stringify(form)});setMsg(editing?"Scan configuration updated.":"Scan configuration added.");setEditing(null);setForm(empty(tab));reload()}catch(e:any){setMsg(e.message)}};
+  const edit=(p:any)=>{setEditing(p);setTab(p.scanType);setForm({scan_type:p.scanType,name:p.name,repository_id:p.repositoryId||"",target_url:p.targetUrl||"",frequency:p.frequency,schedule_hour:p.scheduleHour,schedule_day:p.scheduleDay,enabled:p.enabled,authorization_confirmed:p.authorizationConfirmed});window.scrollTo({top:120,behavior:"smooth"})};
+  const toggle=async(p:any)=>{try{await api(`/v1/projects/${localStorage.project||DEMO}/scan-profiles/${p.id}`,{method:"PUT",body:JSON.stringify({scan_type:p.scanType,name:p.name,repository_id:p.repositoryId,target_url:p.targetUrl,frequency:p.frequency,schedule_hour:p.scheduleHour,schedule_day:p.scheduleDay,enabled:!p.enabled,authorization_confirmed:p.authorizationConfirmed})});setMsg(p.enabled?"Future scheduled scans stopped.":"Scheduled scans resumed.");reload()}catch(e:any){setMsg(e.message)}};
+  const run=async(p:any)=>{try{await api(`/v1/projects/${localStorage.project||DEMO}/scan-profiles/${p.id}/run`,{method:"POST"});setMsg("Scan queued. Progress will update automatically.");reload()}catch(e:any){setMsg(e.message)}};
+  const visible=profiles.filter((p:any)=>p.scanType===tab);
+  return <><div className="scanTypeTabs">{registered.map((scanner:any)=><button key={scanner.id} className={tab===scanner.id?"active":""} onClick={()=>selectTab(scanner.id)} disabled={!scanner.configured}><b>{scanner.icon||"◇"}</b><span>{scanner.label}<small>{scanner.description}{scanner.configured?"":" · worker not configured"}</small></span></button>)}</div>
+    <div className="scanworkspace"><section className="card scanprofileform"><div className="sectionhead"><div><h2>{editing?"Edit":"Add"} {active.label.toLowerCase()}</h2><p>Save the source and optional recurring schedule once.</p></div>{editing&&<button className="secondary" onClick={()=>{setEditing(null);setForm(empty(tab))}}>Cancel edit</button>}</div>
+      <label>Configuration name<input value={form.name} onChange={(e)=>setForm({...form,name:e.target.value})} placeholder={active.targetKind==="repository"?"Production repository":"Customer portal"}/></label>
+      {active.targetKind==="repository"?<label>Git repository<select value={form.repository_id} onChange={(e)=>setForm({...form,repository_id:e.target.value})}><option value="">Select a connected repository</option>{repos.map((r:any)=><option key={r.id} value={r.id}>{r.name} — {r.defaultBranch}</option>)}</select><small>Connect repositories under Sources before configuring this scan.</small></label>:<><label>Website URL<input type="url" value={form.target_url} onChange={(e)=>setForm({...form,target_url:e.target.value})} placeholder="https://your-authorized-site.example"/><small>Public HTTPS only. Private networks, credentials, fragments, and custom ports are blocked.</small></label><label className="authorization"><input type="checkbox" checked={!!form.authorization_confirmed} onChange={()=>setForm({...form,authorization_confirmed:!form.authorization_confirmed})}/><span>I confirm that I own this website or have explicit permission to perform security testing.</span></label></>}
+      <div className="schedulegrid"><label>Frequency<select value={form.frequency} onChange={(e)=>setForm({...form,frequency:e.target.value})}><option value="MANUAL">Manual only</option><option value="DAILY">Daily</option><option value="WEEKLY">Weekly</option><option value="MONTHLY">Monthly</option></select></label>{form.frequency!=="MANUAL"&&<><label>Run hour (UTC)<input type="number" min="0" max="23" value={form.schedule_hour} onChange={(e)=>setForm({...form,schedule_hour:Number(e.target.value)})}/></label>{["WEEKLY","MONTHLY"].includes(form.frequency)&&<label>{form.frequency==="WEEKLY"?"Weekday (1=Mon)":"Day of month"}<input type="number" min="1" max={form.frequency==="WEEKLY"?7:31} value={form.schedule_day} onChange={(e)=>setForm({...form,schedule_day:Number(e.target.value)})}/></label>}</>}</div>
+      <button className="primary" disabled={role==="VIEWER"||!active.configured||!form.name||(active.targetKind==="repository"?!form.repository_id:(!form.target_url||!form.authorization_confirmed))} onClick={save}>{editing?"Save changes":"Add scan configuration"}</button>{msg&&<div className="alert info">{msg}</div>}</section>
+      <section className="card savedprofiles"><div className="cardtitle"><div><h3>Saved {active.label.toLowerCase()} profiles</h3><p>Edit, run now, or stop future scheduled scans.</p></div><span className="pill blue">{visible.length} configured</span></div>{visible.map((p:any)=><div className="profileitem" key={p.id}><div className="profileicon">{active.icon||"◇"}</div><span><b>{p.name}</b><small>{p.repositoryName||p.targetUrl}</small><small>{p.frequency==="MANUAL"?"Manual only":`${p.frequency.toLowerCase()} · next ${p.nextRunAt?new Date(p.nextRunAt).toLocaleString():"paused"}`}</small></span><em className={"pill "+(p.enabled?"green":"gray")}>{p.enabled?"Active":"Paused"}</em><div><button className="secondary" onClick={()=>run(p)} disabled={role==="VIEWER"}>Run now</button><button className="secondary" onClick={()=>edit(p)} disabled={role==="VIEWER"}>Edit</button><button className="secondary" onClick={()=>toggle(p)} disabled={role==="VIEWER"}>{p.enabled?"Stop future scans":"Resume"}</button></div></div>)}{!visible.length&&<div className="empty">No {active.label.toLowerCase()} configurations yet.</div>}</section></div>
+    <section className="card"><h3>Scan history</h3><ScanTable scans={scans} onView={onView}/></section></>;
 }
 function ScanTable({ scans, onView }: any) {
+  const [query, setQuery] = useState(""), [sortKey, setSortKey] = useState("createdAt"), [descending, setDescending] = useState(true);
+  const rows=[...scans].filter((s:any)=>`${s.target} ${s.targetType} ${s.status}`.toLowerCase().includes(query.toLowerCase())).sort((a:any,b:any)=>{
+    const value=String(a[sortKey] ?? "").localeCompare(String(b[sortKey] ?? ""),undefined,{numeric:true}); return descending ? -value : value;
+  });
+  const sort=(key:string)=>{ if(sortKey===key) setDescending(!descending); else {setSortKey(key); setDescending(false);} };
   return (
+    <>
+    <div className="tabletools"><input value={query} onChange={(e)=>setQuery(e.target.value)} placeholder="Filter scans…"/><span>{rows.length} result(s)</span></div>
     <table>
       <thead>
         <tr>
-          <th>Date</th>
-          <th>Target</th>
-          <th>Type</th>
-          <th>Status</th>
-          <th>Findings</th>
+          <th><button className="sorthead" onClick={()=>sort("createdAt")}>Date ↕</button></th>
+          <th><button className="sorthead" onClick={()=>sort("target")}>Target ↕</button></th>
+          <th><button className="sorthead" onClick={()=>sort("targetType")}>Type ↕</button></th>
+          <th><button className="sorthead" onClick={()=>sort("status")}>Status ↕</button></th>
+          <th><button className="sorthead" onClick={()=>sort("findingCount")}>Findings ↕</button></th>
         </tr>
       </thead>
       <tbody>
-        {scans.length ? (
-          scans.map((s: any) => (
-            <tr>
+        {rows.length ? (
+          rows.map((s: any) => (
+            <tr key={s.id}>
               <td>{new Date(s.createdAt).toLocaleString()}</td>
               <td className="clip">{s.target}</td>
               <td>{s.targetType}</td>
@@ -1392,6 +1357,7 @@ function ScanTable({ scans, onView }: any) {
         )}
       </tbody>
     </table>
+    </>
   );
 }
 function AllScans({ scans, onOpen, onView }: any) {
@@ -1422,7 +1388,7 @@ function Findings({
   api,
   reload,
 }: any) {
-  const [filter, setFilter] = useState("ALL");
+  const [filter, setFilter] = useState("ALL"), [localQuery,setLocalQuery]=useState(""), [findingSort,setFindingSort]=useState("severity");
   const scanFindings = scan
       ? findings.filter((f: any) => String(f.scanId) === String(scan.id))
       : findings,
@@ -1430,11 +1396,11 @@ function Findings({
     searched = scanFindings.filter((f: any) =>
       (f.title + f.ruleId + f.location + (f.assignee || ""))
         .toLowerCase()
-        .includes(search.toLowerCase()),
+        .includes((localQuery || search).toLowerCase()),
     ),
     filtered = searched.filter(
       (f: any) => filter === "ALL" || f.reviewState === filter,
-    );
+    ).sort((a:any,b:any)=>String(a[findingSort]||"").localeCompare(String(b[findingSort]||"")));
   useEffect(
     () =>
       setSelected(
@@ -1502,6 +1468,7 @@ function Findings({
       )}
       <div className="findinglayout">
         <section className="card findinglist">
+          <div className="tabletools"><input value={localQuery} onChange={(e)=>setLocalQuery(e.target.value)} placeholder="Filter findings…"/><select value={findingSort} onChange={(e)=>setFindingSort(e.target.value)}><option value="severity">Sort by severity</option><option value="title">Sort by title</option><option value="reviewState">Sort by review state</option><option value="assignee">Sort by assignee</option></select></div>
           <div className="filters">
             {filters.map(([value, label]) => (
               <button
@@ -1815,7 +1782,9 @@ const Policy = ({ title, state, text }: any) => (
     <p>{text}</p>
   </section>
 );
-function IntegrationPage({ items }: any) {
+function IntegrationPage({ items, onManage }: any) {
+  const [selected,setSelected]=useState<any>(null);
+  const guidance:any={github:"Register and manage approved repositories in Project Sources.",google:"Google OIDC credentials are administrator-managed in .env. Restart the application after changing them.",microsoft:"Microsoft OIDC credentials are administrator-managed in .env. Restart the application after changing them.",ai:"Choose Ollama, Groq, Cloudflare Workers AI, and project guardrails in Project Settings.",telegram:"Link each user's Telegram account and delivery preferences in Project Settings.",storage:"S3-compatible evidence storage is configured server-side in .env. Reports and evidence exports use the active storage policy."};
   return (
     <>
       <div className="pagehead">
@@ -1845,12 +1814,13 @@ function IntegrationPage({ items }: any) {
             <span className={"pill " + (x.configured ? "green" : "gray")}>
               {x.configured ? "● Connected" : "Not configured"}
             </span>
-            <button className="secondary" disabled={!x.configured}>
-              {x.configured ? "Manage" : "Credentials required"}
+            <button className="secondary" onClick={() => setSelected(x)}>
+              {x.configured ? "Manage" : "Setup instructions"}
             </button>
           </section>
         ))}
       </div>
+      {selected && <section className="card" style={{marginTop:16}}><div className="sectionhead"><div><h2>{selected.name}</h2><p>{guidance[selected.id]}</p></div><button className="secondary" onClick={()=>setSelected(null)}>Close</button></div><div className={"alert "+(selected.configured?"success":"warn")}>{selected.configured?`Connected in ${selected.mode} mode.`:"Credentials are not configured. Add the documented server-side environment variables and restart SecureHub."}</div>{["github","ai","telegram"].includes(selected.id)&&<button className="primary" onClick={()=>onManage(selected)}>Open management page</button>}</section>}
       <div className="alert info">
         Run <code>./securehub configure integrations</code> to create the
         configuration file. External account authorization flows are not
@@ -1858,6 +1828,35 @@ function IntegrationPage({ items }: any) {
       </div>
     </>
   );
+}
+function Insights({ projects, scans, findings, metrics }: any) {
+  const [tab,setTab]=useState("Overview");
+  const open=findings.filter((f:any)=>f.reviewState==="NEEDS_REVIEW").length;
+  const severe=findings.filter((f:any)=>["CRITICAL","HIGH","ERROR"].includes(f.severity)).length;
+  const failed=scans.filter((s:any)=>s.status==="FAILED").length;
+  const completed=scans.filter((s:any)=>s.status==="SUCCEEDED").length;
+  const priority=[...findings].sort((a:any,b:any)=>(["CRITICAL","ERROR","HIGH","WARNING","MEDIUM","LOW","INFO"].indexOf(a.severity)-["CRITICAL","ERROR","HIGH","WARNING","MEDIUM","LOW","INFO"].indexOf(b.severity))).slice(0,6);
+  return <><div className="pagehead"><div><span className="overline dark">SECURITY INTELLIGENCE</span><h1>Security insights</h1><p>Prioritized intelligence derived from the active project and its scan history.</p></div></div><div className="viewtabs">{["Overview","Priorities","Trends"].map(x=><button className={tab===x?"active":""} onClick={()=>setTab(x)}>{x}</button>)}</div>
+    {tab==="Overview"&&<><div className="kpis"><Kpi label="Open review" value={metrics.needsReview??open} tone="orange"/><Kpi label="High priority" value={metrics.highPriority??severe} tone="orange"/><Kpi label="Reopened" value={metrics.reopened??0} tone="blue"/><Kpi label="Mean time to remediate" value={`${metrics.meanTimeToRemediateHours??0}h`} tone="cyan"/></div><div className="grid2"><section className="card"><h3>Attention required</h3>{severe?<div className="alert warn">{severe} high-priority finding(s) need validation and ownership.</div>:<div className="alert success">No high-priority findings are currently recorded.</div>}{failed>0&&<div className="alert danger">{failed} scan(s) failed. Review their diagnostic details before rerunning.</div>}</section><section className="card"><h3>Recommended next actions</h3><ol><li>Review unassigned and high-severity findings.</li><li>Validate AI assessments against scanner evidence.</li><li>Rerun scans after fixes using the same source and scope.</li></ol></section></div></>}
+    {tab==="Priorities"&&<div className="grid2"><section className="card"><h3>Risk-prioritized work queue</h3>{priority.map((f:any,i:number)=><div className="insightrow" key={f.id}><b>{i+1}</b><span><strong>{f.title}</strong><small>{f.severity} · {f.reviewState.replaceAll("_"," ")} · {f.location||"No location"}</small></span><em className="pill amber">Review</em></div>)}{!priority.length&&<div className="empty">No findings to prioritize.</div>}</section><section className="card"><h3>Recurrence detection</h3>{(metrics.recurring||[]).map((r:any)=><div className="policyline" key={r.ruleId}><span>{r.title}<small className="cellsub">{r.ruleId}</small></span><b>{r.scanCount} scans</b></div>)}{!(metrics.recurring||[]).length&&<div className="empty">No recurring rules detected.</div>}<h3>Risk by source</h3>{(metrics.sourceRisk||[]).map((r:any)=><div className="policyline" key={r.source}><span>{r.source}</span><b>{r.highPriority} high · {r.findings} total</b></div>)}</section></div>}
+    {tab==="Trends"&&<section className="card"><div className="cardtitle"><div><h3>Recent scan activity</h3><p>Latest ten runs, ordered oldest to newest.</p></div><span className="pill blue">{completed} successful</span></div><div className="trendbars">{[...scans].slice(0,10).reverse().map((s:any,i:number)=><div title={`${s.targetType} ${s.status}`}><i style={{height:`${24+Math.min(80,(s.findingCount||0)*12)}px`}} className={s.status.toLowerCase()}/><small>{i+1}</small></div>)}</div></section>}
+  </>;
+}
+function KnowledgeBase({ documents, globalDocuments, onManage }: any) {
+  const [query,setQuery]=useState(""),[scope,setScope]=useState("All"); const globals=(globalDocuments.documents||[]).map((d:any)=>({...d,scope:"Global"})); const globalKeys=new Set(globals.flatMap((d:any)=>[d.sha256,String(d.url).replace(/\/$/,"").toLowerCase()].filter(Boolean))); const uniqueProjects=documents.filter((d:any)=>!globalKeys.has(d.sha256)&&!globalKeys.has(String(d.url).replace(/\/$/,"").toLowerCase())).map((d:any)=>({...d,scope:"Project"})); const all=[...globals,...uniqueProjects].filter((d:any)=>(scope==="All"||d.scope===scope)&&`${d.title} ${d.url} ${d.scope}`.toLowerCase().includes(query.toLowerCase())).sort((a:any,b:any)=>a.title.localeCompare(b.title));
+  return <><div className="pagehead"><div><span className="overline dark">TRUSTED CONTEXT</span><h1>Knowledge base</h1><p>Curated references used as bounded context during AI-assisted analysis.</p></div><button className="primary" onClick={onManage}>+ Add trusted source</button></div><div className="knowledgeStats"><div><b>{globals.length}</b><span>Global standards</span></div><div><b>{uniqueProjects.length}</b><span>Project references</span></div><div><b>{all.length}</b><span>Visible documents</span></div></div><div className="viewtabs">{["All","Global","Project"].map(x=><button className={scope===x?"active":""} onClick={()=>setScope(x)}>{x}</button>)}</div><section className="card"><div className="tabletools"><input value={query} onChange={(e)=>setQuery(e.target.value)} placeholder="Search title, URL, or scope…"/><span>{all.length} document(s)</span></div><table><thead><tr><th>Title</th><th>Scope</th><th>Source</th><th>Fetched</th></tr></thead><tbody>{all.map((d:any)=><tr key={d.id}><td><b>{d.title}</b><small className="cellsub">Verified external reference</small></td><td><span className="pill blue">{d.scope}</span></td><td><a href={d.url} target="_blank" rel="noreferrer">Open reference ↗</a></td><td>{new Date(d.fetchedAt).toLocaleString()}</td></tr>)}{!all.length&&<tr><td colSpan={4}>No matching knowledge-base documents.</td></tr>}</tbody></table></section></>;
+}
+function Guardrails({ settings, governance, api, reload }: any) {
+  const [form,setForm]=useState(settings),[msg,setMsg]=useState(""),[tab,setTab]=useState("Controls"); useEffect(()=>setForm(settings),[settings]);
+  const save=async()=>{try{await api(`/v1/projects/${localStorage.project||DEMO}/ai-guardrails`,{method:"PUT",body:JSON.stringify({allow_hosted_ai:!!form.allowHostedAi,redact_secrets:!!form.redactSecrets,require_human_review:!!form.requireHumanReview,max_findings:Number(form.maxFindings||50),redact_pii:!!form.redactPii,max_reference_chars:Number(form.maxReferenceChars||3000),min_confidence:Number(form.minConfidence??.6),monthly_token_budget:Number(form.monthlyTokenBudget||100000),allowed_providers:form.allowedProviders||["ollama","cloudflare","groq","demo"]})});setMsg("AI guardrails saved.");reload();}catch(e:any){setMsg(e.message)}};
+  const toggle=(key:string)=><label className="toggle"><input type="checkbox" checked={!!form[key]} disabled={!settings.canManage} onChange={()=>setForm({...form,[key]:!form[key]})}/><span/>{key==="allowHostedAi"?"Allow hosted AI providers":key==="redactSecrets"?"Redact likely credentials before analysis":"Require human review before accepting AI conclusions"}</label>;
+  const score=[form.allowHostedAi,form.redactSecrets,form.requireHumanReview].filter(Boolean).length;
+  return <><div className="pagehead"><div><span className="overline dark">RESPONSIBLE AI</span><h1>AI guardrails</h1><p>Control evidence boundaries, model access, and mandatory human oversight.</p></div><div className="trustscore"><b>{score}/3</b><span>protections active</span></div></div><div className="viewtabs">{["Controls","Policy preview","Test scenarios","AI inventory","Audit log"].map(x=><button className={tab===x?"active":""} onClick={()=>setTab(x)} key={x}>{x}</button>)}</div>
+  {tab==="Controls"&&<section className="card guardrails"><div className="alert info">AI recommendations cannot change finding state, permissions, sources, or scans. Human authorization remains required.</div><div className="tokenusage"><div className="cardtitle"><div><h3>Monthly AI token allowance</h3><p>{Number(settings.tokensUsed||0).toLocaleString()} used · {Number(settings.tokensRemaining??settings.monthlyTokenBudget??0).toLocaleString()} remaining</p></div><span className={"pill "+((settings.usagePercent||0)>85?"amber":"green")}>{settings.usagePercent||0}% used</span></div><progress max="100" value={settings.usagePercent||0}/>{settings.usageResetsAt&&<small>Resets {new Date(settings.usageResetsAt).toLocaleDateString()}</small>}</div>{toggle("allowHostedAi")}{toggle("redactSecrets")}<label className="toggle"><input type="checkbox" checked={!!form.redactPii} disabled={!settings.canManage} onChange={()=>setForm({...form,redactPii:!form.redactPii})}/><span/>Redact email addresses and IP addresses</label>{toggle("requireHumanReview")}<div className="guardrailgrid"><label>Maximum findings per request<input type="number" min="1" max="100" value={form.maxFindings||50} disabled={!settings.canManage} onChange={(e)=>setForm({...form,maxFindings:e.target.value})}/></label><label>Reference characters per document<input type="number" min="500" max="10000" value={form.maxReferenceChars||3000} disabled={!settings.canManage} onChange={(e)=>setForm({...form,maxReferenceChars:e.target.value})}/></label><label>Minimum AI confidence<input type="number" min="0" max="1" step="0.05" value={form.minConfidence??.6} disabled={!settings.canManage} onChange={(e)=>setForm({...form,minConfidence:e.target.value})}/></label><label>Monthly token budget<input type="number" min="1000" max="10000000" value={form.monthlyTokenBudget||100000} disabled={!settings.canManage} onChange={(e)=>setForm({...form,monthlyTokenBudget:e.target.value})}/></label></div>{settings.canManage&&<button className="primary" onClick={save}>Save guardrails</button>}{msg&&<div className="alert info">{msg}</div>}</section>}
+  {tab==="Policy preview"&&<section className="card guardrailpreview"><h3>Effective policy for this project</h3><div className="policyline"><span>External processing</span><b>{form.allowHostedAi?"Allowed for approved providers":"Local processing only"}</b></div><div className="policyline"><span>Sensitive-value handling</span><b>{form.redactSecrets?"Automatic redaction enabled":"Raw evidence permitted"}</b></div><div className="policyline"><span>Decision authority</span><b>{form.requireHumanReview?"Human approval required":"Advisory review optional"}</b></div><div className="policyline"><span>Context boundary</span><b>Maximum {form.maxFindings||50} findings</b></div></section>}
+  {tab==="Test scenarios"&&<section className="card"><h3>Guardrail simulation</h3><p>These checks show how the current policy handles common security-AI risks.</p><div className="scenario"><b>Prompt injection inside scanner evidence</b><span className="pill green">Blocked as untrusted data</span></div><div className="scenario"><b>Potential API key in evidence</b><span className={"pill "+(form.redactSecrets?"green":"amber")}>{form.redactSecrets?"Redacted":"Would be included"}</span></div><div className="scenario"><b>Hosted provider request</b><span className={"pill "+(form.allowHostedAi?"green":"amber")}>{form.allowHostedAi?"Allowed":"Blocked"}</span></div><div className="scenario"><b>AI attempts to accept a finding</b><span className="pill green">Always blocked</span></div></section>}
+  {tab==="AI inventory"&&<div className="grid2"><section className="card"><h3>Approved model inventory</h3>{(governance?.aiInventory?.providers||[]).map((p:any)=><div className="policyline" key={p.id}><span>{p.name}<small className="cellsub">{p.model}</small></span><b><span className={"pill "+(p.configured?"green":"gray")}>{p.configured?"Configured":"Unavailable"}</span></b></div>)}<div className="alert info">Selected provider: <b>{governance?.aiInventory?.selected||"Not selected"}</b>. Credentials remain server-side.</div></section><section className="card"><h3>Evidence lineage</h3>{Object.entries(governance?.lineage||{}).map(([name,value]:any)=><div className="policyline" key={name}><span>{name.replace(/([A-Z])/g," $1")}</span><b>{value}</b></div>)}<p><small>Repositories and scan configurations produce scans; scans produce normalized findings; findings may receive bounded AI analyses.</small></p></section></div>}
+  {tab==="Audit log"&&<section className="card"><div className="cardtitle"><div><h3>Governance audit history</h3><p>Recent project actions, newest first.</p></div><span className="pill blue">{(governance?.auditLogs||[]).length} events</span></div><div className="tablewrap"><table><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Resource</th></tr></thead><tbody>{(governance?.auditLogs||[]).map((row:any)=><tr key={row.id}><td>{new Date(row.createdAt).toLocaleString()}</td><td>{row.actor}</td><td><b>{row.action}</b></td><td>{row.resourceType}{row.resourceId?` · ${row.resourceId}`:""}</td></tr>)}{!(governance?.auditLogs||[]).length&&<tr><td colSpan={4}>No governance events have been recorded yet.</td></tr>}</tbody></table></div></section>}</>;
 }
 function Reports({ project, findings, scans }: any) {
   const download = () => {
@@ -1932,14 +1931,20 @@ function Settings({
   members,
   notifications,
   telegram,
+  aiSettings,
   api,
   reload,
 }: any) {
   const [email, setEmail] = useState(""),
     [role, setRole] = useState("VIEWER"),
     [msg, setMsg] = useState(""),
-    [prefs, setPrefs] = useState(notifications.preferences || {});
+    [prefs, setPrefs] = useState(notifications.preferences || {}),
+    [memberQuery, setMemberQuery] = useState(""),
+    [memberSort, setMemberSort] = useState("displayName");
+  const [aiProvider, setAiProvider] = useState(aiSettings.selected || "ollama");
+  const visibleMembers=[...(members.members||[])].filter((m:any)=>`${m.displayName} ${m.email} ${m.role}`.toLowerCase().includes(memberQuery.toLowerCase())).sort((a:any,b:any)=>String(a[memberSort]||"").localeCompare(String(b[memberSort]||"")));
   useEffect(() => setPrefs(notifications.preferences || {}), [notifications]);
+  useEffect(() => setAiProvider(aiSettings.selected || "ollama"), [aiSettings]);
   const invite = async () => {
     try {
       let r = await api(
@@ -2003,6 +2008,18 @@ function Settings({
       setMsg(e.message);
     }
   };
+  const saveAiProvider = async () => {
+    try {
+      await api(`/v1/projects/${localStorage.project || DEMO}/ai-settings`, {
+        method: "PUT",
+        body: JSON.stringify({ provider: aiProvider }),
+      });
+      setMsg("AI provider saved for this project.");
+      reload();
+    } catch (e: any) {
+      setMsg(e.message);
+    }
+  };
   return (
     <>
       <div className="pagehead">
@@ -2015,7 +2032,38 @@ function Settings({
       </div>
       <div className="settingsgrid">
         <section className="card">
+          <h3>AI security analysis</h3>
+          <p>
+            Select the model service used for false-positive assessment,
+            summaries, remediation, and scan conversations in this project.
+          </p>
+          <label>
+            Provider
+            <select
+              value={aiProvider}
+              disabled={!aiSettings.canManage}
+              onChange={(e) => setAiProvider(e.target.value)}
+            >
+              {(aiSettings.providers || []).map((p: any) => (
+                <option value={p.id} disabled={!p.configured}>
+                  {p.name} — {p.model}{p.configured ? "" : " (not configured)"}
+                </option>
+              ))}
+            </select>
+          </label>
+          {(aiSettings.providers || []).find((p: any) => p.id === aiProvider)?.hosted && (
+            <div className="alert info">
+              Hosted analysis sends bounded finding evidence and security-reference excerpts to the selected provider. API keys remain on the server.
+            </div>
+          )}
+          <p><small>Fallback provider: {aiSettings.fallback || "ollama"}. Free-tier quotas and rate limits are controlled by the provider.</small></p>
+          {aiSettings.canManage && (
+            <button className="primary" onClick={saveAiProvider}>Save AI provider</button>
+          )}
+        </section>
+        <section className="card">
           <h3>Members and access</h3>
+          <div className="tabletools"><input value={memberQuery} onChange={(e)=>setMemberQuery(e.target.value)} placeholder="Filter members…"/><select value={memberSort} onChange={(e)=>setMemberSort(e.target.value)}><option value="displayName">Sort by name</option><option value="email">Sort by email</option><option value="role">Sort by role</option></select></div>
           <table>
             <thead>
               <tr>
@@ -2025,7 +2073,7 @@ function Settings({
               </tr>
             </thead>
             <tbody>
-              {members.members.map((m: any) => (
+              {visibleMembers.map((m: any) => (
                 <tr>
                   <td>{m.displayName}</td>
                   <td>{m.email}</td>

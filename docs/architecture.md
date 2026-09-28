@@ -2,13 +2,14 @@
 
 ## ADR-001: service boundaries
 
-The target architecture uses browser-facing Platform, Scan Orchestrator, Findings, AI Assistant, AI Tools, Notifications, Telegram Adapter, and scanner workers. Each process is independently named and containerized. PostgreSQL remains the durable system of record; Redis is disposable; RabbitMQ carries work and domain events; MinIO stores evidence.
+The current baseline uses a browser-facing API Gateway, seven independently deployed domain API services, and independently containerized scanner workers. PostgreSQL is the durable system of record. Planned Redis, RabbitMQ, and object-storage infrastructure is optional and is not started by default because the application does not yet depend on it.
 
-The baseline reuses one API implementation image for seven named processes. This proves deployment separation but **does not yet provide true ownership separation**: the APIs currently share one schema and most endpoints remain in Platform. It is an explicit gap, not a completed microservice claim. The intended database ownership is:
+Each service has its own entry point, Dockerfile, health check, route allowlist, real API Gateway caller, and operational lifecycle. Hardened authentication, validation, database, and provider code remains a shared library. Services currently share a PostgreSQL schema, so storage isolation is incomplete. Intended durable ownership is:
 
 | Owner | Durable records |
 |---|---|
-| Platform | users, identities, sessions, projects, members, invitations, repositories, DAST authorization, audit |
+| Identity | users, identities, and sessions |
+| Projects | projects, members, invitations, repositories, DAST authorization, and global administration |
 | Orchestrator | scanner registry/version, requests/jobs/artifacts, outbox, deduplication |
 | Findings | findings/occurrences, current pointers, comments/events, import receipts, outbox |
 | AI | conversations/messages, analyses, tool invocations, usage |
@@ -21,24 +22,26 @@ Workers accept a versioned job and return a versioned result. Core dispatch shou
 @startuml
 actor User
 User --> Web
-Web --> Platform
-Platform --> Orchestrator
-Orchestrator --> RabbitMQ
-RabbitMQ --> SemgrepWorker
-RabbitMQ --> ZapWorker
+Web --> ApiGateway
+ApiGateway --> Identity
+ApiGateway --> Projects
+ApiGateway --> Scans
+ApiGateway --> Findings
+ApiGateway --> AI
+ApiGateway --> Notifications
+ApiGateway --> Telegram
+Scans --> SemgrepWorker
+Scans --> ZapWorker
 SemgrepWorker --> MinIO
 ZapWorker --> MinIO
-Orchestrator --> Findings
-Web --> AI
-AI --> AITools
-AITools --> Findings
-Notifications --> Telegram
-Telegram --> AI
 database PostgreSQL
-Platform --> PostgreSQL
-Orchestrator --> PostgreSQL
+Identity --> PostgreSQL
+Projects --> PostgreSQL
+Scans --> PostgreSQL
 Findings --> PostgreSQL
 AI --> PostgreSQL
+Notifications --> PostgreSQL
+Telegram --> PostgreSQL
 @enduml
 ```
 
@@ -49,4 +52,3 @@ Python/FastAPI is selected for the AI boundary because provider SDK and validati
 ## ADR-003: deployment
 
 A single cost-conscious DigitalOcean Droplet is the initial capstone topology. It is less operationally expensive than Kubernetes and retains service/container boundaries, but is not highly available. Hosted untrusted scanning needs separate execution nodes, private networks, and stronger isolation before public multi-tenancy.
-

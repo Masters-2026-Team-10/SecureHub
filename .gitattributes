@@ -1,0 +1,20 @@
+* text=auto
+
+# Files executed inside Linux containers must retain Unix line endings on Windows.
+securehub text eol=lf
+*.sh text eol=lf
+*.sql text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+Dockerfile text eol=lf
+
+# PowerShell supports LF on Windows; keeping scripts on LF avoids checkout
+# conversion warnings and makes container-based CI validation deterministic.
+*.ps1 text eol=lf
+
+# Binary assets must never be line-ending normalized.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary

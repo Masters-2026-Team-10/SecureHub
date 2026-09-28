@@ -1,25 +1,29 @@
 # SecureHub
 Telegram Bot: @securehubnusissbot
 
-SecureHub is an application-security orchestration capstone for coordinating static application security testing (SAST), dynamic application security testing (DAST), findings, and security-focused AI assistance.
+SecureHub is an application-security orchestration capstone for coordinating static application security testing (SAST), dynamic application security testing (DAST), findings, governance, notifications, and security-focused AI assistance.
 
-This repository currently contains a **working local-development baseline**, not the complete production platform described in the project brief. It includes database authentication, a React interface, a project-scoped API, PostgreSQL persistence, public GitHub source registration, Semgrep and OWASP ZAP workers, Ollama/OpenAI-assisted finding review, security-reference documents, project membership controls, in-app notifications, and a Telegram bot adapter. Initial DigitalOcean definitions are included but automated deployment is not complete.
+This repository currently contains a **working local-development baseline**, not a production-ready hosted platform. It includes database authentication, a React interface, independently deployable backend processes, PostgreSQL persistence, public GitHub source registration, Semgrep and OWASP ZAP workers, Ollama/Cloudflare Workers AI/Groq-assisted review, security-reference documents, project membership controls, in-app notifications, and a Telegram bot adapter. Initial DigitalOcean definitions are included, but automated deployment is not complete.
 
-Important: local Semgrep and ZAP requests are dispatched directly from the Platform process as background tasks and normalized findings are imported into PostgreSQL. Durable RabbitMQ scan orchestration, leases, retries, artifact storage, and immutable finding occurrences are not implemented. External identity providers, private GitHub integration, and production deployment automation also remain incomplete. Telegram requires administrator-supplied BotFather credentials. Review [Current implementation status](#current-implementation-status) and [docs/acceptance.md](docs/acceptance.md).
+Important: local Semgrep and ZAP requests are dispatched by the Scans service as background tasks and normalized findings are imported into PostgreSQL. Durable RabbitMQ scan orchestration, leases, retries, artifact storage, and immutable finding occurrences are not implemented. External identity providers, private GitHub integration, and production deployment automation also remain incomplete. Telegram requires administrator-supplied BotFather credentials. Review [Current implementation status](#current-implementation-status) and [docs/acceptance.md](docs/acceptance.md).
 
 ## Contents
 
 - [Repository location](#repository-location)
+- [Repository layout](#repository-layout)
+- [Folder and file guide](#folder-and-file-guide)
+- [How SecureHub works](#how-securehub-works)
 - [Prerequisites](#prerequisites)
+- [Windows local setup](#windows-local-setup)
 - [First-time local setup](#first-time-local-setup)
-  - [Windows with PowerShell and Docker Desktop](#windows-with-powershell-and-docker-desktop)
-  - [macOS and Linux](#macos-and-linux)
 - [Local database login](#local-database-login)
 - [Using the current UI](#using-the-current-ui)
+- [Feature catalogue](#feature-catalogue)
 - [Local data and persistence](#local-data-and-persistence)
 - [Local command reference](#local-command-reference)
 - [Configuration](#configuration)
-- [Free local AI with Ollama (macOS and Linux)](#free-local-ai-with-ollama-macos-and-linux)
+- [Free local AI with Ollama](#free-local-ai-with-ollama)
+- [Cloudflare Workers AI and Groq](#cloudflare-workers-ai-and-groq)
 - [Telegram delivery and bot interaction](#telegram-delivery-and-bot-interaction)
 - [DigitalOcean infrastructure](#digitalocean-infrastructure)
 - [Validation performed](#validation-performed)
@@ -28,18 +32,24 @@ Important: local Semgrep and ZAP requests are dispatched directly from the Platf
 
 ## Repository location
 
-Open PowerShell, Terminal, or your Linux shell in the checked-out `SecureHub` directory. Commands in this guide assume the repository root is the current working directory.
+Run all commands from the project root:
+
+```bash
+cd /Users/bhaarathan/git_repos/Master_Project_2026/SecureHub
+```
+
+Do not use `/Users/bhaarathan/git_repos/ASS_PM`. Inside this repository, `securehub` is an executable file, not a directory.
 
 ## Repository layout
 
 ```text
 SecureHub/
-├── apps/web/                       React and TypeScript web application
-├── services/platform/              Current FastAPI browser-facing API
-│   └── migrations/                 PostgreSQL initialization schema
-├── services/                       Reserved service-boundary directories
-├── workers/semgrep/                Semgrep worker image and HTTP adapter
-├── workers/zap/                    OWASP ZAP worker image and HTTP adapter
+├── frontend/web/                   React and TypeScript web application
+├── backend/services/               Gateway and domain API services
+├── backend/shared/                 Shared security and persistence primitives
+├── backend/database/migrations/    PostgreSQL schema migrations
+├── services/scanners/semgrep/      Semgrep worker image and HTTP adapter
+├── services/scanners/zap/          OWASP ZAP worker image and HTTP adapter
 ├── fixtures/source/                Intentionally vulnerable source fixture
 ├── fixtures/vulnerable-web/        Isolated intentionally vulnerable website
 ├── contracts/                      Scanner, event, and AI-tool contracts
@@ -50,26 +60,150 @@ SecureHub/
 └── securehub                        Local command-line entry point
 ```
 
-The named API containers currently reuse `services/platform`. They are deployment placeholders, not independently implemented microservices. Intended service ownership is documented in [docs/architecture.md](docs/architecture.md).
+Only independently deployable processes have Dockerfiles. See the [repository structure and ownership guide](docs/repository-structure.md).
+
+## Folder and file guide
+
+This section is the starting point for developers deciding where a change belongs. Generated directories such as `node_modules/`, `__pycache__/`, build output, local backups, and Docker volumes are not source code and must not be committed.
+
+### Frontend
+
+| Path | Responsibility |
+|---|---|
+| `frontend/web/src.tsx` | React application entry point and the current page/component implementation. It owns routing, authenticated API calls, dashboards, project workspaces, scan configuration, findings, intelligence, governance, integrations, and settings views. |
+| `frontend/web/style.css` | Shared design system: colour tokens, typography, layout, navigation, cards, forms, tables, responsive rules, and login styling. |
+| `frontend/web/workflows.css` | Styles for workflow-heavy screens such as sources, scans, findings, provider configuration, knowledge base, and guardrails. |
+| `frontend/web/index.html` | Browser document shell into which React is mounted. |
+| `frontend/web/public/` | Static assets copied into the production frontend bundle. |
+| `frontend/web/package.json` | Frontend scripts and JavaScript dependencies. `package-lock.json` pins exact dependency versions for reproducible CI builds. |
+| `frontend/web/nginx.conf` | Serves the compiled single-page application and proxies `/api/` requests to the API Gateway. Browser routes fall back to `index.html`. |
+| `frontend/web/Dockerfile` | Multi-stage frontend build followed by the small Nginx runtime image. |
+
+### Backend services
+
+Each directory in `backend/services/` is an independently built container with its own health endpoint. The `main.py` files select the service identity and load only the routes owned by that domain from the shared application library.
+
+| Service | Owns |
+|---|---|
+| `api-gateway/` | The only browser-facing backend entry point. It validates the requested route, forwards it to the owning service, propagates session/internal headers, and reports aggregate readiness. |
+| `identity/` | Authentication configuration, database login, current-user lookup, logout, session validation, and expiry. |
+| `projects/` | Projects, memberships, roles, repository sources, global/project knowledge documents, and integration status. |
+| `scans/` | Scanner registry, code/website scan profiles, recurring schedules, authorization checks, job dispatch, live status, and normalized result import. |
+| `findings/` | Findings queries, filtering, review comments, dashboards, insights, reports, audit/governance data, and remediation metrics. |
+| `ai-analysis/` | Provider selection, AI guardrails, token budgets, finding/scan analysis, citations, and conversational security questions. |
+| `notifications/` | In-app inbox, read state, notification preferences, and scan-event delivery records. |
+| `telegram/` | SecureHub account linking, Telegram webhook/polling operations, permission-aware commands, conversation context, and message delivery. |
+
+The split provides separate images, health checks, scaling boundaries, and route ownership. It is intentionally a transitional architecture: the services currently reuse `backend/shared/securehub_app.py` and one PostgreSQL schema. Future extraction should move domain logic into service-local packages and give each service ownership of its data without changing the public API contracts.
+
+### Shared backend and database
+
+| Path | Responsibility |
+|---|---|
+| `backend/shared/securehub_app.py` | Shared FastAPI models, authentication/RBAC helpers, database access, source validation, scan orchestration, AI provider adapters, redaction, token accounting, notification logic, and route definitions. `SERVICE` filtering ensures each process exposes only its assigned routes. |
+| `backend/shared/requirements.txt` | Runtime Python dependencies shared by domain services. |
+| `backend/shared/requirements-dev.txt` | Test and development dependencies. |
+| `backend/database/migrations/` | Ordered, idempotent PostgreSQL migrations. They cover the core schema (`001`), workflows (`002`), projects/repositories (`003`), AI results (`004`), database sessions (`005`), knowledge documents (`006`, `009`, `013`), Telegram (`007`, `010`), scan diagnostics (`008`), provider settings/guardrails (`011`, `012`), scan profiles (`014`), governance/metrics (`015`), and the extensible scanner registry (`016`). Never edit an already-deployed migration; add the next numbered file. |
+| `backend/README.md` | Backend-specific ownership and development notes. |
+
+### Scanner services and test fixtures
+
+| Path | Responsibility |
+|---|---|
+| `services/scanners/semgrep/worker.py` | Authenticated HTTP adapter that shallow-clones an approved public GitHub branch into a temporary directory, invokes Semgrep, and converts output to SecureHub's normalized result contract. |
+| `services/scanners/semgrep/rules.yml` | Local Semgrep rules used by the controlled baseline. Extend or replace these with reviewed rulesets appropriate to the languages being scanned. |
+| `services/scanners/zap/worker.py` | Authenticated adapter for OWASP ZAP baseline website scans, including target and network safety checks and result normalization. |
+| `services/scanners/*/Dockerfile` | Isolated scanner runtime images. Scanner tools do not execute inside the API containers. |
+| `fixtures/source/vulnerable.js` | Intentionally vulnerable source used to prove that the SAST path produces a finding. Never copy it into production code. |
+| `fixtures/vulnerable-web/` | Isolated intentionally vulnerable web service used by DAST acceptance tests. It is reachable only on the scanner fixture network. |
+
+### Contracts, infrastructure, tests, and documentation
+
+| Path | Responsibility |
+|---|---|
+| `contracts/scanners/v1.schema.json` | Scanner registration/capability contract. |
+| `contracts/scanners/result-v1.schema.json` | Normalized scanner result and finding envelope. New scanner microservices must return this shape. |
+| `contracts/events/scan-completed-v1.json` | Versioned scan-completion event contract reserved for durable event orchestration. |
+| `contracts/ai-tools/v1.schema.json` | Bounded AI tool/request contract. |
+| `infrastructure/local/compose.yml` | Canonical local topology, networks, volumes, health checks, service limits, environment wiring, and optional future-infrastructure profile. |
+| `infrastructure/digitalocean/` | Terraform, cloud-init, Caddy, and production-Compose starting point. Planning is supported; push-button deployment is not. |
+| `tests/unit/test_platform.py` | Fast unit/contract/security regression suite used by CI. |
+| `tests/acceptance/run.sh` | End-to-end HTTP acceptance checks against a running local stack. |
+| `.github/workflows/ci.yml` | CI workflow for validation, tests, frontend build, and deployment-definition checks. |
+| `scripts/validate-deployment.sh` | Static validation of Compose and DigitalOcean deployment files. |
+| `docs/architecture.md` | Architecture boundaries, decisions, trust zones, and known limitations. |
+| `docs/operations.md` | Startup, monitoring, backup, recovery, and incident-oriented operations. |
+| `docs/acceptance.md` | Tested behaviours, evidence, and remaining acceptance gaps. |
+| `docs/repository-structure.md` | Directory ownership rules and guidance for adding services. |
+| `.env.example` | Safe configuration template. Copy to the Git-ignored `.env`; never place real tokens in the template or commit them. |
+| `securehub` | macOS/Linux operator CLI for setup, local lifecycle, tests, backup/restore, integration hints, and cloud planning. |
+| `securehub.ps1` | Native Windows PowerShell operator CLI for setup, lifecycle, tests, SQL backup/restore, and integration hints. It generates secrets without requiring OpenSSL. |
+| `.gitattributes` | Preserves Linux line endings for scripts mounted into containers while retaining native PowerShell line endings on Windows. |
+
+## How SecureHub works
+
+### Runtime request path
+
+```text
+Browser -> Nginx (/api proxy) -> API Gateway -> owning domain service -> PostgreSQL
+                                                   |-> Semgrep worker -> temporary Git clone
+                                                   |-> ZAP worker -> approved web target
+                                                   |-> AI provider -> persisted advisory analysis
+                                                   `-> notification/Telegram delivery
+```
+
+The browser never connects directly to a domain service, scanner, database, or AI provider. Nginx sends API requests to the gateway; the gateway maps the path to one internal service. Session validation and project membership are applied server-side on every protected request. Internal service-to-service AI requests require a separate bearer secret.
+
+### Authentication and authorization flow
+
+1. The user submits an email and password to the Identity service through the gateway.
+2. Password hashes are verified in PostgreSQL; plaintext passwords are not stored.
+3. SecureHub creates an opaque random session token and stores only its SHA-256 digest, expiry, and last-used timestamp.
+4. Every project request resolves the session and reloads the current project membership. Viewer, Editor, and Owner permissions are enforced by the API, not merely by hidden buttons.
+5. Sign out revokes the server-side session. Telegram separately maps a Telegram account to a SecureHub user and performs the same project permission check before returning data or taking an allowed action.
+
+### Repository scan flow (SAST)
+
+1. An Editor or Owner registers an approved public HTTPS GitHub repository and branch in a project.
+2. The user creates a code-scan profile or runs it immediately. The Scans service validates membership, source approval, scanner type, and schedule.
+3. The Semgrep worker creates a disposable directory, performs a shallow single-branch clone, and scans files without running repository hooks, package installation, build scripts, or tests.
+4. The worker returns the versioned normalized result. The Scans service persists terminal status, diagnostics, and deduplicated findings in PostgreSQL.
+5. The Findings page can open results for that exact scan. If automatic AI analysis is enabled, the Scans service calls the AI service through its authenticated internal endpoint.
+6. Notifications are recorded and optionally delivered to linked Telegram accounts. Temporary repository files are removed after the worker request.
+
+Private repositories are not yet supported because SecureHub deliberately does not collect personal access tokens in the UI or Telegram. A future GitHub App integration should use short-lived installation tokens and repository-level authorization.
+
+### Website scan flow (DAST)
+
+1. An Editor or Owner creates a separate website profile with the exact HTTPS target and explicitly confirms authorization to test it.
+2. SecureHub rejects credentials in URLs and private, loopback, link-local, reserved, or non-HTTPS Internet targets. The controlled local fixture is the only local HTTP exception.
+3. The ZAP worker revalidates the destination and runs a baseline scan from its isolated scanner network.
+4. Alerts are normalized into the same finding model as SAST, so filtering, reports, AI review, and notifications work consistently.
+5. Manual, daily, weekly, and monthly profiles can be edited, paused, resumed, or run immediately. Scheduling uses UTC.
+
+### Finding, knowledge, and AI flow
+
+Findings retain scanner evidence and the originating scan ID. Authorized users can filter/sort results, comment, assign review work where exposed, and export reports. An AI request builds a fresh bounded prompt from the selected scan/finding, up to the allowed global and project knowledge references, and the applicable guardrails. Global knowledge supersedes a duplicate project reference. Secrets and configured PII patterns are redacted before hosted inference.
+
+The selectable providers are deterministic demo mode, local Ollama, Cloudflare Workers AI, and Groq. Cloudflare and Groq are hosted services and require project permission plus environment credentials. The response is advisory and persisted with provider/model, summary, false-positive assessment, confidence, remediation, verification steps, citations, limitations, and token usage. AI cannot close a finding, grant access, or silently change scan state; human review remains required.
+
+### State, refresh, and failure handling
+
+PostgreSQL is the source of truth. The frontend polls active scan data so queued/running jobs move to their terminal state without a manual full-page reload. Background scan execution is currently process-local: a Scans service restart can interrupt a job, and RabbitMQ leases/retries are not connected. Failure reasons are persisted for new scans and shown by **View results**, even when a scan produced zero findings.
 
 ## Prerequisites
 
 Application runtimes and dependencies run inside containers. Host installations of Java, Node.js, Python, PostgreSQL, Redis, RabbitMQ, MinIO, Semgrep, and ZAP are not required.
 
-Host requirements depend on the workflow for your operating system:
+You currently need:
 
-- Windows: Docker Desktop for Windows using its WSL 2 engine with Linux containers enabled. Follow the [Windows setup](#windows-with-powershell-and-docker-desktop).
-- macOS or Linux: a POSIX-compatible shell and OpenSSL for the `securehub` wrapper. Follow [macOS and Linux setup](#macos-and-linux).
+- macOS, Linux, or 64-bit Windows 10/11.
+- OpenSSL for generating local secrets on macOS/Linux. The Windows launcher uses .NET cryptography and does not require OpenSSL.
+- Docker Desktop on macOS/Windows, or Docker Engine on Linux.
 - Docker Compose v2, invoked as `docker compose`.
 - At least 8 GB of available memory recommended for the complete container set.
 - At least 15 GB of free disk space recommended for images and volumes.
 - Terraform 1.5 or later only for DigitalOcean planning.
-
-### Install Docker Desktop on Windows
-
-Install [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/) and use its WSL 2 engine with Linux containers enabled. The PowerShell workflow below does not require opening an Ubuntu terminal. Start Docker Desktop, then verify it from PowerShell with `docker version` and `docker compose version`; `docker version` should show both a client and a server.
-
-Windows setup has not yet been verified in this repository's validation record.
 
 ### Install Docker on macOS
 
@@ -99,9 +233,104 @@ docker compose version
 
 The Linux bootstrap path has not yet been verified on a clean host.
 
-## Preflight check
+## Windows local setup
 
-This `securehub` wrapper check applies to macOS/Linux. Windows users can verify Docker Desktop with `docker version` and `docker compose version` in the [Windows setup](#windows-with-powershell-and-docker-desktop).
+Windows is supported through Docker Desktop with the WSL 2 backend and the repository's native `securehub.ps1` launcher. The application containers remain Linux containers; team members do not need Python, Node.js, PostgreSQL, Semgrep, or ZAP installed on Windows.
+
+### 1. Install prerequisites
+
+1. Use 64-bit Windows 10 22H2 or Windows 11 with hardware virtualization enabled.
+2. Open **PowerShell as Administrator** and install/refresh WSL when needed:
+
+   ```powershell
+   wsl --install
+   wsl --update
+   ```
+
+3. Restart Windows if requested.
+4. Install [Docker Desktop for Windows](https://docs.docker.com/desktop/install/windows-install/). During installation, select the WSL 2 backend.
+5. In Docker Desktop, use **Linux containers**, then wait until the engine reports that it is running.
+6. Install Git for Windows if the repository is not already present.
+
+Verify from a normal, non-administrator PowerShell window:
+
+```powershell
+docker version
+docker compose version
+wsl --status
+```
+
+Docker Desktop must have at least 8 GB of memory available for the complete scanner stack. If scans are killed or workers repeatedly restart, increase the WSL/Docker memory limit and restart Docker Desktop.
+
+### 2. Clone and initialize SecureHub
+
+Keep the repository in a short local path such as `C:\src\SecureHub`. Docker bind mounts work from OneDrive, but synchronization, long paths, and controlled-folder protection can make builds slower or deny access.
+
+```powershell
+git clone YOUR_REPOSITORY_URL C:\src\SecureHub
+Set-Location C:\src\SecureHub
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\securehub.ps1 doctor
+.\securehub.ps1 setup
+```
+
+`-Scope Process` changes policy only for the current PowerShell window. It does not weaken the machine-wide policy. Alternatively, invoke an individual command without changing the current process policy:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\securehub.ps1 setup
+```
+
+Setup creates the Git-ignored `.env`, prints the generated local Owner password once, applies migrations, builds the Linux containers, starts the application, and runs acceptance checks. Open <http://localhost:8080> after the services are healthy.
+
+### 3. Daily Windows commands
+
+```powershell
+# Start or rebuild while preserving data
+.\securehub.ps1 local up
+
+# Inspect status or follow logs
+.\securehub.ps1 local status
+.\securehub.ps1 local logs
+
+# Run acceptance checks
+.\securehub.ps1 local test
+
+# Stop containers while preserving the database volume
+.\securehub.ps1 local down
+```
+
+Press `Ctrl+C` to stop following logs; this does not stop the application. Use `.\securehub.ps1 local reset` only when all local database data can be permanently deleted.
+
+### 4. Optional Ollama on Windows
+
+Ollama is optional because SecureHub initially uses deterministic `AI_PROVIDER=demo`. To use local AI, install [Ollama for Windows](https://ollama.com/download/windows), open a new PowerShell window, and run:
+
+```powershell
+ollama pull qwen2.5-coder:7b
+ollama list
+```
+
+Set these values in `.env`:
+
+```env
+AI_PROVIDER=ollama
+OLLAMA_BASE_URL=http://host.docker.internal:11434
+OLLAMA_MODEL=qwen2.5-coder:7b
+```
+
+Then run `.\securehub.ps1 local up`. Docker Desktop resolves `host.docker.internal` to the Windows host. If Ollama is blocked, allow its private-network access in Windows Defender Firewall; do not expose port 11434 to public networks.
+
+### Windows troubleshooting
+
+- **Docker command exists but the engine is unavailable:** start Docker Desktop, confirm it is using Linux containers, and wait for the engine before rerunning `.\securehub.ps1 doctor`.
+- **PowerShell says scripts are disabled:** use the process-scoped execution-policy command shown above; administrator access is not required for normal SecureHub commands.
+- **`run.sh` contains `^M` or acceptance fails immediately:** run `git add --renormalize .` only in a clean, reviewed worktree, or clone again after this repository's `.gitattributes` is present. Do not blindly commit unrelated normalization changes.
+- **Port 8080 is already allocated:** find the owner with `Get-NetTCPConnection -LocalPort 8080`, stop the conflicting program, or intentionally change the web port mapping in `infrastructure/local/compose.yml`.
+- **Files cannot be shared with Docker:** move the repository outside protected/OneDrive folders or permit the path in Docker Desktop and Windows ransomware-protection settings.
+- **A scan runs out of memory:** increase Docker Desktop/WSL memory, run `wsl --shutdown`, restart Docker Desktop, and retry.
+- **Antivirus flags the vulnerable fixtures:** the files under `fixtures/` are intentionally vulnerable test samples. Use a narrowly scoped repository exclusion only if approved by your organisation; never disable endpoint protection globally.
+
+## Preflight check
 
 ```bash
 ./securehub doctor
@@ -111,79 +340,34 @@ This reports the operating system and CPU architecture, OpenSSL availability, Do
 
 ## First-time local setup
 
-Choose the subsection for your host operating system. Both workflows run the application in Docker containers; the setup commands differ by platform.
-
-### Windows with PowerShell and Docker Desktop
-
-Run the following commands from the repository root in PowerShell. Node.js, Python, PostgreSQL, and the scanner tools do not need to be installed on Windows.
-
-Create `.env` from the example if it does not already exist:
-
-```powershell
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-```
-
-The example file contains placeholders such as `generated`; replace them before starting the containers. Use unique random values for `LOCAL_DEMO_PASSWORD`, `SESSION_SECRET`, `INTERNAL_TOKEN`, and `TELEGRAM_WEBHOOK_SECRET`. Set the database password in `DATABASE_URL` and add `POSTGRES_PASSWORD` with the same value. Do the same for the password in `RABBITMQ_URL` and `RABBITMQ_PASSWORD`. Set `S3_SECRET_KEY` and `MINIO_ROOT_PASSWORD` to the same value. For example, if the database password is `your-random-value`, the relevant settings are:
-
-```dotenv
-DATABASE_URL=postgresql://securehub:your-random-value@postgres:5432/securehub
-POSTGRES_PASSWORD=your-random-value
-```
-
-Keep `.env` private. Leave `AI_PROVIDER=demo` to use the local demo provider without configuring Ollama or an external AI key.
-
-Build and start SecureHub:
-
-```powershell
-docker compose --env-file .env -f infrastructure/local/compose.yml up -d --build
-```
-
-On a fresh database volume, PostgreSQL applies the SQL files mounted from `services/platform/migrations` during its initial setup. Check container status with:
-
-```powershell
-docker compose --env-file .env -f infrastructure/local/compose.yml ps
-```
-
-To follow service logs while diagnosing startup, use:
-
-```powershell
-docker compose --env-file .env -f infrastructure/local/compose.yml logs -f --tail=200
-```
-
-Press `Ctrl+C` to stop following logs; the containers continue running.
-
-Open <http://localhost:8080>. Sign in as `owner@demo.local` with the password set in `LOCAL_DEMO_PASSWORD`.
-
-To stop the services while keeping their data:
-
-```powershell
-docker compose --env-file .env -f infrastructure/local/compose.yml down
-```
-
-Adding `-v` deletes the local database and other named-volume data. The `securehub` shell wrapper is not used in these PowerShell steps.
-
-### macOS and Linux
-
-The commands in this section use a POSIX-compatible shell and the `securehub` wrapper. Windows users should follow the PowerShell instructions above.
-
-The default `AI_PROVIDER=demo` does not need an external model. If you choose `AI_PROVIDER=ollama`, install Ollama and pull the configured model before continuing. On macOS:
+On macOS, after Docker is installed and running, optionally install the free local AI runtime and model. This is required only when selecting `AI_PROVIDER=ollama` (Windows instructions are above):
 
 ```bash
 brew install ollama
 brew services start ollama
-ollama pull qwen2.5-coder:3b
+ollama pull qwen2.5-coder:7b
 ```
 
-From the repository root, confirm Docker is ready. If using Ollama, this also checks the local service and model:
+Confirm Docker, Ollama, and the model are ready:
 
 ```bash
+cd /Users/bhaarathan/git_repos/Master_Project_2026/SecureHub
 ./securehub doctor
 ```
 
 Then start SecureHub:
 
 ```bash
+cd /Users/bhaarathan/git_repos/Master_Project_2026/SecureHub
 ./securehub setup
+```
+
+On Windows, use the equivalent PowerShell commands:
+
+```powershell
+Set-Location C:\src\SecureHub
+.\securehub.ps1 doctor
+.\securehub.ps1 setup
 ```
 
 The command:
@@ -193,10 +377,10 @@ The command:
 3. Creates local session, internal-service, database, RabbitMQ, and MinIO secrets.
 4. Protects the generated file using `umask 077`.
 5. Builds and starts the Docker Compose environment.
-6. Waits for the Platform health dependency through Compose.
+6. Waits for the API Gateway and domain-service health dependencies through Compose.
 7. Runs the baseline HTTP acceptance script.
 
-New `.env` files default to the deterministic `AI_PROVIDER=demo`, so first-time setup does not depend on an external model. To use Ollama, change `AI_PROVIDER=ollama`; the Platform container reaches the host service through `host.docker.internal`. Linux Ollama setup is described in [Free local AI with Ollama](#free-local-ai-with-ollama-macos-and-linux).
+New `.env` files default to the deterministic `AI_PROVIDER=demo`, so first-time setup does not depend on an external model. To use the locally installed model, change `AI_PROVIDER=ollama`; Ollama runs on macOS while SecureHub reaches it from Docker through `host.docker.internal`. `qwen2.5-coder:7b` is the recommended local model for finding review, false-positive assessment, and remediation guidance; use the smaller `qwen2.5-coder:3b` only on resource-constrained machines. `SCAN_PROVIDER=local` keeps scan execution on SecureHub's local Semgrep and ZAP workers.
 
 Existing `.env` credentials are preserved. Ordinary startup does not regenerate them. The initial build downloads several large images and can take several minutes.
 
@@ -208,7 +392,7 @@ curl -fsS http://localhost:8080/api/v1/auth/config
 ./securehub local test
 ```
 
-Open <http://localhost:8080> only after Platform reports healthy. If the browser was already open during a rebuild, perform a hard refresh so it loads the latest JavaScript bundle.
+Open <http://localhost:8080> only after API Gateway and domain services report healthy. If the browser was already open during a rebuild, perform a hard refresh so it loads the latest JavaScript bundle.
 
 The Compose build, startup, browser endpoint, API endpoint, baseline HTTP acceptance script, real Semgrep fixture scan, and real ZAP fixture scan have been verified on macOS Apple Silicon with Docker Desktop 4.92.0.
 
@@ -217,18 +401,20 @@ The Compose build, startup, browser endpoint, API endpoint, baseline HTTP accept
 | Component | Purpose | Host access |
 |---|---|---|
 | Web | React interface served by Nginx | `http://localhost:8080` |
-| Platform | Project API, database authentication, authorization, scan dispatch, AI coordination, and integration facade | Through `/api` on the web container |
+| API Gateway | Routes browser requests to the responsible backend service | Through `/api` on the web container |
+| Identity | Database authentication and sessions | Internal only |
+| Projects | Projects, members, repositories, references, and integrations | Internal only |
+| Scans | Scanner registry, profiles, scheduling, and dispatch | Internal only |
+| Findings | Normalized findings, review workflow, metrics, and governance views | Internal only |
+| AI Analysis | Provider settings, guardrails, token accounting, and analysis | Internal only |
+| Notifications | Notification preferences and inbox | Internal only |
+| Telegram | Account linking, authorized conversations, and delivery | Outbound HTTPS to Telegram |
 | PostgreSQL | Durable baseline records | Internal only |
-| Redis | Cache infrastructure | Internal only; not used by the API yet |
-| RabbitMQ | Messaging infrastructure | Internal only; durable dispatch is not wired yet |
-| MinIO | Evidence infrastructure | Internal only; evidence storage is not wired yet |
 | Semgrep worker | Real Semgrep scan and normalized result adapter | Internal only |
 | ZAP worker | Real ZAP baseline scan and normalized result adapter | Internal scanner network |
 | Vulnerable fixture | Controlled DAST target | Isolated scanner network only |
 | Ollama | Free local LLM for false-positive assessment, summaries, remediation, and verification guidance | `http://localhost:11434`; called from Docker through `host.docker.internal` |
-| Telegram adapter | Polls Telegram locally, links users, checks project authorization, and sends queued notifications | Internal only; outbound HTTPS to Telegram |
-
-Named containers also exist for planned Orchestrator, Findings, AI, AI Tools, Notifications, and Telegram boundaries. Telegram has a working adapter loop inside the shared baseline image; the other boundaries are not yet complete independent services.
+Each backend process exposes only its owned API routes and has an independent Dockerfile and health check. Common authentication, validation, provider adapters, and database primitives are shared as a backend library. The services currently share one PostgreSQL schema; this is documented as a transitional limitation rather than separate database ownership. Optional Redis, RabbitMQ, and MinIO definitions use the `future-infrastructure` profile. See [repository structure](docs/repository-structure.md) and [architecture decisions](docs/architecture.md).
 
 The local environment currently uses the archived `bitnamilegacy/minio` image because anonymous Quay manifest resolution returned `401` on the verified Docker Desktop setup. This image is no longer maintained and is acceptable only for the isolated local baseline. A maintained, approved S3-compatible image or hosted object store must replace it before deployment.
 
@@ -266,18 +452,72 @@ Telegram read commands independently resolve the linked user and enforce the sam
 
 ## Using the current UI
 
+### Feature catalogue
+
+| Area | Available behaviour | Important boundary |
+|---|---|---|
+| Authentication | Enterprise-styled database login, session-backed current user, and sign out. | Okta/Google/Microsoft OIDC screens are configuration placeholders; their redirect/callback flows are not implemented. |
+| Projects and teams | Create/switch projects; Owners can add existing users, create local users, change roles, and remove access. | Invitation email and forced first-password change are not implemented. |
+| Sources | Register approved public GitHub repositories and branches; manage global/project security-reference URLs. | Private Git credentials and GitHub App installation are not implemented. |
+| Scan configuration | Separate repository and website profiles; manual/daily/weekly/monthly frequency; run, edit, pause, and resume. | Scheduler execution is local and not backed by durable queue leases. |
+| SAST | Disposable shallow clone and real Semgrep execution with normalized findings. | The bundled rules are a baseline, not full language or commercial ruleset coverage. |
+| DAST | Authorized-target workflow and real OWASP ZAP baseline execution. | Public target ownership is asserted, not yet verified by a DNS/HTTP challenge. |
+| Extensible scanners | Registry-driven scan types and a versioned normalized result contract. | A new scan type still needs a worker image, Compose wiring, and reviewed security policy. |
+| Scan history | Filter/sort, live status polling, persisted failure details, finding counts, and scan-specific **View results**. | Old failures created before diagnostic migration `008` may lack a reason. |
+| Findings | Filter/sort by text and review state, inspect evidence, comment, review AI guidance, and export/report scoped data. | AI guidance does not automatically accept risk or close findings. |
+| AI analysis/chat | Finding and completed-scan summaries, false-positive assessment, remediation, verification, citations, and natural-language security questions. | Answers are limited to authorized project context and bounded history; model output can be wrong. |
+| AI providers | Per-project selection among demo, Ollama, Cloudflare Workers AI, and Groq, with fallback where configured. | Hosted free tiers and quotas are controlled by providers and can change. |
+| AI guardrails | Hosted-AI permission, provider allowlist, secret/PII redaction, confidence threshold, human-review requirement, context cap, request cap, and monthly token budget. | Token counts may be estimated when a provider does not return usage. |
+| Knowledge base | Global and project URL references, PDF/HTML/text/Markdown extraction, hashes, deduplication, filtering, and bounded AI citations. | References are snapshots; automatic expiry/revalidation and file upload are future work. |
+| Insights/governance | Severity/posture summaries, recurrence and remediation metrics, provider inventory, lineage, audit activity, and recommended actions. | Forecasting improves only with sufficient scan history. |
+| Notifications | In-app inbox, read-all action, preferences, scan completion/failure events, and delivery records. | Email, Slack, and Teams delivery are not implemented. |
+| Telegram | Secure account link, permission-aware projects/scans/findings conversation, preferences, bounded context, and scan notifications. | A BotFather token and a completed user link are required; arbitrary DAST targets remain prohibited from chat. |
+| Reports/search | Project-scoped summary, JSON export, global navigation search, and searchable/sortable operational tables. | PDF report generation and a dedicated search index are not implemented. |
+| Integrations/settings | Configuration/status pages for GitHub, identity, AI, Telegram, and evidence storage. | A visible integration is not proof of a completed external OAuth flow; unavailable actions are labelled. |
+
+The application favours explicit, honest states: an unavailable integration is disabled or described as incomplete, a zero-finding scan says so, and a failed scan displays its recorded diagnostic instead of routing to unrelated project data.
+
+### Governance and memory safety
+
+SecureHub implements the applicable no-license-cost controls from common AI-governance frameworks: configured-provider inventory, source → scan configuration → scan → finding → AI-analysis lineage counts, duplicate reference prevention, project RBAC, mandatory human review, credential and PII redaction, provider allowlists, confidence thresholds, bounded reference context, monthly token budgets, and project audit logs. These controls are available through the project governance and guardrail APIs and UI.
+
+AI calls are stateless: SecureHub does not give a provider an unbounded chat memory. Each request is rebuilt from at most the configured number of findings and bounded excerpts from a maximum of five global and five project references. Telegram conversation state stores only bounded project/conversation routing context. Evidence, analysis results, and audit events are persisted in PostgreSQL for authorized project members; API keys remain server-side environment variables.
+
+Local Docker services have explicit memory and process limits. Domain API services are limited to 384 MiB, the gateway to 192 MiB, PostgreSQL to 512 MiB, scanner workers to 1 GiB, and the web proxy to 128 MiB. Semgrep and ZAP work is isolated in worker containers. For production, replace these local limits with measured orchestrator requests/limits, encrypted managed storage, centralized secret management, retention jobs, and monitoring alerts.
+
+Free/open capabilities implemented locally include scheduled scans, audit history, recurrence and remediation metrics, provider inventory, lineage, SARIF-compatible scanner normalization foundations, knowledge-reference deduplication, and AI policy enforcement. Jira, ServiceNow, Slack, Teams, SSO group mapping, and hosted ticket/notification flows require external accounts and are intentionally not reported as working integrations.
+
+### Adding another scanner microservice
+
+SAST and DAST use the same registry-driven scan pipeline. To add SCA, secret, container, IaC, or another scanner:
+
+1. Implement an isolated HTTP worker that accepts the internal bearer token and returns `{"outcome":"SUCCEEDED","scanner":"name","findings":[]}`.
+2. Add it as a private service in `infrastructure/local/compose.yml`.
+3. Put its service URL in `.env`, such as `SCA_WORKER_URL=http://sca-worker:8000`.
+4. Add its metadata to `SCANNER_REGISTRY_JSON`, with `targetKind` set to `repository` or `url`.
+5. Run `./securehub local up`.
+
+The scan configuration tabs are obtained from this registry automatically. Scheduling, RBAC, approved-target validation, live status, finding normalization, notifications, and AI analysis are shared by every registered scanner.
+
+### AI token budget
+
+Every project has a monthly allowance under **AI Guardrails → Controls**. SecureHub displays used and remaining tokens, caps provider output with `AI_MAX_OUTPUT_TOKENS`, estimates the next request's input and reserved output, and rejects it before the monthly budget could be exceeded. Provider-reported usage is stored for the meter; credentials remain server-side.
+
 ### Interface map
 
 The light enterprise interface follows the supplied reference screens:
 
 - **Team dashboard:** finding KPI cards, severity chart, recent scans, visible projects, team context, search, notification badge, and Start scan action.
-- **Projects:** project cards, role/status indicators, project creation, and project switching.
+- **Projects:** filterable/sortable project cards, role/status indicators, project creation, and project switching.
 - **Project workspace:** Overview, Sources, Scans, Findings, and Settings subtabs with an active-project banner.
 - **Sources:** approved-source notice, public Git repository connection, security-reference document management, authorized source lists, and a disabled ECR panel that explains the missing container-scanner integration.
-- **Scans:** source selection, code/website scan selection, scope confirmation, start action, status badges, and scan history.
-- **Findings:** filters, finding list, severity and review-state labels, detail panel, remediation guidance, and clearly labelled AI review action.
+- **Scans:** source selection, code/website scan selection, scope confirmation, start action, status badges, and filterable/sortable scan history.
+- **Findings:** text, review-state and sort controls, finding list, severity and review-state labels, detail panel, remediation guidance, and clearly labelled AI review action.
 - **Policies:** enforced source, DAST, repository-execution, AI, and hosted-isolation controls.
-- **Integrations:** live configuration status for GitHub, identity, AI, Telegram, and object storage.
+- **Integrations:** live configuration status and working Manage/Setup routes for GitHub, identity, AI, Telegram, and object storage.
+- **Intelligence → Insights:** project posture, high-priority work, scan failures, and recommended next actions.
+- **Intelligence → Knowledge Base:** filterable global and project security references used by AI analysis.
+- **Governance → AI Guardrails:** owner-managed hosted-AI permission, credential redaction, mandatory human review, and per-request finding limits.
 - **Reports:** scoped security summary, JSON export, and retest guidance.
 - **Settings:** project members, role grants through local invitations, Telegram account linking, notification preferences, and notification history.
 
@@ -317,16 +557,20 @@ Displays the selected user's role, recorded scan-request count, finding counts, 
 
 ### Scan requests
 
-Open **Scans**, then select:
+Open **Scans** and use the separate **Code scanning** or **Website scanning** tab.
 
-- **Start Semgrep demo** to record a SAST request for `demo/source`.
-- **Start ZAP baseline demo** to record a DAST request for `http://vulnerable-web:3000`.
+- A code-scan configuration selects one approved connected Git repository.
+- A website-scan configuration requires a descriptive name, the actual public HTTPS URL, and an explicit confirmation that the user owns or is authorized to test the target.
+- Each configuration can be Manual, Daily, Weekly, or Monthly. Recurring schedules use UTC. Weekly values use 1–7 for Monday–Sunday; monthly values are clamped to the last valid day in shorter months.
+- **Run now** queues an immediate scan without changing its recurring schedule.
+- **Edit** changes the target-independent settings and schedule.
+- **Stop future scans** pauses recurring execution without deleting the configuration or past results. **Resume** calculates a new next-run time.
 
-Both actions return immediately with status `QUEUED`, then the Platform invokes the corresponding worker in a background task. Refresh the screen to observe `RUNNING`, `SUCCEEDED`, `INCOMPLETE`, or `FAILED`. Successful results are normalized into the findings table. This is suitable for controlled local testing but is not durable orchestration: a Platform restart can interrupt work, and RabbitMQ leasing/retry is not connected.
+Both actions return immediately with status `QUEUED`, then the Scans service invokes the corresponding worker in a background task. Refresh the screen to observe `RUNNING`, `SUCCEEDED`, `INCOMPLETE`, or `FAILED`. Successful results are normalized into the findings table. This is suitable for controlled local testing but is not durable orchestration: a Scans service restart can interrupt work, and RabbitMQ leasing/retry is not connected.
 
-The Platform waits for both workers to become healthy at startup and retries transient worker connection failures during dispatch. **View results** becomes active for terminal scans and opens a scan-filtered Findings view. It shows the normalized finding count, an explicit zero-findings result, or the persisted failure reason. Failed scans created before migration `008_scan_diagnostics.sql` have no historical reason and are labelled accordingly.
+The Scans service waits for both workers to become healthy at startup and retries transient worker connection failures during dispatch. **View results** becomes active for terminal scans and opens a scan-filtered Findings view. It shows the normalized finding count, an explicit zero-findings result, or the persisted failure reason. Failed scans created before migration `008_scan_diagnostics.sql` have no historical reason and are labelled accordingly.
 
-Arbitrary DAST targets are rejected by Platform and worker allowlists. This narrow allowlist is only a baseline control, not a complete production SSRF and authorization policy.
+Website targets must use HTTPS on port 443. SecureHub blocks URLs containing credentials or fragments and rejects private, loopback, link-local, and reserved IP addresses at registration and again in the ZAP worker. This is a baseline SSRF control, not proof of ownership: organizations should add DNS/HTTP challenge verification and isolated scanner egress before public multi-tenant deployment. Never scan a website without explicit authorization.
 
 ### Findings
 
@@ -334,31 +578,39 @@ The Findings screen reads normalized finding records from PostgreSQL with basic 
 
 ### AI-assisted false-positive review
 
-Finding and completed-scan analysis supports three providers: `demo`, `ollama`, and `openai`. The result is persisted with provider, model, status, usage metadata, summary, risk, false-positive assessment, confidence, rationale, remediation, verification steps, limitations, and bounded citations. Project security documents are included as untrusted reference context and recorded on the result.
+Finding and completed-scan analysis supports four selectable providers: `demo`, `ollama`, `cloudflare`, and `groq`. The result is persisted with provider, model, status, usage metadata, summary, risk, false-positive assessment, confidence, rationale, remediation, verification steps, limitations, and bounded citations. Project security documents are included as untrusted reference context and recorded on the result.
 
-The model is advisory. It cannot change finding state, modify code, start scans, or grant access. The `demo` provider is deterministic and is not a model-quality evaluation. Ollama keeps inference local; OpenAI sends the bounded finding/reference payload to the configured API and therefore requires an explicit data-governance decision.
+The model is advisory. It cannot change finding state, modify code, start scans, or grant access. The `demo` provider is deterministic and is not a model-quality evaluation. Ollama keeps inference local. Cloudflare Workers AI and Groq send the bounded, redacted finding/reference payload to the configured hosted API and therefore require explicit project permission and a data-governance decision.
 
 ## Local data and persistence
 
 PostgreSQL is the current system of record for users, session digests, projects, memberships, invitations, repositories, scan requests, findings, comments, AI analyses, security-document snapshots, notification preferences, Telegram links, and Telegram delivery attempts. The database runs locally in Docker and is not an external hosted database.
 
-Docker named volumes preserve PostgreSQL, RabbitMQ, and MinIO state across `./securehub local down` or `docker compose down`. The wrapper's `local reset` command, or `docker compose down -v`, removes those volumes. Browser session tokens remain in browser storage until sign-out or expiry; only their SHA-256 digests are stored by the server.
+Docker named volumes preserve PostgreSQL state across `./securehub local down`. RabbitMQ and MinIO volumes are also preserved when the optional `future-infrastructure` profile is used. `./securehub local reset` removes project volumes after explicit confirmation. Browser session tokens remain in browser storage until sign-out or expiry; only their SHA-256 digests are stored by the server.
 
 Security-document contents are downloaded once and stored as bounded snapshots. Repository source is cloned into a disposable worker directory for each scan. Scanner evidence is currently stored in normalized PostgreSQL finding records; MinIO artifact persistence is not connected yet.
 
 ## Local command reference
 
-Run commands from the repository root. The `securehub` wrapper uses POSIX shell and is intended for macOS/Linux. Windows PowerShell users should use the direct Docker Compose commands in [Windows setup](#windows-with-powershell-and-docker-desktop). The wrapper selects the Compose file and `.env`, applies database migrations during startup, and handles Docker Desktop's bundled CLI path on macOS.
+Run project commands from the repository root:
 
-### macOS/Linux `securehub` command catalog
+```bash
+cd /Users/bhaarathan/git_repos/Master_Project_2026/SecureHub
+```
+
+`./securehub` on macOS/Linux and `.\securehub.ps1` on Windows are the supported wrappers around Docker Compose. Both select the same Compose file and `.env`, apply database migrations during startup, and expose matching local lifecycle operations.
+
+For the `doctor`, `setup`, `configure integrations`, and `local` commands below, Windows users replace `./securehub` with `.\securehub.ps1`. Windows database backups use `.sql` files; macOS/Linux backups use `.sql.gz` files. The `cloud` command group currently exists only in the POSIX launcher and remains a planning/placeholder workflow rather than a supported Windows deployment path.
+
+### SecureHub command catalog
 
 | Command | What it does | Data impact |
 |---|---|---|
 | `./securehub doctor` | Performs read-only prerequisite checks for the operating system, OpenSSL, Docker client/daemon, Compose, Ollama service/model, and disk space. | None |
 | `./securehub setup` | First-time workflow: creates `.env` when absent, generates local secrets, starts PostgreSQL, applies every SQL migration, builds/starts all containers, and runs acceptance tests. Existing `.env` is preserved. | Creates containers, networks, volumes, and initial database data |
 | `./securehub local up` | Normal start/rebuild workflow: creates `.env` only if absent, starts PostgreSQL, reapplies idempotent migrations, builds changed images, and starts the full application. It does not run acceptance tests. | Preserves existing data |
-| `./securehub local down` | Stops and removes SecureHub containers and its Compose network. PostgreSQL, RabbitMQ, and MinIO named volumes remain. Ollama continues because it is a host service. | Preserves application data |
-| `./securehub local status` | Displays current container state and health, including Platform, Semgrep, and ZAP health checks. | None |
+| `./securehub local down` | Stops and removes SecureHub containers and its Compose network. PostgreSQL and any enabled optional-infrastructure named volumes remain. Ollama continues because it is a host service. | Preserves application data |
+| `./securehub local status` | Displays current container state and health, including gateway, domain-service, Semgrep, and ZAP health checks. | None |
 | `./securehub local logs` | Follows the latest 200 log lines from all Compose services. Press `Ctrl+C` to stop following logs; services continue running. | None |
 | `./securehub local test` | Runs the containerized HTTP acceptance script against the active stack. It checks authentication, authorization, SSRF rejection, APIs, AI persistence, notifications, Telegram configuration, webhook rejection, and logout. | Creates and revokes a temporary session and may add AI-analysis records |
 | `./securehub local backup` | Creates a timestamped compressed PostgreSQL dump under `backups/`. | Read-only against PostgreSQL; creates a local backup file |
@@ -374,7 +626,7 @@ Run commands from the repository root. The `securehub` wrapper uses POSIX shell 
 | `./securehub cloud upgrade` | Placeholder; hosted upgrade automation is not implemented. | None |
 | `./securehub cloud rollback` | Placeholder; hosted rollback automation is not implemented. | None |
 
-### Common lifecycle sequences (macOS/Linux)
+### Common lifecycle sequences
 
 First installation:
 
@@ -441,7 +693,7 @@ Completely discard local application data and rebuild:
 
 Use this only when permanent deletion of local Docker volume data is intended.
 
-### Supporting host and diagnostic commands (macOS/Linux)
+### Supporting host and diagnostic commands
 
 | Command | What it does |
 |---|---|
@@ -452,29 +704,29 @@ Use this only when permanent deletion of local Docker volume data is intended.
 | `brew install ollama` | Installs the optional Ollama runtime on macOS. |
 | `brew services start ollama` | Starts Ollama as a macOS background service. |
 | `brew services stop ollama` | Stops the Ollama background service. This is separate from stopping SecureHub containers. |
-| `ollama pull qwen2.5-coder:3b` | Downloads the configured local model. It can consume several gigabytes of disk space. |
+| `ollama pull qwen2.5-coder:7b` | Downloads the configured local model. It consumes approximately 4.7 GB of disk space. |
 | `ollama list` | Lists locally downloaded Ollama models. |
 | `ollama serve` | Runs Ollama in the foreground, primarily for Linux or manual troubleshooting. Keep that terminal open while SecureHub uses it. |
-| `curl -fsS http://localhost:8080/api/v1/auth/config` | Confirms that Nginx and Platform respond and prints the non-secret authentication mode. `-f` fails on HTTP errors, `-sS` suppresses progress but preserves errors. |
+| `curl -fsS http://localhost:8080/api/v1/auth/config` | Confirms that Nginx, API Gateway, and Identity respond and prints the non-secret authentication mode. `-f` fails on HTTP errors, `-sS` suppresses progress but preserves errors. |
 | `./scripts/validate-deployment.sh` | Validates hosted Compose interpolation and Terraform formatting without deploying infrastructure. |
 
-### Direct Docker Compose diagnostics (macOS/Linux shell)
+### Direct Docker Compose diagnostics
 
-Use direct Compose commands only for targeted debugging; prefer `./securehub` for normal lifecycle operations. On Windows, run the same Compose arguments on one PowerShell command line, as shown in the Windows setup section.
+Use direct Compose commands only for targeted debugging; prefer `./securehub` for normal lifecycle operations.
 
 ```bash
 docker compose --env-file .env \
-  -f infrastructure/local/compose.yml logs --tail=200 telegram-adapter
+  -f infrastructure/local/compose.yml logs --tail=200 api-gateway telegram
 ```
 
 Shows the most recent 200 Telegram-adapter log lines and exits.
 
 ```bash
 docker compose --env-file .env \
-  -f infrastructure/local/compose.yml logs --tail=200 platform semgrep-worker zap-worker
+  -f infrastructure/local/compose.yml logs --tail=200 api-gateway scans semgrep-worker zap-worker
 ```
 
-Shows recent Platform and scanner-worker logs, which is useful when a scan fails or has no results.
+Shows recent API Gateway, Scans, and scanner-worker logs, which is useful when a scan fails or has no results.
 
 ```bash
 docker compose --env-file .env \
@@ -485,14 +737,13 @@ Displays services from the local Compose project using the same environment file
 
 ## Configuration
 
-Local configuration is stored in the Git-ignored `.env` file. On macOS/Linux, create it without starting containers using:
+Local configuration is stored in the Git-ignored `.env` file. Generate it without starting containers using:
 
 ```bash
 ./securehub configure integrations
 ```
 
 This currently generates the file and prints guidance. It is not an interactive integration wizard and does not validate external accounts.
-Windows users should create and configure `.env` as described in the [Windows setup](#windows-with-powershell-and-docker-desktop).
 
 | Variable | Purpose |
 |---|---|
@@ -504,22 +755,31 @@ Windows users should create and configure `.env` as described in the [Windows se
 | `SESSION_SECRET` | Generated local session secret |
 | `PLATFORM_ADMIN_EMAILS` | Comma-separated users permitted to manage global security-reference documents; local defaults to `owner@demo.local`, while cloud must set this explicitly |
 | `INTERNAL_TOKEN` | Shared baseline worker authorization token |
-| `DATABASE_URL` | Platform PostgreSQL connection string |
+| `DATABASE_URL` | Shared PostgreSQL connection string used by the backend domain services |
 | `REDIS_URL` | Redis endpoint; currently unused by the API |
 | `RABBITMQ_URL` | RabbitMQ endpoint; dispatch currently unused |
 | `S3_ENDPOINT`, `S3_BUCKET` | Evidence-store settings; currently unwired |
-| `AI_PROVIDER` | `demo`, `ollama` for a local model, or `openai` for the hosted adapter |
-| `OPENAI_API_KEY` | Server-side API key used only when `AI_PROVIDER=openai` |
-| `OPENAI_MODEL` | Responses API model; defaults to `gpt-4o-mini` |
-| `OPENAI_BASE_URL` | Responses API base URL; defaults to the OpenAI API |
+| `AI_PROVIDER` | Default provider for projects without an override: `demo`, `ollama`, `cloudflare`, or `groq` |
+| `AI_PROVIDERS_ALLOWED` | Comma-separated provider allowlist shown to project owners |
+| `AI_FALLBACK_PROVIDER` | Provider used when Cloudflare or Groq is unavailable or over quota; defaults to `ollama` |
 | `AI_MAX_FINDINGS` | Maximum redacted finding records sent in one scan analysis (1–100) |
+| `AI_MAX_OUTPUT_TOKENS` | Maximum output reserved and requested for one AI analysis; defaults to 2,000 |
 | `AI_REFERENCE_DOCUMENT_CHARS` | Maximum characters supplied from each global or project reference; defaults to 3,000 (500–10,000) |
 | `AI_AUTO_ANALYZE` | Automatically analyze successful scans with findings; local defaults to `true`, cloud template to `false` pending data-governance approval |
 | `SECURITY_DOCUMENT_MAX_BYTES` | Maximum downloaded size for each project AI reference document; defaults to 2 MiB |
 | `SECURITY_DOCUMENT_MAX_CHARS` | Maximum extracted text retained per reference document; defaults to 50,000 characters |
 | `OLLAMA_BASE_URL` | Ollama API URL; Docker Desktop reaches the macOS service through `host.docker.internal` |
-| `OLLAMA_MODEL` | Local model name; defaults to `qwen2.5-coder:3b` |
+| `SCAN_PROVIDER` | Scan execution backend. This baseline supports `local`, which uses the included Semgrep and ZAP workers. |
+| `SCAN_PROVIDERS_ALLOWED` | Comma-separated permitted scan backends. Set to `local` for the zero-license-cost configuration. |
+| `SCANNER_REGISTRY_JSON` | Optional JSON array describing additional scanner microservices and their repository/URL target kind |
+| `OLLAMA_MODEL` | Local model name; defaults to `qwen2.5-coder:7b` |
 | `OLLAMA_TIMEOUT_SECONDS` | Local generation timeout; defaults to 300 seconds |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID used by Workers AI; never exposed to the browser |
+| `CLOUDFLARE_API_TOKEN` | Server-side token with Workers AI read/run permission |
+| `CLOUDFLARE_MODEL` | Workers AI model; defaults to `@cf/openai/gpt-oss-20b` |
+| `GROQ_API_KEY` | Server-side Groq API key |
+| `GROQ_MODEL` | Groq model; defaults to `qwen/qwen3.8-27b` |
+| `GROQ_BASE_URL` | Groq OpenAI-compatible API URL |
 | `TELEGRAM_BOT_TOKEN` | BotFather token used only by the server-side Telegram adapter |
 | `TELEGRAM_BOT_USERNAME` | Optional bot username; discovered through `getMe` when omitted |
 | `TELEGRAM_MODE` | `polling` for local use or `webhook` for an HTTPS deployment |
@@ -528,16 +788,14 @@ Windows users should create and configure `.env` as described in the [Windows se
 
 Never commit `.env`, provider credentials, bot tokens, private keys, or secret Terraform variable files.
 
-### Free local AI with Ollama (macOS and Linux)
-
-The default `AI_PROVIDER=demo` requires no local AI runtime. The commands below are for macOS and Linux. Windows users can install Ollama for Windows, use the same `.env` settings, and restart the stack with the PowerShell Compose command in [Windows setup](#windows-with-powershell-and-docker-desktop).
+### Free local AI with Ollama
 
 On macOS, install Ollama, start it as a background service, and pull the default model:
 
 ```bash
 brew install ollama
 brew services start ollama
-ollama pull qwen2.5-coder:3b
+ollama pull qwen2.5-coder:7b
 ./securehub doctor
 ```
 
@@ -546,14 +804,45 @@ Ensure `.env` contains:
 ```env
 AI_PROVIDER=ollama
 OLLAMA_BASE_URL=http://host.docker.internal:11434
-OLLAMA_MODEL=qwen2.5-coder:3b
+OLLAMA_MODEL=qwen2.5-coder:7b
 OLLAMA_TIMEOUT_SECONDS=300
 AI_AUTO_ANALYZE=true
 ```
 
-Then run `./securehub local up`. The platform container calls the host service through `host.docker.internal`. Scan evidence remains on the local machine. Set `AI_AUTO_ANALYZE=false` to analyze only when requested from the finding screen.
+Then run `./securehub local up`. The AI Analysis service calls the host service through `host.docker.internal`. Scan evidence remains on the local machine. Set `AI_AUTO_ANALYZE=false` to analyze only when requested from the finding screen.
 
-Linux users should run `ollama serve` using their preferred service manager and set `OLLAMA_BASE_URL` to an address reachable from the Platform container; `host.docker.internal` may require an explicit Docker host-gateway mapping on Linux.
+Linux users should run `ollama serve` using their preferred service manager and set `OLLAMA_BASE_URL` to an address reachable from the AI Analysis container; `host.docker.internal` may require an explicit Docker host-gateway mapping on Linux.
+
+### Cloudflare Workers AI and Groq
+
+SecureHub supports both hosted services for scan summaries, conservative false-positive assessment, remediation, verification guidance, and Telegram scan conversations. They do not replace Semgrep or ZAP: the local workers still perform the actual scans. No Hugging Face account is required.
+
+Both providers offer limited free access, but limits and model availability can change. Review the official [Cloudflare Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) and [Groq rate limits](https://console.groq.com/docs/rate-limits) before relying on them. Free tiers are suitable for local testing, not guaranteed production capacity.
+
+For Cloudflare, copy the account ID from the Cloudflare dashboard and create an API token allowed to run Workers AI. For Groq, create an API key in the Groq console. Keep both only in `.env`:
+
+```env
+AI_PROVIDER=ollama
+AI_PROVIDERS_ALLOWED=ollama,cloudflare,groq,demo
+AI_FALLBACK_PROVIDER=ollama
+
+CLOUDFLARE_ACCOUNT_ID=replace-with-account-id
+CLOUDFLARE_API_TOKEN=replace-with-token
+CLOUDFLARE_MODEL=@cf/openai/gpt-oss-20b
+
+GROQ_API_KEY=replace-with-key
+GROQ_MODEL=qwen/qwen3.8-27b
+GROQ_BASE_URL=https://api.groq.com/openai/v1
+```
+
+Restart the services after changing `.env`:
+
+```bash
+./securehub local down
+./securehub local up
+```
+
+Sign in as a project owner, open **Project → Settings → AI security analysis**, select a configured provider, and save. Editors and viewers can see the selection but cannot change it. Hosted providers receive only the bounded scan evidence and security-reference excerpts used for the analysis; keys never reach the browser. If Cloudflare or Groq is unavailable or its quota is exhausted, SecureHub records the fallback and uses `AI_FALLBACK_PROVIDER`.
 
 ### Telegram delivery and bot interaction
 
@@ -574,7 +863,7 @@ TELEGRAM_MODE=polling
 ```bash
 ./securehub local up
 docker compose --env-file .env \
-  -f infrastructure/local/compose.yml logs --tail=100 telegram-adapter
+  -f infrastructure/local/compose.yml logs --tail=100 api-gateway ai-analysis
 ```
 
 In local `polling` mode, the adapter removes an existing webhook and uses Telegram long polling. Only one running adapter should poll a bot token; otherwise Telegram can report update conflicts.
@@ -596,7 +885,7 @@ One Telegram chat links to one SecureHub identity. The same link covers all proj
 
 #### Conversation, commands, and authorization
 
-The bot accepts ordinary conversational messages as well as `/projects`, `/scans [project ID]`, `/help`, and `/stop`. Example messages include `Show me the detailed results of the last scan`, `Explain the latest findings in Local Repository Testing`, `Is the last finding likely to be a false positive?`, and `How should the team fix it?`. When OpenAI or Ollama is configured, explanations use that provider with only the scan and findings the connected user may access. If AI is unavailable, the bot still returns the current structured scan results instead of silently failing.
+The bot accepts ordinary conversational messages as well as `/projects`, `/scans [project ID]`, `/help`, and `/stop`. Example messages include `Show me the detailed results of the last scan`, `Explain the latest findings in Local Repository Testing`, `Is the last finding likely to be a false positive?`, and `How should the team fix it?`. When Ollama, Cloudflare Workers AI, or Groq is configured, explanations use the selected project provider with only the scan and findings the connected user may access. If AI is unavailable, the bot still returns the current structured scan results instead of silently failing.
 
 An Editor or Owner can connect and scan a public GitHub repository conversationally, for example: `Run a code scan for https://github.com/owner/repository in Local Repository Testing`. Include `branch feature/name` to scan a branch other than `main`. The local repository connector accepts public HTTPS GitHub URLs; private repository credentials are not collected in Telegram. Website scans remain restricted to administrator-approved targets and cannot be pointed at arbitrary Internet hosts from chat.
 
@@ -674,31 +963,27 @@ Do not run `terraform apply` until image publication, secure `.env.cloud` delive
 The following source-level checks passed:
 
 - POSIX shell syntax validation for `securehub` and the acceptance script.
-- Python byte-code compilation for Platform, Semgrep worker, and ZAP worker.
+- PowerShell parser/runtime validation for `securehub.ps1`; CI also executes its help path with `pwsh`.
+- Python byte-code compilation for shared backend code, gateway/domain entry points, and scanner workers.
 - JSON parsing for contract files.
 - Terraform formatting validation.
 - `./securehub doctor` on macOS Apple Silicon.
 
 Docker Desktop 4.92.0 was started on macOS Apple Silicon. Images built, the Compose environment started, the UI and API responded through `http://localhost:8080`, the expanded HTTP acceptance script passed, and real Semgrep and ZAP fixture scans reached `SUCCEEDED`. Semgrep produced and imported a normalized command-injection finding. The broader acceptance matrix remains incomplete; see [docs/acceptance.md](docs/acceptance.md).
 
+The Windows launcher has been syntax/runtime checked with PowerShell and uses the same validated Compose topology. A complete Docker Desktop setup-and-scan smoke test on a physical Windows workstation remains required before claiming Windows production parity.
+
 Telegram's `getMe` endpoint accepted the locally configured bot credentials, the polling adapter started without authentication errors, and SecureHub generated a correctly scoped 10-minute link. The token itself was not printed. Completing the link from a human Telegram account and observing a delivered scan notification remain manual external checks.
 
 ## Troubleshooting
 
-Commands below that use `./securehub`, Homebrew, or Bash line continuations are for macOS/Linux. Windows PowerShell users should use the direct Compose commands in [Windows setup](#windows-with-powershell-and-docker-desktop).
-
 ### Docker is missing or not ready
 
-Start Docker Desktop on Windows or macOS, or the Docker Engine on Linux. Then run:
+Install and start Docker, then run:
 
 ```bash
 docker version
 docker compose version
-```
-
-On macOS/Linux, also run the wrapper's read-only check:
-
-```bash
 ./securehub doctor
 ```
 
@@ -718,25 +1003,16 @@ Stop the conflicting process if appropriate, or change `8080:80` in `infrastruct
 
 ### A container restarts or fails health checks
 
-On macOS/Linux, inspect the stack with:
-
 ```bash
 ./securehub local status
 ./securehub local logs
-```
-
-In Windows PowerShell, use:
-
-```powershell
-docker compose --env-file .env -f infrastructure/local/compose.yml ps
-docker compose --env-file .env -f infrastructure/local/compose.yml logs --tail=200
 ```
 
 Common causes include an invalid `.env`, unavailable container registry, insufficient Docker memory, or database initialization failure.
 
 ### Telegram shows “administrator must configure the bot”
 
-Confirm `.env` contains a non-empty `TELEGRAM_BOT_TOKEN`, then rebuild/restart so the environment reaches both Platform and the adapter:
+Confirm `.env` contains a non-empty `TELEGRAM_BOT_TOKEN`, then rebuild/restart so the environment reaches the Telegram service:
 
 ```bash
 ./securehub local up
@@ -751,7 +1027,7 @@ Confirm `TELEGRAM_BOT_USERNAME` exactly matches the username created by BotFathe
 
 ```bash
 docker compose --env-file .env \
-  -f infrastructure/local/compose.yml logs --tail=200 telegram-adapter
+  -f infrastructure/local/compose.yml logs --tail=200 api-gateway telegram
 ```
 
 If it reports `401 Unauthorized`, revoke the token in BotFather, create a replacement, update `.env`, and restart. If it reports a `409 Conflict`, another process is polling the same bot; stop the other local adapter or webhook deployment. Generate a new SecureHub connection link if the previous link is older than 10 minutes.
@@ -771,14 +1047,14 @@ Pending deliveries are retried with bounded exponential delay. Removing project 
 
 ### A scan fails or View results has nothing to open
 
-Refresh the Scans page and inspect Platform and worker logs:
+Refresh the Scans page and inspect API Gateway, Scans service, and worker logs:
 
 ```bash
 docker compose --env-file .env \
-  -f infrastructure/local/compose.yml logs --tail=200 platform semgrep-worker zap-worker
+  -f infrastructure/local/compose.yml logs --tail=200 api-gateway scans semgrep-worker zap-worker
 ```
 
-A failed scan may contain no normalized findings, so there is no result detail to display. SAST accepts the controlled fixture or an approved public GitHub repository. DAST accepts only the isolated `http://vulnerable-web:3000` target in the current local baseline.
+A failed scan may contain no normalized findings, so there is no result detail to display. SAST accepts approved connected GitHub repositories. DAST accepts saved, explicitly authorized public HTTPS targets and retains the isolated `http://vulnerable-web:3000` fixture for baseline acceptance testing.
 
 ### Discard a broken local initialization
 
@@ -787,13 +1063,6 @@ Only when existing local data can be permanently deleted:
 ```bash
 ./securehub local reset
 ./securehub setup
-```
-
-Windows PowerShell equivalent:
-
-```powershell
-docker compose --env-file .env -f infrastructure/local/compose.yml down -v
-docker compose --env-file .env -f infrastructure/local/compose.yml up -d --build
 ```
 
 ## Current implementation status
@@ -805,12 +1074,12 @@ docker compose --env-file .env -f infrastructure/local/compose.yml up -d --build
 - PostgreSQL schema for users, projects, memberships, scan requests, findings, and comments.
 - Database-backed member listing, Owner-only local invitations, integration status, notification preferences, and notification history.
 - Project creation/switching, database-backed project access grants, and public GitHub repository registration.
-- PostgreSQL, Redis, RabbitMQ, and MinIO containers.
+- PostgreSQL in the default stack, with Redis, RabbitMQ, and MinIO definitions available under the optional `future-infrastructure` profile.
 - Locally verified Semgrep and OWASP ZAP execution with normalized findings import.
 - Locally verified shallow clone and Semgrep scan of a connected public GitHub repository.
 - Restricted local DAST fixture network and target allowlist.
 - Versioned scanner, event, and AI-tool schemas.
-- Persisted, project-authorized finding and completed-scan AI analyses with a labelled deterministic offline provider and a configurable OpenAI Responses API adapter.
+- Persisted, project-authorized finding and completed-scan AI analyses using deterministic demo mode, local Ollama, Cloudflare Workers AI, or Groq.
 - Structured AI output for summary, risk, false-positive assessment, confidence, rationale, remediation, verification, limitations, and finding-ID citations. AI never changes review state or starts scans.
 - Project security-reference documents fetched from public HTTPS HTML, text, Markdown, or PDF links and supplied as untrusted context to false-positive analysis. Stored snapshots are project-scoped, size-limited, and listed on each generated analysis.
 - Telegram bot account linking, local polling, hosted webhook registration, project-authorized read commands, delivery preferences, persisted delivery attempts, bounded retries, and revocation checks.
@@ -820,15 +1089,14 @@ docker compose --env-file .env -f infrastructure/local/compose.yml up -d --build
 
 ### Missing or incomplete
 
-- Spring Boot services required by the target architecture.
-- Independent service implementations and service-owned databases.
+- Fully extracted service-local domain packages and service-owned databases. The current independently deployable services still share a Python application library and PostgreSQL schema.
 - RabbitMQ dispatch, transactional outboxes, leases, fencing, retries, cancellation, and dead-letter replay.
 - Artifact upload, checksum validation, immutable occurrences, current pointers, and retest semantics. Basic normalized result import is present.
-- Google/Microsoft OIDC, secure sessions, CSRF protection, invitation delivery/acceptance, and GitHub App integration.
-- Live OpenAI analysis is implemented but has not been credential-tested in this workspace. Conversational history and model tools are not implemented; response usage metadata is stored when supplied.
+- Google/Microsoft/Okta OIDC, CSRF tokens for cookie-based deployment, invitation delivery/acceptance, and GitHub App integration. Database sessions and API authorization are implemented.
+- Long-term semantic conversation memory and autonomous model tools are intentionally not implemented. Telegram retains only bounded routing context; response usage metadata is stored when supplied.
 - Email delivery is not implemented. Telegram credentials and link generation have been API-verified; completing a human account link and observing an outbound notification remain manual external checks.
 - Redis caching and rate-limit behavior.
-- Complete reports, auditing, assignment, and triage workflows.
+- PDF reporting, full assignment queues, exception expiry, and end-to-end ticketing workflows. JSON summaries, audit history, comments, filters, and core review data are present.
 - Coordinated database/object-storage backup and verified restoration.
 - Automated cloud publishing, secret injection, deployment, upgrade, rollback, and smoke tests. Caddy TLS configuration is prepared but not deployed.
 - Hardened public multi-tenant scanner isolation.

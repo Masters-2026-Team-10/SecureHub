@@ -1,8 +1,9 @@
 name: securehub
-x-api: &api
-  build: ../../services/platform
+x-backend: &backend
   env_file: ../../.env
   restart: unless-stopped
+  mem_limit: 384m
+  pids_limit: 256
   depends_on:
     postgres: {condition: service_healthy}
   networks: [control]
@@ -14,69 +15,110 @@ services:
   postgres:
     image: postgres:16.4-alpine
     environment: {POSTGRES_USER: securehub, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: securehub}
-    volumes: [pgdata:/var/lib/postgresql/data, ../../services/platform/migrations:/docker-entrypoint-initdb.d:ro]
+    volumes: [pgdata:/var/lib/postgresql/data, ../../backend/database/migrations:/docker-entrypoint-initdb.d:ro]
     healthcheck: {test: [CMD-SHELL, pg_isready -U securehub], <<: *health}
     networks: [control]
+    mem_limit: 512m
   redis:
     image: redis:7.4.0-alpine
+    profiles: [future-infrastructure]
     command: [redis-server, --maxmemory, 128mb, --maxmemory-policy, allkeys-lru]
     networks: [control]
+    mem_limit: 192m
   rabbitmq:
     image: rabbitmq:3.13.7-management-alpine
+    profiles: [future-infrastructure]
     environment: {RABBITMQ_DEFAULT_USER: securehub, RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD}"}
     volumes: [rabbitdata:/var/lib/rabbitmq]
     networks: [control]
   minio:
     # Archived community image: local development only; replace before production.
     image: bitnamilegacy/minio:2025.7.23-debian-12-r5
+    profiles: [future-infrastructure]
     environment: {MINIO_ROOT_USER: securehub, MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD}"}
     volumes: [miniodata:/bitnami/minio/data]
     networks: [control]
-  platform:
-    <<: *api
-    environment: {SERVICE_NAME: platform, PORT: 8000, SEMGREP_WORKER_URL: "http://semgrep-worker:8000", ZAP_WORKER_URL: "http://zap-worker:8000"}
+  identity:
+    <<: *backend
+    build:
+      context: ../../backend
+      dockerfile: services/identity/Dockerfile
+    environment: {SERVICE_NAME: identity, PORT: 8000}
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+  projects:
+    <<: *backend
+    build: {context: ../../backend, dockerfile: services/projects/Dockerfile}
+    environment: {SERVICE_NAME: projects, PORT: 8000}
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+  scans:
+    <<: *backend
+    build: {context: ../../backend, dockerfile: services/scans/Dockerfile}
+    environment: {SERVICE_NAME: scans, PORT: 8000, SEMGREP_WORKER_URL: "http://semgrep-worker:8000", ZAP_WORKER_URL: "http://zap-worker:8000", AI_SERVICE_URL: "http://ai-analysis:8000"}
     depends_on:
       postgres: {condition: service_healthy}
       semgrep-worker: {condition: service_healthy}
       zap-worker: {condition: service_healthy}
+      ai-analysis: {condition: service_healthy}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
-  scan-orchestrator:
-    <<: *api
-    environment: {SERVICE_NAME: scan-orchestrator, PORT: 8000}
   findings:
-    <<: *api
+    <<: *backend
+    build: {context: ../../backend, dockerfile: services/findings/Dockerfile}
     environment: {SERVICE_NAME: findings, PORT: 8000}
-  ai-assistant:
-    <<: *api
-    environment: {SERVICE_NAME: ai-assistant, PORT: 8000}
-  ai-tools:
-    <<: *api
-    environment: {SERVICE_NAME: ai-tools, PORT: 8000}
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+  ai-analysis:
+    <<: *backend
+    build: {context: ../../backend, dockerfile: services/ai-analysis/Dockerfile}
+    environment: {SERVICE_NAME: ai-analysis, PORT: 8000}
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
   notifications:
-    <<: *api
+    <<: *backend
+    build: {context: ../../backend, dockerfile: services/notifications/Dockerfile}
     environment: {SERVICE_NAME: notifications, PORT: 8000}
-  telegram-adapter:
-    <<: *api
-    environment: {SERVICE_NAME: telegram-adapter, PORT: 8000}
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+  telegram:
+    <<: *backend
+    build: {context: ../../backend, dockerfile: services/telegram/Dockerfile}
+    environment: {SERVICE_NAME: telegram, PORT: 8000}
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+  api-gateway:
+    build: {context: ../../backend, dockerfile: services/api-gateway/Dockerfile}
+    restart: unless-stopped
+    networks: [control]
+    mem_limit: 192m
+    pids_limit: 128
+    depends_on:
+      identity: {condition: service_healthy}
+      projects: {condition: service_healthy}
+      scans: {condition: service_healthy}
+      findings: {condition: service_healthy}
+      ai-analysis: {condition: service_healthy}
+      notifications: {condition: service_healthy}
+      telegram: {condition: service_healthy}
+    healthcheck: {test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"], <<: *health}
   semgrep-worker:
-    build: ../../workers/semgrep
+    build: ../../services/scanners/semgrep
     environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}"}
     volumes: [../../fixtures/source:/fixtures/source:ro]
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
     networks: [control]
+    mem_limit: 1g
+    pids_limit: 256
   zap-worker:
-    build: ../../workers/zap
+    build: ../../services/scanners/zap
     environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", ZAP_TARGET_ALLOWLIST: vulnerable-web}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
     networks: [control, scanner]
+    mem_limit: 1g
+    pids_limit: 256
   vulnerable-web:
     build: ../../fixtures/vulnerable-web
     networks: [scanner]
   web:
-    build: ../../apps/web
+    build: ../../frontend/web
     ports: [8080:80]
-    depends_on: {platform: {condition: service_healthy}}
+    depends_on: {api-gateway: {condition: service_healthy}}
     networks: [control]
+    mem_limit: 128m
   acceptance:
     image: curlimages/curl:8.10.1
     profiles: [test]
