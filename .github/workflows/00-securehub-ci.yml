@@ -1,0 +1,28 @@
+name: SecureHub Build, Test and Acceptance
+run-name: SecureHub CI - ${{ github.ref_name }}
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: securehub-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-validation:
+    name: 1 - Backend validation
+    uses: ./.github/workflows/01-backend-validation.yml
+
+  frontend-build:
+    name: 2 - Frontend build
+    needs: backend-validation
+    uses: ./.github/workflows/02-frontend-build.yml
+
+  local-acceptance:
+    name: 3 - Local acceptance
+    needs: frontend-build
+    uses: ./.github/workflows/03-local-acceptance.yml

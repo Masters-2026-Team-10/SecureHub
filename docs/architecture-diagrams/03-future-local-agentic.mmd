@@ -1,0 +1,135 @@
+flowchart LR
+  %% Future target: every dashed component/path requires implementation and validation
+  classDef user fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+  classDef app fill:#dcfce7,stroke:#15803d,color:#052e16,stroke-width:2px,stroke-dasharray:7 5
+  classDef ai fill:#f3e8ff,stroke:#7e22ce,color:#3b0764,stroke-width:2px,stroke-dasharray:7 5
+  classDef scan fill:#ffedd5,stroke:#c2410c,color:#431407,stroke-width:2px,stroke-dasharray:7 5
+  classDef infra fill:#fef3c7,stroke:#ca8a04,color:#422006,stroke-width:2px,stroke-dasharray:7 5
+  classDef data fill:#d1fae5,stroke:#065f46,color:#022c22,stroke-width:2px,stroke-dasharray:7 5
+  classDef external fill:#f3f4f6,stroke:#4b5563,color:#111827,stroke-width:2px
+  classDef control fill:#fee2e2,stroke:#dc2626,color:#450a0a,stroke-width:2px,stroke-dasharray:7 5
+
+  subgraph CHANNELS["User channels — only web exposed to host"]
+    direction TB
+    WEBUSER["Browser user"]:::user
+    TGUSER["Telegram user"]:::user
+    ENTRY["localhost web entry"]:::user
+  end
+
+  subgraph EXTERNAL["External systems"]
+    direction TB
+    TGAPI["Telegram Bot API"]:::external
+    GH["GitHub public repos<br/>+ optional GitHub App/private repos"]:::external
+    HOSTED["Cloudflare Workers AI / Groq"]:::external
+    REFS["Approved HTTPS references<br/>and DAST targets"]:::external
+    OLLAMA["Host Ollama / labelled<br/>local model endpoint"]:::external
+    CONNECT["Future email / Slack / Teams<br/>/ ticketing"]:::external
+  end
+
+  subgraph LOCAL["Local Docker host"]
+    direction TB
+    subgraph CONTROLNET["Docker control network"]
+      direction LR
+      WEB["React SPA / Nginx"]:::app
+      GW["API Gateway"]:::app
+      DOM["Domain services<br/>Identity • Projects • Scans • Findings<br/>AI Analysis • Notifications • Telegram"]:::app
+      WORK["Background workers<br/>scan • parse • ingest/revalidate<br/>notify • agent • retention"]:::scan
+    end
+
+    subgraph AGENTNET["Optional dedicated agent/tool network"]
+      direction TB
+      AG["Agent Gateway / Orchestrator"]:::ai
+      CORE["Planner/reasoner • run-state • memory<br/>budgets • idempotency • cancellation"]:::ai
+      POLICY["Policy + authorization point<br/>revalidate user, membership, role,<br/>target, tool, parameters"]:::control
+      APPROVE["Human approval / confirmation<br/>required for mutations"]:::control
+      GUARD["Guardrails + prompt-injection defense<br/>redaction before hosted model"]:::control
+      REG["Approved Tool Registry"]:::ai
+      AUDIT["Audit-event writer"]:::ai
+
+      subgraph TOOLS["Approved MCP servers / typed adapters"]
+        direction LR
+        BACKMCP["SecureHub Backend<br/>project • membership • scan status<br/>comparison • findings"]:::ai
+        KBMCP["Knowledge Base<br/>authorized retrieval • semantic search<br/>citation metadata"]:::ai
+        SCANMCP["Scanner adapter<br/>Semgrep • ZAP • registry"]:::ai
+        NOTMCP["Notification / ticketing<br/>adapter"]:::ai
+        GHMCP["Optional GitHub App adapter<br/>short-lived token • commit-pinned"]:::ai
+      end
+    end
+
+    subgraph SCANNET["Isolated scanner network"]
+      direction LR
+      SEM["Semgrep worker"]:::scan
+      ZAP["ZAP worker"]:::scan
+      FIX["vulnerable-web fixture"]:::scan
+    end
+
+    subgraph DATA["Data / messaging"]
+      direction LR
+      PG[("PostgreSQL<br/>transactions + audit")]:::data
+      VECTOR[("Optional pgvector or<br/>local vector store")]:::data
+      REDIS[("Redis<br/>cache • rate limits • short-lived state")]:::infra
+      RMQ["RabbitMQ<br/>jobs • outbox • retries • DLQ"]:::infra
+      OBJ[("Maintained local S3-compatible store<br/>raw immutable results • digests • parser versions<br/>reports • historical occurrences")]:::data
+    end
+
+    subgraph OBS["Observability"]
+      direction LR
+      OTEL["OpenTelemetry Collector"]:::infra
+      PROM["Prometheus"]:::infra
+      TEMPO["Tempo"]:::infra
+      LOKI["Loki"]:::infra
+      GRAF["Grafana + alerts"]:::infra
+      LANG["Optional Langfuse"]:::infra
+    end
+  end
+
+  WEBUSER -.->|"1 HTTPS / authenticated REST"| ENTRY -.-> WEB -.-> GW -.-> DOM
+  TGUSER -.->|"2 bot message"| TGAPI <-.->|"Telegram Bot API; polling locally"| DOM
+  WEBUSER -.->|"8 authenticated conversation"| WEB -.-> AG
+  DOM -.->|"8 authenticated conversation"| AG
+  AG -.-> CORE -.-> GUARD -.-> REG
+  AG -.-> POLICY
+  REG -.->|"MCP / typed tool call"| BACKMCP & KBMCP & SCANMCP & NOTMCP & GHMCP
+  POLICY -.->|"authorize every tool call"| REG
+  REG -.->|"9 mutation proposal"| APPROVE -.->|"approved typed call"| REG
+  AG -.->|"plan/tool/result/error"| AUDIT -.->|"PostgreSQL"| PG
+  AG -.->|"redacted HTTPS inference"| HOSTED
+  AG -.->|"HTTP local inference"| OLLAMA
+  GHMCP -.->|"3 HTTPS GitHub App / clone"| GH
+  SCANMCP -.->|"4/5 AMQP job"| RMQ -.-> WORK
+  WORK -.-> SEM & ZAP
+  ZAP -.-> FIX
+  ZAP -.->|"HTTPS allowlisted target"| REFS
+  SEM -.->|"HTTPS commit-pinned clone"| GH
+  WORK -.->|"6 S3 API raw evidence"| OBJ
+  WORK -.->|"6 PostgreSQL normalized findings"| PG
+  KBMCP -.->|"7 semantic retrieval"| VECTOR
+  KBMCP -.->|"7 citations / snapshots"| PG
+  DOM -.->|"HTTPS reference ingestion"| REFS
+  AG -.->|"short-lived run state / Redis"| REDIS
+  DOM -.->|"10 AMQP notifications"| RMQ
+  NOTMCP -.->|"future connector API"| CONNECT
+  DOM -.->|"10 Telegram delivery"| TGAPI
+  WEB & GW & DOM & AG & BACKMCP & KBMCP & SCANMCP & WORK & SEM & ZAP & PG & RMQ & OBJ -.->|"11 OTLP telemetry"| OTEL
+  OTEL -.-> PROM & TEMPO & LOKI
+  PROM & TEMPO & LOKI -.-> GRAF
+  AG -.->|"optional prompt/model/tool traces"| LANG
+
+  PRIV["PRIVACY: never export secrets, unrestricted source,<br/>private evidence, or raw prompts as telemetry labels"]:::control
+  MUT["MUTATIONS: scan start/cancel, targets, triage,<br/>reviewers, tickets and other writes require approval"]:::control
+  PRIV -.-> OTEL
+  MUT -.-> APPROVE
+
+  subgraph LEGEND["Legend — dashed = future target, not current capability"]
+    direction LR
+    L1["Future app"]:::app
+    L2["Future AI / MCP"]:::ai
+    L3["Future worker"]:::scan
+    L4["Future queue/cache"]:::infra
+    L5["Future data store"]:::data
+    L6["Security control"]:::control
+    L1 -.->|"synchronous request"| L2
+    L3 -.->|"asynchronous event/job"| L4
+    L1 -.->|"data persistence"| L5
+    L2 -.->|"telemetry"| L4
+  end

@@ -129,7 +129,10 @@ The split provides separate images, health checks, scaling boundaries, and route
 | `infrastructure/digitalocean/` | Terraform, cloud-init, Caddy, and production-Compose starting point. Planning is supported; push-button deployment is not. |
 | `tests/unit/test_platform.py` | Fast unit/contract/security regression suite used by CI. |
 | `tests/acceptance/run.sh` | End-to-end HTTP acceptance checks against a running local stack. |
-| `.github/workflows/ci.yml` | CI workflow for validation, tests, frontend build, and deployment-definition checks. |
+| `.github/workflows/00-securehub-ci.yml` | CI orchestrator triggered by pushes and pull requests. It calls the numbered reusable workflows in order and stops the pipeline when a stage fails. |
+| `.github/workflows/01-backend-validation.yml` | Reusable backend compilation, unit-test, and launcher-validation stage. |
+| `.github/workflows/02-frontend-build.yml` | Reusable frontend dependency audit and production-build stage. |
+| `.github/workflows/03-local-acceptance.yml` | Reusable Docker build, integration, acceptance, failure-log, and cleanup stage. |
 | `scripts/validate-deployment.sh` | Static validation of Compose and DigitalOcean deployment files. |
 | `docs/architecture.md` | Architecture boundaries, decisions, trust zones, and known limitations. |
 | `docs/operations.md` | Startup, monitoring, backup, recovery, and incident-oriented operations. |

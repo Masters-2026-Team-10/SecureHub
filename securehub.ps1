@@ -66,6 +66,19 @@ function Initialize-Environment {
 }
 
 function Invoke-Migrations {
+    $ready = $false
+    for ($attempt = 1; $attempt -le 60; $attempt++) {
+        & docker compose -f $ComposeFile --env-file $EnvFile exec -T postgres pg_isready -U securehub -d securehub *> $null
+        if ($LASTEXITCODE -eq 0) {
+            $ready = $true
+            break
+        }
+        Start-Sleep -Seconds 1
+    }
+    if (-not $ready) {
+        & docker compose -f $ComposeFile --env-file $EnvFile logs --tail=100 postgres
+        throw "PostgreSQL did not become ready within 60 seconds."
+    }
     Get-ChildItem (Join-Path $Root "backend/database/migrations/*.sql") | Sort-Object Name | ForEach-Object {
         Get-Content -Raw $_.FullName | & docker compose -f $ComposeFile --env-file $EnvFile exec -T postgres psql -v ON_ERROR_STOP=1 -U securehub -d securehub | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "Database migration failed: $($_.Name)" }

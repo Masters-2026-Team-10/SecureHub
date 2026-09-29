@@ -1,0 +1,113 @@
+flowchart LR
+  %% SecureHub current local architecture — repository state at 65e148b
+  classDef user fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+  classDef app fill:#dcfce7,stroke:#15803d,color:#052e16,stroke-width:2px
+  classDef ai fill:#f3e8ff,stroke:#7e22ce,color:#3b0764,stroke-width:2px
+  classDef scan fill:#ffedd5,stroke:#c2410c,color:#431407,stroke-width:2px
+  classDef data fill:#d1fae5,stroke:#065f46,color:#022c22,stroke-width:3px
+  classDef external fill:#f3f4f6,stroke:#4b5563,color:#111827,stroke-width:2px
+  classDef partial fill:#fef3c7,stroke:#d97706,color:#451a03,stroke-width:2px
+  classDef inactive fill:#f3f4f6,stroke:#6b7280,color:#374151,stroke-width:2px,stroke-dasharray:7 5
+  classDef risk fill:#fee2e2,stroke:#dc2626,color:#450a0a,stroke-width:2px
+
+  subgraph PEOPLE["User channels / host-accessible"]
+    direction TB
+    B["Browser"]:::user
+    TU["Telegram user"]:::user
+    O["Host Ollama<br/>localhost:11434"]:::ai
+  end
+
+  subgraph EXT["External systems — Internet"]
+    direction TB
+    GH["Approved public<br/>GitHub repositories"]:::external
+    TG["Telegram Bot API"]:::external
+    CF["Cloudflare Workers AI"]:::external
+    GR["Groq"]:::external
+    DOCS["Public HTTPS security<br/>reference documents"]:::external
+    DAST["Approved external<br/>HTTPS DAST targets"]:::external
+  end
+
+  subgraph HOST["Developer machine / local Docker host"]
+    direction TB
+    ENTRY["localhost:8080"]:::user
+
+    subgraph CONTROL["Docker control network"]
+      direction LR
+      WEB["React SPA<br/>Nginx"]:::user
+      GW["API Gateway"]:::app
+      ID["Identity"]:::app
+      PRJ["Projects"]:::app
+      SCANS["Scans"]:::app
+      FIND["Findings"]:::app
+      AI["AI Analysis<br/>advisory only"]:::ai
+      NOTIF["Notifications"]:::app
+      TEL["Telegram service<br/>adapter; external E2E partial"]:::partial
+      PG[("PostgreSQL 16<br/>only active durable<br/>system of record")]:::data
+      SEM["Semgrep worker<br/>disposable shallow clone"]:::scan
+      ZAP["OWASP ZAP worker"]:::scan
+
+      subgraph FUT["future-infrastructure profile — inactive"]
+        direction LR
+        REDIS["Redis<br/>defined, unused"]:::inactive
+        RMQ["RabbitMQ<br/>dispatch not connected"]:::inactive
+        MINIO["Legacy MinIO image<br/>not production-ready"]:::inactive
+        BUCKET[("securehub-evidence<br/>bucket not connected")]:::inactive
+      end
+    end
+
+    subgraph SCANNET["Internal isolated scanner network"]
+      direction LR
+      ZAPNET["ZAP network attachment"]:::scan
+      FIX["vulnerable-web fixture<br/>no control-network access"]:::scan
+    end
+  end
+
+  B -->|"HTTP :8080"| ENTRY -->|"HTTP"| WEB -->|"HTTP REST /api"| GW
+  GW -->|"HTTP REST routed by owner"| ID & PRJ & SCANS & FIND & AI & NOTIF & TEL
+  ID ==>|"PostgreSQL"| PG
+  PRJ ==>|"PostgreSQL"| PG
+  SCANS ==>|"PostgreSQL"| PG
+  FIND ==>|"PostgreSQL"| PG
+  AI ==>|"PostgreSQL"| PG
+  NOTIF ==>|"delivery records / PostgreSQL"| PG
+  TEL ==>|"links, context, attempts / PostgreSQL"| PG
+
+  SCANS -->|"HTTP REST; process-local dispatch"| SEM
+  SEM -->|"HTTPS shallow clone"| GH
+  SCANS -->|"HTTP REST; process-local dispatch"| ZAP
+  ZAP --- ZAPNET
+  ZAPNET -->|"HTTP; allowlisted fixture"| FIX
+  ZAP -->|"HTTPS; authorized target"| DAST
+  SCANS -->|"internal HTTP after completed scan<br/>when configured"| AI
+  AI -->|"HTTP via host.docker.internal"| O
+  AI -.->|"HTTPS; selected/configured provider"| CF
+  AI -.->|"HTTPS; selected/configured provider"| GR
+  AI -->|"deterministic local option"| AI
+  PRJ -->|"HTTPS fetch + bounded snapshot"| DOCS
+  AI -->|"uses authorized stored snapshot"| PG
+  TEL <-->|"HTTPS long polling<br/>no inbound Telegram port"| TG
+  TG -->|"notification"| TU
+  TU -->|"bot message"| TG
+  TEL -->|"authorized backend/data operations"| GW
+
+  MINIO -.->|"S3 API — inactive"| BUCKET
+  SCANS -.->|"AMQP — not connected"| RMQ
+  GW -.->|"Redis protocol — not connected"| REDIS
+
+  R1["RISK: Scans service restart<br/>may interrupt execution"]:::risk
+  R2["LIMIT: services share<br/>securehub_app.py + one schema"]:::risk
+  R3["LIMIT: no active durable queue<br/>or artifact object store"]:::risk
+  R1 -.-> SCANS
+  R2 -.-> GW
+  R3 -.-> FUT
+
+  subgraph LEGEND["Legend"]
+    direction LR
+    L1["Implemented + connected"]:::app
+    L2["Implemented; partially verified"]:::partial
+    L3["Optional / inactive"]:::inactive
+    L4["Risk / limitation"]:::risk
+    L1 -->|"synchronous request"| L2
+    L1 ==>|"data persistence"| L2
+    L2 -.->|"optional / incomplete path"| L3
+  end

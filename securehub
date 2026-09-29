@@ -31,6 +31,16 @@ generate_env() {
   printf 'Local login: owner@demo.local / %s\n' "$local_password"
 }
 migrate_local() {
+  attempts=0
+  until $COMPOSE exec -T postgres pg_isready -U securehub -d securehub >/dev/null 2>&1; do
+    attempts=$((attempts + 1))
+    if [ "$attempts" -ge 60 ]; then
+      echo "PostgreSQL did not become ready within 60 seconds" >&2
+      $COMPOSE logs --tail=100 postgres >&2 || true
+      exit 1
+    fi
+    sleep 1
+  done
   for migration in "$ROOT"/backend/database/migrations/*.sql; do
     $COMPOSE exec -T postgres psql -v ON_ERROR_STOP=1 -U securehub -d securehub < "$migration" >/dev/null
   done
