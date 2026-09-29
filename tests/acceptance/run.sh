@@ -42,7 +42,12 @@ fi
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/members" | grep -q 'viewer@demo.local'
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/integrations" | grep -q 'GitHub App'
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/notifications" | grep -q 'Welcome to SecureHub'
-curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/telegram" | grep -q '"configured":true'
+telegram_status=$(curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/telegram")
+if [ -n "${TELEGRAM_BOT_TOKEN:-}" ]; then
+  printf '%s' "$telegram_status" | grep -q '"configured":true'
+else
+  printf '%s' "$telegram_status" | grep -q '"configured":false'
+fi
 curl -fsS -H 'Content-Type: application/json' -d '{}' "$base/api/v1/telegram/webhook" -o /tmp/telegram-webhook -w '%{http_code}' | grep -q 403
 curl -fsS -X POST -H "X-Demo-User: $user" "$base/api/v1/auth/logout" -o /tmp/logout
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/auth/me" -o /tmp/expired -w '%{http_code}' | grep -q 401

@@ -1,5 +1,8 @@
+---
+title: SecureHub — Current Local Architecture
+---
 flowchart LR
-  %% SecureHub current local architecture — repository state at 65e148b
+  %% SecureHub current local architecture — repository state at e4097fe
   classDef user fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
   classDef app fill:#dcfce7,stroke:#15803d,color:#052e16,stroke-width:2px
   classDef ai fill:#f3e8ff,stroke:#7e22ce,color:#3b0764,stroke-width:2px
@@ -35,11 +38,12 @@ flowchart LR
       direction LR
       WEB["React SPA<br/>Nginx"]:::user
       GW["API Gateway"]:::app
-      ID["Authentication"]:::app
+      ID["Identity"]:::app
       PRJ["Projects"]:::app
       SCANS["Scans"]:::app
       FIND["Findings"]:::app
       AI["AI Analysis<br/>advisory only"]:::ai
+      DEMO["Deterministic demo provider<br/>offline / clearly labelled"]:::ai
       NOTIF["Notifications"]:::app
       TEL["Telegram service<br/>adapter; external E2E partial"]:::partial
       PG[("PostgreSQL 16<br/>only active durable<br/>system of record")]:::data
@@ -82,7 +86,7 @@ flowchart LR
   AI -->|"HTTP via host.docker.internal"| O
   AI -.->|"HTTPS; selected/configured provider"| CF
   AI -.->|"HTTPS; selected/configured provider"| GR
-  AI -->|"deterministic local option"| AI
+  AI -->|"local deterministic option"| DEMO
   PRJ -->|"HTTPS fetch + bounded snapshot"| DOCS
   AI -->|"uses authorized stored snapshot"| PG
   TEL <-->|"HTTPS long polling<br/>no inbound Telegram port"| TG

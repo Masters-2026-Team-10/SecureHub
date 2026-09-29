@@ -1,6 +1,6 @@
 # SecureHub end-to-end architecture diagrams
 
-These four views intentionally separate the working local baseline, the code-defined DigitalOcean topology, and two future targets. The repository at commit `65e148b` was treated as authoritative. **SecureHub is not production-ready.**
+These four views intentionally separate the working local baseline, the code-defined DigitalOcean topology, and two future targets. The repository at commit `e4097fe` was treated as authoritative. **SecureHub is not production-ready.**
 
 Status language used throughout:
 
@@ -21,7 +21,9 @@ Semgrep and ZAP are connected HTTP workers. ZAP also joins an internal scanner n
 
 ### Diagram
 
-Source: [01-current-local.mmd](01-current-local.mmd)
+Editable source: [01-current-local.mmd](01-current-local.mmd)
+
+Rendered exports: [SVG](01-current-local.svg) · [high-resolution PNG](01-current-local.png)
 
 ### End-to-end flows
 
@@ -65,7 +67,9 @@ Production Compose differs materially from local Compose: it omits ZAP, the isol
 
 ### Diagram
 
-Source: [02-current-digitalocean.mmd](02-current-digitalocean.mmd)
+Editable source: [02-current-digitalocean.mmd](02-current-digitalocean.mmd)
+
+Rendered exports: [SVG](02-current-digitalocean.svg) · [high-resolution PNG](02-current-digitalocean.png)
 
 ### End-to-end flows
 
@@ -108,7 +112,9 @@ RabbitMQ becomes the durable job/event backbone; Redis holds cache, rate limits,
 
 ### Diagram
 
-Source: [03-future-local-agentic.mmd](03-future-local-agentic.mmd)
+Editable source: [03-future-local-agentic.mmd](03-future-local-agentic.mmd)
+
+Rendered exports: [SVG](03-future-local-agentic.svg) · [high-resolution PNG](03-future-local-agentic.png)
 
 ### End-to-end flows
 
@@ -153,7 +159,9 @@ The design adds OIDC, centralized secret injection, encrypted storage/transport,
 
 ### Diagram
 
-Source: [04-future-digitalocean-agentic.mmd](04-future-digitalocean-agentic.mmd)
+Editable source: [04-future-digitalocean-agentic.mmd](04-future-digitalocean-agentic.mmd)
+
+Rendered exports: [SVG](04-future-digitalocean-agentic.svg) · [high-resolution PNG](04-future-digitalocean-agentic.png)
 
 ### End-to-end flows
 

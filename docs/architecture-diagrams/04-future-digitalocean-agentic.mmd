@@ -1,3 +1,6 @@
+---
+title: SecureHub — Future DigitalOcean Target Architecture with Agentic AI
+---
 flowchart LR
   %% Future target: production-oriented DigitalOcean evolution without Kubernetes
   classDef user fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
@@ -41,7 +44,7 @@ flowchart LR
       direction LR
       WEB["Web frontend"]:::app
       GW["API Gateway"]:::app
-      DOMAIN["Authentication • Projects • Scans • Findings<br/>AI Analysis • Notifications<br/>Telegram webhook adapter"]:::app
+      DOMAIN["Identity • Projects • Scans • Findings<br/>AI Analysis • Notifications<br/>Telegram webhook adapter"]:::app
       MIG["Migration job"]:::app
       WORK["Background workers<br/>scan • parse • ingest • notify<br/>agent • retention"]:::scan
       AGENT["Agent Gateway / Orchestrator<br/>run state • planner • memory • budgets<br/>idempotency • cancellation"]:::ai
@@ -67,6 +70,7 @@ flowchart LR
     subgraph DATATIER["Private data / messaging tier"]
       direction LR
       PG[("Preferred: managed DigitalOcean PostgreSQL<br/>transactional data + audit")]:::data
+      VECTOR[("Vector / semantic-memory storage<br/>project-scoped retrieval")]:::data
       REDIS[("Redis<br/>cache • rate limits • short-lived state")]:::infra
       MQ["RabbitMQ / durable broker<br/>outbox • jobs • retries • DLQ"]:::infra
       SPACES[("DigitalOcean Spaces<br/>versioned S3 evidence • lifecycle/retention")]:::data
@@ -103,7 +107,7 @@ flowchart LR
   SEM & ZAP -.->|"6 S3 API raw immutable results"| SPACES
   WORK -.->|"6 normalized event / AMQP"| MQ
   WORK -.->|"PostgreSQL findings + occurrences"| PG
-  KB -.->|"7 permission-scoped retrieval + citations"| PG & SPACES
+  KB -.->|"7 permission-scoped retrieval + citations"| VECTOR & PG & SPACES
   NMCP -.->|"10 connector API"| CONN
   DOMAIN -.->|"cache/rate limit / Redis protocol"| REDIS
   AGENT -.->|"short-lived run state / Redis"| REDIS
@@ -111,7 +115,7 @@ flowchart LR
   PG & SPACES -.->|"12 coordinated backup/restore"| BACKUP
   SECRETS -.-> DOMAIN & AGENT & WORK & MCP
 
-  WEB & GW & DOMAIN & AGENT & MCP & WORK & SEM & ZAP & PG & REDIS & MQ & SPACES -.->|"11 OTLP telemetry"| OTEL
+  WEB & GW & DOMAIN & AGENT & MCP & WORK & SEM & ZAP & PG & VECTOR & REDIS & MQ & SPACES -.->|"11 OTLP telemetry"| OTEL
   OTEL -.-> PROM & TEMPO & LOKI
   PROM & TEMPO & LOKI -.-> GRAF
   AGENT -.->|"optional prompt/model/tool trace"| LANG

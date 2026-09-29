@@ -1,3 +1,6 @@
+---
+title: SecureHub — Future Local Target Architecture with Agentic AI
+---
 flowchart LR
   %% Future target: every dashed component/path requires implementation and validation
   classDef user fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
@@ -11,8 +14,8 @@ flowchart LR
 
   subgraph CHANNELS["User channels — only web exposed to host"]
     direction TB
-    WEBUSER["Browser user"]:::user
-    TGUSER["Telegram user"]:::user
+    WEBUSER["SecureHub Web Chat<br/>browser user"]:::user
+    TGUSER["Telegram Chat<br/>Telegram user"]:::user
     ENTRY["localhost web entry"]:::user
   end
 
@@ -32,7 +35,7 @@ flowchart LR
       direction LR
       WEB["React SPA / Nginx"]:::app
       GW["API Gateway"]:::app
-      DOM["Domain services<br/>Authentication • Projects • Scans • Findings<br/>AI Analysis • Notifications • Telegram"]:::app
+      DOM["Domain services<br/>Identity • Projects • Scans • Findings<br/>AI Analysis • Notifications • Telegram"]:::app
       WORK["Background workers<br/>scan • parse • ingest/revalidate<br/>notify • agent • retention"]:::scan
     end
 
@@ -48,11 +51,12 @@ flowchart LR
 
       subgraph TOOLS["Approved MCP servers / typed adapters"]
         direction LR
-        BACKMCP["SecureHub Backend<br/>project • membership • scan status<br/>comparison • findings"]:::ai
-        KBMCP["Knowledge Base<br/>authorized retrieval • semantic search<br/>citation metadata"]:::ai
-        SCANMCP["Scanner adapter<br/>Semgrep • ZAP • registry"]:::ai
-        NOTMCP["Notification / ticketing<br/>adapter"]:::ai
-        GHMCP["Optional GitHub App adapter<br/>short-lived token • commit-pinned"]:::ai
+        BACKMCP["SecureHub Backend MCP<br/>projects • membership • roles"]:::ai
+        KBMCP["Knowledge Base MCP<br/>authorized semantic retrieval<br/>citation metadata"]:::ai
+        SCANMCP["Scan Management MCP<br/>Semgrep • ZAP • registry"]:::ai
+        FINDMCP["Findings MCP<br/>query • triage • review"]:::ai
+        NOTMCP["Notifications / Ticketing MCP"]:::ai
+        GHMCP["GitHub MCP • GitHub App<br/>short-lived token • commit-pinned"]:::ai
       end
     end
 
@@ -89,7 +93,7 @@ flowchart LR
   DOM -.->|"8 authenticated conversation"| AG
   AG -.-> CORE -.-> GUARD -.-> REG
   AG -.-> POLICY
-  REG -.->|"MCP / typed tool call"| BACKMCP & KBMCP & SCANMCP & NOTMCP & GHMCP
+  REG -.->|"MCP / typed tool call"| BACKMCP & KBMCP & SCANMCP & FINDMCP & NOTMCP & GHMCP
   POLICY -.->|"authorize every tool call"| REG
   REG -.->|"9 mutation proposal"| APPROVE -.->|"approved typed call"| REG
   AG -.->|"plan/tool/result/error"| AUDIT -.->|"PostgreSQL"| PG
@@ -110,7 +114,7 @@ flowchart LR
   DOM -.->|"10 AMQP notifications"| RMQ
   NOTMCP -.->|"future connector API"| CONNECT
   DOM -.->|"10 Telegram delivery"| TGAPI
-  WEB & GW & DOM & AG & BACKMCP & KBMCP & SCANMCP & WORK & SEM & ZAP & PG & RMQ & OBJ -.->|"11 OTLP telemetry"| OTEL
+  WEB & GW & DOM & AG & BACKMCP & KBMCP & SCANMCP & FINDMCP & WORK & SEM & ZAP & PG & RMQ & OBJ -.->|"11 OTLP telemetry"| OTEL
   OTEL -.-> PROM & TEMPO & LOKI
   PROM & TEMPO & LOKI -.-> GRAF
   AG -.->|"optional prompt/model/tool traces"| LANG
