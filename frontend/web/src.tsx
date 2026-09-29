@@ -1299,7 +1299,7 @@ function ProjectScans({ repos, scans, profiles=[], scanTypes=[], role, api, relo
   return <><div className="scanTypeTabs">{registered.map((scanner:any)=><button key={scanner.id} className={tab===scanner.id?"active":""} onClick={()=>selectTab(scanner.id)} disabled={!scanner.configured}><b>{scanner.icon||"◇"}</b><span>{scanner.label}<small>{scanner.description}{scanner.configured?"":" · worker not configured"}</small></span></button>)}</div>
     <div className="scanworkspace"><section className="card scanprofileform"><div className="sectionhead"><div><h2>{editing?"Edit":"Add"} {active.label.toLowerCase()}</h2><p>Save the source and optional recurring schedule once.</p></div>{editing&&<button className="secondary" onClick={()=>{setEditing(null);setForm(empty(tab))}}>Cancel edit</button>}</div>
       <label>Configuration name<input value={form.name} onChange={(e)=>setForm({...form,name:e.target.value})} placeholder={active.targetKind==="repository"?"Production repository":"Customer portal"}/></label>
-      {active.targetKind==="repository"?<label>Git repository<select value={form.repository_id} onChange={(e)=>setForm({...form,repository_id:e.target.value})}><option value="">Select a connected repository</option>{repos.map((r:any)=><option key={r.id} value={r.id}>{r.name} — {r.defaultBranch}</option>)}</select><small>Connect repositories under Sources before configuring this scan.</small></label>:<><label>Website URL<input type="url" value={form.target_url} onChange={(e)=>setForm({...form,target_url:e.target.value})} placeholder="https://your-authorized-site.example"/><small>Public HTTPS only. Private networks, credentials, fragments, and custom ports are blocked.</small></label><label className="authorization"><input type="checkbox" checked={!!form.authorization_confirmed} onChange={()=>setForm({...form,authorization_confirmed:!form.authorization_confirmed})}/><span>I confirm that I own this website or have explicit permission to perform security testing.</span></label></>}
+      {active.targetKind==="repository"?<label>Git repository<select value={form.repository_id} onChange={(e)=>setForm({...form,repository_id:e.target.value})}><option value="">Select a connected repository</option>{repos.map((r:any)=><option key={r.id} value={r.id}>{r.name} — {r.defaultBranch}</option>)}</select><small>Connect repositories under Sources before configuring this scan.</small></label>:<><label>Website URL<input type="url" value={form.target_url} onChange={(e)=>setForm({...form,target_url:e.target.value})} placeholder="https://your-authorized-site.example"/><small>Public HTTPS only. For the local Docker test site, use <code>http://vulnerable-web:3000</code>. Other private targets, credentials, fragments, and custom ports are blocked.</small></label><label className="authorization"><input type="checkbox" checked={!!form.authorization_confirmed} onChange={()=>setForm({...form,authorization_confirmed:!form.authorization_confirmed})}/><span>I confirm that I own this website or have explicit permission to perform security testing.</span></label></>}
       <div className="schedulegrid"><label>Frequency<select value={form.frequency} onChange={(e)=>setForm({...form,frequency:e.target.value})}><option value="MANUAL">Manual only</option><option value="DAILY">Daily</option><option value="WEEKLY">Weekly</option><option value="MONTHLY">Monthly</option></select></label>{form.frequency!=="MANUAL"&&<><label>Run hour (UTC)<input type="number" min="0" max="23" value={form.schedule_hour} onChange={(e)=>setForm({...form,schedule_hour:Number(e.target.value)})}/></label>{["WEEKLY","MONTHLY"].includes(form.frequency)&&<label>{form.frequency==="WEEKLY"?"Weekday (1=Mon)":"Day of month"}<input type="number" min="1" max={form.frequency==="WEEKLY"?7:31} value={form.schedule_day} onChange={(e)=>setForm({...form,schedule_day:Number(e.target.value)})}/></label>}</>}</div>
       <button className="primary" disabled={role==="VIEWER"||!active.configured||!form.name||(active.targetKind==="repository"?!form.repository_id:(!form.target_url||!form.authorization_confirmed))} onClick={save}>{editing?"Save changes":"Add scan configuration"}</button>{msg&&<div className="alert info">{msg}</div>}</section>
       <section className="card savedprofiles"><div className="cardtitle"><div><h3>Saved {active.label.toLowerCase()} profiles</h3><p>Edit, run now, or stop future scheduled scans.</p></div><span className="pill blue">{visible.length} configured</span></div>{visible.map((p:any)=><div className="profileitem" key={p.id}><div className="profileicon">{active.icon||"◇"}</div><span><b>{p.name}</b><small>{p.repositoryName||p.targetUrl}</small><small>{p.frequency==="MANUAL"?"Manual only":`${p.frequency.toLowerCase()} · next ${p.nextRunAt?new Date(p.nextRunAt).toLocaleString():"paused"}`}</small></span><em className={"pill "+(p.enabled?"green":"gray")}>{p.enabled?"Active":"Paused"}</em><div><button className="secondary" onClick={()=>run(p)} disabled={role==="VIEWER"}>Run now</button><button className="secondary" onClick={()=>edit(p)} disabled={role==="VIEWER"}>Edit</button><button className="secondary" onClick={()=>toggle(p)} disabled={role==="VIEWER"}>{p.enabled?"Stop future scans":"Resume"}</button></div></div>)}{!visible.length&&<div className="empty">No {active.label.toLowerCase()} configurations yet.</div>}</section></div>
@@ -1390,6 +1390,13 @@ function Findings({
   api,
   reload,
 }: any) {
+  const identifiers=(finding:any)=>{
+    const evidence=finding?.evidence||{}, values:any[]=[];
+    const add=(prefix:string,value:any)=>{(Array.isArray(value)?value:[value]).filter(Boolean).forEach((item:any)=>{const text=String(item);values.push(text.toUpperCase().startsWith(prefix)?text:`${prefix}-${text}`)})};
+    add("CVE",evidence.cve||evidence.cves); add("CWE",evidence.cweId||evidence.cwe); add("WASC",evidence.wascId);
+    if(/^CVE-\d{4}-\d+$/i.test(finding?.ruleId||"")) values.push(finding.ruleId.toUpperCase());
+    return [...new Set(values)].slice(0,4);
+  };
   const [filter, setFilter] = useState("ALL"), [localQuery,setLocalQuery]=useState(""), [findingSort,setFindingSort]=useState("severity");
   const scanFindings = scan
       ? findings.filter((f: any) => String(f.scanId) === String(scan.id))
@@ -1498,9 +1505,9 @@ function Findings({
                 </span>
                 <div>
                   <b>{f.title}</b>
-                  <small>
-                    {f.scanner} · {f.location || "No location"}
-                  </small>
+                  <small>{f.scanner} · Rule {f.ruleId}</small>
+                  <small className="findinglocation">{f.location || "No location"}</small>
+                  {!!identifiers(f).length&&<span className="identifierrow">{identifiers(f).map((id:string)=><span className="identifier" key={id}>{id}</span>)}</span>}
                 </div>
                 <em>{f.reviewState.replace("_", " ")}</em>
               </button>
@@ -1580,6 +1587,13 @@ function FindingDetail({ finding, role, members, api, reload }: any) {
     }
   };
   let a = analysis?.result;
+  const securityIdentifiers=(()=>{
+    const evidence=finding.evidence||{}, values:any[]=[];
+    const add=(prefix:string,value:any)=>{(Array.isArray(value)?value:[value]).filter(Boolean).forEach((item:any)=>{const text=String(item);values.push(text.toUpperCase().startsWith(prefix)?text:`${prefix}-${text}`)})};
+    add("CVE",evidence.cve||evidence.cves); add("CWE",evidence.cweId||evidence.cwe); add("WASC",evidence.wascId);
+    if(/^CVE-\d{4}-\d+$/i.test(finding.ruleId||"")) values.push(finding.ruleId.toUpperCase());
+    return [...new Set(values)];
+  })();
   return (
     <section className="card detail">
       <div className="detailhead">
@@ -1588,7 +1602,8 @@ function FindingDetail({ finding, role, members, api, reload }: any) {
             {finding.severity}
           </span>
           <h2>{finding.title}</h2>
-          <p>{finding.ruleId}</p>
+          <p>{finding.scanner} rule {finding.ruleId}</p>
+          <div className="identifierrow">{securityIdentifiers.map((id:any)=><span className="identifier" key={id}>{id}</span>)}{!securityIdentifiers.length&&<span className="identifier muted">No CVE/CWE mapping supplied by scanner</span>}</div>
         </div>
         <div>
           <button className="primary" disabled={busy} onClick={explain}>
@@ -1656,6 +1671,10 @@ function FindingDetail({ finding, role, members, api, reload }: any) {
           <dl>
             <dt>Scanner</dt>
             <dd>{finding.scanner}</dd>
+            <dt>Rule ID</dt>
+            <dd>{finding.ruleId}</dd>
+            <dt>Security IDs</dt>
+            <dd>{securityIdentifiers.join(", ")||"Not supplied by scanner"}</dd>
             <dt>Location</dt>
             <dd>{finding.location || "Not supplied"}</dd>
             <dt>Review state</dt>

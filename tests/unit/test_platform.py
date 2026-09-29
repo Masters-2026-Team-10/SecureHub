@@ -48,6 +48,19 @@ def test_public_scan_target_validation_accepts_public_https():
     with patch.object(app.socket,"getaddrinfo",return_value=[(None,None,None,None,("93.184.216.34",443))]):
         assert app.validate_scan_target_url("https://example.com/")=="https://example.com"
 
+def test_scan_target_accepts_only_the_local_dast_fixture_in_local_mode():
+    with patch.dict(os.environ,{"SECUREHUB_ENV":"local"}):
+        assert app.validate_scan_target_url("http://vulnerable-web:3000/")=="http://vulnerable-web:3000"
+        try: app.validate_scan_target_url("http://localhost:3000")
+        except app.HTTPException as exc: assert exc.status_code==400
+        else: raise AssertionError("an arbitrary local target was accepted")
+
+def test_scan_target_rejects_local_fixture_outside_local_mode():
+    with patch.dict(os.environ,{"SECUREHUB_ENV":"production"}):
+        try: app.validate_scan_target_url("http://vulnerable-web:3000")
+        except app.HTTPException as exc: assert exc.status_code==400
+        else: raise AssertionError("the local fixture was accepted in production")
+
 def test_scan_target_rejects_credentials_and_non_https():
     for value in ("http://example.com","https://user:pass@example.com","https://example.com:8443"):
         try: app.validate_scan_target_url(value)

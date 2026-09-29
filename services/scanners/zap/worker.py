@@ -18,6 +18,6 @@ class H(http.server.BaseHTTPRequestHandler):
   p=subprocess.run(['/zap/zap-baseline.py','-t',target,'-J','report.json','-I','-m','1'],cwd='/zap/wrk',capture_output=True,text=True,timeout=240)
   try: data=json.load(open(report)); sites=data.get('site',[]); alerts=[a for s in sites for a in s.get('alerts',[])]
   except Exception: alerts=[]
-  out={'outcome':'SUCCEEDED' if p.returncode in (0,1,2) else 'FAILED','scanner':'zap','parserVersion':'1','findings':[{'ruleId':str(a.get('pluginid')),'title':a.get('name'),'severity':a.get('riskdesc','').split(' ')[0].upper(),'location':target,'evidence':{'description':a.get('desc','')[:2000]}} for a in alerts]}
+  out={'outcome':'SUCCEEDED' if p.returncode in (0,1,2) else 'FAILED','scanner':'zap','parserVersion':'2','findings':[{'ruleId':str(a.get('pluginid')),'title':a.get('name'),'severity':a.get('riskdesc','').split(' ')[0].upper(),'location':target,'evidence':{'description':a.get('desc','')[:4000],'solution':a.get('solution','')[:4000],'reference':a.get('reference','')[:4000],'confidence':a.get('confidence'),'cweId':str(a.get('cweid')) if a.get('cweid') not in (None,'','0',0) else None,'wascId':str(a.get('wascid')) if a.get('wascid') not in (None,'','0',0) else None,'instances':len(a.get('instances',[]))}} for a in alerts]}
   raw=json.dumps(out).encode();self.send_response(200);self.end_headers();self.wfile.write(raw)
 http.server.ThreadingHTTPServer(('0.0.0.0',8000),H).serve_forever()

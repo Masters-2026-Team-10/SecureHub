@@ -128,13 +128,18 @@ def validate_public_document_url(value):
     except socket.gaierror: raise HTTPException(400,"document hostname could not be resolved")
     if not addresses or any(not ipaddress.ip_address(x).is_global for x in addresses): raise HTTPException(400,"private, loopback, link-local, and reserved document hosts are blocked")
     return value
+LOCAL_DAST_FIXTURE="http://vulnerable-web:3000"
+def is_local_dast_fixture(value):
+    return os.getenv("SECUREHUB_ENV","local").lower()=="local" and value.strip().rstrip("/")==LOCAL_DAST_FIXTURE
 def validate_scan_target_url(value):
-    parsed=urlparse(value.strip())
-    if parsed.scheme!="https" or not parsed.hostname or parsed.username or parsed.password or parsed.port not in (None,443) or parsed.fragment: raise HTTPException(400,"website targets must be public HTTPS URLs without credentials, fragments, or non-standard ports")
+    normalized=value.strip().rstrip("/")
+    if is_local_dast_fixture(normalized): return normalized
+    parsed=urlparse(normalized)
+    if parsed.scheme!="https" or not parsed.hostname or parsed.username or parsed.password or parsed.port not in (None,443) or parsed.fragment: raise HTTPException(400,f"website targets must be public HTTPS URLs without credentials, fragments, or non-standard ports; local development permits only {LOCAL_DAST_FIXTURE}")
     try: addresses={x[4][0] for x in socket.getaddrinfo(parsed.hostname,443,type=socket.SOCK_STREAM)}
     except socket.gaierror: raise HTTPException(400,"website hostname could not be resolved")
     if not addresses or any(not ipaddress.ip_address(x).is_global for x in addresses): raise HTTPException(400,"private, loopback, link-local, and reserved website targets are blocked")
-    return value.strip().rstrip("/") or value.strip()
+    return normalized or value.strip()
 def next_schedule(frequency,hour,day,now=None):
     now=now or datetime.now(timezone.utc); candidate=now.replace(hour=hour,minute=0,second=0,microsecond=0)
     if frequency=="DAILY": return candidate if candidate>now else candidate+timedelta(days=1)
@@ -913,7 +918,7 @@ def scan(project:str,payload:ScanIn,background_tasks:BackgroundTasks,x_demo_user
     scanner=scanner_registry().get(payload.target_type)
     if not scanner: raise HTTPException(400,"scan type is not registered")
     if not os.getenv(scanner["workerUrlEnv"]): raise HTTPException(503,"scanner worker is not configured")
-    if scanner["targetKind"]=="url" and payload.target not in ("http://vulnerable-web:3000",):
+    if scanner["targetKind"]=="url" and not is_local_dast_fixture(payload.target):
         with db() as c: authorized=c.execute("select 1 from scan_profiles where project_id=%s and scan_type=%s and target_url=%s and authorization_confirmed=true",(project,payload.target_type,payload.target)).fetchone()
         if not authorized: raise HTTPException(400,"website target is not an authorized project scan configuration")
     repo_url=None; branch="main"

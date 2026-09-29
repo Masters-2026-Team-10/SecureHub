@@ -14,40 +14,40 @@ flowchart LR
 
   subgraph CHANNELS["User channels — only web exposed to host"]
     direction TB
-    WEBUSER["SecureHub Web Chat<br/>browser user"]:::user
-    TGUSER["Telegram Chat<br/>Telegram user"]:::user
-    ENTRY["localhost web entry"]:::user
+    WEBUSER@{ icon: "mdi:message-text", form: "rounded", label: "SecureHub Web Chat", pos: "b", h: 56 }
+    TGUSER@{ icon: "simple-icons:telegram", form: "rounded", label: "Telegram Chat", pos: "b", h: 56 }
+    ENTRY@{ icon: "simple-icons:docker", form: "rounded", label: "Local Docker host entry", pos: "b", h: 56 }
   end
 
   subgraph EXTERNAL["External systems"]
     direction TB
-    TGAPI["Telegram Bot API"]:::external
-    GH["GitHub public repos<br/>+ optional GitHub App/private repos"]:::external
-    HOSTED["Cloudflare Workers AI / Groq"]:::external
-    REFS["Approved HTTPS references<br/>and DAST targets"]:::external
-    OLLAMA["Host Ollama / labelled<br/>local model endpoint"]:::external
-    CONNECT["Future email / Slack / Teams<br/>/ ticketing"]:::external
+    TGAPI@{ icon: "simple-icons:telegram", form: "rounded", label: "Telegram Bot API", pos: "b", h: 52 }
+    GH@{ icon: "simple-icons:github", form: "rounded", label: "GitHub repos / GitHub App", pos: "b", h: 52 }
+    HOSTED@{ icon: "mdi:brain", form: "rounded", label: "Cloudflare AI / Groq", pos: "b", h: 52 }
+    REFS@{ icon: "mdi:web-check", form: "rounded", label: "Approved references / DAST targets", pos: "b", h: 52 }
+    OLLAMA@{ icon: "simple-icons:ollama", form: "rounded", label: "Host Ollama", pos: "b", h: 52 }
+    CONNECT@{ icon: "mdi:ticket", form: "rounded", label: "Future notification / ticketing", pos: "b", h: 52 }
   end
 
   subgraph LOCAL["Local Docker host"]
     direction TB
     subgraph CONTROLNET["Docker control network"]
       direction LR
-      WEB["React SPA / Nginx"]:::app
-      GW["API Gateway"]:::app
-      DOM["Domain services<br/>Identity • Projects • Scans • Findings<br/>AI Analysis • Notifications • Telegram"]:::app
+      WEB@{ icon: "simple-icons:react", form: "rounded", label: "React SPA / Nginx", pos: "b", h: 52 }
+      GW@{ icon: "mdi:api", form: "rounded", label: "API Gateway", pos: "b", h: 52 }
+      DOM["Domain services<br/>Authentication • Projects • Scans • Findings<br/>AI Analysis • Notifications • Telegram"]:::app
       WORK["Background workers<br/>scan • parse • ingest/revalidate<br/>notify • agent • retention"]:::scan
     end
 
     subgraph AGENTNET["Optional dedicated agent/tool network"]
       direction TB
-      AG["Agent Gateway / Orchestrator"]:::ai
-      CORE["Planner/reasoner • run-state • memory<br/>budgets • idempotency • cancellation"]:::ai
+      AG@{ icon: "mdi:robot", form: "rounded", label: "Agent Gateway / Orchestrator", pos: "b", h: 60 }
+      CORE@{ icon: "mdi:brain", form: "rounded", label: "Planner / reasoning / run state", pos: "b", h: 56 }
       POLICY["Policy + authorization point<br/>revalidate user, membership, role,<br/>target, tool, parameters"]:::control
-      APPROVE["Human approval / confirmation<br/>required for mutations"]:::control
-      GUARD["Guardrails + prompt-injection defense<br/>redaction before hosted model"]:::control
-      REG["Approved Tool Registry"]:::ai
-      AUDIT["Audit-event writer"]:::ai
+      APPROVE@{ icon: "mdi:human-greeting", form: "rounded", label: "Human Approval Gate", pos: "b", h: 56 }
+      GUARD@{ icon: "mdi:security", form: "rounded", label: "Guardrails / prompt-injection defense", pos: "b", h: 56 }
+      REG@{ icon: "mdi:tools", form: "rounded", label: "Approved Tool Registry", pos: "b", h: 56 }
+      AUDIT@{ icon: "mdi:clipboard-check", form: "rounded", label: "Audit-event writer", pos: "b", h: 56 }
 
       subgraph TOOLS["Approved MCP servers / typed adapters"]
         direction LR
@@ -62,30 +62,39 @@ flowchart LR
 
     subgraph SCANNET["Isolated scanner network"]
       direction LR
-      SEM["Semgrep worker"]:::scan
-      ZAP["ZAP worker"]:::scan
-      FIX["vulnerable-web fixture"]:::scan
+      SEM@{ icon: "mdi:code-braces", form: "rounded", label: "Semgrep worker", pos: "b", h: 52 }
+      ZAP@{ icon: "simple-icons:zap", form: "rounded", label: "ZAP worker", pos: "b", h: 52 }
+      FIX@{ icon: "mdi:flask", form: "rounded", label: "Vulnerable web fixture", pos: "b", h: 52 }
     end
 
     subgraph DATA["Data / messaging"]
       direction LR
-      PG[("PostgreSQL<br/>transactions + audit")]:::data
-      VECTOR[("Optional pgvector or<br/>local vector store")]:::data
-      REDIS[("Redis<br/>cache • rate limits • short-lived state")]:::infra
-      RMQ["RabbitMQ<br/>jobs • outbox • retries • DLQ"]:::infra
-      OBJ[("Maintained local S3-compatible store<br/>raw immutable results • digests • parser versions<br/>reports • historical occurrences")]:::data
+      PG@{ icon: "simple-icons:postgresql", form: "rounded", label: "PostgreSQL • transactions / audit", pos: "b", h: 60 }
+      VECTOR@{ icon: "mdi:vector-polyline", form: "rounded", label: "pgvector / semantic store", pos: "b", h: 56 }
+      REDIS@{ icon: "simple-icons:redis", form: "rounded", label: "Redis • cache / limits / run state", pos: "b", h: 56 }
+      RMQ@{ icon: "simple-icons:rabbitmq", form: "rounded", label: "RabbitMQ • jobs / retries / DLQ", pos: "b", h: 56 }
+      OBJ@{ icon: "mdi:bucket", form: "rounded", label: "Maintained S3-compatible evidence store", pos: "b", h: 60 }
     end
 
     subgraph OBS["Observability"]
       direction LR
-      OTEL["OpenTelemetry Collector"]:::infra
-      PROM["Prometheus"]:::infra
+      OTEL@{ icon: "simple-icons:opentelemetry", form: "rounded", label: "OpenTelemetry Collector", pos: "b", h: 52 }
+      PROM@{ icon: "simple-icons:prometheus", form: "rounded", label: "Prometheus", pos: "b", h: 52 }
       TEMPO["Tempo"]:::infra
       LOKI["Loki"]:::infra
-      GRAF["Grafana + alerts"]:::infra
+      GRAF@{ icon: "simple-icons:grafana", form: "rounded", label: "Grafana + alerts", pos: "b", h: 52 }
       LANG["Optional Langfuse"]:::infra
     end
   end
+
+  class WEBUSER,TGUSER,ENTRY user
+  class TGAPI,GH,HOSTED,REFS,OLLAMA,CONNECT external
+  class WEB,GW app
+  class AG,CORE,REG,AUDIT ai
+  class APPROVE,GUARD control
+  class SEM,ZAP,FIX scan
+  class PG,VECTOR,OBJ data
+  class REDIS,RMQ,OTEL,PROM,GRAF infra
 
   WEBUSER -.->|"1 HTTPS / authenticated REST"| ENTRY -.-> WEB -.-> GW -.-> DOM
   TGUSER -.->|"2 bot message"| TGAPI <-.->|"Telegram Bot API; polling locally"| DOM

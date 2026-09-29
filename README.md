@@ -13,6 +13,7 @@ Important: local Semgrep and ZAP requests are dispatched by the Scans service as
 - [Repository layout](#repository-layout)
 - [Folder and file guide](#folder-and-file-guide)
 - [How SecureHub works](#how-securehub-works)
+- [Architecture diagrams](#architecture-diagrams)
 - [Prerequisites](#prerequisites)
 - [Windows local setup](#windows-local-setup)
 - [First-time local setup](#first-time-local-setup)
@@ -193,6 +194,26 @@ The selectable providers are deterministic demo mode, local Ollama, Cloudflare W
 ### State, refresh, and failure handling
 
 PostgreSQL is the source of truth. The frontend polls active scan data so queued/running jobs move to their terminal state without a manual full-page reload. Background scan execution is currently process-local: a Scans service restart can interrupt a job, and RabbitMQ leases/retries are not connected. Failure reasons are persisted for new scans and shown by **View results**, even when a scan produced zero findings.
+
+## Architecture diagrams
+
+The current diagrams reflect the repository at commit `06013a1`. Solid components and paths represent the working local baseline; dashed components and paths represent definitions that are incomplete, optional, or future targets. See the [architecture-diagram guide](docs/architecture-diagrams/README.md) for detailed flows, assumptions, limitations, editable Mermaid sources, and SVG exports.
+
+### Current local architecture
+
+[![SecureHub current local architecture](docs/architecture-diagrams/01-current-local.png)](docs/architecture-diagrams/01-current-local.svg)
+
+### Current DigitalOcean definition
+
+[![SecureHub current DigitalOcean definition](docs/architecture-diagrams/02-current-digitalocean.png)](docs/architecture-diagrams/02-current-digitalocean.svg)
+
+### Future local target with Agentic AI
+
+[![SecureHub future local target architecture with Agentic AI](docs/architecture-diagrams/03-future-local-agentic.png)](docs/architecture-diagrams/03-future-local-agentic.svg)
+
+### Future DigitalOcean target with Agentic AI
+
+[![SecureHub future DigitalOcean target architecture with Agentic AI](docs/architecture-diagrams/04-future-digitalocean-agentic.png)](docs/architecture-diagrams/04-future-digitalocean-agentic.svg)
 
 ## Prerequisites
 

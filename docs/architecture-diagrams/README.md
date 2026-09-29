@@ -1,6 +1,6 @@
 # SecureHub end-to-end architecture diagrams
 
-These four views intentionally separate the working local baseline, the code-defined DigitalOcean topology, and two future targets. The repository at commit `e4097fe` was treated as authoritative. **SecureHub is not production-ready.**
+These four views intentionally separate the working local baseline, the code-defined DigitalOcean topology, and two future targets. The repository at commit `06013a1` was treated as authoritative. **SecureHub is not production-ready.**
 
 Status language used throughout:
 
@@ -10,6 +10,24 @@ Status language used throughout:
 - **Future:** an explicit proposal in this architecture package; it is not a current capability.
 
 The editable Mermaid sources are the primary diagram artifacts. Render each independently at presentation scale; do not merge them into one canvas.
+
+## Rendering the icon-enabled sources
+
+The diagrams use Mermaid icon nodes with the Iconify Simple Icons and Material Design Icons packs. Render them with Mermaid CLI 12 or later and register both packs:
+
+```bash
+npm install --prefix /tmp/securehub-mermaid-render \
+  @mermaid-js/mermaid-cli@12 \
+  @iconify-json/simple-icons@1 \
+  @iconify-json/mdi@1
+
+/tmp/securehub-mermaid-render/node_modules/.bin/mmdc \
+  -i 01-current-local.mmd \
+  -o 01-current-local.svg \
+  --iconPacks @iconify-json/simple-icons @iconify-json/mdi
+```
+
+Repeat the final command for each source and choose `.svg` or `.png` as the output extension. Without the registered icon packs, Mermaid may display unknown-icon placeholders.
 
 ## 1. SecureHub — Current Local Architecture
 
@@ -28,7 +46,7 @@ Rendered exports: [SVG](01-current-local.svg) · [high-resolution PNG](01-curren
 ### End-to-end flows
 
 1. **Web login/API:** browser → `localhost:8080` → Nginx → `/api` → API Gateway → Authentication or the owning domain service; protected operations reload the session and current project membership.
-2. **Telegram:** user ↔ Telegram Bot API ↔ Telegram service via outbound HTTPS long polling. There is no inbound Telegram port in local mode. Linked identity and project role are checked for every operation.
+2. **Telegram:** user ↔ Telegram Bot API ↔ Telegram service via outbound HTTPS long polling. There is no inbound Telegram port in local mode. Linked account and project role are checked for every operation.
 3. **Repository registration:** Projects validates and persists an approved public `github.com` HTTPS repository and branch. Private repositories are unsupported.
 4. **SAST:** Scans starts an in-process background task → Semgrep worker → disposable shallow public clone → normalized versioned result → Scans.
 5. **DAST:** Scans → ZAP worker → approved HTTPS target or the isolated `vulnerable-web` fixture. Registration and worker-side destination checks apply, but ownership proof and complete redirect-time controls remain incomplete.

@@ -2,7 +2,7 @@
 title: SecureHub — Current Local Architecture
 ---
 flowchart LR
-  %% SecureHub current local architecture — repository state at e4097fe
+  %% SecureHub current local architecture — repository state at 06013a1
   classDef user fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
   classDef app fill:#dcfce7,stroke:#15803d,color:#052e16,stroke-width:2px
   classDef ai fill:#f3e8ff,stroke:#7e22ce,color:#3b0764,stroke-width:2px
@@ -15,56 +15,65 @@ flowchart LR
 
   subgraph PEOPLE["User channels / host-accessible"]
     direction TB
-    B["Browser"]:::user
-    TU["Telegram user"]:::user
-    O["Host Ollama<br/>localhost:11434"]:::ai
+    B@{ icon: "mdi:web", form: "rounded", label: "Browser", pos: "b", h: 56 }
+    TU@{ icon: "simple-icons:telegram", form: "rounded", label: "Telegram user", pos: "b", h: 56 }
+    O@{ icon: "simple-icons:ollama", form: "rounded", label: "Host Ollama :11434", pos: "b", h: 56 }
   end
 
   subgraph EXT["External systems — Internet"]
     direction TB
-    GH["Approved public<br/>GitHub repositories"]:::external
-    TG["Telegram Bot API"]:::external
-    CF["Cloudflare Workers AI"]:::external
-    GR["Groq"]:::external
-    DOCS["Public HTTPS security<br/>reference documents"]:::external
-    DAST["Approved external<br/>HTTPS DAST targets"]:::external
+    GH@{ icon: "simple-icons:github", form: "rounded", label: "Approved public GitHub repos", pos: "b", h: 56 }
+    TG@{ icon: "simple-icons:telegram", form: "rounded", label: "Telegram Bot API", pos: "b", h: 56 }
+    CF@{ icon: "simple-icons:cloudflare", form: "rounded", label: "Cloudflare Workers AI", pos: "b", h: 56 }
+    GR@{ icon: "mdi:brain", form: "rounded", label: "Groq", pos: "b", h: 56 }
+    DOCS@{ icon: "mdi:file-document", form: "rounded", label: "Public HTTPS security documents", pos: "b", h: 56 }
+    DAST@{ icon: "mdi:web-check", form: "rounded", label: "Approved HTTPS DAST targets", pos: "b", h: 56 }
   end
 
   subgraph HOST["Developer machine / local Docker host"]
     direction TB
-    ENTRY["localhost:8080"]:::user
+    ENTRY@{ icon: "simple-icons:docker", form: "rounded", label: "Docker host • localhost:8080", pos: "b", h: 56 }
 
     subgraph CONTROL["Docker control network"]
       direction LR
-      WEB["React SPA<br/>Nginx"]:::user
-      GW["API Gateway"]:::app
-      ID["Identity"]:::app
-      PRJ["Projects"]:::app
-      SCANS["Scans"]:::app
-      FIND["Findings"]:::app
-      AI["AI Analysis<br/>advisory only"]:::ai
-      DEMO["Deterministic demo provider<br/>offline / clearly labelled"]:::ai
-      NOTIF["Notifications"]:::app
-      TEL["Telegram service<br/>adapter; external E2E partial"]:::partial
-      PG[("PostgreSQL 16<br/>only active durable<br/>system of record")]:::data
-      SEM["Semgrep worker<br/>disposable shallow clone"]:::scan
-      ZAP["OWASP ZAP worker"]:::scan
+      WEB@{ icon: "simple-icons:react", form: "rounded", label: "React SPA / Nginx", pos: "b", h: 56 }
+      GW@{ icon: "mdi:api", form: "rounded", label: "API Gateway", pos: "b", h: 56 }
+      ID@{ icon: "mdi:shield-account", form: "rounded", label: "Authentication", pos: "b", h: 56 }
+      PRJ@{ icon: "mdi:folder-multiple", form: "rounded", label: "Projects", pos: "b", h: 56 }
+      SCANS@{ icon: "mdi:radar", form: "rounded", label: "Scans", pos: "b", h: 56 }
+      FIND@{ icon: "mdi:alert-circle", form: "rounded", label: "Findings", pos: "b", h: 56 }
+      AI@{ icon: "mdi:brain", form: "rounded", label: "AI Analysis • advisory", pos: "b", h: 56 }
+      DEMO@{ icon: "mdi:robot", form: "rounded", label: "Deterministic demo provider", pos: "b", h: 56 }
+      NOTIF@{ icon: "mdi:bell", form: "rounded", label: "Notifications", pos: "b", h: 56 }
+      TEL@{ icon: "simple-icons:telegram", form: "rounded", label: "Telegram service • partial E2E", pos: "b", h: 56 }
+      PG@{ icon: "simple-icons:postgresql", form: "rounded", label: "PostgreSQL 16 • source of truth", pos: "b", h: 64 }
+      SEM@{ icon: "mdi:code-braces", form: "rounded", label: "Semgrep worker", pos: "b", h: 56 }
+      ZAP@{ icon: "simple-icons:zap", form: "rounded", label: "OWASP ZAP worker", pos: "b", h: 56 }
 
       subgraph FUT["future-infrastructure profile — inactive"]
         direction LR
-        REDIS["Redis<br/>defined, unused"]:::inactive
-        RMQ["RabbitMQ<br/>dispatch not connected"]:::inactive
-        MINIO["Legacy MinIO image<br/>not production-ready"]:::inactive
-        BUCKET[("securehub-evidence<br/>bucket not connected")]:::inactive
+        REDIS@{ icon: "simple-icons:redis", form: "rounded", label: "Redis • defined, unused", pos: "b", h: 52 }
+        RMQ@{ icon: "simple-icons:rabbitmq", form: "rounded", label: "RabbitMQ • not connected", pos: "b", h: 52 }
+        MINIO@{ icon: "simple-icons:minio", form: "rounded", label: "Legacy MinIO • inactive", pos: "b", h: 52 }
+        BUCKET@{ icon: "mdi:bucket", form: "rounded", label: "Evidence bucket • not connected", pos: "b", h: 52 }
       end
     end
 
     subgraph SCANNET["Internal isolated scanner network"]
       direction LR
       ZAPNET["ZAP network attachment"]:::scan
-      FIX["vulnerable-web fixture<br/>no control-network access"]:::scan
+      FIX@{ icon: "mdi:flask", form: "rounded", label: "Vulnerable web fixture", pos: "b", h: 52 }
     end
   end
+
+  class B,TU,ENTRY,WEB user
+  class O,AI,DEMO ai
+  class GH,TG,CF,GR,DOCS,DAST external
+  class GW,ID,PRJ,SCANS,FIND,NOTIF app
+  class TEL partial
+  class PG data
+  class SEM,ZAP,FIX scan
+  class REDIS,RMQ,MINIO,BUCKET inactive
 
   B -->|"HTTP :8080"| ENTRY -->|"HTTP"| WEB -->|"HTTP REST /api"| GW
   GW -->|"HTTP REST routed by owner"| ID & PRJ & SCANS & FIND & AI & NOTIF & TEL

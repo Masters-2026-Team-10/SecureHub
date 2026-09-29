@@ -14,40 +14,40 @@ flowchart LR
 
   subgraph INTERNET["Internet / external systems"]
     direction TB
-    USERS["Web + Telegram users"]:::user
-    TG["Telegram Bot API"]:::external
-    GH["GitHub App / webhooks"]:::external
-    IDP["External OIDC<br/>Google • Microsoft • Okta"]:::external
-    MODELS["Cloudflare Workers AI • Groq<br/>optional private model endpoint"]:::external
-    CONN["Optional ticketing / chat connectors"]:::external
-    TARGET["Authorized DAST targets<br/>and security references"]:::external
+    USERS@{ icon: "mdi:account-group", form: "rounded", label: "Web + Telegram users", pos: "b", h: 56 }
+    TG@{ icon: "simple-icons:telegram", form: "rounded", label: "Telegram Bot API", pos: "b", h: 56 }
+    GH@{ icon: "simple-icons:github", form: "rounded", label: "GitHub App / webhooks", pos: "b", h: 56 }
+    IDP@{ icon: "mdi:shield-account", form: "rounded", label: "Google / Microsoft / Okta OIDC", pos: "b", h: 56 }
+    MODELS@{ icon: "mdi:brain", form: "rounded", label: "Hosted AI providers", pos: "b", h: 56 }
+    CONN@{ icon: "mdi:ticket", form: "rounded", label: "Ticketing / chat platforms", pos: "b", h: 56 }
+    TARGET@{ icon: "mdi:web-check", form: "rounded", label: "Authorized DAST targets / references", pos: "b", h: 56 }
   end
 
   subgraph DELIVERY["Future delivery pipeline"]
     direction TB
-    CI["CI"]:::infra
-    REGISTRY["Container image registry"]:::infra
+    CI@{ icon: "simple-icons:githubactions", form: "rounded", label: "CI pipeline", pos: "b", h: 52 }
+    REGISTRY@{ icon: "simple-icons:docker", form: "rounded", label: "Container registry", pos: "b", h: 52 }
     DEPLOY["Automated deploy • migration<br/>health checks • smoke tests • rollback"]:::infra
     DRILL["Backup verification<br/>and restore drills"]:::infra
   end
 
   subgraph DO["DigitalOcean VPC — future target; no Kubernetes assumed"]
     direction TB
-    DNS["DigitalOcean DNS"]:::app
-    FW["Cloud Firewall<br/>public: 80/443 only<br/>SSH restricted to approved admin path"]:::control
+    DNS@{ icon: "simple-icons:digitalocean", form: "rounded", label: "DigitalOcean DNS", pos: "b", h: 60 }
+    FW@{ icon: "mdi:security", form: "rounded", label: "Cloud Firewall • public 80/443", pos: "b", h: 60 }
 
     subgraph EDGE["Public edge tier"]
-      CADDY["Caddy HTTPS reverse proxy<br/>TLS termination + security headers"]:::app
+      CADDY@{ icon: "simple-icons:caddy", form: "rounded", label: "Caddy HTTPS reverse proxy", pos: "b", h: 60 }
     end
 
     subgraph APPTIER["Private application / control tier"]
       direction LR
-      WEB["Web frontend"]:::app
-      GW["API Gateway"]:::app
-      DOMAIN["Identity • Projects • Scans • Findings<br/>AI Analysis • Notifications<br/>Telegram webhook adapter"]:::app
-      MIG["Migration job"]:::app
+      WEB@{ icon: "simple-icons:react", form: "rounded", label: "Web frontend", pos: "b", h: 52 }
+      GW@{ icon: "mdi:api", form: "rounded", label: "API Gateway", pos: "b", h: 52 }
+      DOMAIN["Authentication • Projects • Scans • Findings<br/>AI Analysis • Notifications<br/>Telegram webhook adapter"]:::app
+      MIG@{ icon: "mdi:database-arrow-up", form: "rounded", label: "Database migrations", pos: "b", h: 52 }
       WORK["Background workers<br/>scan • parse • ingest • notify<br/>agent • retention"]:::scan
-      AGENT["Agent Gateway / Orchestrator<br/>run state • planner • memory • budgets<br/>idempotency • cancellation"]:::ai
+      AGENT@{ icon: "mdi:robot", form: "rounded", label: "Agent Gateway / Orchestrator", pos: "b", h: 60 }
       POLICY["Tool Registry + authorization policy<br/>human approval + audit trail<br/>guardrails + prompt-injection defense"]:::control
       subgraph MCP["Least-privilege authenticated MCP / tool layer"]
         direction LR
@@ -69,25 +69,33 @@ flowchart LR
 
     subgraph DATATIER["Private data / messaging tier"]
       direction LR
-      PG[("Preferred: managed DigitalOcean PostgreSQL<br/>transactional data + audit")]:::data
-      VECTOR[("Vector / semantic-memory storage<br/>project-scoped retrieval")]:::data
-      REDIS[("Redis<br/>cache • rate limits • short-lived state")]:::infra
-      MQ["RabbitMQ / durable broker<br/>outbox • jobs • retries • DLQ"]:::infra
-      SPACES[("DigitalOcean Spaces<br/>versioned S3 evidence • lifecycle/retention")]:::data
+      PG@{ icon: "simple-icons:postgresql", form: "rounded", label: "Managed PostgreSQL", pos: "b", h: 60 }
+      VECTOR@{ icon: "mdi:vector-polyline", form: "rounded", label: "Vector / semantic-memory storage", pos: "b", h: 56 }
+      REDIS@{ icon: "simple-icons:redis", form: "rounded", label: "Redis • cache / limits / run state", pos: "b", h: 56 }
+      MQ@{ icon: "simple-icons:rabbitmq", form: "rounded", label: "RabbitMQ • jobs / retries / DLQ", pos: "b", h: 56 }
+      SPACES@{ icon: "simple-icons:digitalocean", form: "rounded", label: "DigitalOcean Spaces • S3 evidence", pos: "b", h: 60 }
       BACKUP[("Encrypted backups<br/>coordinated DB + object restore")]:::data
       SECRETS["Central secret injection<br/>short-lived service credentials<br/>encryption in transit + at rest"]:::control
     end
 
     subgraph OBS["Observability — correlate request/project/scan/conversation/agent-run IDs"]
       direction LR
-      OTEL["OpenTelemetry Collector"]:::infra
-      PROM["Prometheus"]:::infra
+      OTEL@{ icon: "simple-icons:opentelemetry", form: "rounded", label: "OpenTelemetry Collector", pos: "b", h: 52 }
+      PROM@{ icon: "simple-icons:prometheus", form: "rounded", label: "Prometheus", pos: "b", h: 52 }
       TEMPO["Tempo"]:::infra
       LOKI["Loki"]:::infra
-      GRAF["Grafana + alerting"]:::infra
+      GRAF@{ icon: "simple-icons:grafana", form: "rounded", label: "Grafana + alerting", pos: "b", h: 52 }
       LANG["Optional Langfuse"]:::infra
     end
   end
+
+  class USERS user
+  class TG,GH,IDP,MODELS,CONN,TARGET external
+  class CI,REGISTRY,REDIS,MQ,OTEL,PROM,GRAF infra
+  class DNS,CADDY,WEB,GW,MIG app
+  class FW control
+  class AGENT ai
+  class PG,VECTOR,SPACES data
 
   USERS -.->|"1 HTTPS"| DNS -.-> FW -.->|"HTTPS :443"| CADDY -.-> WEB -.->|"HTTP REST /api"| GW -.-> DOMAIN
   USERS -.->|"2 Telegram"| TG -.->|"authenticated HTTPS webhook"| CADDY
