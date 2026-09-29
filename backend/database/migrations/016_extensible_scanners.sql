@@ -6,7 +6,10 @@ BEGIN
   FOR constraint_name IN
     SELECT conname FROM pg_constraint
     WHERE conrelid='scan_profiles'::regclass AND contype='c'
-      AND pg_get_constraintdef(oid) ILIKE '%scan_type%'
+      AND (
+        conname='scan_profiles_registered_target_check'
+        OR pg_get_constraintdef(oid) ILIKE '%scan_type%'
+      )
   LOOP
     EXECUTE format('ALTER TABLE scan_profiles DROP CONSTRAINT %I',constraint_name);
   END LOOP;

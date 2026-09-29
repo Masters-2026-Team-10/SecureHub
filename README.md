@@ -86,7 +86,7 @@ Each directory in `backend/services/` is an independently built container with i
 | Service | Owns |
 |---|---|
 | `api-gateway/` | The only browser-facing backend entry point. It validates the requested route, forwards it to the owning service, propagates session/internal headers, and reports aggregate readiness. |
-| `identity/` | Authentication configuration, database login, current-user lookup, logout, session validation, and expiry. |
+| `authentication/` | Authentication configuration, database login, current-user lookup, logout, session validation, and expiry. |
 | `projects/` | Projects, memberships, roles, repository sources, global/project knowledge documents, and integration status. |
 | `scans/` | Scanner registry, code/website scan profiles, recurring schedules, authorization checks, job dispatch, live status, and normalized result import. |
 | `findings/` | Findings queries, filtering, review comments, dashboards, insights, reports, audit/governance data, and remediation metrics. |
@@ -159,7 +159,7 @@ The browser never connects directly to a domain service, scanner, database, or A
 
 ### Authentication and authorization flow
 
-1. The user submits an email and password to the Identity service through the gateway.
+1. The user submits an email and password to the Authentication service through the gateway.
 2. Password hashes are verified in PostgreSQL; plaintext passwords are not stored.
 3. SecureHub creates an opaque random session token and stores only its SHA-256 digest, expiry, and last-used timestamp.
 4. Every project request resolves the session and reloads the current project membership. Viewer, Editor, and Owner permissions are enforced by the API, not merely by hidden buttons.
@@ -405,7 +405,7 @@ The Compose build, startup, browser endpoint, API endpoint, baseline HTTP accept
 |---|---|---|
 | Web | React interface served by Nginx | `http://localhost:8080` |
 | API Gateway | Routes browser requests to the responsible backend service | Through `/api` on the web container |
-| Identity | Database authentication and sessions | Internal only |
+| Authentication | Database authentication and sessions | Internal only |
 | Projects | Projects, members, repositories, references, and integrations | Internal only |
 | Scans | Scanner registry, profiles, scheduling, and dispatch | Internal only |
 | Findings | Normalized findings, review workflow, metrics, and governance views | Internal only |
@@ -476,7 +476,7 @@ Telegram read commands independently resolve the linked user and enforce the sam
 | Notifications | In-app inbox, read-all action, preferences, scan completion/failure events, and delivery records. | Email, Slack, and Teams delivery are not implemented. |
 | Telegram | Secure account link, permission-aware projects/scans/findings conversation, preferences, bounded context, and scan notifications. | A BotFather token and a completed user link are required; arbitrary DAST targets remain prohibited from chat. |
 | Reports/search | Project-scoped summary, JSON export, global navigation search, and searchable/sortable operational tables. | PDF report generation and a dedicated search index are not implemented. |
-| Integrations/settings | Configuration/status pages for GitHub, identity, AI, Telegram, and evidence storage. | A visible integration is not proof of a completed external OAuth flow; unavailable actions are labelled. |
+| Integrations/settings | Configuration/status pages for GitHub, authentication, AI, Telegram, and evidence storage. | A visible integration is not proof of a completed external OAuth flow; unavailable actions are labelled. |
 
 The application favours explicit, honest states: an unavailable integration is disabled or described as incomplete, a zero-finding scan says so, and a failed scan displays its recorded diagnostic instead of routing to unrelated project data.
 
@@ -517,7 +517,7 @@ The light enterprise interface follows the supplied reference screens:
 - **Scans:** source selection, code/website scan selection, scope confirmation, start action, status badges, and filterable/sortable scan history.
 - **Findings:** text, review-state and sort controls, finding list, severity and review-state labels, detail panel, remediation guidance, and clearly labelled AI review action.
 - **Policies:** enforced source, DAST, repository-execution, AI, and hosted-isolation controls.
-- **Integrations:** live configuration status and working Manage/Setup routes for GitHub, identity, AI, Telegram, and object storage.
+- **Integrations:** live configuration status and working Manage/Setup routes for GitHub, authentication, AI, Telegram, and object storage.
 - **Intelligence → Insights:** project posture, high-priority work, scan failures, and recommended next actions.
 - **Intelligence → Knowledge Base:** filterable global and project security references used by AI analysis.
 - **Governance → AI Guardrails:** owner-managed hosted-AI permission, credential redaction, mandatory human review, and per-request finding limits.
@@ -714,7 +714,7 @@ Use this only when permanent deletion of local Docker volume data is intended.
 | `ollama pull qwen2.5-coder:7b` | Downloads the configured local model. It consumes approximately 4.7 GB of disk space. |
 | `ollama list` | Lists locally downloaded Ollama models. |
 | `ollama serve` | Runs Ollama in the foreground, primarily for Linux or manual troubleshooting. Keep that terminal open while SecureHub uses it. |
-| `curl -fsS http://localhost:8080/api/v1/auth/config` | Confirms that Nginx, API Gateway, and Identity respond and prints the non-secret authentication mode. `-f` fails on HTTP errors, `-sS` suppresses progress but preserves errors. |
+| `curl -fsS http://localhost:8080/api/v1/auth/config` | Confirms that Nginx, API Gateway, and Authentication respond and prints the non-secret authentication mode. `-f` fails on HTTP errors, `-sS` suppresses progress but preserves errors. |
 | `./scripts/validate-deployment.sh` | Validates hosted Compose interpolation and Terraform formatting without deploying infrastructure. |
 
 ### Direct Docker Compose diagnostics

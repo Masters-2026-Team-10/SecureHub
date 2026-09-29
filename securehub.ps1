@@ -115,7 +115,7 @@ switch ("$Command`:$Action") {
         Assert-Docker; Initialize-Environment
         Invoke-Compose up -d postgres
         Invoke-Migrations
-        Invoke-Compose up -d --build
+        Invoke-Compose up -d --build --remove-orphans
         Invoke-Compose run --rm acceptance
     }
     "doctor:" { Show-Doctor }
@@ -123,7 +123,7 @@ switch ("$Command`:$Action") {
         Assert-Docker; Initialize-Environment
         Invoke-Compose up -d postgres
         Invoke-Migrations
-        Invoke-Compose up -d --build
+        Invoke-Compose up -d --build --remove-orphans
     }
     "local:down" { Assert-Docker; Invoke-Compose down }
     "local:status" { Assert-Docker; Invoke-Compose ps }
@@ -155,7 +155,7 @@ switch ("$Command`:$Action") {
     }
     "configure:integrations" {
         Initialize-Environment
-        Write-Host "Edit $EnvFile to configure AI, Telegram, identity, GitHub, and storage integrations. Never commit it."
+        Write-Host "Edit $EnvFile to configure AI, Telegram, authentication, GitHub, and storage integrations. Never commit it."
     }
     default {
         Write-Host "Usage:"

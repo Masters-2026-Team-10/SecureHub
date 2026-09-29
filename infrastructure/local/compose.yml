@@ -38,12 +38,12 @@ services:
     environment: {MINIO_ROOT_USER: securehub, MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD}"}
     volumes: [miniodata:/bitnami/minio/data]
     networks: [control]
-  identity:
+  authentication:
     <<: *backend
     build:
       context: ../../backend
-      dockerfile: services/identity/Dockerfile
-    environment: {SERVICE_NAME: identity, PORT: 8000}
+      dockerfile: services/authentication/Dockerfile
+    environment: {SERVICE_NAME: authentication, PORT: 8000}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
   projects:
     <<: *backend
@@ -87,7 +87,7 @@ services:
     mem_limit: 192m
     pids_limit: 128
     depends_on:
-      identity: {condition: service_healthy}
+      authentication: {condition: service_healthy}
       projects: {condition: service_healthy}
       scans: {condition: service_healthy}
       findings: {condition: service_healthy}

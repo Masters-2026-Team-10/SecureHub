@@ -83,9 +83,9 @@ doctor() {
 confirm() { printf '%s [type yes]: ' "$1"; read answer; [ "$answer" = yes ] || { echo cancelled; exit 1; }; }
 cmd=${1:-help}; sub=${2:-}
 case "$cmd:$sub" in
-  setup:) need_docker; generate_env; $COMPOSE up -d postgres; migrate_local; $COMPOSE up -d --build; "$0" local test ;;
+  setup:) need_docker; generate_env; $COMPOSE up -d postgres; migrate_local; $COMPOSE up -d --build --remove-orphans; "$0" local test ;;
   doctor:) doctor ;;
-  local:up) need_docker; generate_env; $COMPOSE up -d postgres; migrate_local; $COMPOSE up -d --build ;;
+  local:up) need_docker; generate_env; $COMPOSE up -d postgres; migrate_local; $COMPOSE up -d --build --remove-orphans ;;
   local:down) need_docker; $COMPOSE down ;;
   local:status) need_docker; $COMPOSE ps ;;
   local:logs) need_docker; $COMPOSE logs -f --tail=200 ;;

@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request, Response
 
 app=FastAPI(title="SecureHub API Gateway",version="1.0.0")
 SERVICES={
-    "identity":os.getenv("IDENTITY_SERVICE_URL","http://identity:8000"),
+    "authentication":os.getenv("AUTHENTICATION_SERVICE_URL",os.getenv("IDENTITY_SERVICE_URL","http://authentication:8000")),
     "projects":os.getenv("PROJECTS_SERVICE_URL","http://projects:8000"),
     "scans":os.getenv("SCANS_SERVICE_URL","http://scans:8000"),
     "findings":os.getenv("FINDINGS_SERVICE_URL","http://findings:8000"),
@@ -14,7 +14,7 @@ SERVICES={
 }
 
 def owner(path):
-    if path.startswith("/api/v1/auth/"): return "identity"
+    if path.startswith("/api/v1/auth/"): return "authentication"
     if path.startswith("/api/v1/telegram/") or "/telegram" in path: return "telegram"
     if "/notifications" in path or "/notification-preferences" in path: return "notifications"
     if "/ai-" in path or "/ai/" in path or "/analyses" in path or path.endswith("/analysis"): return "ai-analysis"

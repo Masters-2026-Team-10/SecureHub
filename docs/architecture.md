@@ -8,7 +8,7 @@ Each service has its own entry point, Dockerfile, health check, route allowlist,
 
 | Owner | Durable records |
 |---|---|
-| Identity | users, identities, and sessions |
+| Authentication | users, external identities, credentials, and sessions |
 | Projects | projects, members, invitations, repositories, DAST authorization, and global administration |
 | Orchestrator | scanner registry/version, requests/jobs/artifacts, outbox, deduplication |
 | Findings | findings/occurrences, current pointers, comments/events, import receipts, outbox |
@@ -23,7 +23,7 @@ Workers accept a versioned job and return a versioned result. Core dispatch shou
 actor User
 User --> Web
 Web --> ApiGateway
-ApiGateway --> Identity
+ApiGateway --> Authentication
 ApiGateway --> Projects
 ApiGateway --> Scans
 ApiGateway --> Findings
@@ -35,7 +35,7 @@ Scans --> ZapWorker
 SemgrepWorker --> MinIO
 ZapWorker --> MinIO
 database PostgreSQL
-Identity --> PostgreSQL
+Authentication --> PostgreSQL
 Projects --> PostgreSQL
 Scans --> PostgreSQL
 Findings --> PostgreSQL

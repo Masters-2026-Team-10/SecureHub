@@ -94,7 +94,7 @@ def test_usage_token_normalization():
     assert app.usage_tokens({"input_tokens":7,"output_tokens":4})==11
 
 def test_gateway_domain_routing():
-    assert gateway.owner("/api/v1/auth/login")=="identity"
+    assert gateway.owner("/api/v1/auth/login")=="authentication"
     assert gateway.owner("/api/v1/projects/p/scan-profiles")=="scans"
     assert gateway.owner("/api/v1/projects/p/findings/f/analysis")=="ai-analysis"
     assert gateway.owner("/api/v1/projects/p/notifications")=="notifications"

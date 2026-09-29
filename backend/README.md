@@ -1,13 +1,13 @@
 # Backend services
 
-The browser reaches only `api-gateway`. It routes requests to independently deployed Identity, Projects, Scans, Findings, AI Analysis, Notifications, and Telegram services.
+The browser reaches only `api-gateway`. It routes requests to independently deployed Authentication, Projects, Scans, Findings, AI Analysis, Notifications, and Telegram services.
 
 Domain services currently reuse audited authentication, database, validation, and provider primitives from `shared/securehub_app.py`, but each process exposes only its assigned routes. Semgrep and ZAP remain isolated untrusted-workload services.
 
 Files:
 
 - `services/api-gateway` — browser-facing reverse proxy
-- `services/identity` — authentication and sessions
+- `services/authentication` — authentication and sessions
 - `services/projects` — projects, membership, repositories, and references
 - `services/scans` — scan registry, profiles, scheduling, and dispatch
 - `services/findings` — findings, review workflow, metrics, and audit views

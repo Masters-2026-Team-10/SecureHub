@@ -33,7 +33,7 @@ SecureHub/
 |---|---|---|
 | `frontend/web` | Browser UI and reverse proxy | Yes; own Dockerfile |
 | `backend/services/api-gateway` | Browser-facing routing and upstream health | Yes; own Dockerfile |
-| `backend/services/*` | Identity, projects, scans, findings, AI, notifications and Telegram APIs | Yes; each owns a Dockerfile |
+| `backend/services/*` | Authentication, projects, scans, findings, AI, notifications and Telegram APIs | Yes; each owns a Dockerfile |
 | `backend/shared` | Reused authentication, validation, database and provider primitives | Library only |
 | `services/scanners/semgrep` | Semgrep execution and normalized scanner results | Yes; own Dockerfile |
 | `services/scanners/zap` | ZAP execution and normalized scanner results | Yes; own Dockerfile |

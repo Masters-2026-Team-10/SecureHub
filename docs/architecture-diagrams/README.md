@@ -25,7 +25,7 @@ Source: [01-current-local.mmd](01-current-local.mmd)
 
 ### End-to-end flows
 
-1. **Web login/API:** browser → `localhost:8080` → Nginx → `/api` → API Gateway → Identity or the owning domain service; protected operations reload the session and current project membership.
+1. **Web login/API:** browser → `localhost:8080` → Nginx → `/api` → API Gateway → Authentication or the owning domain service; protected operations reload the session and current project membership.
 2. **Telegram:** user ↔ Telegram Bot API ↔ Telegram service via outbound HTTPS long polling. There is no inbound Telegram port in local mode. Linked identity and project role are checked for every operation.
 3. **Repository registration:** Projects validates and persists an approved public `github.com` HTTPS repository and branch. Private repositories are unsupported.
 4. **SAST:** Scans starts an in-process background task → Semgrep worker → disposable shallow public clone → normalized versioned result → Scans.

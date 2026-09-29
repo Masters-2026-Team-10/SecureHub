@@ -1057,7 +1057,7 @@ def status(): return {"service":SERVICE,"contract":"v1","demoAuth":DEMO,"scanPro
 def route_owner(path):
     if path in ("/health","/ready","/openapi.json","/docs","/docs/oauth2-redirect","/redoc") or path=="/api/v1/openapi-status": return SERVICE
     if path.startswith("/api/internal/ai/"): return "ai-analysis"
-    if path.startswith("/api/v1/auth/"): return "identity"
+    if path.startswith("/api/v1/auth/"): return "authentication"
     if path.startswith("/api/v1/telegram/") or "/telegram" in path: return "telegram"
     if "/notifications" in path or "/notification-preferences" in path: return "notifications"
     if "/ai-" in path or "/ai/" in path or "/analyses" in path or path.endswith("/analysis"): return "ai-analysis"
