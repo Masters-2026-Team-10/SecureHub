@@ -95,7 +95,7 @@ This section is the starting point for developers deciding where a change belong
 | `frontend/web/src/features/` | Page implementations and types for projects, scan profiles/history, findings, intelligence, AI, reports, integrations, policies, and settings. Code and website scan inputs have separate forms. |
 | `frontend/web/src/hooks/` | Shared lifecycle hooks for polling, project selection, and document visibility. |
 | `frontend/web/src/types/` | Cross-feature API, session, project, scan, and finding contracts. Feature-only contracts remain inside their feature directory. |
-| `frontend/web/tests/` | Vitest and Testing Library setup and behavior-focused frontend tests. |
+| `frontend/web/tests/unit/` | Vitest and Testing Library setup and behavior-focused frontend unit/component tests. Separate cross-service acceptance tests live in `tests/acceptance/`. |
 | `frontend/web/src/styles/` | Ordered CSS modules for tokens, global rules, layout, components, and responsive breakpoints. `main.tsx` imports them in that order. |
 | `frontend/web/index.html` | Browser document shell into which React is mounted. |
 | `frontend/web/public/` | Static assets copied into the production frontend bundle. |

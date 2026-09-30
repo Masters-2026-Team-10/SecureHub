@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, apiRequest } from "../src/api/client";
+import { ApiError, apiRequest } from "../../src/api/client";
 
 afterEach(() => vi.restoreAllMocks());
 

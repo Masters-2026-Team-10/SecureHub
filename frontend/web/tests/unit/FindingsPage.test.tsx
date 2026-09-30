@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import { Findings } from "../src/features/findings/FindingsPage";
+import { Findings } from "../../src/features/findings/FindingsPage";
 
 it("filters findings by review state", async () => {
   const findings = [

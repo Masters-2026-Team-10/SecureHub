@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import { ScanProfileForm } from "../src/features/scans/ScanProfileForm";
-import type { ScanProfileInput } from "../src/features/scans/scan.types";
+import { ScanProfileForm } from "../../src/features/scans/ScanProfileForm";
+import type { ScanProfileInput } from "../../src/features/scans/scan.types";
 
 const form: ScanProfileInput = { scan_type: "DAST", name: "Customer portal", repository_id: "", target_url: "https://example.com", frequency: "MANUAL", schedule_hour: 2, schedule_day: 1, enabled: true, authorization_confirmed: false };
 

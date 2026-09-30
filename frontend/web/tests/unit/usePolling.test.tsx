@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { usePolling } from "../src/hooks/usePolling";
+import { usePolling } from "../../src/hooks/usePolling";
 
 afterEach(() => vi.useRealTimers());
 
