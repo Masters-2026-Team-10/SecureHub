@@ -1363,6 +1363,17 @@ td {
   .chatthreads h3 { white-space:nowrap; }
   .chatthreads>button { min-width:210px; }
 }
+@media (max-width: 900px) {
+  .finding {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "severity state" "content content";
+    gap: 10px 14px;
+    padding: 18px;
+  }
+  .finding .sev { grid-area: severity; justify-self: start; }
+  .finding div { grid-area: content; }
+  .finding em { grid-area: state; align-self: center; }
+}
 @media (max-width: 700px) {
   .sidebar {
     position: static;

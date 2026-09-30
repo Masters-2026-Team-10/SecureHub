@@ -9,5 +9,11 @@ rules:
           - pattern: $CP.exec(...)
     metadata:
       cwe: CWE-78
+      owasp:
+        - A03:2021 - Injection
+      references:
+        - https://cwe.mitre.org/data/definitions/78.html
+        - https://owasp.org/Top10/A03_2021-Injection/
       confidence: HIGH
-
+      impact: HIGH
+      likelihood: MEDIUM

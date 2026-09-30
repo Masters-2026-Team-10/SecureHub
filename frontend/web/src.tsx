@@ -1393,7 +1393,7 @@ function Findings({
   const identifiers=(finding:any)=>{
     const evidence=finding?.evidence||{}, values:any[]=[];
     const add=(prefix:string,value:any)=>{(Array.isArray(value)?value:[value]).filter(Boolean).forEach((item:any)=>{const text=String(item);values.push(text.toUpperCase().startsWith(prefix)?text:`${prefix}-${text}`)})};
-    add("CVE",evidence.cve||evidence.cves); add("CWE",evidence.cweId||evidence.cwe); add("WASC",evidence.wascId);
+    add("CVE",evidence.cve||evidence.cves); add("CWE",evidence.cweId||evidence.cwe); add("WASC",evidence.wascId); add("OWASP",evidence.owasp);
     if(/^CVE-\d{4}-\d+$/i.test(finding?.ruleId||"")) values.push(finding.ruleId.toUpperCase());
     return [...new Set(values)].slice(0,4);
   };
@@ -1590,7 +1590,7 @@ function FindingDetail({ finding, role, members, api, reload }: any) {
   const securityIdentifiers=(()=>{
     const evidence=finding.evidence||{}, values:any[]=[];
     const add=(prefix:string,value:any)=>{(Array.isArray(value)?value:[value]).filter(Boolean).forEach((item:any)=>{const text=String(item);values.push(text.toUpperCase().startsWith(prefix)?text:`${prefix}-${text}`)})};
-    add("CVE",evidence.cve||evidence.cves); add("CWE",evidence.cweId||evidence.cwe); add("WASC",evidence.wascId);
+    add("CVE",evidence.cve||evidence.cves); add("CWE",evidence.cweId||evidence.cwe); add("WASC",evidence.wascId); add("OWASP",evidence.owasp);
     if(/^CVE-\d{4}-\d+$/i.test(finding.ruleId||"")) values.push(finding.ruleId.toUpperCase());
     return [...new Set(values)];
   })();
