@@ -1,0 +1,179 @@
+@media (max-width: 1500px) {
+  .detailgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 1400px) {
+  .findinglayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .findinglist {
+    max-height: min(660px, 65vh);
+    overflow-y: auto;
+  }
+}
+@media (max-width: 1000px) {
+  .sidebar {
+    width: 175px;
+  }
+  .workspace {
+    margin-left: 175px;
+  }
+  .kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .grid2,
+  .sourcegrid,
+  .settingsgrid,
+  .reportgrid {
+    grid-template-columns: 1fr;
+  }
+  .projectgrid,
+  .policygrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .search {
+    display: none;
+  }
+  .aichatlayout { grid-template-columns:1fr; }
+  .chatthreads { display:flex; gap:8px; overflow-x:auto; align-items:center; }
+  .chatthreads h3 { white-space:nowrap; }
+  .chatthreads>button { min-width:210px; }
+}
+@media (max-width: 900px) {
+  .finding {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "severity state" "content content";
+    gap: 10px 14px;
+    padding: 18px;
+  }
+  .finding .sev { grid-area: severity; justify-self: start; }
+  .finding div { grid-area: content; }
+  .finding em { grid-area: state; align-self: center; }
+}
+@media (max-width: 700px) {
+  .sidebar {
+    position: static;
+    width: auto;
+    height: auto;
+  }
+  .sidebar nav {
+    display: flex;
+    overflow: auto;
+  }
+  .sidebar nav button {
+    white-space: nowrap;
+  }
+  .workspace {
+    margin: 0;
+  }
+  .topbar {
+    position: static;
+  }
+  .workspace main {
+    padding: 20px 16px 40px;
+  }
+  .login {
+    grid-template-columns: 1fr;
+  }
+  .login > aside {
+    display: none;
+  }
+  .projectgrid,
+  .policygrid,
+  .integrationcards {
+    grid-template-columns: 1fr;
+  }
+  .projecthero,
+  .subtabs {
+    margin-left: -18px;
+    margin-right: -18px;
+  }
+  .choices {
+    grid-template-columns: 1fr;
+  }
+  .pagehead {
+    align-items: flex-start;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .tabletools {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .tabletools input,
+  .tabletools select {
+    width: 100%;
+    min-width: 0;
+  }
+  .findinglist {
+    max-height: none;
+    overflow: visible;
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 10px 12px;
+  }
+  .filters button {
+    min-height: 38px;
+    padding: 8px 6px;
+    border-radius: 6px;
+    text-align: center;
+  }
+  .filters button.active {
+    background: #eaf4ff;
+  }
+  .finding {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "severity state"
+      "content content";
+    gap: 9px 12px;
+    padding: 16px 14px;
+  }
+  .finding .sev {
+    grid-area: severity;
+    justify-self: start;
+  }
+  .finding div {
+    grid-area: content;
+  }
+  .finding em {
+    grid-area: state;
+    align-self: center;
+  }
+  .finding b {
+    font-size: 14px;
+  }
+  .finding small {
+    line-height: 1.45;
+  }
+  .detailgrid {
+    margin-top: 14px;
+    gap: 14px;
+  }
+  .detail dl {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .detail dd {
+    margin-bottom: 13px;
+  }
+  .findingactions,
+  .detailhead > div:last-child {
+    width: 100%;
+  }
+  .findingactions select,
+  .findingactions button,
+  .detailhead > div:last-child button {
+    width: 100%;
+    min-width: 0;
+  }
+  .aichatlayout { min-height:calc(100vh - 170px); }
+  .chatthreads { display:none; }
+  .chatmessages { padding:16px 12px; }
+  .chatmessage { max-width:92%; }
+  .chatcomposer { grid-template-columns:1fr; padding:10px 12px 12px; }
+  .chatcomposer button { width:100%; }
+}

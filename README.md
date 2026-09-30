@@ -86,14 +86,24 @@ This section is the starting point for developers deciding where a change belong
 
 | Path | Responsibility |
 |---|---|
-| `frontend/web/src.tsx` | React application entry point and the current page/component implementation. It owns routing, authenticated API calls, dashboards, project workspaces, scan configuration, findings, intelligence, governance, integrations, and settings views. |
-| `frontend/web/style.css` | Shared design system: colour tokens, typography, layout, navigation, cards, forms, tables, responsive rules, and login styling. |
-| `frontend/web/workflows.css` | Styles for workflow-heavy screens such as sources, scans, findings, provider configuration, knowledge base, and guardrails. |
+| `frontend/web/src/main.tsx` | Minimal browser bootstrap. It validates the root element and mounts the React application in strict mode. |
+| `frontend/web/src/App.tsx` | Session-aware navigation, project selection, initial data loading, and scoped live refresh. Page implementations live in `features/`. |
+| `frontend/web/src/auth/` | Session context, current-user lookup, sign-in screen, and sign-out. Browser requests use the HttpOnly cookie; no session token is stored in browser storage. |
+| `frontend/web/src/api/` | Central HTTP client, authentication response validation, cancellation support, and domain endpoint adapters for authentication, projects, scans, findings, intelligence, and notifications. |
+| `frontend/web/src/components/` | Accessible reusable controls and state components, including buttons, data tables, alerts, loading/empty states, status badges, tabs, and modal dialogs. |
+| `frontend/web/src/layout/` | Application shell, navigation, top bar, global search, and notification panel components used by `App.tsx`. |
+| `frontend/web/src/features/` | Page implementations and types for projects, scan profiles/history, findings, intelligence, AI, reports, integrations, policies, and settings. Code and website scan inputs have separate forms. |
+| `frontend/web/src/hooks/` | Shared lifecycle hooks for polling, project selection, and document visibility. |
+| `frontend/web/src/types/` | Cross-feature API, session, project, scan, and finding contracts. Feature-only contracts remain inside their feature directory. |
+| `frontend/web/tests/` | Vitest and Testing Library setup and behavior-focused frontend tests. |
+| `frontend/web/src/styles/` | Ordered CSS modules for tokens, global rules, layout, components, and responsive breakpoints. `main.tsx` imports them in that order. |
 | `frontend/web/index.html` | Browser document shell into which React is mounted. |
 | `frontend/web/public/` | Static assets copied into the production frontend bundle. |
 | `frontend/web/package.json` | Frontend scripts and JavaScript dependencies. `package-lock.json` pins exact dependency versions for reproducible CI builds. |
 | `frontend/web/nginx.conf` | Serves the compiled single-page application and proxies `/api/` requests to the API Gateway. Browser routes fall back to `index.html`. |
 | `frontend/web/Dockerfile` | Multi-stage frontend build followed by the small Nginx runtime image. |
+
+Frontend contributors must run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` from `frontend/web/`. CI runs the same checks. The browser authenticates using an HttpOnly session cookie; application or provider credentials must never be stored in `localStorage`. The API client sends that cookie with each request. Initial project data loads once; live refresh requests scans, findings, notifications, and dashboard counts. Requests from a project left behind are aborted or ignored before updating the screen. Existing legacy page props still contain `any` types, so ESLint temporarily permits up to 200 warnings while they are converted to domain contracts.
 
 ### Backend services
 
@@ -469,7 +479,7 @@ After successful startup, open <http://localhost:8080>.
 
 The login page accepts an email address and password. All three seeded accounts initially use the password stored as `LOCAL_DEMO_PASSWORD` in the Git-ignored `.env` file. New setup runs generate a random password and print it once. Inspect the local file on the machine when needed; credentials are deliberately not repeated in this README. Change the password before sharing an environment.
 
-Successful login creates a random server-side session whose SHA-256 digest, expiry, and last-use timestamp are stored in PostgreSQL. The browser keeps the opaque token and sign-out revokes the database session. Project APIs resolve the user from that session and then enforce project membership and role.
+Successful login creates a random server-side session whose SHA-256 digest, expiry, and last-use timestamp are stored in PostgreSQL. The browser receives an HttpOnly, SameSite=Lax cookie; its login response does not include the raw token. SecureHub's existing command-line acceptance flow may explicitly request a token with the `X-SecureHub-CLI: 1` header when no browser `Origin` header is present. Sign-out revokes the database session. Project APIs resolve the user from that session and enforce project membership and role.
 
 Set `AUTH_PROVIDER=database` for the working local database login. `AUTH_PROVIDER=okta` reserves the external OIDC mode, but the Okta redirect/callback adapter is not implemented yet and must not be selected for a deployment until completed. Legacy `AUTH_PROVIDER=demo` is retained only for isolated development and is rejected by the production profile.
 

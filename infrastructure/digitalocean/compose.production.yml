@@ -39,8 +39,8 @@ services:
   scans:
     <<: *backend
     build: {context: ../../backend, dockerfile: services/scans/Dockerfile}
-    environment: {SERVICE_NAME: scans, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false", SEMGREP_WORKER_URL: "http://semgrep-worker:8000", AI_SERVICE_URL: "http://ai-analysis:8000"}
-    depends_on: {migrate: {condition: service_completed_successfully}, semgrep-worker: {condition: service_started}, ai-analysis: {condition: service_healthy}}
+    environment: {SERVICE_NAME: scans, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false", SEMGREP_WORKER_URL: "http://semgrep-worker:8000", ZAP_WORKER_URL: "http://zap-worker:8000", AI_SERVICE_URL: "http://ai-analysis:8000"}
+    depends_on: {migrate: {condition: service_completed_successfully}, semgrep-worker: {condition: service_healthy}, zap-worker: {condition: service_healthy}, ai-analysis: {condition: service_healthy}}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
   findings:
     <<: *backend
@@ -110,6 +110,13 @@ services:
     build: ../../services/scanners/semgrep
     restart: unless-stopped
     environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}"}
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+    networks: [control]
+  zap-worker:
+    build: ../../services/scanners/zap
+    restart: unless-stopped
+    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}"}
+    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
     networks: [control]
 volumes: {pgdata: {}, redisdata: {}, rabbitdata: {}, caddy_data: {}, caddy_config: {}}
 networks: {control: {}}

@@ -4,6 +4,7 @@ export function usePolling(
   task: (signal: AbortSignal) => Promise<unknown>,
   intervalMs: number,
   enabled = true,
+  scope?: string,
 ) {
   const latestTask = useRef(task);
   latestTask.current = task;
@@ -12,16 +13,25 @@ export function usePolling(
     if (!enabled) return;
     const controller = new AbortController();
     let timer: number | undefined;
+    let running = false;
 
     const schedule = async () => {
-      if (controller.signal.aborted) return;
-      if (document.visibilityState === "visible") {
-        await latestTask.current(controller.signal).catch(() => undefined);
+      if (controller.signal.aborted || running || document.visibilityState !== "visible") return;
+      running = true;
+      try {
+        await latestTask.current(controller.signal);
+      } catch {
+        // The caller owns error reporting; keep the next refresh available.
+      } finally {
+        running = false;
       }
       if (!controller.signal.aborted) timer = window.setTimeout(schedule, intervalMs);
     };
     const refreshVisible = () => {
-      if (document.visibilityState === "visible") void schedule();
+      if (document.visibilityState === "visible" && !running) {
+        if (timer !== undefined) window.clearTimeout(timer);
+        void schedule();
+      }
     };
 
     timer = window.setTimeout(schedule, intervalMs);
@@ -33,5 +43,5 @@ export function usePolling(
       window.removeEventListener("focus", refreshVisible);
       document.removeEventListener("visibilitychange", refreshVisible);
     };
-  }, [enabled, intervalMs]);
+  }, [enabled, intervalMs, scope]);
 }

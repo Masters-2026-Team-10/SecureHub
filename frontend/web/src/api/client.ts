@@ -8,10 +8,13 @@ export class ApiError extends Error {
 export async function apiRequest<T = unknown>(
   path: string,
   options: RequestInit = {},
+  signal?: AbortSignal,
+  parse?: (value: unknown) => T,
 ): Promise<T> {
   const response = await fetch(`/api${path}`, {
     ...options,
     credentials: "include",
+    signal: signal ?? options.signal,
     headers: {
       "Content-Type": "application/json",
       ...options.headers,
@@ -19,11 +22,12 @@ export async function apiRequest<T = unknown>(
   });
 
   if (!response.ok) {
-    const body = await response.json().catch(() => null) as { detail?: string } | null;
-    throw new ApiError(body?.detail ?? response.statusText ?? "Request failed", response.status);
+    const body = await response.json().catch(() => null) as { detail?: unknown } | null;
+    const message = typeof body?.detail === "string" ? body.detail : response.statusText || "Request failed";
+    throw new ApiError(message, response.status);
   }
 
-  return response.status === 204
-    ? (undefined as T)
-    : response.json() as Promise<T>;
+  if (response.status === 204) return undefined as T;
+  const body: unknown = await response.json();
+  return parse ? parse(body) : body as T;
 }
