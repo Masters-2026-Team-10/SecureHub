@@ -20,9 +20,12 @@ jobs:
           node-version: "22.9.0"
           cache: npm
           cache-dependency-path: frontend/web/package-lock.json
-      - name: Install, audit and build
+      - name: Install, audit, test and build
         working-directory: frontend/web
         run: |
           npm ci --ignore-scripts
           npm audit --omit=dev
+          npm run typecheck
+          npm run lint
+          npm test
           npm run build

@@ -113,6 +113,10 @@ def test_gateway_domain_routing():
     assert gateway.owner("/api/v1/projects/p/notifications")=="notifications"
     assert gateway.owner("/api/v1/projects/p/repositories")=="projects"
 
+def test_gateway_uses_cookie_session_without_overriding_cli_header():
+    assert gateway.add_session_header({},"cookie-token")["x-demo-user"]=="cookie-token"
+    assert gateway.add_session_header({"x-demo-user":"cli-token"},"cookie-token")["x-demo-user"]=="cli-token"
+
 def test_shared_route_ownership_matches_gateway():
     paths=["/api/v1/auth/login","/api/v1/projects/p/scans","/api/v1/projects/p/findings","/api/v1/projects/p/ai-guardrails","/api/v1/projects/p/ai/conversations","/api/v1/projects/p/telegram"]
     assert [app.route_owner(path) for path in paths]==[gateway.owner(path) for path in paths]

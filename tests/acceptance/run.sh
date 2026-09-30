@@ -4,9 +4,10 @@ base=http://api-gateway:8000
 email=owner@demo.local
 password=${LOCAL_DEMO_PASSWORD:-SecureHubLocal2026!}
 curl -fsS "$base/health" | grep -q '"status":"ok"'
-curl -fsS -H 'Content-Type: application/json' -d "{\"email\":\"$email\",\"password\":\"$password\"}" "$base/api/v1/auth/login" > /tmp/login
+curl -fsS -c /tmp/securehub-cookies -H 'Content-Type: application/json' -d "{\"email\":\"$email\",\"password\":\"$password\"}" "$base/api/v1/auth/login" > /tmp/login
 user=$(sed -n 's/.*"token":"\([^"]*\)".*/\1/p' /tmp/login)
 test -n "$user"
+curl -fsS -b /tmp/securehub-cookies "$base/api/v1/auth/me" | grep -q "$email"
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/auth/me" | grep -q "$email"
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects" | grep -q 'SecureHub Demo'
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/security-documents" | grep -q '^\['
@@ -49,6 +50,6 @@ else
   printf '%s' "$telegram_status" | grep -q '"configured":false'
 fi
 curl -fsS -H 'Content-Type: application/json' -d '{}' "$base/api/v1/telegram/webhook" -o /tmp/telegram-webhook -w '%{http_code}' | grep -q 403
-curl -fsS -X POST -H "X-Demo-User: $user" "$base/api/v1/auth/logout" -o /tmp/logout
+curl -fsS -X POST -b /tmp/securehub-cookies -c /tmp/securehub-cookies "$base/api/v1/auth/logout" -o /tmp/logout
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/auth/me" -o /tmp/expired -w '%{http_code}' | grep -q 401
 echo 'Baseline acceptance: PASS'

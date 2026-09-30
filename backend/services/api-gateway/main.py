@@ -22,6 +22,11 @@ def owner(path):
     if "/scan-types" in path or "/scan-profiles" in path or "/scans" in path: return "scans"
     return "projects"
 
+def add_session_header(headers,session):
+    result=dict(headers)
+    if session and "x-demo-user" not in result: result["x-demo-user"]=session
+    return result
+
 @app.get("/health")
 def health(): return {"status":"ok","service":"api-gateway"}
 
@@ -35,6 +40,7 @@ async def ready():
 async def proxy(path:str,request:Request):
     full_path="/api/"+path; service=owner(full_path); target=SERVICES[service]+full_path
     headers={k:v for k,v in request.headers.items() if k.lower() not in {"host","content-length","connection"}}
+    headers=add_session_header(headers,request.cookies.get("securehub_session"))
     try:
         async with httpx.AsyncClient(timeout=390) as client:
             upstream=await client.request(request.method,target,params=request.query_params,content=await request.body(),headers=headers)

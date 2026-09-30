@@ -596,7 +596,7 @@ def existing_analysis(project,scan_id=None,finding_id=None):
 @app.get("/api/v1/auth/config")
 def auth_config(): return {"provider":AUTH_PROVIDER,"databaseLogin":AUTH_PROVIDER=="database","oktaLogin":AUTH_PROVIDER=="okta"}
 @app.post("/api/v1/auth/login")
-def login(payload:LoginIn):
+def login(payload:LoginIn,response:Response):
     if AUTH_PROVIDER!="database": raise HTTPException(409,f"password login is disabled; configured provider is {AUTH_PROVIDER}")
     with db() as c: row=c.execute("select id,email,display_name,password_hash from users where lower(email)=lower(%s)",(payload.email.strip(),)).fetchone()
     if not row or not row[3] or not password_valid(payload.password,row[3]): raise HTTPException(401,"invalid email or password")
@@ -604,12 +604,15 @@ def login(payload:LoginIn):
     with db() as c:
         c.execute("delete from auth_sessions where expires_at<=now()")
         c.execute("insert into auth_sessions(user_id,token_hash,expires_at) values(%s,%s,%s)",(row[0],token_hash,expires))
+    response.set_cookie("securehub_session",token,httponly=True,secure=os.getenv("SECUREHUB_ENV","local").lower()=="production",samesite="lax",max_age=int(os.getenv("SESSION_HOURS","12"))*3600,path="/")
     return {"token":token,"expiresAt":expires,"user":{"id":row[0],"email":row[1],"displayName":row[2]}}
 @app.post("/api/v1/auth/logout",status_code=204)
-def logout(x_demo_user:str|None=Header(None)):
+def logout(response:Response,x_demo_user:str|None=Header(None)):
     if x_demo_user:
         with db() as c: c.execute("delete from auth_sessions where token_hash=%s",(hashlib.sha256(x_demo_user.encode()).hexdigest(),))
-    return Response(status_code=204)
+    response.delete_cookie("securehub_session",path="/")
+    response.status_code=204
+    return response
 @app.get("/api/v1/auth/me")
 def me(x_demo_user:str|None=Header(None)):
     u=actor(x_demo_user); return {"id":u[0],"email":u[1],"displayName":u[2],"provider":AUTH_PROVIDER}

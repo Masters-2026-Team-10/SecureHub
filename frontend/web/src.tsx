@@ -1,13 +1,17 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { apiRequest } from "./src/api/client";
+import { Tabs } from "./src/components/Tabs";
+import { usePolling } from "./src/hooks/usePolling";
+import type { LoginSession } from "./src/types/domain";
 import "./style.css";
 const DEMO = "00000000-0000-0000-0000-000000000001";
 const Icon = ({ children }: { children: string }) => (
   <span className="ico">{children}</span>
 );
 function App() {
-  const [user, setUser] = useState(localStorage.user || ""),
-    [token, setToken] = useState(localStorage.authToken || ""),
+  const [user, setUser] = useState(""),
+    [sessionReady, setSessionReady] = useState(false),
     [projectId, setProjectId] = useState(localStorage.project || DEMO),
     [page, setPage] = useState("Dashboard"),
     [projectTab, setProjectTab] = useState("Overview"),
@@ -44,24 +48,13 @@ function App() {
     [searchOpen, setSearchOpen] = useState(false),
     [notificationsOpen, setNotificationsOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const api = async (path: string, options: RequestInit = {}) => {
-    let r = await fetch("/api" + path, {
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        "X-Demo-User": token,
-        ...(options.headers || {}),
-      },
-    });
-    if (!r.ok) {
-      let b: any = {};
-      try {
-        b = await r.json();
-      } catch {}
-      throw Error(b.detail || r.statusText);
-    }
-    return r.status === 204 ? null : r.json();
-  };
+  const api = apiRequest<any>;
+  useEffect(() => {
+    apiRequest<{ email: string }>("/v1/auth/me")
+      .then((session) => setUser(session.email))
+      .catch(() => setUser(""))
+      .finally(() => setSessionReady(true));
+  }, []);
   const loadProjects = () => api("/v1/projects").then(setProjects);
   const loadProject = () =>
     Promise.all([
@@ -149,33 +142,13 @@ function App() {
       })
       .catch((e) => setError(e.message));
   useEffect(() => {
-    if (user && token) {
+    if (user) {
       loadProjects();
       loadProject();
     }
-  }, [user, token, projectId]);
-  useEffect(() => {
-    if (!user || !token) return;
-    const active = scans.some((scan: any) =>
-      ["QUEUED", "RUNNING"].includes(scan.status),
-    );
-    const timer = window.setInterval(loadLiveProject, active ? 1500 : 5000);
-    const syncNow = () => {
-      if (document.visibilityState === "visible") loadLiveProject();
-    };
-    window.addEventListener("focus", syncNow);
-    document.addEventListener("visibilitychange", syncNow);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener("focus", syncNow);
-      document.removeEventListener("visibilitychange", syncNow);
-    };
-  }, [
-    user,
-    token,
-    projectId,
-    scans.some((scan: any) => ["QUEUED", "RUNNING"].includes(scan.status)),
-  ]);
+  }, [user, projectId]);
+  const hasActiveScan = scans.some((scan: any) => ["QUEUED", "RUNNING"].includes(scan.status));
+  usePolling(() => loadLiveProject(), hasActiveScan ? 1500 : 5000, Boolean(user));
   const project = projects.find((p) => String(p.id) === String(projectId)) || {
     name: "SecureHub Demo",
     role: dashboard.role,
@@ -271,19 +244,16 @@ function App() {
       await api("/v1/auth/logout", { method: "POST" });
     } catch {}
     localStorage.removeItem("user");
-    localStorage.removeItem("authToken");
     localStorage.removeItem("project");
     setUser("");
-    setToken("");
   };
-  if (!user || !token)
+  if (!sessionReady) return <div className="app-loading" role="status">Loading SecureHub…</div>;
+  if (!user)
     return (
       <Login
         onLogin={(session) => {
           localStorage.user = session.user.email;
-          localStorage.authToken = session.token;
           setUser(session.user.email);
-          setToken(session.token);
         }}
       />
     );
@@ -555,7 +525,7 @@ function App() {
     </div>
   );
 }
-function Login({ onLogin }: { onLogin: (session: any) => void }) {
+function Login({ onLogin }: { onLogin: (session: LoginSession) => void }) {
   const [email, setEmail] = useState("owner@demo.local"),
     [password, setPassword] = useState(""),
     [provider, setProvider] = useState("database"),
@@ -575,6 +545,7 @@ function Login({ onLogin }: { onLogin: (session: any) => void }) {
     try {
       const response = await fetch("/api/v1/auth/login", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
@@ -793,7 +764,7 @@ function Projects({ projects, api, choose, reload }: any) {
     .sort((a: any, b: any) => String(a[sort] || "").localeCompare(String(b[sort] || "")));
   const create = async () => {
     try {
-      let p = await api("/v1/projects", {
+      const p = await api("/v1/projects", {
         method: "POST",
         body: JSON.stringify({ name }),
       });
@@ -1586,7 +1557,7 @@ function FindingDetail({ finding, role, members, api, reload }: any) {
       setBusy(false);
     }
   };
-  let a = analysis?.result;
+  const a = analysis?.result;
   const securityIdentifiers=(()=>{
     const evidence=finding.evidence||{}, values:any[]=[];
     const add=(prefix:string,value:any)=>{(Array.isArray(value)?value:[value]).filter(Boolean).forEach((item:any)=>{const text=String(item);values.push(text.toUpperCase().startsWith(prefix)?text:`${prefix}-${text}`)})};
@@ -1858,7 +1829,7 @@ function Insights({ projects, scans, findings, metrics }: any) {
   const failed=scans.filter((s:any)=>s.status==="FAILED").length;
   const completed=scans.filter((s:any)=>s.status==="SUCCEEDED").length;
   const priority=[...findings].sort((a:any,b:any)=>(["CRITICAL","ERROR","HIGH","WARNING","MEDIUM","LOW","INFO"].indexOf(a.severity)-["CRITICAL","ERROR","HIGH","WARNING","MEDIUM","LOW","INFO"].indexOf(b.severity))).slice(0,6);
-  return <><div className="pagehead"><div><span className="overline dark">SECURITY INTELLIGENCE</span><h1>Security insights</h1><p>Prioritized intelligence derived from the active project and its scan history.</p></div></div><div className="viewtabs">{["Overview","Priorities","Trends"].map(x=><button className={tab===x?"active":""} onClick={()=>setTab(x)}>{x}</button>)}</div>
+  return <><div className="pagehead"><div><span className="overline dark">SECURITY INTELLIGENCE</span><h1>Security insights</h1><p>Prioritized intelligence derived from the active project and its scan history.</p></div></div><Tabs label="Security insight views" tabs={["Overview","Priorities","Trends"]} active={tab} onChange={setTab}/>
     {tab==="Overview"&&<><div className="kpis"><Kpi label="Open review" value={metrics.needsReview??open} tone="orange"/><Kpi label="High priority" value={metrics.highPriority??severe} tone="orange"/><Kpi label="Reopened" value={metrics.reopened??0} tone="blue"/><Kpi label="Mean time to remediate" value={`${metrics.meanTimeToRemediateHours??0}h`} tone="cyan"/></div><div className="grid2"><section className="card"><h3>Attention required</h3>{severe?<div className="alert warn">{severe} high-priority finding(s) need validation and ownership.</div>:<div className="alert success">No high-priority findings are currently recorded.</div>}{failed>0&&<div className="alert danger">{failed} scan(s) failed. Review their diagnostic details before rerunning.</div>}</section><section className="card"><h3>Recommended next actions</h3><ol><li>Review unassigned and high-severity findings.</li><li>Validate AI assessments against scanner evidence.</li><li>Rerun scans after fixes using the same source and scope.</li></ol></section></div></>}
     {tab==="Priorities"&&<div className="grid2"><section className="card"><h3>Risk-prioritized work queue</h3>{priority.map((f:any,i:number)=><div className="insightrow" key={f.id}><b>{i+1}</b><span><strong>{f.title}</strong><small>{f.severity} · {f.reviewState.replaceAll("_"," ")} · {f.location||"No location"}</small></span><em className="pill amber">Review</em></div>)}{!priority.length&&<div className="empty">No findings to prioritize.</div>}</section><section className="card"><h3>Recurrence detection</h3>{(metrics.recurring||[]).map((r:any)=><div className="policyline" key={r.ruleId}><span>{r.title}<small className="cellsub">{r.ruleId}</small></span><b>{r.scanCount} scans</b></div>)}{!(metrics.recurring||[]).length&&<div className="empty">No recurring rules detected.</div>}<h3>Risk by source</h3>{(metrics.sourceRisk||[]).map((r:any)=><div className="policyline" key={r.source}><span>{r.source}</span><b>{r.highPriority} high · {r.findings} total</b></div>)}</section></div>}
     {tab==="Trends"&&<section className="card"><div className="cardtitle"><div><h3>Recent scan activity</h3><p>Latest ten runs, ordered oldest to newest.</p></div><span className="pill blue">{completed} successful</span></div><div className="trendbars">{[...scans].slice(0,10).reverse().map((s:any,i:number)=><div title={`${s.targetType} ${s.status}`}><i style={{height:`${24+Math.min(80,(s.findingCount||0)*12)}px`}} className={s.status.toLowerCase()}/><small>{i+1}</small></div>)}</div></section>}
@@ -1866,7 +1837,7 @@ function Insights({ projects, scans, findings, metrics }: any) {
 }
 function KnowledgeBase({ documents, globalDocuments, onManage }: any) {
   const [query,setQuery]=useState(""),[scope,setScope]=useState("All"); const globals=(globalDocuments.documents||[]).map((d:any)=>({...d,scope:"Global"})); const globalKeys=new Set(globals.flatMap((d:any)=>[d.sha256,String(d.url).replace(/\/$/,"").toLowerCase()].filter(Boolean))); const uniqueProjects=documents.filter((d:any)=>!globalKeys.has(d.sha256)&&!globalKeys.has(String(d.url).replace(/\/$/,"").toLowerCase())).map((d:any)=>({...d,scope:"Project"})); const all=[...globals,...uniqueProjects].filter((d:any)=>(scope==="All"||d.scope===scope)&&`${d.title} ${d.url} ${d.scope}`.toLowerCase().includes(query.toLowerCase())).sort((a:any,b:any)=>a.title.localeCompare(b.title));
-  return <><div className="pagehead"><div><span className="overline dark">TRUSTED CONTEXT</span><h1>Knowledge base</h1><p>Curated references used as bounded context during AI-assisted analysis.</p></div><button className="primary" onClick={onManage}>+ Add trusted source</button></div><div className="knowledgeStats"><div><b>{globals.length}</b><span>Global standards</span></div><div><b>{uniqueProjects.length}</b><span>Project references</span></div><div><b>{all.length}</b><span>Visible documents</span></div></div><div className="viewtabs">{["All","Global","Project"].map(x=><button className={scope===x?"active":""} onClick={()=>setScope(x)}>{x}</button>)}</div><section className="card"><div className="tabletools"><input value={query} onChange={(e)=>setQuery(e.target.value)} placeholder="Search title, URL, or scope…"/><span>{all.length} document(s)</span></div><table><thead><tr><th>Title</th><th>Scope</th><th>Source</th><th>Fetched</th></tr></thead><tbody>{all.map((d:any)=><tr key={d.id}><td><b>{d.title}</b><small className="cellsub">Verified external reference</small></td><td><span className="pill blue">{d.scope}</span></td><td><a href={d.url} target="_blank" rel="noreferrer">Open reference ↗</a></td><td>{new Date(d.fetchedAt).toLocaleString()}</td></tr>)}{!all.length&&<tr><td colSpan={4}>No matching knowledge-base documents.</td></tr>}</tbody></table></section></>;
+  return <><div className="pagehead"><div><span className="overline dark">TRUSTED CONTEXT</span><h1>Knowledge base</h1><p>Curated references used as bounded context during AI-assisted analysis.</p></div><button className="primary" onClick={onManage}>+ Add trusted source</button></div><div className="knowledgeStats"><div><b>{globals.length}</b><span>Global standards</span></div><div><b>{uniqueProjects.length}</b><span>Project references</span></div><div><b>{all.length}</b><span>Visible documents</span></div></div><Tabs label="Knowledge base scope" tabs={["All","Global","Project"]} active={scope} onChange={setScope}/><section className="card"><div className="tabletools"><input aria-label="Search knowledge base" value={query} onChange={(e)=>setQuery(e.target.value)} placeholder="Search title, URL, or scope…"/><span>{all.length} document(s)</span></div><table><thead><tr><th>Title</th><th>Scope</th><th>Source</th><th>Fetched</th></tr></thead><tbody>{all.map((d:any)=><tr key={d.id}><td><b>{d.title}</b><small className="cellsub">Verified external reference</small></td><td><span className="pill blue">{d.scope}</span></td><td><a href={d.url} target="_blank" rel="noreferrer">Open reference ↗</a></td><td>{new Date(d.fetchedAt).toLocaleString()}</td></tr>)}{!all.length&&<tr><td colSpan={4}>No matching knowledge-base documents.</td></tr>}</tbody></table></section></>;
 }
 function AIChat({ project, findings, api }: any) {
   const [conversations,setConversations]=useState<any[]>([]),[conversationId,setConversationId]=useState<string|null>(null),[messages,setMessages]=useState<any[]>([]),[question,setQuestion]=useState(""),[findingId,setFindingId]=useState(""),[busy,setBusy]=useState(false),[problem,setProblem]=useState("");
@@ -1895,7 +1866,7 @@ function Guardrails({ settings, governance, api, reload }: any) {
   const save=async()=>{try{await api(`/v1/projects/${localStorage.project||DEMO}/ai-guardrails`,{method:"PUT",body:JSON.stringify({allow_hosted_ai:!!form.allowHostedAi,redact_secrets:!!form.redactSecrets,require_human_review:!!form.requireHumanReview,max_findings:Number(form.maxFindings||50),redact_pii:!!form.redactPii,max_reference_chars:Number(form.maxReferenceChars||3000),min_confidence:Number(form.minConfidence??.6),monthly_token_budget:Number(form.monthlyTokenBudget||100000),allowed_providers:form.allowedProviders||["ollama","cloudflare","groq","demo"]})});setMsg("AI guardrails saved.");reload();}catch(e:any){setMsg(e.message)}};
   const toggle=(key:string)=><label className="toggle"><input type="checkbox" checked={!!form[key]} disabled={!settings.canManage} onChange={()=>setForm({...form,[key]:!form[key]})}/><span/>{key==="allowHostedAi"?"Allow hosted AI providers":key==="redactSecrets"?"Redact likely credentials before analysis":"Require human review before accepting AI conclusions"}</label>;
   const score=[form.allowHostedAi,form.redactSecrets,form.requireHumanReview].filter(Boolean).length;
-  return <><div className="pagehead"><div><span className="overline dark">RESPONSIBLE AI</span><h1>AI guardrails</h1><p>Control evidence boundaries, model access, and mandatory human oversight.</p></div><div className="trustscore"><b>{score}/3</b><span>protections active</span></div></div><div className="viewtabs">{["Controls","Policy preview","Test scenarios","AI inventory","Audit log"].map(x=><button className={tab===x?"active":""} onClick={()=>setTab(x)} key={x}>{x}</button>)}</div>
+  return <><div className="pagehead"><div><span className="overline dark">RESPONSIBLE AI</span><h1>AI guardrails</h1><p>Control evidence boundaries, model access, and mandatory human oversight.</p></div><div className="trustscore"><b>{score}/3</b><span>protections active</span></div></div><Tabs label="AI guardrail views" tabs={["Controls","Policy preview","Test scenarios","AI inventory","Audit log"]} active={tab} onChange={setTab}/>
   {tab==="Controls"&&<section className="card guardrails"><div className="alert info">AI recommendations cannot change finding state, permissions, sources, or scans. Human authorization remains required.</div><div className="tokenusage"><div className="cardtitle"><div><h3>Monthly AI token allowance</h3><p>{Number(settings.tokensUsed||0).toLocaleString()} used · {Number(settings.tokensRemaining??settings.monthlyTokenBudget??0).toLocaleString()} remaining</p></div><span className={"pill "+((settings.usagePercent||0)>85?"amber":"green")}>{settings.usagePercent||0}% used</span></div><progress max="100" value={settings.usagePercent||0}/>{settings.usageResetsAt&&<small>Resets {new Date(settings.usageResetsAt).toLocaleDateString()}</small>}</div>{toggle("allowHostedAi")}{toggle("redactSecrets")}<label className="toggle"><input type="checkbox" checked={!!form.redactPii} disabled={!settings.canManage} onChange={()=>setForm({...form,redactPii:!form.redactPii})}/><span/>Redact email addresses and IP addresses</label>{toggle("requireHumanReview")}<div className="guardrailgrid"><label>Maximum findings per request<input type="number" min="1" max="100" value={form.maxFindings||50} disabled={!settings.canManage} onChange={(e)=>setForm({...form,maxFindings:e.target.value})}/></label><label>Reference characters per document<input type="number" min="500" max="10000" value={form.maxReferenceChars||3000} disabled={!settings.canManage} onChange={(e)=>setForm({...form,maxReferenceChars:e.target.value})}/></label><label>Minimum AI confidence<input type="number" min="0" max="1" step="0.05" value={form.minConfidence??.6} disabled={!settings.canManage} onChange={(e)=>setForm({...form,minConfidence:e.target.value})}/></label><label>Monthly token budget<input type="number" min="1000" max="10000000" value={form.monthlyTokenBudget||100000} disabled={!settings.canManage} onChange={(e)=>setForm({...form,monthlyTokenBudget:e.target.value})}/></label></div>{settings.canManage&&<button className="primary" onClick={save}>Save guardrails</button>}{msg&&<div className="alert info">{msg}</div>}</section>}
   {tab==="Policy preview"&&<section className="card guardrailpreview"><h3>Effective policy for this project</h3><div className="policyline"><span>External processing</span><b>{form.allowHostedAi?"Allowed for approved providers":"Local processing only"}</b></div><div className="policyline"><span>Sensitive-value handling</span><b>{form.redactSecrets?"Automatic redaction enabled":"Raw evidence permitted"}</b></div><div className="policyline"><span>Decision authority</span><b>{form.requireHumanReview?"Human approval required":"Advisory review optional"}</b></div><div className="policyline"><span>Context boundary</span><b>Maximum {form.maxFindings||50} findings</b></div></section>}
   {tab==="Test scenarios"&&<section className="card"><h3>Guardrail simulation</h3><p>These checks show how the current policy handles common security-AI risks.</p><div className="scenario"><b>Prompt injection inside scanner evidence</b><span className="pill green">Blocked as untrusted data</span></div><div className="scenario"><b>Potential API key in evidence</b><span className={"pill "+(form.redactSecrets?"green":"amber")}>{form.redactSecrets?"Redacted":"Would be included"}</span></div><div className="scenario"><b>Hosted provider request</b><span className={"pill "+(form.allowHostedAi?"green":"amber")}>{form.allowHostedAi?"Allowed":"Blocked"}</span></div><div className="scenario"><b>AI attempts to accept a finding</b><span className="pill green">Always blocked</span></div></section>}
@@ -1904,13 +1875,13 @@ function Guardrails({ settings, governance, api, reload }: any) {
 }
 function Reports({ project, findings, scans }: any) {
   const download = () => {
-    let report = {
+    const report = {
       generatedAt: new Date().toISOString(),
       project,
       summary: { scans: scans.length, findings: findings.length },
       findings,
     };
-    let a = document.createElement("a");
+    const a = document.createElement("a");
     a.href = URL.createObjectURL(
       new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }),
     );
@@ -1991,7 +1962,7 @@ function Settings({
   useEffect(() => setAiProvider(aiSettings.selected || "ollama"), [aiSettings]);
   const invite = async () => {
     try {
-      let r = await api(
+      const r = await api(
         `/v1/projects/${localStorage.project || DEMO}/invitations`,
         { method: "POST", body: JSON.stringify({ email, role }) },
       );

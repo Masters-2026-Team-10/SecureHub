@@ -1,0 +1,66 @@
+# Contributing to SecureHub
+
+All contributors—including maintainers, students, external collaborators, and coding agents—must follow the repository's [SecureHub engineering standards](skills/securehub-engineering-standards/SKILL.md).
+
+Read the main skill before changing code and then read only the references relevant to the change:
+
+- [Object-oriented and domain design](skills/securehub-engineering-standards/references/object-oriented-design.md)
+- [Python and FastAPI](skills/securehub-engineering-standards/references/python-backend.md)
+- [TypeScript and React](skills/securehub-engineering-standards/references/typescript-react.md)
+- [Services, security, observability, and testing](skills/securehub-engineering-standards/references/services-security-testing.md)
+
+## Required workflow
+
+1. Start from an up-to-date branch and keep each change focused on one purpose.
+2. Identify the owning service and preserve its authorization and data-ownership boundaries.
+3. Add or update tests for changed behavior, including negative authorization and validation paths when relevant.
+4. Update contracts and documentation when behavior, configuration, commands, or service ownership changes.
+5. Run the applicable local checks before opening a pull request.
+6. Complete the pull-request checklist honestly. Document checks that could not be run and why.
+7. Obtain review before merging. Security-sensitive changes require a reviewer other than the author.
+
+## Local quality checks
+
+Backend changes:
+
+```bash
+python3.12 -m py_compile backend/shared/securehub_app.py backend/services/*/main.py services/scanners/*/worker.py
+python3.12 -m pytest -q tests/unit
+```
+
+Frontend changes:
+
+```bash
+npm ci --ignore-scripts --prefix frontend/web
+npm audit --omit=dev --prefix frontend/web
+npm run build --prefix frontend/web
+```
+
+Cross-service, database, scanner, authentication, or workflow changes:
+
+```bash
+./securehub local up
+./securehub local test
+```
+
+Repository standards validation:
+
+```bash
+./scripts/validate-engineering-standards.sh
+```
+
+CI repeats these checks. A pull request is not ready to merge while required checks fail.
+
+## Review expectations
+
+Reviewers verify behavior as well as style. In particular, confirm:
+
+- the design is understandable and no larger than necessary;
+- SOLID or object-oriented patterns represent real stable boundaries rather than ceremonial classes;
+- authentication, authorization, input validation, redaction, and least privilege remain enforced server-side;
+- API, scanner, and event contracts remain compatible or are intentionally versioned;
+- failure states are visible and actionable without exposing secrets;
+- tests demonstrate the behavior and defect regression;
+- UI changes are accessible, responsive, and usable with realistic data.
+
+Do not merge secrets, `.env` files, generated dependencies, local databases, scanner artifacts, or intentionally vulnerable fixture code outside `fixtures/`.

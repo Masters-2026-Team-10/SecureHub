@@ -11,6 +11,7 @@ Important: local Semgrep and ZAP requests are dispatched by the Scans service as
 
 - [Repository location](#repository-location)
 - [Repository layout](#repository-layout)
+- [Contributing and engineering standards](#contributing-and-engineering-standards)
 - [Folder and file guide](#folder-and-file-guide)
 - [How SecureHub works](#how-securehub-works)
 - [Architecture diagrams](#architecture-diagrams)
@@ -57,11 +58,25 @@ SecureHub/
 ├── infrastructure/local/           Docker Compose environment
 ├── infrastructure/digitalocean/    Initial Terraform configuration
 ├── tests/acceptance/                Baseline HTTP acceptance script
+├── skills/                           Repository engineering skill and references
 ├── docs/                            Architecture, operations, and status
+├── CONTRIBUTING.md                  Mandatory contributor workflow and review policy
 └── securehub                        Local command-line entry point
 ```
 
 Only independently deployable processes have Dockerfiles. See the [repository structure and ownership guide](docs/repository-structure.md).
+
+## Contributing and engineering standards
+
+Every contributor and coding agent must follow [CONTRIBUTING.md](CONTRIBUTING.md) and the [SecureHub engineering standards skill](skills/securehub-engineering-standards/SKILL.md). The standards cover pragmatic SOLID and object-oriented design, Python/FastAPI, TypeScript/React, microservice contracts, secure coding, observability, and testing.
+
+Pull requests receive the repository checklist automatically. CI validates that the standards package remains present and complete before continuing to frontend and acceptance stages. Configure the `SecureHub Build, Test and Acceptance` workflow as a required branch-protection check on `master` so changes cannot merge when CI fails.
+
+Run the standards check locally with:
+
+```bash
+./scripts/validate-engineering-standards.sh
+```
 
 ## Folder and file guide
 
