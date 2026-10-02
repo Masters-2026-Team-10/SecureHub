@@ -2,11 +2,19 @@
 
 Describe the user or operational outcome and the owning SecureHub domain.
 
+## Changes and dependencies
+
+Summarize the substantive implementation changes. List new or updated dependencies, or state "None".
+
 ## Verification
 
 List the exact commands and manual checks performed. Explain any check that was not run.
 
 For frontend changes, record results for `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` from `frontend/web/`. Note affected URLs, back/forward navigation, keyboard access, and mobile/desktop layout checks where relevant. Read `frontend/web/AGENTS.md` before editing the UI.
+
+## Reviewer focus and deferred work
+
+List the behavior or files that need focused review and any known gaps left for a separate change. Do not mark pending CI or unperformed manual checks as passed.
 
 ## Engineering standards checklist
 

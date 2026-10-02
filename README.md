@@ -68,7 +68,7 @@ Only independently deployable processes have Dockerfiles. See the [repository st
 
 ## Contributing and engineering standards
 
-Every contributor and coding agent must follow [CONTRIBUTING.md](CONTRIBUTING.md) and the [SecureHub engineering standards skill](skills/securehub-engineering-standards/SKILL.md). The standards cover pragmatic SOLID and object-oriented design, Python/FastAPI, TypeScript/React, microservice contracts, secure coding, observability, and testing.
+Every contributor and coding agent must follow [CONTRIBUTING.md](CONTRIBUTING.md) and the [SecureHub engineering standards skill](skills/securehub-engineering-standards/SKILL.md). The standards cover pragmatic SOLID and object-oriented design, Python/FastAPI, TypeScript/React, microservice contracts, secure coding, observability, testing, and [PR handoff](skills/securehub-engineering-standards/references/pull-request-handoff.md).
 
 Pull requests receive the repository checklist automatically. CI validates that the standards package remains present and complete before continuing to frontend and acceptance stages. Configure the `SecureHub Build, Test and Acceptance` workflow as a required branch-protection check on `master` so changes cannot merge when CI fails.
 

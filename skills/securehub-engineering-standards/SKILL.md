@@ -1,6 +1,6 @@
 ---
 name: securehub-engineering-standards
-description: Apply SecureHub's object-oriented design, code-quality, security, service-boundary, and testing standards when implementing, refactoring, or reviewing Python/FastAPI, TypeScript/React, scanner-worker, API-contract, database, or CI changes in this repository.
+description: Apply SecureHub's engineering and pull-request handoff standards when implementing, reviewing, testing, or preparing PRs for Python/FastAPI, TypeScript/React, scanner-worker, API-contract, database, or CI changes in this repository.
 ---
 
 # SecureHub engineering standards
@@ -23,6 +23,7 @@ Preserve existing behavior and authorization boundaries while making the smalles
 - Read [python-backend.md](references/python-backend.md) for Python, FastAPI, PostgreSQL, workers, validation, and error handling.
 - Read [typescript-react.md](references/typescript-react.md) for TypeScript, React, state, accessibility, styling, and responsive UI.
 - Read [services-security-testing.md](references/services-security-testing.md) for microservice boundaries, versioned contracts, secure coding, observability, testing, and CI.
+- Read [pull-request-handoff.md](references/pull-request-handoff.md) when committing, pushing, opening or updating a PR, or preparing its summary or review comments.
 
 ## Repository invariants
 

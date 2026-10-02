@@ -8,6 +8,7 @@ Read the main skill before changing code and then read only the references relev
 - [Python and FastAPI](skills/securehub-engineering-standards/references/python-backend.md)
 - [TypeScript and React](skills/securehub-engineering-standards/references/typescript-react.md)
 - [Services, security, observability, and testing](skills/securehub-engineering-standards/references/services-security-testing.md)
+- [Pull-request handoff and review updates](skills/securehub-engineering-standards/references/pull-request-handoff.md)
 
 ## Required workflow
 
@@ -18,6 +19,8 @@ Read the main skill before changing code and then read only the references relev
 5. Run the applicable local checks before opening a pull request.
 6. Complete the pull-request checklist honestly. Document checks that could not be run and why.
 7. Obtain review before merging. Security-sensitive changes require a reviewer other than the author.
+
+Use the PR template for the initial description. After pushing substantial follow-up changes to an existing PR, add a top-level Conversation comment covering the new changes, checks rerun, risks, and reviewer focus. Reply to inline review questions in their own threads. A push alone does not post either kind of comment; verify the posted link before reporting that the handoff is complete. See the [PR handoff standard](skills/securehub-engineering-standards/references/pull-request-handoff.md).
 
 ## Local quality checks
 
