@@ -1,3 +1,4 @@
+```plantuml
 @startuml SecureHub_Compact
 
 title SecureHub Architecture
@@ -116,3 +117,4 @@ note right of rabbit
 end note
 
 @enduml
+```
