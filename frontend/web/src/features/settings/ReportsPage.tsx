@@ -1,6 +1,15 @@
 import { Kpi } from "../projects/DashboardPage";
+import type { Finding, Project, Scan } from "../../types/domain";
 
-export function Reports({ project, findings, scans }: any) {
+export function Reports({
+  project,
+  findings,
+  scans,
+}: {
+  project: Project;
+  findings: Finding[];
+  scans: Scan[];
+}) {
   const download = () => {
     const report = {
       generatedAt: new Date().toISOString(),

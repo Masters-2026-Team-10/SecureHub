@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 
 export function useDocumentVisibility() {
-  const [visible, setVisible] = useState(() => document.visibilityState === "visible");
+  const [visible, setVisible] = useState(
+    () => document.visibilityState === "visible",
+  );
   useEffect(() => {
     const update = () => setVisible(document.visibilityState === "visible");
     document.addEventListener("visibilitychange", update);

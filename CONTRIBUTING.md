@@ -33,8 +33,14 @@ Frontend changes:
 ```bash
 npm ci --ignore-scripts --prefix frontend/web
 npm audit --omit=dev --prefix frontend/web
+npm run format:check --prefix frontend/web
+npm run lint --prefix frontend/web
+npm run typecheck --prefix frontend/web
+npm test --prefix frontend/web
 npm run build --prefix frontend/web
 ```
+
+Read the scoped [frontend instructions](frontend/web/AGENTS.md) and the [TypeScript/React reference](skills/securehub-engineering-standards/references/typescript-react.md) before modifying the web application. Run `npm run format --prefix frontend/web` on changed frontend files before the checks above.
 
 Cross-service, database, scanner, authentication, or workflow changes:
 

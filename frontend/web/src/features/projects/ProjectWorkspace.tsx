@@ -1,11 +1,50 @@
-import { useEffect, useState } from "react";
-import { DEMO } from "../../types/common";
+import { useState, type Dispatch, type SetStateAction } from "react";
+import type { apiRequest } from "../../api/client";
+import type {
+  AiSettings,
+  Finding,
+  GlobalDocuments,
+  Project,
+  ProjectDashboard,
+  ProjectMembers,
+  ProjectNotifications,
+  Repository,
+  Scan,
+  SecurityDocument,
+  TelegramStatus,
+} from "../../types/domain";
+import type { ScanProfile, ScanTypeDefinition } from "../scans/scan.types";
 import { Kpi } from "./DashboardPage";
 import { ProjectScans } from "../scans/ScansPage";
 import { Findings } from "../findings/FindingsPage";
 import { Settings } from "../settings/SettingsPage";
 
+interface WorkspaceProps {
+  projectId: string;
+  project: Project;
+  tab: string;
+  setTab: (tab: string) => void;
+  dashboard: ProjectDashboard;
+  repos: Repository[];
+  documents: SecurityDocument[];
+  globalDocuments: GlobalDocuments;
+  scans: Scan[];
+  scanProfiles: ScanProfile[];
+  scanTypes: ScanTypeDefinition[];
+  findings: Finding[];
+  members: ProjectMembers;
+  notifications: ProjectNotifications;
+  telegram: TelegramStatus;
+  aiSettings: AiSettings;
+  selectedScan: Scan | null;
+  setSelectedScan: Dispatch<SetStateAction<Scan | null>>;
+  onViewScan: (scan: Scan) => void;
+  api: typeof apiRequest;
+  reload: () => Promise<unknown>;
+}
+
 export function ProjectWorkspace({
+  projectId,
   project,
   tab,
   setTab,
@@ -18,15 +57,15 @@ export function ProjectWorkspace({
   scanTypes,
   findings,
   members,
-  integrations,
   notifications,
   telegram,
   aiSettings,
   selectedScan,
   setSelectedScan,
+  onViewScan,
   api,
   reload,
-}: any) {
+}: WorkspaceProps) {
   const tabs = ["Overview", "Sources", "Scans", "Findings", "Settings"];
   return (
     <>
@@ -54,8 +93,6 @@ export function ProjectWorkspace({
         <ProjectOverview
           dashboard={dashboard}
           repos={repos}
-          documents={documents}
-          globalDocuments={globalDocuments}
           scans={scans}
           findings={findings}
           members={members}
@@ -63,6 +100,7 @@ export function ProjectWorkspace({
       )}{" "}
       {tab === "Sources" && (
         <Sources
+          projectId={projectId}
           repos={repos}
           documents={documents}
           globalDocuments={globalDocuments}
@@ -74,6 +112,7 @@ export function ProjectWorkspace({
       )}{" "}
       {tab === "Scans" && (
         <ProjectScans
+          projectId={projectId}
           repos={repos}
           scans={scans}
           profiles={scanProfiles}
@@ -81,18 +120,21 @@ export function ProjectWorkspace({
           role={project.role}
           api={api}
           reload={reload}
-          onView={(scan: any) => {
-            setSelectedScan(scan);
-            setTab("Findings");
+          onView={(scan) => {
+            onViewScan(scan);
           }}
         />
       )}{" "}
       {tab === "Findings" && (
         <Findings
+          projectId={projectId}
           findings={findings}
           scan={selectedScan}
-          clearScan={() => setSelectedScan(null)}
-          role={project.role}
+          clearScan={() => {
+            setSelectedScan(null);
+            setTab("Findings");
+          }}
+          projectRole={project.role}
           members={members.members}
           api={api}
           reload={reload}
@@ -100,6 +142,7 @@ export function ProjectWorkspace({
       )}{" "}
       {tab === "Settings" && (
         <Settings
+          projectId={projectId}
           project={project}
           members={members}
           notifications={notifications}
@@ -112,7 +155,19 @@ export function ProjectWorkspace({
     </>
   );
 }
-function ProjectOverview({ dashboard, repos, scans, findings, members }: any) {
+function ProjectOverview({
+  dashboard,
+  repos,
+  scans,
+  findings,
+  members,
+}: {
+  dashboard: ProjectDashboard;
+  repos: Repository[];
+  scans: Scan[];
+  findings: Finding[];
+  members: ProjectMembers;
+}) {
   return (
     <>
       <div className="kpis">
@@ -149,6 +204,7 @@ function ProjectOverview({ dashboard, repos, scans, findings, members }: any) {
   );
 }
 function Sources({
+  projectId,
   repos,
   documents,
   globalDocuments,
@@ -156,7 +212,16 @@ function Sources({
   api,
   reload,
   setTab,
-}: any) {
+}: {
+  projectId: string;
+  repos: Repository[];
+  documents: SecurityDocument[];
+  globalDocuments: GlobalDocuments;
+  role: Project["role"];
+  api: typeof apiRequest;
+  reload: () => Promise<unknown>;
+  setTab: (tab: string) => void;
+}) {
   const [name, setName] = useState(""),
     [url, setUrl] = useState(""),
     [branch, setBranch] = useState("main"),
@@ -166,7 +231,7 @@ function Sources({
     [msg, setMsg] = useState("");
   const add = async () => {
     try {
-      await api(`/v1/projects/${localStorage.project || DEMO}/repositories`, {
+      await api(`/v1/projects/${projectId}/repositories`, {
         method: "POST",
         body: JSON.stringify({ name, clone_url: url, default_branch: branch }),
       });
@@ -174,8 +239,10 @@ function Sources({
       setUrl("");
       setMsg("Repository connected and approved for this project.");
       reload();
-    } catch (e: any) {
-      setMsg(e.message);
+    } catch (e: unknown) {
+      setMsg(
+        e instanceof Error ? e.message : "Could not connect the repository.",
+      );
     }
   };
   const addDocument = async () => {
@@ -183,7 +250,7 @@ function Sources({
       await api(
         documentScope === "global"
           ? `/v1/security-documents`
-          : `/v1/projects/${localStorage.project || DEMO}/security-documents`,
+          : `/v1/projects/${projectId}/security-documents`,
         {
           method: "POST",
           body: JSON.stringify({ title: documentTitle, url: documentUrl }),
@@ -197,8 +264,8 @@ function Sources({
           : "Security document fetched and added to this project's AI context.",
       );
       reload();
-    } catch (e: any) {
-      setMsg(e.message);
+    } catch (e: unknown) {
+      setMsg(e instanceof Error ? e.message : "Could not add the document.");
     }
   };
   const removeGlobalDocument = async (id: string) => {
@@ -206,20 +273,19 @@ function Sources({
       await api(`/v1/security-documents/${id}`, { method: "DELETE" });
       setMsg("Global security document removed from future AI analyses.");
       reload();
-    } catch (e: any) {
-      setMsg(e.message);
+    } catch (e: unknown) {
+      setMsg(e instanceof Error ? e.message : "Could not remove the document.");
     }
   };
   const removeDocument = async (id: string) => {
     try {
-      await api(
-        `/v1/projects/${localStorage.project || DEMO}/security-documents/${id}`,
-        { method: "DELETE" },
-      );
+      await api(`/v1/projects/${projectId}/security-documents/${id}`, {
+        method: "DELETE",
+      });
       setMsg("Security document removed from future AI analyses.");
       reload();
-    } catch (e: any) {
-      setMsg(e.message);
+    } catch (e: unknown) {
+      setMsg(e instanceof Error ? e.message : "Could not remove the document.");
     }
   };
   return (
@@ -272,8 +338,8 @@ function Sources({
             </div>
           )}
           <h4>Authorized repositories ({repos.length})</h4>
-          {repos.map((r: any) => (
-            <div className="sourceitem">
+          {repos.map((r) => (
+            <div className="sourceitem" key={r.id}>
               <div>◆</div>
               <span>
                 <b>{r.name}</b>
@@ -356,7 +422,7 @@ function Sources({
           Global AI reference documents ({globalDocuments.documents.length})
         </h4>
         {globalDocuments.documents.length ? (
-          globalDocuments.documents.map((document: any) => (
+          globalDocuments.documents.map((document) => (
             <div className="sourceitem" key={document.id}>
               <div>◎</div>
               <span>
@@ -381,7 +447,7 @@ function Sources({
         )}
         <h4>Project AI reference documents ({documents.length})</h4>
         {documents.length ? (
-          documents.map((document: any) => (
+          documents.map((document) => (
             <div className="sourceitem" key={document.id}>
               <div>▤</div>
               <span>

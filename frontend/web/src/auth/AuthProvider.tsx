@@ -17,11 +17,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    authenticationApi.currentUser()
-      .then((user) => { if (active) setEmail(user.email); })
-      .catch(() => { if (active) setEmail(""); })
-      .finally(() => { if (active) setReady(true); });
-    return () => { active = false; };
+    authenticationApi
+      .currentUser()
+      .then((user) => {
+        if (active) setEmail(user.email);
+      })
+      .catch(() => {
+        if (active) setEmail("");
+      })
+      .finally(() => {
+        if (active) setReady(true);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const signOut = async () => {
@@ -31,7 +40,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setEmail("");
   };
 
-  return <AuthContext.Provider value={{ email, ready, acceptLogin: (session) => setEmail(session.user.email), signOut }}>
-    {children}
-  </AuthContext.Provider>;
+  return (
+    <AuthContext.Provider
+      value={{
+        email,
+        ready,
+        acceptLogin: (session) => setEmail(session.user.email),
+        signOut,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
 }

@@ -8,12 +8,19 @@ export interface TabsProps<T extends string> {
   panelId?: (tab: T) => string;
 }
 
-export function Tabs<T extends string>({ label, tabs, active, onChange, panelId }: TabsProps<T>) {
+export function Tabs<T extends string>({
+  label,
+  tabs,
+  active,
+  onChange,
+  panelId,
+}: TabsProps<T>) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const onKeyDown = (event: React.KeyboardEvent, index: number) => {
     let next = index;
     if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
-    else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+    else if (event.key === "ArrowLeft")
+      next = (index - 1 + tabs.length) % tabs.length;
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = tabs.length - 1;
     else return;
@@ -26,7 +33,9 @@ export function Tabs<T extends string>({ label, tabs, active, onChange, panelId 
       {tabs.map((tab, index) => (
         <button
           key={tab}
-          ref={(button) => { buttons.current[index] = button; }}
+          ref={(button) => {
+            buttons.current[index] = button;
+          }}
           type="button"
           role="tab"
           aria-selected={active === tab}

@@ -10,15 +10,28 @@ it("signs in through the cookie based API without saving a browser token", async
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     const url = String(input);
     requests.push(url);
-    return new Response(JSON.stringify(url.endsWith("/config")
-      ? { provider: "database" }
-      : { user: { id: "1", email: "owner@demo.local", displayName: "Owner" }, expiresAt: "tomorrow" }),
-    { status: 200, headers: { "Content-Type": "application/json" } });
+    return new Response(
+      JSON.stringify(
+        url.endsWith("/config")
+          ? { provider: "database" }
+          : {
+              user: {
+                id: "1",
+                email: "owner@demo.local",
+                displayName: "Owner",
+              },
+              expiresAt: "tomorrow",
+            },
+      ),
+      { status: 200, headers: { "Content-Type": "application/json" } },
+    );
   });
   const onLogin = vi.fn();
   render(<LoginPage onLogin={onLogin} />);
   await userEvent.type(screen.getByLabelText("Password"), "test-password");
-  await userEvent.click(screen.getByRole("button", { name: /Sign in securely/ }));
+  await userEvent.click(
+    screen.getByRole("button", { name: /Sign in securely/ }),
+  );
   await waitFor(() => expect(onLogin).toHaveBeenCalledOnce());
   expect(requests).toContain("/api/v1/auth/login");
   expect(localStorage.getItem("authToken")).toBeNull();

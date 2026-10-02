@@ -9,8 +9,14 @@ export function requireString(value: unknown, field: string): string {
   return value;
 }
 
-export function parseCurrentUser(value: unknown): { id: string; email: string; displayName: string; provider?: string } {
-  if (!isRecord(value)) throw new Error("The authentication service returned an invalid user.");
+export function parseCurrentUser(value: unknown): {
+  id: string;
+  email: string;
+  displayName: string;
+  provider?: string;
+} {
+  if (!isRecord(value))
+    throw new Error("The authentication service returned an invalid user.");
   return {
     id: requireString(value.id, "user ID"),
     email: requireString(value.email, "email address"),

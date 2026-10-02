@@ -16,7 +16,12 @@ export function usePolling(
     let running = false;
 
     const schedule = async () => {
-      if (controller.signal.aborted || running || document.visibilityState !== "visible") return;
+      if (
+        controller.signal.aborted ||
+        running ||
+        document.visibilityState !== "visible"
+      )
+        return;
       running = true;
       try {
         await latestTask.current(controller.signal);
@@ -25,7 +30,8 @@ export function usePolling(
       } finally {
         running = false;
       }
-      if (!controller.signal.aborted) timer = window.setTimeout(schedule, intervalMs);
+      if (!controller.signal.aborted)
+        timer = window.setTimeout(schedule, intervalMs);
     };
     const refreshVisible = () => {
       if (document.visibilityState === "visible" && !running) {

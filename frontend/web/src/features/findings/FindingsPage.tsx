@@ -1,42 +1,64 @@
-import { useEffect, useState } from "react";
-import { DEMO } from "../../types/common";
+import { useState } from "react";
 import { FindingList } from "./FindingList";
 import { FindingDetail } from "./FindingDetail";
+import type {
+  Finding,
+  ProjectMember,
+  ProjectRole,
+  Scan,
+} from "../../types/domain";
+import type { apiRequest } from "../../api/client";
+
+interface FindingsProps {
+  projectId: string;
+  findings: Finding[];
+  search?: string;
+  scan?: Scan | null;
+  clearScan?: () => void;
+  projectRole: ProjectRole;
+  members?: ProjectMember[];
+  api: typeof apiRequest;
+  reload: () => Promise<unknown>;
+}
 
 export function Findings({
+  projectId,
   findings,
   search = "",
   scan = null,
   clearScan,
-  role,
+  projectRole,
   members = [],
   api,
   reload,
-}: any) {
-  const [filter, setFilter] = useState("ALL"), [localQuery,setLocalQuery]=useState(""), [findingSort,setFindingSort]=useState("severity");
+}: FindingsProps) {
+  const [filter, setFilter] = useState("ALL"),
+    [localQuery, setLocalQuery] = useState(""),
+    [findingSort, setFindingSort] = useState<
+      "severity" | "title" | "reviewState" | "assignee"
+    >("severity");
   const scanFindings = scan
-      ? findings.filter((f: any) => String(f.scanId) === String(scan.id))
+      ? findings.filter((f) => String(f.scanId) === String(scan.id))
       : findings,
-    [selected, setSelected] = useState<any>(scanFindings[0]),
-    searched = scanFindings.filter((f: any) =>
+    [selectedId, setSelectedId] = useState<string | null>(null),
+    searched = scanFindings.filter((f) =>
       (f.title + f.ruleId + f.location + (f.assignee || ""))
         .toLowerCase()
         .includes((localQuery || search).toLowerCase()),
     ),
-    filtered = searched.filter(
-      (f: any) => filter === "ALL" || f.reviewState === filter,
-    ).sort((a:any,b:any)=>String(a[findingSort]||"").localeCompare(String(b[findingSort]||"")));
-  useEffect(
-    () =>
-      setSelected(
-        filtered.find((f: any) => f.id === selected?.id) || filtered[0],
-      ),
-    [scan?.id, findings, filter],
-  );
+    filtered = searched
+      .filter((f) => filter === "ALL" || f.reviewState === filter)
+      .sort((a, b) =>
+        String(a[findingSort] || "").localeCompare(
+          String(b[findingSort] || ""),
+        ),
+      );
+  const selected =
+    filtered.find((finding) => finding.id === selectedId) || filtered[0];
   const exportFindings = () => {
     const payload = {
       exportedAt: new Date().toISOString(),
-      projectId: localStorage.project || DEMO,
+      projectId,
       scanId: scan?.id || null,
       reviewState: filter,
       count: filtered.length,
@@ -93,7 +115,24 @@ export function Findings({
       )}
       <div className="findinglayout">
         <section className="card findinglist">
-          <div className="tabletools"><input value={localQuery} onChange={(e)=>setLocalQuery(e.target.value)} placeholder="Filter findings…"/><select value={findingSort} onChange={(e)=>setFindingSort(e.target.value)}><option value="severity">Sort by severity</option><option value="title">Sort by title</option><option value="reviewState">Sort by review state</option><option value="assignee">Sort by assignee</option></select></div>
+          <div className="tabletools">
+            <input
+              value={localQuery}
+              onChange={(e) => setLocalQuery(e.target.value)}
+              placeholder="Filter findings…"
+            />
+            <select
+              value={findingSort}
+              onChange={(e) =>
+                setFindingSort(e.target.value as typeof findingSort)
+              }
+            >
+              <option value="severity">Sort by severity</option>
+              <option value="title">Sort by title</option>
+              <option value="reviewState">Sort by review state</option>
+              <option value="assignee">Sort by assignee</option>
+            </select>
+          </div>
           <div className="filters">
             {filters.map(([value, label]) => (
               <button
@@ -104,17 +143,22 @@ export function Findings({
                 {label}{" "}
                 {
                   searched.filter(
-                    (f: any) => value === "ALL" || f.reviewState === value,
+                    (f) => value === "ALL" || f.reviewState === value,
                   ).length
                 }
               </button>
             ))}
           </div>
-          <FindingList findings={filtered} selectedId={selected?.id} onSelect={setSelected} />
+          <FindingList
+            findings={filtered}
+            selectedId={selected?.id}
+            onSelect={(finding) => setSelectedId(finding.id)}
+          />
         </section>
         <FindingDetail
+          projectId={projectId}
           finding={selected}
-          role={role}
+          role={projectRole}
           members={members}
           api={api}
           reload={reload}

@@ -6,6 +6,8 @@ Describe the user or operational outcome and the owning SecureHub domain.
 
 List the exact commands and manual checks performed. Explain any check that was not run.
 
+For frontend changes, record results for `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` from `frontend/web/`. Note affected URLs, back/forward navigation, keyboard access, and mobile/desktop layout checks where relevant. Read `frontend/web/AGENTS.md` before editing the UI.
+
 ## Engineering standards checklist
 
 - [ ] I read `skills/securehub-engineering-standards/SKILL.md` and the relevant routed references.

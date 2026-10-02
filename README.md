@@ -88,6 +88,7 @@ This section is the starting point for developers deciding where a change belong
 |---|---|
 | `frontend/web/src/main.tsx` | Minimal browser bootstrap. It validates the root element and mounts the React application in strict mode. |
 | `frontend/web/src/App.tsx` | Session-aware navigation, project selection, initial data loading, and scoped live refresh. Page implementations live in `features/`. |
+| `frontend/web/src/routes.ts` | Central URL construction and matching for project tabs, workspace pages, and scan-result deep links. |
 | `frontend/web/src/auth/` | Session context, current-user lookup, sign-in screen, and sign-out. Browser requests use the HttpOnly cookie; no session token is stored in browser storage. |
 | `frontend/web/src/api/` | Central HTTP client, authentication response validation, cancellation support, and domain endpoint adapters for authentication, projects, scans, findings, intelligence, and notifications. |
 | `frontend/web/src/components/` | Accessible reusable controls and state components, including buttons, data tables, alerts, loading/empty states, status badges, tabs, and modal dialogs. |
@@ -96,6 +97,7 @@ This section is the starting point for developers deciding where a change belong
 | `frontend/web/src/hooks/` | Shared lifecycle hooks for polling, project selection, and document visibility. |
 | `frontend/web/src/types/` | Cross-feature API, session, project, scan, and finding contracts. Feature-only contracts remain inside their feature directory. |
 | `frontend/web/tests/unit/` | Vitest and Testing Library setup and behavior-focused frontend unit/component tests. Separate cross-service acceptance tests live in `tests/acceptance/`. |
+| `frontend/web/AGENTS.md` | Scoped instructions for frontend contributors and coding agents; links to the authoritative engineering skill. |
 | `frontend/web/src/styles/` | Ordered CSS modules for tokens, global rules, layout, components, and responsive breakpoints. `main.tsx` imports them in that order. |
 | `frontend/web/index.html` | Browser document shell into which React is mounted. |
 | `frontend/web/public/` | Static assets copied into the production frontend bundle. |
@@ -103,7 +105,9 @@ This section is the starting point for developers deciding where a change belong
 | `frontend/web/nginx.conf` | Serves the compiled single-page application and proxies `/api/` requests to the API Gateway. Browser routes fall back to `index.html`. |
 | `frontend/web/Dockerfile` | Multi-stage frontend build followed by the small Nginx runtime image. |
 
-Frontend contributors must run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` from `frontend/web/`. CI runs the same checks. The browser authenticates using an HttpOnly session cookie; application or provider credentials must never be stored in `localStorage`. The API client sends that cookie with each request. Initial project data loads once; live refresh requests scans, findings, notifications, and dashboard counts. Requests from a project left behind are aborted or ignored before updating the screen. Existing legacy page props still contain `any` types, so ESLint temporarily permits up to 200 warnings while they are converted to domain contracts.
+Frontend contributors use `npm ci --ignore-scripts`, `npm run format`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` from `frontend/web/`. CI runs the non-mutating checks before building. For hot reload, first start the local stack with `./securehub local up`, then run `npm run dev` from `frontend/web/` and open <http://127.0.0.1:5173>; Vite proxies `/api` to the stack on port 8080. The Docker-served site remains <http://localhost:8080>.
+
+React Router provides direct project/page links and browser back/forward navigation. The active project is taken from `/projects/:projectId/...`; `?scan=<scan-id>` selects one scan's findings. `/login` is used for unauthenticated requests, and unknown addresses show a not-found message. The browser authenticates using an HttpOnly session cookie; application or provider credentials must never be stored in `localStorage`. The API client sends that cookie with each request. Initial project data loads once; live refresh requests scans, findings, notifications, and dashboard counts. Requests from a project left behind are aborted or ignored before updating the screen.
 
 ### Backend services
 

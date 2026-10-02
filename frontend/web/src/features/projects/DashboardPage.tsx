@@ -1,23 +1,46 @@
 import { ScanHistory } from "../scans/ScanHistory";
+import type { CSSProperties } from "react";
+import type { Finding, Project, Scan } from "../../types/domain";
 
 export function Dashboard({
   projects,
   scans,
-  scanProfiles,
   findings,
   onProject,
   onScan,
   onManage,
   onViewScan,
-}: any) {
-  const counts = (s: string) =>
-      findings.filter((f: any) => f.severity === s).length,
+}: {
+  projects: Project[];
+  scans: Scan[];
+  findings: Finding[];
+  onProject: (id: string) => void;
+  onScan: () => void;
+  onManage: () => void;
+  onViewScan: (scan: Scan) => void;
+}) {
+  const counts = (s: string) => findings.filter((f) => f.severity === s).length,
     total = findings.length;
   return (
     <>
       <section className="enterprisehero">
-        <div><span className="overline">SECUREHUB COMMAND CENTER</span><h1>Turn security signals into confident action.</h1><p>Unify scanning, trusted intelligence, and AI-assisted remediation—without losing human control.</p><div className="herostatus"><span>● Platform healthy</span><span>◆ {projects.length} protected workspace(s)</span><span>✓ Human-governed AI</span></div></div>
-        <img src="/securehub-security-hero.png" alt="3D shield protecting application code" />
+        <div>
+          <span className="overline">SECUREHUB COMMAND CENTER</span>
+          <h1>Turn security signals into confident action.</h1>
+          <p>
+            Unify scanning, trusted intelligence, and AI-assisted
+            remediation—without losing human control.
+          </p>
+          <div className="herostatus">
+            <span>● Platform healthy</span>
+            <span>◆ {projects.length} protected workspace(s)</span>
+            <span>✓ Human-governed AI</span>
+          </div>
+        </div>
+        <img
+          src="/securehub-security-hero.png"
+          alt="3D shield protecting application code"
+        />
       </section>
       <div className="pagehead">
         <div>
@@ -59,7 +82,9 @@ export function Dashboard({
             <div
               className="donut"
               style={
-                { "--critical": Math.max(8, counts("CRITICAL") * 10) } as any
+                {
+                  "--critical": Math.max(8, counts("CRITICAL") * 10),
+                } as CSSProperties
               }
             >
               <b>{total}</b>
@@ -97,7 +122,7 @@ export function Dashboard({
         <div className="cardtitle">
           <h3>Projects ({projects.length})</h3>
         </div>
-        {projects.map((p: any) => (
+        {projects.map((p) => (
           <button
             className="projectrow"
             key={p.id}
@@ -130,7 +155,15 @@ export function Dashboard({
     </>
   );
 }
-export const Kpi = ({ label, value, tone }: any) => (
+export const Kpi = ({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: number | string;
+  tone: string;
+}) => (
   <section className="card kpi">
     <span>{label}</span>
     <div>

@@ -35,10 +35,21 @@
   .search {
     display: none;
   }
-  .aichatlayout { grid-template-columns:1fr; }
-  .chatthreads { display:flex; gap:8px; overflow-x:auto; align-items:center; }
-  .chatthreads h3 { white-space:nowrap; }
-  .chatthreads>button { min-width:210px; }
+  .aichatlayout {
+    grid-template-columns: 1fr;
+  }
+  .chatthreads {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    align-items: center;
+  }
+  .chatthreads h3 {
+    white-space: nowrap;
+  }
+  .chatthreads > button {
+    min-width: 210px;
+  }
 }
 @media (max-width: 900px) {
   .finding {
@@ -47,9 +58,17 @@
     gap: 10px 14px;
     padding: 18px;
   }
-  .finding .sev { grid-area: severity; justify-self: start; }
-  .finding div { grid-area: content; }
-  .finding em { grid-area: state; align-self: center; }
+  .finding .sev {
+    grid-area: severity;
+    justify-self: start;
+  }
+  .finding div {
+    grid-area: content;
+  }
+  .finding em {
+    grid-area: state;
+    align-self: center;
+  }
 }
 @media (max-width: 700px) {
   .sidebar {
@@ -170,10 +189,23 @@
     width: 100%;
     min-width: 0;
   }
-  .aichatlayout { min-height:calc(100vh - 170px); }
-  .chatthreads { display:none; }
-  .chatmessages { padding:16px 12px; }
-  .chatmessage { max-width:92%; }
-  .chatcomposer { grid-template-columns:1fr; padding:10px 12px 12px; }
-  .chatcomposer button { width:100%; }
+  .aichatlayout {
+    min-height: calc(100vh - 170px);
+  }
+  .chatthreads {
+    display: none;
+  }
+  .chatmessages {
+    padding: 16px 12px;
+  }
+  .chatmessage {
+    max-width: 92%;
+  }
+  .chatcomposer {
+    grid-template-columns: 1fr;
+    padding: 10px 12px 12px;
+  }
+  .chatcomposer button {
+    width: 100%;
+  }
 }

@@ -14,14 +14,25 @@ export function getSecurityIdentifiers(finding: Partial<Finding>): string[] {
   add("CWE", evidence.cweId ?? evidence.cwe);
   add("WASC", evidence.wascId);
   add("OWASP", evidence.owasp);
-  if (/^CVE-\d{4}-\d+$/i.test(finding.ruleId ?? "")) values.push(finding.ruleId!.toUpperCase());
+  if (/^CVE-\d{4}-\d+$/i.test(finding.ruleId ?? ""))
+    values.push(finding.ruleId!.toUpperCase());
   return [...new Set(values)].slice(0, 4);
 }
 
-export function SecurityIdentifiers({ finding }: { finding: Partial<Finding> }) {
+export function SecurityIdentifiers({
+  finding,
+}: {
+  finding: Partial<Finding>;
+}) {
   const identifiers = getSecurityIdentifiers(finding);
   if (!identifiers.length) return null;
-  return <span className="identifierrow" aria-label="Security identifiers">
-    {identifiers.map((identifier) => <span className="identifier" key={identifier}>{identifier}</span>)}
-  </span>;
+  return (
+    <span className="identifierrow" aria-label="Security identifiers">
+      {identifiers.map((identifier) => (
+        <span className="identifier" key={identifier}>
+          {identifier}
+        </span>
+      ))}
+    </span>
+  );
 }

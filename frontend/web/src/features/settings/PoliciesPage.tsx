@@ -42,7 +42,15 @@ export function Policies() {
     </>
   );
 }
-const Policy = ({ title, state, text }: any) => (
+const Policy = ({
+  title,
+  state,
+  text,
+}: {
+  title: string;
+  state: string;
+  text: string;
+}) => (
   <section className="card policy">
     <span className={state === "Enforced" ? "pill green" : "pill amber"}>
       {state}

@@ -1,8 +1,51 @@
 import { useEffect, useState } from "react";
-import { DEMO } from "../../types/common";
+import type { apiRequest } from "../../api/client";
+import type {
+  Finding,
+  FindingReviewState,
+  ProjectMember,
+  ProjectRole,
+} from "../../types/domain";
 
-export function FindingDetail({ finding, role, members, api, reload }: any) {
-  const [analysis, setAnalysis] = useState<any>(null),
+interface AnalysisResult {
+  summary: string;
+  falsePositiveAssessment: string;
+  confidence: number;
+  risk: string;
+  rationale: string;
+  remediation: string[];
+  verification: string[];
+  citations: string[];
+  referenceDocuments?: { id: string; url: string; title: string }[];
+  limitations: string[];
+}
+interface Analysis {
+  id?: string;
+  status: string;
+  result?: AnalysisResult;
+  provider: string;
+  model: string;
+  createdAt: string;
+  reused?: boolean;
+}
+interface FindingDetailProps {
+  projectId: string;
+  finding?: Finding;
+  role: ProjectRole;
+  members: ProjectMember[];
+  api: typeof apiRequest;
+  reload: () => Promise<unknown>;
+}
+
+export function FindingDetail({
+  projectId,
+  finding,
+  role,
+  members,
+  api,
+  reload,
+}: FindingDetailProps) {
+  const [analysis, setAnalysis] = useState<Analysis | null>(null),
     [busy, setBusy] = useState(false),
     [problem, setProblem] = useState(""),
     [assigning, setAssigning] = useState(false),
@@ -13,14 +56,30 @@ export function FindingDetail({ finding, role, members, api, reload }: any) {
     setAssigning(false);
     setAssignee(finding?.assignee || members[0]?.email || "");
     if (!finding?.id) return;
-    let active=true;
+    let active = true;
     setBusy(true);
-    api(`/v1/projects/${localStorage.project || DEMO}/analyses?finding_id=${encodeURIComponent(finding.id)}`)
-      .then((items:any[])=>{if(active)setAnalysis(items.find((item:any)=>item.status==="COMPLETED")||null)})
-      .catch((e:any)=>{if(active)setProblem(e.message)})
-      .finally(()=>{if(active)setBusy(false)});
-    return ()=>{active=false};
-  }, [finding?.id]);
+    api<Analysis[]>(
+      `/v1/projects/${projectId}/analyses?finding_id=${encodeURIComponent(finding.id)}`,
+    )
+      .then((items) => {
+        if (active)
+          setAnalysis(
+            items.find((item) => item.status === "COMPLETED") || null,
+          );
+      })
+      .catch((e: unknown) => {
+        if (active)
+          setProblem(
+            e instanceof Error ? e.message : "Could not load AI analysis.",
+          );
+      })
+      .finally(() => {
+        if (active) setBusy(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [api, projectId, finding?.id, finding?.assignee, members]);
   if (!finding)
     return (
       <section className="card detail empty">
@@ -31,39 +90,60 @@ export function FindingDetail({ finding, role, members, api, reload }: any) {
     setBusy(true);
     setProblem("");
     try {
-      const body=await api(
-        `/v1/projects/${localStorage.project || DEMO}/findings/${finding.id}/analysis${analysis?"?force=true":""}`,
-        {method:"POST"},
+      const body = await api<Analysis>(
+        `/v1/projects/${projectId}/findings/${finding.id}/analysis${analysis ? "?force=true" : ""}`,
+        { method: "POST" },
       );
       setAnalysis(body);
-    } catch (e: any) {
-      setProblem(e.message);
+    } catch (e: unknown) {
+      setProblem(
+        e instanceof Error ? e.message : "Could not analyze this finding.",
+      );
     } finally {
       setBusy(false);
     }
   };
-  const updateFinding = async (change: any) => {
+  const updateFinding = async (change: {
+    assignee?: string;
+    review_state?: FindingReviewState;
+  }) => {
     setBusy(true);
     setProblem("");
     try {
-      await api(
-        `/v1/projects/${localStorage.project || DEMO}/findings/${finding.id}`,
-        { method: "PATCH", body: JSON.stringify(change) },
-      );
+      await api(`/v1/projects/${projectId}/findings/${finding.id}`, {
+        method: "PATCH",
+        body: JSON.stringify(change),
+      });
       setAssigning(false);
       await reload();
-    } catch (e: any) {
-      setProblem(e.message);
+    } catch (e: unknown) {
+      setProblem(
+        e instanceof Error ? e.message : "Could not update the finding.",
+      );
     } finally {
       setBusy(false);
     }
   };
   const a = analysis?.result;
-  const securityIdentifiers=(()=>{
-    const evidence=finding.evidence||{}, values:any[]=[];
-    const add=(prefix:string,value:any)=>{(Array.isArray(value)?value:[value]).filter(Boolean).forEach((item:any)=>{const text=String(item);values.push(text.toUpperCase().startsWith(prefix)?text:`${prefix}-${text}`)})};
-    add("CVE",evidence.cve||evidence.cves); add("CWE",evidence.cweId||evidence.cwe); add("WASC",evidence.wascId); add("OWASP",evidence.owasp);
-    if(/^CVE-\d{4}-\d+$/i.test(finding.ruleId||"")) values.push(finding.ruleId.toUpperCase());
+  const securityIdentifiers = (() => {
+    const evidence = finding.evidence || {},
+      values: string[] = [];
+    const add = (prefix: string, value: unknown) => {
+      (Array.isArray(value) ? value : [value])
+        .filter(Boolean)
+        .forEach((item: unknown) => {
+          const text = String(item);
+          values.push(
+            text.toUpperCase().startsWith(prefix) ? text : `${prefix}-${text}`,
+          );
+        });
+    };
+    add("CVE", evidence.cve || evidence.cves);
+    add("CWE", evidence.cweId || evidence.cwe);
+    add("WASC", evidence.wascId);
+    add("OWASP", evidence.owasp);
+    if (/^CVE-\d{4}-\d+$/i.test(finding.ruleId || ""))
+      values.push(finding.ruleId.toUpperCase());
     return [...new Set(values)];
   })();
   return (
@@ -74,12 +154,29 @@ export function FindingDetail({ finding, role, members, api, reload }: any) {
             {finding.severity}
           </span>
           <h2>{finding.title}</h2>
-          <p>{finding.scanner} rule {finding.ruleId}</p>
-          <div className="identifierrow">{securityIdentifiers.map((id:any)=><span className="identifier" key={id}>{id}</span>)}{!securityIdentifiers.length&&<span className="identifier muted">No CVE/CWE mapping supplied by scanner</span>}</div>
+          <p>
+            {finding.scanner} rule {finding.ruleId}
+          </p>
+          <div className="identifierrow">
+            {securityIdentifiers.map((id) => (
+              <span className="identifier" key={id}>
+                {id}
+              </span>
+            ))}
+            {!securityIdentifiers.length && (
+              <span className="identifier muted">
+                No CVE/CWE mapping supplied by scanner
+              </span>
+            )}
+          </div>
         </div>
         <div>
           <button className="primary" disabled={busy} onClick={explain}>
-            {busy ? "Loading AI recommendation…" : analysis ? "Regenerate AI recommendation" : "Explain with AI"}
+            {busy
+              ? "Loading AI recommendation…"
+              : analysis
+                ? "Regenerate AI recommendation"
+                : "Explain with AI"}
           </button>
           <button
             className="secondary"
@@ -96,7 +193,7 @@ export function FindingDetail({ finding, role, members, api, reload }: any) {
             value={assignee}
             onChange={(e) => setAssignee(e.target.value)}
           >
-            {members.map((member: any) => (
+            {members.map((member) => (
               <option key={member.id} value={member.email}>
                 {member.displayName} — {member.email}
               </option>
@@ -146,7 +243,9 @@ export function FindingDetail({ finding, role, members, api, reload }: any) {
             <dt>Rule ID</dt>
             <dd>{finding.ruleId}</dd>
             <dt>Security IDs</dt>
-            <dd>{securityIdentifiers.join(", ")||"Not supplied by scanner"}</dd>
+            <dd>
+              {securityIdentifiers.join(", ") || "Not supplied by scanner"}
+            </dd>
             <dt>Location</dt>
             <dd>{finding.location || "Not supplied"}</dd>
             <dt>Review state</dt>
@@ -176,7 +275,10 @@ export function FindingDetail({ finding, role, members, api, reload }: any) {
                 </b>
                 <br />
                 {a.summary}
-                <small className="analysisstamp">Saved {new Date(analysis.createdAt).toLocaleString()}{analysis.reused ? " · reused" : ""}</small>
+                <small className="analysisstamp">
+                  Saved {new Date(analysis.createdAt).toLocaleString()}
+                  {analysis.reused ? " · reused" : ""}
+                </small>
               </div>
               <dl>
                 <dt>False-positive assessment</dt>
@@ -189,14 +291,14 @@ export function FindingDetail({ finding, role, members, api, reload }: any) {
               <p>{a.rationale}</p>
               <h4>Remediation</h4>
               <ol>
-                {a.remediation.map((x: string) => (
-                  <li>{x}</li>
+                {a.remediation.map((x) => (
+                  <li key={x}>{x}</li>
                 ))}
               </ol>
               <h4>Verification</h4>
               <ol>
-                {a.verification.map((x: string) => (
-                  <li>{x}</li>
+                {a.verification.map((x) => (
+                  <li key={x}>{x}</li>
                 ))}
               </ol>
               <h4>Evidence citations</h4>
@@ -204,7 +306,7 @@ export function FindingDetail({ finding, role, members, api, reload }: any) {
               <h4>Reference documents supplied</h4>
               {a.referenceDocuments?.length ? (
                 <ul>
-                  {a.referenceDocuments.map((document: any) => (
+                  {a.referenceDocuments.map((document) => (
                     <li key={document.id}>
                       <a href={document.url} target="_blank" rel="noreferrer">
                         {document.title}

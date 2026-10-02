@@ -3,5 +3,11 @@ import type { Project } from "../../types/domain";
 
 export const projectsApi = {
   list: () => apiRequest<Project[]>("/v1/projects"),
-  dashboard: <T>(projectId: string) => apiRequest<T>(`/v1/projects/${projectId}/dashboard`),
+  create: (name: string) =>
+    apiRequest<Project>("/v1/projects", {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    }),
+  dashboard: <T>(projectId: string) =>
+    apiRequest<T>(`/v1/projects/${projectId}/dashboard`),
 };

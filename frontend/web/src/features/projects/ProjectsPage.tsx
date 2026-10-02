@@ -1,23 +1,36 @@
 import { useState } from "react";
+import { projectsApi } from "../../api/endpoints/projects";
+import type { Project } from "../../types/domain";
 
-export function ProjectsPage({ projects, api, choose, reload }: any) {
+export function ProjectsPage({
+  projects,
+  choose,
+  reload,
+}: {
+  projects: Project[];
+  choose: (id: string) => void;
+  reload: () => Promise<unknown>;
+}) {
   const [name, setName] = useState(""),
     [msg, setMsg] = useState(""),
     [filter, setFilter] = useState(""),
     [sort, setSort] = useState("name");
   const visible = [...projects]
-    .filter((p: any) => `${p.name} ${p.role}`.toLowerCase().includes(filter.toLowerCase()))
-    .sort((a: any, b: any) => String(a[sort] || "").localeCompare(String(b[sort] || "")));
+    .filter((p) =>
+      `${p.name} ${p.role}`.toLowerCase().includes(filter.toLowerCase()),
+    )
+    .sort((a, b) =>
+      String(a[sort as "name" | "role"] || "").localeCompare(
+        String(b[sort as "name" | "role"] || ""),
+      ),
+    );
   const create = async () => {
     try {
-      const p = await api("/v1/projects", {
-        method: "POST",
-        body: JSON.stringify({ name }),
-      });
+      const p = await projectsApi.create(name);
       await reload();
       choose(p.id);
-    } catch (e: any) {
-      setMsg(e.message);
+    } catch (e: unknown) {
+      setMsg(e instanceof Error ? e.message : "Could not create project.");
     }
   };
   return (
@@ -35,16 +48,19 @@ export function ProjectsPage({ projects, api, choose, reload }: any) {
         </button>
       </div>
       <div className="tabletools">
-        <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter projects…" />
-        <select value={sort} onChange={(e) => setSort(e.target.value)}><option value="name">Sort by name</option><option value="role">Sort by role</option></select>
+        <input
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          placeholder="Filter projects…"
+        />
+        <select value={sort} onChange={(e) => setSort(e.target.value)}>
+          <option value="name">Sort by name</option>
+          <option value="role">Sort by role</option>
+        </select>
       </div>
       <div className="projectgrid">
-        {visible.map((p: any) => (
-          <section
-            className="card projecttile"
-            key={p.id}
-            onClick={() => choose(p.id)}
-          >
+        {visible.map((p) => (
+          <section className="card projecttile" key={p.id}>
             <div className="projecticon">▣</div>
             <span className="pill green">● Active</span>
             <h2>{p.name}</h2>
@@ -58,7 +74,9 @@ export function ProjectsPage({ projects, api, choose, reload }: any) {
                 Access<b>{p.role}</b>
               </span>
             </div>
-            <button>Open project →</button>
+            <button type="button" onClick={() => choose(p.id)}>
+              Open project →
+            </button>
           </section>
         ))}
       </div>
