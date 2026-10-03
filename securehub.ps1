@@ -17,8 +17,9 @@ $ComposeFile = Join-Path $Root "infrastructure/local/compose.yml"
 $EnvFile = Join-Path $Root ".env"
 
 function Invoke-Compose {
-    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$ComposeCommand)
-    & docker compose -f $ComposeFile --env-file $EnvFile @ComposeCommand
+    # Keep switches such as -d, --build, and --rm in the argument list.
+    $ComposeArgs = $args
+    & docker compose -f $ComposeFile --env-file $EnvFile @ComposeArgs
     if ($LASTEXITCODE -ne 0) { throw "Docker Compose failed with exit code $LASTEXITCODE." }
 }
 
@@ -68,7 +69,7 @@ function Initialize-Environment {
 function Invoke-Migrations {
     $ready = $false
     for ($attempt = 1; $attempt -le 60; $attempt++) {
-        & docker compose -f $ComposeFile --env-file $EnvFile exec -T postgres sh -c '[ "$(cat /proc/1/comm)" = postgres ] && pg_isready -U securehub -d securehub' *> $null
+        & docker compose -f $ComposeFile --env-file $EnvFile exec -T postgres pg_isready -U securehub -d securehub *> $null
         if ($LASTEXITCODE -eq 0) {
             $ready = $true
             break
