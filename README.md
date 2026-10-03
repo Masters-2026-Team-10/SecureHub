@@ -127,7 +127,7 @@ The split provides separate images, health checks, scaling boundaries, and route
 | Path | Responsibility |
 |---|---|
 | `services/scanners/semgrep/worker.py` | Authenticated HTTP adapter that shallow-clones an approved public GitHub branch into a temporary directory, invokes Semgrep, and converts output to SecureHub's normalized result contract. |
-| `services/scanners/semgrep/rules.yml` | Local Semgrep rules used by the controlled baseline. Extend or replace these with reviewed rulesets appropriate to the languages being scanned. |
+| `services/scanners/semgrep/rules.yml` and `rules/gitlab/` | SecureHub's local command-execution rule and a pinned set of GitLab SAST rules for JavaScript/TypeScript, Python, Java, Go, and C#. Rule provenance and licenses are recorded in `services/scanners/semgrep/rules/README.md`. |
 | `services/scanners/zap/worker.py` | Authenticated adapter for OWASP ZAP baseline website scans, including target and network safety checks and result normalization. |
 | `services/scanners/*/Dockerfile` | Isolated scanner runtime images. Scanner tools do not execute inside the API containers. |
 | `fixtures/source/vulnerable.js` | Intentionally vulnerable source used to prove that the SAST path produces a finding. Never copy it into production code. |
