@@ -59,12 +59,13 @@ SecureHub/
 ├── infrastructure/digitalocean/    Initial Terraform configuration
 ├── tests/acceptance/                Baseline HTTP acceptance script
 ├── skills/                           Repository engineering skill and references
-├── docs/                            Architecture, operations, and status
+├── docs/design-docs/                 Architecture, operations, and structure documentation
+├── docs/exec-plans/                  Execution plans and gap work items
 ├── CONTRIBUTING.md                  Mandatory contributor workflow and review policy
 └── securehub                        Local command-line entry point
 ```
 
-Only independently deployable processes have Dockerfiles. See the [repository structure and ownership guide](docs/repository-structure.md).
+Only independently deployable processes have Dockerfiles. See the [repository structure and ownership guide](docs/design-docs/repository-structure.md).
 
 ## Contributing and engineering standards
 
@@ -150,9 +151,9 @@ The split provides separate images, health checks, scaling boundaries, and route
 | `.github/workflows/02-frontend-build.yml` | Reusable frontend dependency audit and production-build stage. |
 | `.github/workflows/03-local-acceptance.yml` | Reusable Docker build, integration, acceptance, failure-log, and cleanup stage. |
 | `scripts/validate-deployment.sh` | Static validation of Compose and DigitalOcean deployment files. |
-| `docs/architecture-diagrams/05-logical-architecture.md` | Logical architecture and trust boundaries (PlantUML), with its [guide](docs/architecture-diagrams/README.md). |
-| `docs/operations.md` | Startup, monitoring, backup, recovery, and incident-oriented operations. |
-| `docs/repository-structure.md` | Directory ownership rules and guidance for adding services. |
+| `docs/design-docs/architecture-diagrams/05-logical-architecture.md` | Logical architecture and trust boundaries (PlantUML), with its [guide](docs/design-docs/architecture-diagrams/README.md). |
+| `docs/design-docs/operations.md` | Startup, monitoring, backup, recovery, and incident-oriented operations. |
+| `docs/design-docs/repository-structure.md` | Directory ownership rules and guidance for adding services. |
 | `.env.example` | Safe configuration template. Copy to the Git-ignored `.env`; never place real tokens in the template or commit them. |
 | `securehub` | macOS/Linux operator CLI for setup, local lifecycle, tests, backup/restore, integration hints, and cloud planning. |
 | `securehub.ps1` | Native Windows PowerShell operator CLI for setup, lifecycle, tests, SQL backup/restore, and integration hints. It generates secrets without requiring OpenSSL. |
@@ -211,7 +212,7 @@ PostgreSQL is the source of truth. The frontend polls active scan data so queued
 
 ## Architecture diagrams
 
-SecureHub's architecture documentation is maintained in [`docs/README.md`](docs/README.md), the entrypoint for the logical architecture and trust-boundary diagram, the scan-creation and worker-claim sequence diagrams, the entity-relationship model, the API specification, and observability.
+SecureHub's architecture documentation is maintained in [`docs/design-docs/README.md`](docs/design-docs/README.md), the entrypoint for the logical architecture and trust-boundary diagram, the scan-creation and worker-claim sequence diagrams, the entity-relationship model, the API specification, and observability.
 
 > Those diagrams express the intended target architecture. Review [Current implementation status](#current-implementation-status) for what is implemented and verified today.
 
@@ -438,7 +439,7 @@ The Compose build, startup, browser endpoint, API endpoint, baseline HTTP accept
 | ZAP worker | Real ZAP baseline scan and normalized result adapter | Internal scanner network |
 | Vulnerable fixture | Controlled DAST target | Isolated scanner network only |
 | Ollama | Free local LLM for false-positive assessment, summaries, remediation, and verification guidance | `http://localhost:11434`; called from Docker through `host.docker.internal` |
-Each backend process exposes only its owned API routes and has an independent Dockerfile and health check. Common authentication, validation, provider adapters, and database primitives are shared as a backend library. The services currently share one PostgreSQL schema; this is documented as a transitional limitation rather than separate database ownership. Optional Redis, RabbitMQ, and MinIO definitions use the `future-infrastructure` profile. See [repository structure](docs/repository-structure.md) and the [logical architecture diagram](docs/architecture-diagrams/05-logical-architecture.md).
+Each backend process exposes only its owned API routes and has an independent Dockerfile and health check. Common authentication, validation, provider adapters, and database primitives are shared as a backend library. The services currently share one PostgreSQL schema; this is documented as a transitional limitation rather than separate database ownership. Optional Redis, RabbitMQ, and MinIO definitions use the `future-infrastructure` profile. See [repository structure](docs/design-docs/repository-structure.md) and the [logical architecture diagram](docs/design-docs/architecture-diagrams/05-logical-architecture.md).
 
 The local environment currently uses the archived `bitnamilegacy/minio` image because anonymous Quay manifest resolution returned `401` on the verified Docker Desktop setup. This image is no longer maintained and is acceptable only for the isolated local baseline. A maintained, approved S3-compatible image or hosted object store must replace it before deployment.
 
@@ -1161,6 +1162,6 @@ Do not describe SecureHub as complete or production-ready until these gaps have 
 
 ## Additional documentation
 
-- [Logical architecture and trust boundaries](docs/architecture-diagrams/05-logical-architecture.md)
-- [Operations and recovery](docs/operations.md)
+- [Logical architecture and trust boundaries](docs/design-docs/architecture-diagrams/05-logical-architecture.md)
+- [Operations and recovery](docs/design-docs/operations.md)
 - [DigitalOcean topology notes](infrastructure/digitalocean/README.md)
