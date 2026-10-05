@@ -93,6 +93,9 @@ EXPECTED_DOMAIN_ROUTES = {
 def _load_registrar(service: str):
     os.environ["DATABASE_URL"] = "postgresql://unused:unused@localhost/unused"
     os.environ["SERVICE_NAME"] = service
+    from securehub.config import get_settings
+
+    get_settings.cache_clear()
     route_path = SERVICES / SERVICE_DIRS[service] / "routes.py"
     module_name = f"securehub_test_routes_{service.replace('-', '_')}"
     sys.modules.pop(module_name, None)
