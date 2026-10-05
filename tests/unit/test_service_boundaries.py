@@ -111,7 +111,9 @@ def _load_registrar(service: str):
 def _service_app(service: str):
     from securehub.app_factory import create_service_app
 
-    return create_service_app(service, _load_registrar(service))
+    registrar = _load_registrar(service)
+    legacy_app = sys.modules["securehub.legacy_app"].app
+    return create_service_app(service, registrar), legacy_app
 
 
 def _route_records(app):
@@ -139,7 +141,7 @@ def test_service_factory_exposes_exact_owned_routes():
         ("GET", "/api/v1/openapi-status"),
     }
     for service, expected in EXPECTED_DOMAIN_ROUTES.items():
-        app = _service_app(service)
+        app, _ = _service_app(service)
         records = _route_records(app)
         assert set(records) == expected | common
         listed = _route_list(app)
@@ -148,8 +150,7 @@ def test_service_factory_exposes_exact_owned_routes():
 
 def test_extracted_routes_match_legacy_signatures_and_openapi():
     for service in EXPECTED_DOMAIN_ROUTES:
-        app = _service_app(service)
-        legacy_app = sys.modules["securehub.legacy_app"].app
+        app, legacy_app = _service_app(service)
         extracted = _route_records(app)
         legacy = _route_records(legacy_app)
         assert set(extracted) == set(legacy)
@@ -190,7 +191,8 @@ def test_route_status_codes_match_legacy_contract():
         ("POST", "/api/v1/telegram/webhook"),
     }
     for service in EXPECTED_DOMAIN_ROUTES:
-        records = _route_records(_service_app(service))
+        app, _ = _service_app(service)
+        records = _route_records(app)
         for key, route in records.items():
             if key in expected_created:
                 assert route.status_code == 201
