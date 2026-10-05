@@ -4,20 +4,39 @@ The compatibility runtime supplies shared primitives during this incremental
 migration. These handlers are now registered only in this service process.
 """
 
-from fastapi import APIRouter
-from securehub.legacy_app import *
+import os
+import uuid
+
+import psycopg
+from fastapi import APIRouter, BackgroundTasks, Header, HTTPException
+from securehub.legacy_app import (
+    ScanIn,
+    ScanProfileIn,
+    db,
+    execute_scan,
+    is_local_dast_fixture,
+    membership,
+    profile_next,
+    queue_profile_scan,
+    scan_profile_json,
+    scanner_registry,
+    validate_scan_profile,
+)
 
 SERVICE = 'scans'
 router = APIRouter()
+@router.get("/api/v1/projects/{project}/scan-types")
 def scan_types(project:str,x_demo_user:str|None=Header(None)):
     membership(project,x_demo_user)
     return [{**value,"configured":bool(os.getenv(value["workerUrlEnv"]))} for value in scanner_registry().values()]
 
+@router.get("/api/v1/projects/{project}/scan-profiles")
 def scan_profiles(project:str,x_demo_user:str|None=Header(None)):
     membership(project,x_demo_user)
     with db() as c: rows=c.execute("select p.id,p.scan_type,p.name,p.repository_id,p.target_url,p.frequency,p.schedule_hour,p.schedule_day,p.enabled,p.authorization_confirmed,p.next_run_at,p.updated_at,r.name from scan_profiles p left join repositories r on r.id=p.repository_id where p.project_id=%s order by p.scan_type,p.name",(project,)).fetchall()
     return [scan_profile_json(r) for r in rows]
 
+@router.post("/api/v1/projects/{project}/scan-profiles",status_code=201)
 def add_scan_profile(project:str,payload:ScanProfileIn,x_demo_user:str|None=Header(None)):
     u,_=membership(project,x_demo_user,write=True); rid,url=validate_scan_profile(project,payload); pid=uuid.uuid4(); nxt=profile_next(payload)
     try:
@@ -25,6 +44,7 @@ def add_scan_profile(project:str,payload:ScanProfileIn,x_demo_user:str|None=Head
     except psycopg.errors.UniqueViolation: raise HTTPException(409,"this source already has a scan configuration in the project")
     return scan_profile_json((*row,None))
 
+@router.put("/api/v1/projects/{project}/scan-profiles/{profile_id}")
 def update_scan_profile(project:str,profile_id:str,payload:ScanProfileIn,x_demo_user:str|None=Header(None)):
     membership(project,x_demo_user,write=True); rid,url=validate_scan_profile(project,payload); nxt=profile_next(payload)
     try:
@@ -33,9 +53,11 @@ def update_scan_profile(project:str,profile_id:str,payload:ScanProfileIn,x_demo_
     if not row: raise HTTPException(404,"scan configuration not found")
     return scan_profile_json((*row,None))
 
+@router.post("/api/v1/projects/{project}/scan-profiles/{profile_id}/run",status_code=202)
 def run_scan_profile(project:str,profile_id:str,x_demo_user:str|None=Header(None)):
     membership(project,x_demo_user,write=True); sid=queue_profile_scan(project,profile_id); return {"requestId":sid,"status":"QUEUED"}
 
+@router.post("/api/v1/projects/{project}/scans",status_code=202)
 def scan(project:str,payload:ScanIn,background_tasks:BackgroundTasks,x_demo_user:str|None=Header(None)):
     membership(project,x_demo_user,write=True)
     scanner=scanner_registry().get(payload.target_type)
@@ -56,6 +78,7 @@ def scan(project:str,payload:ScanIn,background_tasks:BackgroundTasks,x_demo_user
     background_tasks.add_task(execute_scan,sid,project,payload.target_type,payload.target,repo_url,branch)
     return {"requestId":sid,"jobIds":[sid],"status":"QUEUED"}
 
+@router.get("/api/v1/projects/{project}/scans")
 def scans(project:str,x_demo_user:str|None=Header(None)):
     membership(project,x_demo_user)
     with db() as c: rows=c.execute("select s.id,s.target_type,s.target,s.status,s.created_at,s.completed_at,s.failure_reason,count(f.id) from scan_requests s left join findings f on f.scan_id=s.id where s.project_id=%s group by s.id order by s.created_at desc limit 100",(project,)).fetchall()

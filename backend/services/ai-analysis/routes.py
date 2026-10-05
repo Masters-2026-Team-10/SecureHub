@@ -4,26 +4,52 @@ The compatibility runtime supplies shared primitives during this incremental
 migration. These handlers are now registered only in this service process.
 """
 
-from fastapi import APIRouter
-from securehub.legacy_app import *
+import json
+import os
+import secrets
+import uuid
+from datetime import datetime, timedelta, timezone
+
+from fastapi import APIRouter, Header, HTTPException
+from securehub.legacy_app import (
+    AIGuardrailsIn,
+    AISettingsIn,
+    ChatIn,
+    audit,
+    ai_provider_details,
+    configured_ai_providers,
+    create_analysis,
+    db,
+    existing_analysis,
+    guardrails_for,
+    membership,
+    monthly_ai_usage,
+    project_ai_provider,
+    redact_analysis_value,
+    run_security_chat,
+)
 
 SERVICE = 'ai-analysis'
 router = APIRouter()
+@router.get("/api/v1/projects/{project}/ai-settings")
 def get_ai_settings(project:str,x_demo_user:str|None=Header(None)):
     _,role=membership(project,x_demo_user)
     return {**ai_provider_details(project),"canManage":role=="OWNER"}
 
+@router.put("/api/v1/projects/{project}/ai-settings")
 def save_ai_settings(project:str,payload:AISettingsIn,x_demo_user:str|None=Header(None)):
     u,_=membership(project,x_demo_user,owner=True); provider=payload.provider.lower()
     if not configured_ai_providers().get(provider): raise HTTPException(400,f"{provider} is not configured or is not allowed by the administrator")
     with db() as c: c.execute("insert into project_ai_settings(project_id,provider,updated_by,updated_at) values(%s,%s,%s,now()) on conflict(project_id) do update set provider=excluded.provider,updated_by=excluded.updated_by,updated_at=now()",(project,provider,u[0]))
     return {**ai_provider_details(project),"canManage":True}
 
+@router.get("/api/v1/projects/{project}/ai-guardrails")
 def get_ai_guardrails(project:str,x_demo_user:str|None=Header(None)):
     _,role=membership(project,x_demo_user)
     rules=guardrails_for(project); used=monthly_ai_usage(project); budget=rules["monthlyTokenBudget"]
     return {**rules,"tokensUsed":used,"tokensRemaining":max(0,budget-used),"usagePercent":round(min(100,used*100/budget),1),"usageResetsAt":(datetime.now(timezone.utc).replace(day=1,hour=0,minute=0,second=0,microsecond=0)+timedelta(days=32)).replace(day=1),"canManage":role=="OWNER"}
 
+@router.put("/api/v1/projects/{project}/ai-guardrails")
 def save_ai_guardrails(project:str,payload:AIGuardrailsIn,x_demo_user:str|None=Header(None)):
     u,_=membership(project,x_demo_user,owner=True)
     allowed={"ollama","cloudflare","groq","demo"}
@@ -33,6 +59,7 @@ def save_ai_guardrails(project:str,payload:AIGuardrailsIn,x_demo_user:str|None=H
     rules=guardrails_for(project); used=monthly_ai_usage(project)
     return {**rules,"tokensUsed":used,"tokensRemaining":max(0,rules["monthlyTokenBudget"]-used),"usagePercent":round(min(100,used*100/rules["monthlyTokenBudget"]),1),"canManage":True}
 
+@router.post("/api/v1/projects/{project}/scans/{scan_id}/analysis",status_code=201)
 def analyze_scan(project:str,scan_id:str,force:bool=False,x_demo_user:str|None=Header(None)):
     u,_=membership(project,x_demo_user,write=True)
     with db() as c:
@@ -42,6 +69,7 @@ def analyze_scan(project:str,scan_id:str,force:bool=False,x_demo_user:str|None=H
         if cached: return cached
     return create_analysis(project,u,scan_id=scan_id)
 
+@router.post("/api/v1/projects/{project}/findings/{finding}/analysis",status_code=201)
 def analyze_finding(project:str,finding:str,force:bool=False,x_demo_user:str|None=Header(None)):
     u,_=membership(project,x_demo_user,write=True)
     if not force:
@@ -49,6 +77,7 @@ def analyze_finding(project:str,finding:str,force:bool=False,x_demo_user:str|Non
         if cached: return cached
     return create_analysis(project,u,finding_id=finding)
 
+@router.get("/api/v1/projects/{project}/analyses")
 def analyses(project:str,scan_id:str|None=None,finding_id:str|None=None,x_demo_user:str|None=Header(None)):
     membership(project,x_demo_user); q="select id,scan_id,finding_id,provider,model,status,result,usage,error,created_at from ai_analyses where project_id=%s"; args=[project]
     if scan_id: q+=" and scan_id=%s"; args.append(scan_id)
@@ -57,11 +86,13 @@ def analyses(project:str,scan_id:str|None=None,finding_id:str|None=None,x_demo_u
     with db() as c: rows=c.execute(q,args).fetchall()
     return [{"id":r[0],"scanId":r[1],"findingId":r[2],"provider":r[3],"model":r[4],"status":r[5],"result":r[6],"usage":r[7],"error":r[8],"createdAt":r[9]} for r in rows]
 
+@router.get("/api/v1/projects/{project}/ai/conversations")
 def conversations(project:str,x_demo_user:str|None=Header(None)):
     u,_=membership(project,x_demo_user)
     with db() as c: rows=c.execute("select id,title,created_at,updated_at from ai_conversations where project_id=%s and user_id=%s order by updated_at desc limit 50",(project,u[0])).fetchall()
     return [{"id":r[0],"title":r[1],"createdAt":r[2],"updatedAt":r[3]} for r in rows]
 
+@router.get("/api/v1/projects/{project}/ai/conversations/{conversation_id}/messages")
 def conversation_messages(project:str,conversation_id:str,x_demo_user:str|None=Header(None)):
     u,_=membership(project,x_demo_user)
     with db() as c:
@@ -69,6 +100,7 @@ def conversation_messages(project:str,conversation_id:str,x_demo_user:str|None=H
         rows=c.execute("select id,role,content,provider,model,citations,usage,created_at from ai_chat_messages where conversation_id=%s order by created_at,id",(conversation_id,)).fetchall()
     return [{"id":r[0],"role":r[1],"content":r[2],"provider":r[3],"model":r[4],"citations":r[5],"usage":r[6],"createdAt":r[7]} for r in rows]
 
+@router.post("/api/v1/projects/{project}/ai/chat")
 def chat(project:str,payload:ChatIn,x_demo_user:str|None=Header(None)):
     u,_=membership(project,x_demo_user); guardrails=guardrails_for(project); provider=project_ai_provider(project)
     safe_question=redact_analysis_value(payload.question.strip(),guardrails["redactPii"])
@@ -99,6 +131,7 @@ def chat(project:str,payload:ChatIn,x_demo_user:str|None=Header(None)):
     audit(project,u,"AI_CHAT_MESSAGE","ai_conversation",conversation_id,{"provider":provider,"findingId":payload.finding_id})
     return {"conversationId":conversation_id,"provider":provider,"model":model,"answer":answer,"citations":citations,"usage":usage}
 
+@router.post("/api/internal/ai/projects/{project}/scans/{scan_id}",status_code=201)
 def internal_scan_analysis(project:str,scan_id:str,authorization:str|None=Header(None)):
     expected="Bearer "+os.environ["INTERNAL_TOKEN"]
     if not secrets.compare_digest(authorization or "",expected): raise HTTPException(403,"invalid internal service credential")

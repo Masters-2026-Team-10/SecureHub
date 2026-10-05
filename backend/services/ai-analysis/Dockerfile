@@ -6,5 +6,6 @@ COPY shared/securehub_app.py .
 COPY shared/securehub/legacy_app.py ./securehub/legacy_app.py
 COPY shared/securehub ./securehub
 COPY services/ai-analysis/main.py .
+COPY services/ai-analysis/routes.py ./routes.py
 USER 65532:65532
 CMD ["python","-m","uvicorn","main:app","--host","0.0.0.0","--port","8000"]
