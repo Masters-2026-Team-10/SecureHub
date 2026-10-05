@@ -10,10 +10,30 @@ import secrets
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Header, HTTPException, Response
-from securehub.legacy_app import AUTH_PROVIDER, LoginIn, actor, db, password_valid
+from securehub.legacy_app import AUTH_PROVIDER, LoginIn, actor, db, password_hash, password_valid
 
 SERVICE = 'authentication'
 router = APIRouter()
+
+
+def initialize_local_passwords() -> None:
+    """Initialize the seeded local accounts without replacing existing passwords."""
+
+    if AUTH_PROVIDER != "database":
+        return
+    password = os.getenv("LOCAL_DEMO_PASSWORD")
+    if not password or password == "generated-by-setup":
+        raise RuntimeError("LOCAL_DEMO_PASSWORD must be configured for database authentication")
+    encoded = password_hash(password)
+    with db() as connection:
+        connection.execute(
+            "update users set password_hash=%s "
+            "where email in ('owner@demo.local','editor@demo.local','viewer@demo.local') "
+            "and password_hash is null",
+            (encoded,),
+        )
+
+
 @router.get("/api/v1/auth/config")
 def auth_config(): return {"provider":AUTH_PROVIDER,"databaseLogin":AUTH_PROVIDER=="database","oktaLogin":AUTH_PROVIDER=="okta"}
 
@@ -44,3 +64,4 @@ def me(x_demo_user:str|None=Header(None)):
 def register_routes(app):
     """Register this domain's routes on the service application."""
     app.include_router(router)
+    app.add_event_handler("startup", initialize_local_passwords)
