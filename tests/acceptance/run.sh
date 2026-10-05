@@ -13,9 +13,9 @@ curl -fsS -H "X-Demo-User: $user" "$base/api/v1/auth/me" | grep -q "$email"
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects" | grep -q 'SecureHub Demo'
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/security-documents" | grep -q '^\['
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/security-documents" | grep -q '"canManage":true'
-curl -sS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"title":"Blocked local document","url":"https://127.0.0.1/security.txt"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/security-documents" -o /tmp/document-ssrf -w '%{http_code}' | grep -q 400
-curl -sS -H 'X-Demo-User: invalid-session' -H 'Content-Type: application/json' -d '{"target_type":"SAST","target":"demo/source"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/scans" -o /tmp/viewer -w '%{http_code}' | grep -q 401
-curl -sS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"target_type":"DAST","target":"http://127.0.0.1"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/scans" -o /tmp/ssrf -w '%{http_code}' | grep -q 400
+curl -fsS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"title":"Blocked local document","url":"https://127.0.0.1/security.txt"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/security-documents" -o /tmp/document-ssrf -w '%{http_code}' | grep -q 400
+curl -fsS -H 'X-Demo-User: invalid-session' -H 'Content-Type: application/json' -d '{"target_type":"SAST","target":"demo/source"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/scans" -o /tmp/viewer -w '%{http_code}' | grep -q 401
+curl -fsS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"target_type":"DAST","target":"http://127.0.0.1"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/scans" -o /tmp/ssrf -w '%{http_code}' | grep -q 400
 ai_settings=$(curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai-settings")
 original_provider=$(printf '%s' "$ai_settings" | sed -n 's/.*"selected":"\([^"]*\)".*/\1/p')
 curl -fsS -X PUT -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"provider":"demo"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai-settings" | grep -q '"selected":"demo"'
