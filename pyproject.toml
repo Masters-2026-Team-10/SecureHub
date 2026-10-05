@@ -1,0 +1,19 @@
+# SecureHub Python tooling configuration.
+#
+# The backend intentionally uses a dense, single-file service style. Ruff is
+# configured with a deliberately small, high-signal rule set so CI catches real
+# defects (undefined names, unused imports, syntax-level issues) without
+# forcing a repository-wide reformat. Expand the rule set only alongside a
+# dedicated cleanup change.
+
+[tool.ruff]
+line-length = 400
+target-version = "py312"
+extend-exclude = ["frontend", "node_modules", ".terraform"]
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]
+ignore = []
+
+[tool.ruff.format]
+# Formatting is not enforced; the backend style is intentionally compact.

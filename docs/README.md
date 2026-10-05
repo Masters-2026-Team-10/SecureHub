@@ -12,6 +12,7 @@ This directory is the entrypoint to SecureHub's architecture documentation. The 
 | [08-entity-relationship-diagram.md](08-entity-relationship-diagram.md) | ER diagram | Core data model and relationships: users, projects/members, repositories, DAST targets, scans, jobs (fencing tokens and leases), findings, outbox events, notifications, and AI requests. |
 | [../api-specification.md](../api-specification.md) | Specification | Resource-oriented REST contract: endpoint catalog and minimum roles, gateway authentication with per-service authorization, idempotency keys, and rate-limit behavior. |
 | [../observability.md](../observability.md) | Specification | Structured logging, distributed tracing with end-to-end correlation IDs, and metrics for answering "what happened to this scan?" |
+| [cicd.md](cicd.md) | Operations | GitHub Actions CI/CD pipeline: workflow map, job order, and the repository secrets and variables required to deploy to DigitalOcean. |
 
 ## Scope of the logical diagram
 
