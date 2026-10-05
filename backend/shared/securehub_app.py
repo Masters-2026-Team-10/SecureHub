@@ -596,7 +596,7 @@ def existing_analysis(project,scan_id=None,finding_id=None):
 @app.get("/api/v1/auth/config")
 def auth_config(): return {"provider":AUTH_PROVIDER,"databaseLogin":AUTH_PROVIDER=="database","oktaLogin":AUTH_PROVIDER=="okta"}
 @app.post("/api/v1/auth/login")
-def login(payload:LoginIn,response:Response):
+def login(payload:LoginIn,response:Response,x_securehub_cli:str|None=Header(None),origin:str|None=Header(None)):
     if AUTH_PROVIDER!="database": raise HTTPException(409,f"password login is disabled; configured provider is {AUTH_PROVIDER}")
     with db() as c: row=c.execute("select id,email,display_name,password_hash from users where lower(email)=lower(%s)",(payload.email.strip(),)).fetchone()
     if not row or not row[3] or not password_valid(payload.password,row[3]): raise HTTPException(401,"invalid email or password")
@@ -605,7 +605,9 @@ def login(payload:LoginIn,response:Response):
         c.execute("delete from auth_sessions where expires_at<=now()")
         c.execute("insert into auth_sessions(user_id,token_hash,expires_at) values(%s,%s,%s)",(row[0],token_hash,expires))
     response.set_cookie("securehub_session",token,httponly=True,secure=os.getenv("SECUREHUB_ENV","local").lower()=="production",samesite="lax",max_age=int(os.getenv("SESSION_HOURS","12"))*3600,path="/")
-    return {"token":token,"expiresAt":expires,"user":{"id":row[0],"email":row[1],"displayName":row[2]}}
+    result={"expiresAt":expires,"user":{"id":row[0],"email":row[1],"displayName":row[2]}}
+    if x_securehub_cli=="1" and not origin: result["token"]=token
+    return result
 @app.post("/api/v1/auth/logout",status_code=204)
 def logout(response:Response,x_demo_user:str|None=Header(None)):
     if x_demo_user:
