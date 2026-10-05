@@ -39,4 +39,8 @@ def owner(path: str, service: str | None = None) -> str:
 def route_is_owned(path: str, service: str) -> bool:
     """Check whether a route belongs to a service without mutating route state."""
 
-    return not path.startswith("/api/") or owner(path, service) == service
+    # Platform-level API routes are not domain-service routes.  In particular,
+    # ``/api/v1/openapi-status`` is exposed by the compatibility app but is
+    # owned by the platform, so passing ``service`` to ``owner`` must not make
+    # it appear owned by every service during composition.
+    return not path.startswith("/api/") or owner(path) == service
