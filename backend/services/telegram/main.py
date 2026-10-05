@@ -1,3 +1,5 @@
 import os
 os.environ.setdefault("SERVICE_NAME","telegram")
-from securehub_app import app
+from securehub.app_factory import create_service_app
+
+app = create_service_app("telegram")
