@@ -219,3 +219,12 @@ def test_service_entrypoints_use_factory_and_local_registrar():
         assert "create_service_app" in source
         assert "register_routes" in source
         assert "from securehub_app import app" not in source
+
+
+def test_authentication_service_initializes_seeded_passwords_on_startup():
+    app, _ = _service_app("authentication")
+
+    assert any(
+        handler.__name__ == "initialize_local_passwords"
+        for handler in app.router.on_startup
+    )
