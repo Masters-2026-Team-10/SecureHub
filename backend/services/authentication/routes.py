@@ -4,13 +4,20 @@ The compatibility runtime supplies shared primitives during this incremental
 migration. These handlers are now registered only in this service process.
 """
 
-from fastapi import APIRouter
-from securehub.legacy_app import *
+import hashlib
+import os
+import secrets
+from datetime import datetime, timedelta, timezone
+
+from fastapi import APIRouter, Header, HTTPException, Response
+from securehub.legacy_app import AUTH_PROVIDER, LoginIn, actor, db, password_valid
 
 SERVICE = 'authentication'
 router = APIRouter()
+@router.get("/api/v1/auth/config")
 def auth_config(): return {"provider":AUTH_PROVIDER,"databaseLogin":AUTH_PROVIDER=="database","oktaLogin":AUTH_PROVIDER=="okta"}
 
+@router.post("/api/v1/auth/login")
 def login(payload:LoginIn,response:Response):
     if AUTH_PROVIDER!="database": raise HTTPException(409,f"password login is disabled; configured provider is {AUTH_PROVIDER}")
     with db() as c: row=c.execute("select id,email,display_name,password_hash from users where lower(email)=lower(%s)",(payload.email.strip(),)).fetchone()
@@ -22,6 +29,7 @@ def login(payload:LoginIn,response:Response):
     response.set_cookie("securehub_session",token,httponly=True,secure=os.getenv("SECUREHUB_ENV","local").lower()=="production",samesite="lax",max_age=int(os.getenv("SESSION_HOURS","12"))*3600,path="/")
     return {"token":token,"expiresAt":expires,"user":{"id":row[0],"email":row[1],"displayName":row[2]}}
 
+@router.post("/api/v1/auth/logout",status_code=204)
 def logout(response:Response,x_demo_user:str|None=Header(None)):
     if x_demo_user:
         with db() as c: c.execute("delete from auth_sessions where token_hash=%s",(hashlib.sha256(x_demo_user.encode()).hexdigest(),))
@@ -29,6 +37,7 @@ def logout(response:Response,x_demo_user:str|None=Header(None)):
     response.status_code=204
     return response
 
+@router.get("/api/v1/auth/me")
 def me(x_demo_user:str|None=Header(None)):
     u=actor(x_demo_user); return {"id":u[0],"email":u[1],"displayName":u[2],"provider":AUTH_PROVIDER}
 
