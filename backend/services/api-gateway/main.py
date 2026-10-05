@@ -1,8 +1,11 @@
 import os
 import httpx
 from fastapi import FastAPI, Request, Response
+from securehub.routing import owner as shared_owner
+from securehub.observability import install_observability
 
 app=FastAPI(title="SecureHub API Gateway",version="1.0.0")
+install_observability(app)
 SERVICES={
     "authentication":os.getenv("AUTHENTICATION_SERVICE_URL",os.getenv("IDENTITY_SERVICE_URL","http://authentication:8000")),
     "projects":os.getenv("PROJECTS_SERVICE_URL","http://projects:8000"),
@@ -14,13 +17,7 @@ SERVICES={
 }
 
 def owner(path):
-    if path.startswith("/api/v1/auth/"): return "authentication"
-    if path.startswith("/api/v1/telegram/") or "/telegram" in path: return "telegram"
-    if "/notifications" in path or "/notification-preferences" in path: return "notifications"
-    if "/ai-" in path or "/ai/" in path or "/analyses" in path or path.endswith("/analysis"): return "ai-analysis"
-    if "/findings" in path or path.endswith("/insights") or path.endswith("/governance"): return "findings"
-    if "/scan-types" in path or "/scan-profiles" in path or "/scans" in path: return "scans"
-    return "projects"
+    return shared_owner(path)
 
 def add_session_header(headers,session):
     result=dict(headers)
