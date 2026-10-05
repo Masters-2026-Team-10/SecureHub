@@ -21,7 +21,7 @@ RouteRegistrar = Callable[[FastAPI], None]
 def _add_platform_routes(app: FastAPI, service: str) -> None:
     """Register routes shared by every domain service process."""
 
-    @app.get("/health")
+    @app.get("/health", response_model=None)
     def health() -> dict[str, str]:
         return {
             "status": "ok",
@@ -29,13 +29,13 @@ def _add_platform_routes(app: FastAPI, service: str) -> None:
             "time": datetime.now(timezone.utc).isoformat(),
         }
 
-    @app.get("/ready")
+    @app.get("/ready", response_model=None)
     def ready() -> dict[str, bool]:
         with connect() as connection:
             connection.execute("select 1")
         return {"ready": True}
 
-    @app.get("/api/v1/openapi-status")
+    @app.get("/api/v1/openapi-status", response_model=None)
     def status() -> dict[str, object]:
         settings = get_settings()
         return {
