@@ -28,10 +28,12 @@ it("signs in through the cookie based API without saving a browser token", async
   });
   const onLogin = vi.fn();
   render(<LoginPage onLogin={onLogin} />);
-  await userEvent.type(screen.getByLabelText("Password"), "test-password");
-  await userEvent.click(
-    screen.getByRole("button", { name: /Sign in securely/ }),
+  await userEvent.type(
+    screen.getByLabelText("Email address"),
+    "owner@demo.local",
   );
+  await userEvent.type(screen.getByLabelText("Password"), "test-password");
+  await userEvent.click(screen.getByRole("button", { name: /Sign in →/ }));
   await waitFor(() => expect(onLogin).toHaveBeenCalledOnce());
   expect(requests).toContain("/api/v1/auth/login");
   expect(localStorage.getItem("authToken")).toBeNull();

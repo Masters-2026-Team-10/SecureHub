@@ -1,4 +1,13 @@
 :root {
+  --shell: #071729;
+  --shell-raised: #102943;
+  --accent: #0875ed;
+  --accent-cyan: #42c9e8;
+  --surface: #ffffff;
+  --surface-muted: #f6f9fd;
+  --border: #dae4ef;
+  --text: #19253a;
+  --muted: #61738b;
   font-family:
     Inter,
     ui-sans-serif,

@@ -7,7 +7,7 @@ export function LoginPage({
 }: {
   onLogin: (session: LoginSession) => void;
 }) {
-  const [email, setEmail] = useState("owner@demo.local"),
+  const [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [provider, setProvider] = useState("database"),
     [showPassword, setShowPassword] = useState(false),
@@ -91,17 +91,6 @@ export function LoginPage({
           src="/securehub-security-hero.png"
           alt="SecureHub application security shield"
         />
-        <div className="login-proof">
-          <span>
-            <b>24/7</b> security visibility
-          </span>
-          <span>
-            <b>100%</b> human controlled
-          </span>
-          <span>
-            <b>Zero</b> hidden model memory
-          </span>
-        </div>
         <small className="login-edition">
           SECUREHUB · LOCAL ENTERPRISE WORKSPACE
         </small>
@@ -117,7 +106,7 @@ export function LoginPage({
             </b>
           </div>
           <span className="login-kicker">SECURE WORKSPACE ACCESS</span>
-          <h1>Welcome back</h1>
+          <h2>Welcome back</h2>
           <p>
             Sign in to monitor risk, review findings, and protect your
             applications.
@@ -130,12 +119,12 @@ export function LoginPage({
                 <small>Use your authorised company account</small>
               </span>
             </div>
-            {provider === "okta" && (
-              <button className="sso-button" type="button">
-                <span>◈</span> Sign in with Okta <b>›</b>
-              </button>
+            {provider !== "database" && (
+              <div className="alert info" role="status">
+                This workspace uses {provider} authentication. Database sign-in
+                is unavailable here.
+              </div>
             )}
-            {provider === "okta" && <div className="or">or</div>}
             <label>
               Email address
               <div className="login-input">
@@ -177,13 +166,17 @@ export function LoginPage({
                 </button>
               </div>
             </label>
-            {error && <div className="alert danger">{error}</div>}
+            {error && (
+              <div className="alert danger" role="alert">
+                {error}
+              </div>
+            )}
             <button
               className="primary"
               type="submit"
               disabled={busy || provider !== "database"}
             >
-              {busy ? "Verifying access…" : "Sign in securely →"}
+              {busy ? "Signing in…" : "Sign in →"}
             </button>
             <div className="login-trust">
               <span>✓</span>
