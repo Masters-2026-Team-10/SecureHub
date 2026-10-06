@@ -375,6 +375,7 @@ Then run `.\securehub.ps1 local up`. Docker Desktop resolves `host.docker.intern
 
 ### Windows troubleshooting
 
+- **`/proc/1/comm` or `pg_isready` reports `syntax error: unexpected end of file`:** update `securehub.ps1` to the current version and rerun `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\securehub.ps1 local up`. The launcher now invokes `pg_isready` directly in the PostgreSQL container and does not pass nested shell quoting through Windows PowerShell. The already-created database volume and `.env` are preserved.
 - **`local up` attaches to PostgreSQL instead of returning to the prompt:** update to the fixed `securehub.ps1` and rerun `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\securehub.ps1 local up`. The launcher passes `-d` to Docker Compose, so startup should return to the prompt after the containers start. If an earlier foreground run was interrupted with Ctrl+C, rerunning `local up` restarts PostgreSQL without deleting its database volume.
 - **`docker compose ps` says `no configuration file provided`:** the Compose file is under `infrastructure/local/`, not the repository root. Use `.\securehub.ps1 local status`, or `docker compose -f .\infrastructure\local\compose.yml --env-file .env ps` from the repository root.
 - **Docker command exists but the engine is unavailable:** start Docker Desktop, confirm it is using Linux containers, and wait for the engine before rerunning `.\securehub.ps1 doctor`.

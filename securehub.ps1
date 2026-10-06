@@ -68,7 +68,9 @@ function Initialize-Environment {
 function Invoke-Migrations {
     $ready = $false
     for ($attempt = 1; $attempt -le 60; $attempt++) {
-        & docker compose -f $ComposeFile --env-file $EnvFile exec -T postgres sh -c '[ "$(cat /proc/1/comm)" = postgres ] && pg_isready -U securehub -d securehub' *> $null
+        # Invoke pg_isready directly so PowerShell never has to pass a nested
+        # shell expression containing quotes and command substitution.
+        & docker compose -f $ComposeFile --env-file $EnvFile exec -T postgres pg_isready -U securehub -d securehub *> $null
         if ($LASTEXITCODE -eq 0) {
             $ready = $true
             break

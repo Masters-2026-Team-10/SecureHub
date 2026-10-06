@@ -49,6 +49,13 @@ try {
     if (-not ($global:dockerCalls | Where-Object { $_ -match '\|up\|-d\|postgres$' })) {
         throw "local up did not start PostgreSQL in detached mode."
     }
+    $readinessCall = $global:dockerCalls | Where-Object { $_ -match '\|exec\|-T\|postgres\|pg_isready\|-U\|securehub\|-d\|securehub$' }
+    if (-not $readinessCall) {
+        throw "local up did not invoke pg_isready directly in the PostgreSQL container."
+    }
+    if ($global:dockerCalls | Where-Object { $_ -match '\|sh\|-c\|' }) {
+        throw "local up passed a nested shell command through PowerShell."
+    }
     if (-not ($global:dockerCalls | Where-Object { $_ -match '\|up\|-d\|--build\|--remove-orphans$' })) {
         throw "local up did not start the application in detached mode."
     }
