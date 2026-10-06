@@ -111,7 +111,7 @@ export function LoginPage({
             Sign in to monitor risk, review findings, and protect your
             applications.
           </p>
-          <form onSubmit={submit}>
+          <form onSubmit={submit} aria-busy={busy}>
             <div className="login-form-head">
               <span className="login-lock">⌾</span>
               <span>
@@ -137,6 +137,7 @@ export function LoginPage({
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@company.com"
                   required
+                  disabled={busy}
                 />
               </div>
             </label>
@@ -156,11 +157,13 @@ export function LoginPage({
                   placeholder="Enter your password"
                   required
                   minLength={8}
+                  disabled={busy}
                 />
                 <button
                   type="button"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword(!showPassword)}
+                  disabled={busy}
                 >
                   {showPassword ? "Hide" : "Show"}
                 </button>
@@ -176,8 +179,28 @@ export function LoginPage({
               type="submit"
               disabled={busy || provider !== "database"}
             >
-              {busy ? "Signing in…" : "Sign in →"}
+              {busy ? (
+                <>
+                  <span className="button-loader" aria-hidden="true" />
+                  Signing in…
+                </>
+              ) : (
+                "Sign in →"
+              )}
             </button>
+            {busy && (
+              <div
+                className="login-progress"
+                role="status"
+                aria-live="polite"
+                aria-label="Opening your security workspace"
+              >
+                <span className="login-progress-track" aria-hidden="true">
+                  <span />
+                </span>
+                <span>Opening your security workspace…</span>
+              </div>
+            )}
             <div className="login-trust">
               <span>✓</span>
               <p>
