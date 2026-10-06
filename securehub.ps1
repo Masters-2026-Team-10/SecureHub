@@ -17,7 +17,7 @@ $ComposeFile = Join-Path $Root "infrastructure/local/compose.yml"
 $EnvFile = Join-Path $Root ".env"
 
 function Invoke-Compose {
-    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$ComposeCommand)
+    param([string[]]$ComposeCommand)
     & docker compose -f $ComposeFile --env-file $EnvFile @ComposeCommand
     if ($LASTEXITCODE -ne 0) { throw "Docker Compose failed with exit code $LASTEXITCODE." }
 }
@@ -113,30 +113,30 @@ function Confirm-Destructive([string]$Prompt) {
 switch ("$Command`:$Action") {
     "setup:" {
         Assert-Docker; Initialize-Environment
-        Invoke-Compose up -d postgres
+        Invoke-Compose -ComposeCommand @("up", "-d", "postgres")
         Invoke-Migrations
-        Invoke-Compose up -d --build --remove-orphans
-        Invoke-Compose run --rm acceptance
+        Invoke-Compose -ComposeCommand @("up", "-d", "--build", "--remove-orphans")
+        Invoke-Compose -ComposeCommand @("run", "--rm", "acceptance")
     }
     "doctor:" { Show-Doctor }
     "local:up" {
         Assert-Docker; Initialize-Environment
-        Invoke-Compose up -d postgres
+        Invoke-Compose -ComposeCommand @("up", "-d", "postgres")
         Invoke-Migrations
-        Invoke-Compose up -d --build --remove-orphans
+        Invoke-Compose -ComposeCommand @("up", "-d", "--build", "--remove-orphans")
     }
-    "local:down" { Assert-Docker; Invoke-Compose down }
-    "local:status" { Assert-Docker; Invoke-Compose ps }
-    "local:logs" { Assert-Docker; Invoke-Compose logs -f --tail=200 }
-    "local:test" { Assert-Docker; Invoke-Compose run --rm acceptance }
+    "local:down" { Assert-Docker; Invoke-Compose -ComposeCommand @("down") }
+    "local:status" { Assert-Docker; Invoke-Compose -ComposeCommand @("ps") }
+    "local:logs" { Assert-Docker; Invoke-Compose -ComposeCommand @("logs", "-f", "--tail=200") }
+    "local:test" { Assert-Docker; Invoke-Compose -ComposeCommand @("run", "--rm", "acceptance") }
     "local:backup" {
         Assert-Docker
         $backupDirectory = Join-Path $Root "backups"
         New-Item -ItemType Directory -Force $backupDirectory | Out-Null
         $backup = Join-Path $backupDirectory ("db-{0}.sql" -f (Get-Date).ToUniversalTime().ToString("yyyyMMddTHHmmssZ"))
-        Invoke-Compose exec -T postgres sh -c "pg_dump -U securehub securehub > /tmp/securehub-backup.sql"
-        Invoke-Compose cp "postgres:/tmp/securehub-backup.sql" $backup
-        Invoke-Compose exec -T postgres rm -f /tmp/securehub-backup.sql
+        Invoke-Compose -ComposeCommand @("exec", "-T", "postgres", "sh", "-c", "pg_dump -U securehub securehub > /tmp/securehub-backup.sql")
+        Invoke-Compose -ComposeCommand @("cp", "postgres:/tmp/securehub-backup.sql", $backup)
+        Invoke-Compose -ComposeCommand @("exec", "-T", "postgres", "rm", "-f", "/tmp/securehub-backup.sql")
         Write-Host "Created $backup"
     }
     "local:restore" {
@@ -144,14 +144,14 @@ switch ("$Command`:$Action") {
         if (-not $File -or -not (Test-Path $File)) { throw "Usage: .\securehub.ps1 local restore PATH_TO_SQL" }
         Confirm-Destructive "Restore this SQL file into the local database?"
         $restorePath = (Resolve-Path $File).Path
-        Invoke-Compose cp $restorePath "postgres:/tmp/securehub-restore.sql"
-        Invoke-Compose exec -T postgres psql -v ON_ERROR_STOP=1 -U securehub -d securehub -f /tmp/securehub-restore.sql
-        Invoke-Compose exec -T postgres rm -f /tmp/securehub-restore.sql
+        Invoke-Compose -ComposeCommand @("cp", $restorePath, "postgres:/tmp/securehub-restore.sql")
+        Invoke-Compose -ComposeCommand @("exec", "-T", "postgres", "psql", "-v", "ON_ERROR_STOP=1", "-U", "securehub", "-d", "securehub", "-f", "/tmp/securehub-restore.sql")
+        Invoke-Compose -ComposeCommand @("exec", "-T", "postgres", "rm", "-f", "/tmp/securehub-restore.sql")
     }
     "local:reset" {
         Assert-Docker
         Confirm-Destructive "Delete all SecureHub local Docker volumes?"
-        Invoke-Compose down -v
+        Invoke-Compose -ComposeCommand @("down", "-v")
     }
     "configure:integrations" {
         Initialize-Environment

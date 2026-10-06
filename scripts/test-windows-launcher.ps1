@@ -1,0 +1,59 @@
+$ErrorActionPreference = "Stop"
+$root = Split-Path -Parent $PSScriptRoot
+$launcher = Join-Path $root "securehub.ps1"
+$tokens = $null
+$parseErrors = $null
+$ast = [System.Management.Automation.Language.Parser]::ParseFile($launcher, [ref]$tokens, [ref]$parseErrors)
+if ($parseErrors.Count -gt 0) { throw "securehub.ps1 has PowerShell parse errors." }
+
+$composeFunction = $ast.Find({
+    param($node)
+    $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq "Invoke-Compose"
+}, $true)
+if (-not $composeFunction) { throw "Invoke-Compose was not found." }
+. ([scriptblock]::Create($composeFunction.Extent.Text))
+
+$ComposeFile = "C:\SecureHub\infrastructure\local\compose.yml"
+$EnvFile = "C:\SecureHub\.env"
+$script:dockerArgs = @()
+$global:dockerCalls = [Collections.Generic.List[string]]::new()
+function docker {
+    $script:dockerArgs = @($args)
+    $global:dockerCalls.Add(($args -join "|"))
+    $global:LASTEXITCODE = 0
+}
+
+Invoke-Compose -ComposeCommand @("up", "-d", "postgres")
+$expected = @("compose", "-f", $ComposeFile, "--env-file", $EnvFile, "up", "-d", "postgres")
+if (($script:dockerArgs -join "`n") -ne ($expected -join "`n")) {
+    throw "Compose arguments changed: $($script:dockerArgs -join ' ')"
+}
+
+Invoke-Compose -ComposeCommand @("logs", "-f", "--tail=200")
+$expected = @("compose", "-f", $ComposeFile, "--env-file", $EnvFile, "logs", "-f", "--tail=200")
+if (($script:dockerArgs -join "`n") -ne ($expected -join "`n")) {
+    throw "Compose logs arguments changed: $($script:dockerArgs -join ' ')"
+}
+
+$fixtureRoot = Join-Path ([IO.Path]::GetTempPath()) ("securehub-launcher-test-" + [guid]::NewGuid().ToString("N"))
+try {
+    New-Item -ItemType Directory -Path (Join-Path $fixtureRoot "infrastructure/local") -Force | Out-Null
+    New-Item -ItemType Directory -Path (Join-Path $fixtureRoot "backend/database/migrations") -Force | Out-Null
+    Copy-Item $launcher (Join-Path $fixtureRoot "securehub.ps1")
+    [IO.File]::WriteAllText((Join-Path $fixtureRoot ".env"), "POSTGRES_PASSWORD=test`n")
+    [IO.File]::WriteAllText((Join-Path $fixtureRoot "backend/database/migrations/001.sql"), "SELECT 1;`n")
+    $global:dockerCalls.Clear()
+
+    & (Join-Path $fixtureRoot "securehub.ps1") local up
+
+    if (-not ($global:dockerCalls | Where-Object { $_ -match '\|up\|-d\|postgres$' })) {
+        throw "local up did not start PostgreSQL in detached mode."
+    }
+    if (-not ($global:dockerCalls | Where-Object { $_ -match '\|up\|-d\|--build\|--remove-orphans$' })) {
+        throw "local up did not start the application in detached mode."
+    }
+} finally {
+    Remove-Item -LiteralPath $fixtureRoot -Recurse -Force
+}
+
+Write-Host "Windows launcher Compose argument regression: PASS"
