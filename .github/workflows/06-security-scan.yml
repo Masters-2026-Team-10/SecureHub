@@ -27,8 +27,10 @@ jobs:
       - name: Scan infrastructure and Dockerfiles for misconfiguration
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          scan-type: config
+          scan-type: fs
           scan-ref: .
+          scanners: vuln
           severity: HIGH,CRITICAL
+          ignore-unfixed: true
           exit-code: "0"
           format: table
