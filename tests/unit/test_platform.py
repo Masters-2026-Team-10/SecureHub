@@ -2,12 +2,18 @@ import os, sys
 from datetime import datetime, timezone
 from unittest.mock import patch
 
+from fastapi import HTTPException
+
 os.environ.setdefault("DATABASE_URL","postgresql://unused:unused@localhost/unused")
 sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(__file__),"../../backend/shared")))
 sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(__file__),"../../backend/services/ai-analysis")))
-import securehub_app as app
 import ai_service
+from securehub.models import AIGuardrailsIn, AISettingsIn, ChatIn
 from securehub.redaction import redact
+from securehub.routing import owner as route_owner
+from securehub.scanners import scanner_registry
+from securehub.security import password_hash, password_valid
+from securehub.validation import next_schedule, validate_scan_target_url
 import importlib.util
 
 gateway_spec=importlib.util.spec_from_file_location("securehub_gateway",os.path.abspath(os.path.join(os.path.dirname(__file__),"../../backend/services/api-gateway/main.py")))
@@ -15,24 +21,24 @@ gateway=importlib.util.module_from_spec(gateway_spec)
 gateway_spec.loader.exec_module(gateway)
 
 def test_password_hash_round_trip():
-    encoded=app.password_hash("long-secure-password")
-    assert app.password_valid("long-secure-password",encoded)
-    assert not app.password_valid("wrong-password",encoded)
+    encoded=password_hash("long-secure-password")
+    assert password_valid("long-secure-password",encoded)
+    assert not password_valid("wrong-password",encoded)
 
 def test_daily_schedule_moves_forward():
     now=datetime(2026,9,28,3,0,tzinfo=timezone.utc)
-    assert app.next_schedule("DAILY",2,1,now)==datetime(2026,9,29,2,0,tzinfo=timezone.utc)
+    assert next_schedule("DAILY",2,1,now)==datetime(2026,9,29,2,0,tzinfo=timezone.utc)
 
 def test_weekly_schedule_uses_iso_weekday():
     now=datetime(2026,9,28,1,0,tzinfo=timezone.utc) # Monday
-    assert app.next_schedule("WEEKLY",2,1,now)==datetime(2026,9,28,2,0,tzinfo=timezone.utc)
+    assert next_schedule("WEEKLY",2,1,now)==datetime(2026,9,28,2,0,tzinfo=timezone.utc)
 
 def test_manual_schedule_has_no_next_run():
-    assert app.next_schedule("MANUAL",2,1,datetime.now(timezone.utc)) is None
+    assert next_schedule("MANUAL",2,1,datetime.now(timezone.utc)) is None
 
 def test_monthly_schedule_clamps_short_month():
     now=datetime(2026,1,31,23,0,tzinfo=timezone.utc)
-    assert app.next_schedule("MONTHLY",2,31,now)==datetime(2026,2,28,2,0,tzinfo=timezone.utc)
+    assert next_schedule("MONTHLY",2,31,now)==datetime(2026,2,28,2,0,tzinfo=timezone.utc)
 
 def test_secret_and_pii_redaction():
     value={"text":"api_key=secret-value user@example.com 203.0.113.7"}
@@ -42,32 +48,32 @@ def test_secret_and_pii_redaction():
     assert "203.0.113.7" not in redacted
 
 def test_public_scan_target_validation_blocks_private_network():
-    with patch.object(app.socket,"getaddrinfo",return_value=[(None,None,None,None,("127.0.0.1",443))]):
-        try: app.validate_scan_target_url("https://internal.example")
-        except app.HTTPException as exc: assert exc.status_code==400
+    with patch("securehub.validation.socket.getaddrinfo",return_value=[(None,None,None,None,("127.0.0.1",443))]):
+        try: validate_scan_target_url("https://internal.example")
+        except HTTPException as exc: assert exc.status_code==400
         else: raise AssertionError("private target was accepted")
 
 def test_public_scan_target_validation_accepts_public_https():
-    with patch.object(app.socket,"getaddrinfo",return_value=[(None,None,None,None,("93.184.216.34",443))]):
-        assert app.validate_scan_target_url("https://example.com/")=="https://example.com"
+    with patch("securehub.validation.socket.getaddrinfo",return_value=[(None,None,None,None,("93.184.216.34",443))]):
+        assert validate_scan_target_url("https://example.com/")=="https://example.com"
 
 def test_scan_target_accepts_only_the_local_dast_fixture_in_local_mode():
     with patch.dict(os.environ,{"SECUREHUB_ENV":"local"}):
-        assert app.validate_scan_target_url("http://vulnerable-web:3000/")=="http://vulnerable-web:3000"
-        try: app.validate_scan_target_url("http://localhost:3000")
-        except app.HTTPException as exc: assert exc.status_code==400
+        assert validate_scan_target_url("http://vulnerable-web:3000/")=="http://vulnerable-web:3000"
+        try: validate_scan_target_url("http://localhost:3000")
+        except HTTPException as exc: assert exc.status_code==400
         else: raise AssertionError("an arbitrary local target was accepted")
 
 def test_scan_target_rejects_local_fixture_outside_local_mode():
     with patch.dict(os.environ,{"SECUREHUB_ENV":"production"}):
-        try: app.validate_scan_target_url("http://vulnerable-web:3000")
-        except app.HTTPException as exc: assert exc.status_code==400
+        try: validate_scan_target_url("http://vulnerable-web:3000")
+        except HTTPException as exc: assert exc.status_code==400
         else: raise AssertionError("the local fixture was accepted in production")
 
 def test_scan_target_rejects_credentials_and_non_https():
     for value in ("http://example.com","https://user:pass@example.com","https://example.com:8443"):
-        try: app.validate_scan_target_url(value)
-        except app.HTTPException as exc: assert exc.status_code==400
+        try: validate_scan_target_url(value)
+        except HTTPException as exc: assert exc.status_code==400
         else: raise AssertionError(f"unsafe target was accepted: {value}")
 
 def test_redaction_can_preserve_pii_when_disabled():
@@ -76,11 +82,11 @@ def test_redaction_can_preserve_pii_when_disabled():
     assert "owner@example.com" in redacted and "secret" not in redacted
 
 def test_ai_settings_and_guardrail_input_validation():
-    assert app.AISettingsIn(provider="groq").provider=="groq"
-    try: app.AISettingsIn(provider="unknown")
+    assert AISettingsIn(provider="groq").provider=="groq"
+    try: AISettingsIn(provider="unknown")
     except Exception: pass
     else: raise AssertionError("unsupported provider accepted")
-    try: app.AIGuardrailsIn(max_findings=101)
+    try: AIGuardrailsIn(max_findings=101)
     except Exception: pass
     else: raise AssertionError("invalid finding limit accepted")
 
@@ -96,13 +102,13 @@ def test_configured_provider_requires_credentials():
 
 def test_builtin_scanner_registry(monkeypatch):
     monkeypatch.delenv("SCANNER_REGISTRY_JSON",raising=False)
-    scanners=app.scanner_registry()
+    scanners=scanner_registry()
     assert scanners["SAST"]["targetKind"]=="repository"
     assert scanners["DAST"]["targetKind"]=="url"
 
 def test_custom_scanner_registry(monkeypatch):
     monkeypatch.setenv("SCANNER_REGISTRY_JSON",'[{"id":"sca","label":"SCA","targetKind":"repository","workerUrlEnv":"SCA_WORKER_URL"}]')
-    assert app.scanner_registry()["SCA"]["workerUrlEnv"]=="SCA_WORKER_URL"
+    assert scanner_registry()["SCA"]["workerUrlEnv"]=="SCA_WORKER_URL"
 
 def test_usage_token_normalization():
     assert ai_service.usage_tokens({"total_tokens":25})==25
@@ -122,9 +128,9 @@ def test_gateway_uses_cookie_session_without_overriding_cli_header():
 
 def test_shared_route_ownership_matches_gateway():
     paths=["/api/v1/auth/login","/api/v1/projects/p/scans","/api/v1/projects/p/findings","/api/v1/projects/p/ai-guardrails","/api/v1/projects/p/ai/conversations","/api/v1/projects/p/telegram"]
-    assert [app.route_owner(path) for path in paths]==[gateway.owner(path) for path in paths]
+    assert [route_owner(path) for path in paths]==[gateway.owner(path) for path in paths]
 
 def test_chat_input_supports_persisted_conversation_context():
-    payload=app.ChatIn(question="How should this finding be remediated?",finding_id="finding-1",conversation_id="conversation-1")
+    payload=ChatIn(question="How should this finding be remediated?",finding_id="finding-1",conversation_id="conversation-1")
     assert payload.finding_id=="finding-1"
     assert payload.conversation_id=="conversation-1"

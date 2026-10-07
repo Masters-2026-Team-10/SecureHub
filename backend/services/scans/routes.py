@@ -1,8 +1,4 @@
-"""HTTP routes owned by the scans service.
-
-The compatibility runtime supplies shared primitives during this incremental
-migration. These handlers are now registered only in this service process.
-"""
+"""HTTP routes owned by the Scans service."""
 
 import os
 import secrets
