@@ -358,6 +358,7 @@ def execute_scan(scan_id,project,target_type,target,repo_url=None,branch="main")
             c.execute("update scan_requests set status='FAILED',completed_at=now(),failure_reason=%s where id=%s",(detail[:1000],scan_id))
             c.execute("insert into notifications(project_id,user_id,kind,title,body,link) select project_id,user_id,'SCAN_FAILED','Scan failed',%s,%s from project_members where project_id=%s",(str(exc)[:500],f"/scans/{scan_id}",project))
 
+@app.get("/api/v1/auth/config")
 def auth_config(): return {"provider":AUTH_PROVIDER,"databaseLogin":AUTH_PROVIDER=="database","oktaLogin":AUTH_PROVIDER=="okta"}
 @app.post("/api/v1/auth/login")
 def login(payload:LoginIn,response:Response):
