@@ -1,6 +1,8 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend" / "shared"))
 sys.path.insert(0, str(ROOT / "backend" / "services" / "ai-analysis"))
@@ -31,3 +33,10 @@ def test_usage_tokens_normalizes_provider_shapes():
     assert ai_service.usage_tokens({"input_tokens": 12, "output_tokens": 8}) == 20
     assert ai_service.usage_tokens({"total_tokens": 31, "output_tokens": 8}) == 31
     assert ai_service.usage_tokens(None) == 0
+
+
+def test_internal_user_rejects_malformed_identity():
+    with pytest.raises(ai_service.HTTPException) as error:
+        ai_service.internal_user("not-a-uuid")
+
+    assert error.value.status_code == 403

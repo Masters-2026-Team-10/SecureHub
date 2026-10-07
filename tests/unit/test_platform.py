@@ -4,7 +4,10 @@ from unittest.mock import patch
 
 os.environ.setdefault("DATABASE_URL","postgresql://unused:unused@localhost/unused")
 sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(__file__),"../../backend/shared")))
+sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(__file__),"../../backend/services/ai-analysis")))
 import securehub_app as app
+import ai_service
+from securehub.redaction import redact
 import importlib.util
 
 gateway_spec=importlib.util.spec_from_file_location("securehub_gateway",os.path.abspath(os.path.join(os.path.dirname(__file__),"../../backend/services/api-gateway/main.py")))
@@ -33,7 +36,7 @@ def test_monthly_schedule_clamps_short_month():
 
 def test_secret_and_pii_redaction():
     value={"text":"api_key=secret-value user@example.com 203.0.113.7"}
-    redacted=app.redact_analysis_value(value,True)["text"]
+    redacted=redact(value,True)["text"]
     assert "secret-value" not in redacted
     assert "user@example.com" not in redacted
     assert "203.0.113.7" not in redacted
@@ -69,7 +72,7 @@ def test_scan_target_rejects_credentials_and_non_https():
 
 def test_redaction_can_preserve_pii_when_disabled():
     value="owner@example.com api_key=secret"
-    redacted=app.redact_analysis_value(value,False)
+    redacted=redact(value,False)
     assert "owner@example.com" in redacted and "secret" not in redacted
 
 def test_ai_settings_and_guardrail_input_validation():
@@ -82,12 +85,12 @@ def test_ai_settings_and_guardrail_input_validation():
     else: raise AssertionError("invalid finding limit accepted")
 
 def test_analysis_schema_requires_governance_fields():
-    required=set(app.ANALYSIS_SCHEMA["required"])
+    required=set(ai_service.ANALYSIS_SCHEMA["required"])
     assert {"summary","risk","falsePositiveAssessment","confidence","remediation","limitations","citations"} <= required
 
 def test_configured_provider_requires_credentials():
     with patch.dict(os.environ,{"AI_PROVIDERS_ALLOWED":"ollama,cloudflare,groq,demo","OLLAMA_BASE_URL":"http://ollama","GROQ_API_KEY":"","CLOUDFLARE_ACCOUNT_ID":"","CLOUDFLARE_API_TOKEN":""},clear=False):
-        providers=app.configured_ai_providers()
+        providers=ai_service.configured_ai_providers()
         assert providers["ollama"] and providers["demo"]
         assert not providers["groq"] and not providers["cloudflare"]
 
@@ -102,9 +105,9 @@ def test_custom_scanner_registry(monkeypatch):
     assert app.scanner_registry()["SCA"]["workerUrlEnv"]=="SCA_WORKER_URL"
 
 def test_usage_token_normalization():
-    assert app.usage_tokens({"total_tokens":25})==25
-    assert app.usage_tokens({"prompt_tokens":10,"completion_tokens":8})==18
-    assert app.usage_tokens({"input_tokens":7,"output_tokens":4})==11
+    assert ai_service.usage_tokens({"total_tokens":25})==25
+    assert ai_service.usage_tokens({"prompt_tokens":10,"completion_tokens":8})==18
+    assert ai_service.usage_tokens({"input_tokens":7,"output_tokens":4})==11
 
 def test_gateway_domain_routing():
     assert gateway.owner("/api/v1/auth/login")=="authentication"
