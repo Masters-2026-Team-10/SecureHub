@@ -80,6 +80,16 @@ EXPECTED_DOMAIN_ROUTES = {
         ("GET", "/api/v1/projects/{project}/ai/conversations/{conversation_id}/messages"),
         ("POST", "/api/v1/projects/{project}/ai/chat"),
         ("POST", "/api/internal/ai/projects/{project}/scans/{scan_id}"),
+        ("GET", "/api/internal/ai/compat/projects/{project}/ai-settings"),
+        ("PUT", "/api/internal/ai/compat/projects/{project}/ai-settings"),
+        ("GET", "/api/internal/ai/compat/projects/{project}/ai-guardrails"),
+        ("PUT", "/api/internal/ai/compat/projects/{project}/ai-guardrails"),
+        ("POST", "/api/internal/ai/compat/projects/{project}/scans/{scan_id}/analysis"),
+        ("POST", "/api/internal/ai/compat/projects/{project}/findings/{finding}/analysis"),
+        ("GET", "/api/internal/ai/compat/projects/{project}/analyses"),
+        ("GET", "/api/internal/ai/compat/projects/{project}/ai/conversations"),
+        ("GET", "/api/internal/ai/compat/projects/{project}/ai/conversations/{conversation_id}/messages"),
+        ("POST", "/api/internal/ai/compat/projects/{project}/ai/chat"),
     },
     "notifications": {
         ("GET", "/api/v1/projects/{project}/notifications"),
@@ -176,6 +186,16 @@ def test_extracted_routes_match_legacy_signatures_and_openapi():
             ("GET", "/api/internal/ai/projects/{project}/provider"),
             ("GET", "/api/internal/ai/projects/{project}/guardrails"),
             ("POST", "/api/internal/ai/projects/{project}/telegram-chat"),
+            ("GET", "/api/internal/ai/compat/projects/{project}/ai-settings"),
+            ("PUT", "/api/internal/ai/compat/projects/{project}/ai-settings"),
+            ("GET", "/api/internal/ai/compat/projects/{project}/ai-guardrails"),
+            ("PUT", "/api/internal/ai/compat/projects/{project}/ai-guardrails"),
+            ("POST", "/api/internal/ai/compat/projects/{project}/scans/{scan_id}/analysis"),
+            ("POST", "/api/internal/ai/compat/projects/{project}/findings/{finding}/analysis"),
+            ("GET", "/api/internal/ai/compat/projects/{project}/analyses"),
+            ("GET", "/api/internal/ai/compat/projects/{project}/ai/conversations"),
+            ("GET", "/api/internal/ai/compat/projects/{project}/ai/conversations/{conversation_id}/messages"),
+            ("POST", "/api/internal/ai/compat/projects/{project}/ai/chat"),
         } if service == "ai-analysis" else set()
         if service == "scans":
             extra_routes.add(("POST", "/api/internal/scans/projects/{project}/telegram"))
@@ -306,6 +326,29 @@ def test_ai_routes_do_not_import_legacy_runtime():
     sys.modules.pop("securehub.legacy_app", None)
     _load_registrar("ai-analysis")
     assert "securehub.legacy_app" not in sys.modules
+
+
+def test_ai_compatibility_contract_requires_internal_identity_and_token():
+    source = (SERVICES / "ai-analysis" / "routes.py").read_text()
+    assert "x_internal_user_id" in source
+    assert "_require_internal_token" in source
+    assert "membership_for_user" in source
+
+
+def test_legacy_runtime_contains_only_ai_compatibility_calls():
+    source = (SHARED / "securehub" / "legacy_app.py").read_text()
+    for symbol in (
+        "configured_ai_providers",
+        "project_ai_provider",
+        "run_security_analysis",
+        "run_security_chat",
+        "create_analysis",
+        "existing_analysis",
+        "analysis_items",
+    ):
+        assert f"def {symbol}" not in source
+    assert "from services.ai-analysis" not in source
+    assert "from securehub.ai_client import" in source
 
 
 def test_notifications_routes_do_not_import_legacy_runtime():
