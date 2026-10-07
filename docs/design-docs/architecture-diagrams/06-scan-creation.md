@@ -1,3 +1,4 @@
+```plantuml
 @startuml SecureHub_ScanCreation_Outbox
 
 title Scan Creation and Transactional Outbox
@@ -41,3 +42,4 @@ MQ -> Worker : Deliver job
 Worker -> Scan : Claim job
 
 @enduml
+```

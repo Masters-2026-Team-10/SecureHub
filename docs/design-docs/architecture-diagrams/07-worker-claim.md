@@ -1,3 +1,4 @@
+```plantuml
 @startuml SecureHub_JobClaim_Fencing
 
 title Job Claim, Lease and Fencing Token
@@ -63,3 +64,4 @@ Scan -> DB : state = COMPLETED
 Scan --> B : Accepted
 
 @enduml
+```
