@@ -1,0 +1,166 @@
+import hashlib
+import os
+import sys
+from unittest.mock import patch
+
+import pytest
+from fastapi import HTTPException
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+SHARED = os.path.join(ROOT, "backend", "shared")
+PROJECT_SERVICE = os.path.join(ROOT, "backend", "services", "projects")
+sys.path.insert(0, SHARED)
+sys.path.insert(0, PROJECT_SERVICE)
+
+import project_service
+from securehub.models import InviteIn
+
+
+class FakeCursor:
+    def __init__(self, row=None):
+        self.row = row
+        self.statements = []
+
+    def execute(self, query, params=()):
+        self.statements.append((query, params))
+        return self
+
+    def fetchone(self):
+        return self.row
+
+
+class FakeConnection:
+    def __init__(self, row=None):
+        self.cursor = FakeCursor(row)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        return False
+
+    def execute(self, query, params=()):
+        return self.cursor.execute(query, params)
+
+    def fetchone(self):
+        return self.cursor.fetchone()
+
+
+def test_membership_delegates_to_shared_policy_with_project_scope():
+    user = ("user-id", "owner@example.com", "Owner")
+    with patch.object(project_service, "require_membership", return_value=(user, "OWNER")) as required:
+        assert project_service.membership("project-id", "credential", write=True, owner=True) == (user, "OWNER")
+    required.assert_called_once_with(
+        "project-id",
+        "credential",
+        project_service.db,
+        project_service.actor,
+        True,
+        True,
+    )
+
+
+def test_platform_admin_requirement_rejects_non_admin():
+    with patch.object(project_service, "actor", return_value=("id", "user@example.com", "User")):
+        with patch.object(project_service, "is_platform_admin", return_value=False):
+            with pytest.raises(HTTPException) as error:
+                project_service.require_platform_admin("credential")
+    assert error.value.status_code == 403
+
+
+def test_repository_validation_preserves_github_contract():
+    project_service.validate_repository_url("https://github.com/example/repository.git")
+    project_service.validate_branch_name("feature/security-fix")
+    with pytest.raises(HTTPException, match="HTTPS github.com"):
+        project_service.validate_repository_url("https://example.com/repository.git")
+    with pytest.raises(HTTPException, match="invalid branch name"):
+        project_service.validate_branch_name("feature name")
+
+
+def test_database_invitation_creates_user_and_hashes_tokens():
+    connection = FakeConnection()
+    with patch.dict(os.environ, {"AUTH_PROVIDER": "database"}, clear=False):
+        project_service.get_settings.cache_clear()
+        with patch.object(project_service, "db", return_value=connection):
+            with patch.object(project_service, "auth_provider", return_value="database"):
+                with patch.object(project_service.secrets, "token_urlsafe", side_effect=["invite-token", "temporary-password"]):
+                    with patch.object(project_service, "password_hash", return_value="password-hash"):
+                        result = project_service.create_invitation(
+                            "project-id",
+                            InviteIn(email="new@example.com", role="EDITOR"),
+                            ("owner-id", "owner@example.com", "Owner"),
+                        )
+    assert result["accepted"] is True
+    assert result["acceptanceToken"] is None
+    assert result["temporaryPassword"] == "temporary-password"
+    statements = connection.cursor.statements
+    user_insert = next(params for query, params in statements if query.startswith("insert into users"))
+    invitation_insert = next(params for query, params in statements if query.startswith("insert into invitations"))
+    assert user_insert[3] == "password-hash"
+    assert invitation_insert[4] == hashlib.sha256(b"invite-token").hexdigest()
+
+
+def test_non_database_invitation_returns_acceptance_token_without_user_creation():
+    connection = FakeConnection()
+    with patch.object(project_service, "db", return_value=connection):
+        with patch.object(project_service, "auth_provider", return_value="okta"):
+            with patch.object(project_service.secrets, "token_urlsafe", return_value="invite-token"):
+                result = project_service.create_invitation(
+                    "project-id",
+                    InviteIn(email="new@example.com", role="VIEWER"),
+                    ("owner-id", "owner@example.com", "Owner"),
+                )
+    assert result["accepted"] is False
+    assert result["temporaryPassword"] is None
+    assert result["acceptanceToken"] == "invite-token"
+    assert not any(query.startswith("insert into users") for query, _ in connection.cursor.statements)
+
+
+class FakeResponse:
+    def __init__(self, content_type, body, status_code=200, headers=None):
+        self.status_code = status_code
+        self.headers = {"content-type": content_type, **(headers or {})}
+        self.body = body
+        self.encoding = "utf-8"
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        return False
+
+    def raise_for_status(self):
+        return None
+
+    def iter_bytes(self):
+        yield self.body
+
+
+def test_security_document_fetch_extracts_html_and_returns_digest():
+    body = b"<html><script>ignore</script><body>" + (b"trusted reference text " * 3) + b"</body></html>"
+    response = FakeResponse("text/html; charset=utf-8", body)
+    with patch.object(project_service.httpx, "stream", return_value=response):
+        final_url, content_type, text, digest = project_service.fetch_security_document("https://example.com/security")
+    assert final_url == "https://example.com/security"
+    assert content_type == "text/html"
+    assert "ignore" not in text
+    assert "trusted reference text" in text
+    assert digest == hashlib.sha256(body).hexdigest()
+
+
+def test_security_document_fetch_rejects_unsupported_and_oversized_content():
+    with patch.object(
+        project_service.httpx,
+        "stream",
+        return_value=FakeResponse("application/json", b"{}"),
+    ):
+        with pytest.raises(HTTPException) as unsupported:
+            project_service.fetch_security_document("https://example.com/security")
+    assert unsupported.value.status_code == 415
+
+    response = FakeResponse("text/plain", b"x" * 50)
+    with patch.dict(os.environ, {"SECURITY_DOCUMENT_MAX_BYTES": "10"}, clear=False):
+        with patch.object(project_service.httpx, "stream", return_value=response):
+            with pytest.raises(HTTPException) as oversized:
+                project_service.fetch_security_document("https://example.com/security")
+    assert oversized.value.status_code == 413

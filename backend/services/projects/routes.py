@@ -4,33 +4,31 @@ The compatibility runtime supplies shared primitives during this incremental
 migration. These handlers are now registered only in this service process.
 """
 
-import hashlib
 import os
-import re
-import secrets
 import uuid
-from datetime import datetime, timedelta, timezone
-from urllib.parse import urlparse
 
 import httpx
 import psycopg
 from fastapi import APIRouter, Header, HTTPException, Response
-from securehub.legacy_app import (
-    AUTH_PROVIDER,
+from securehub.models import (
     InviteIn,
     ProjectIn,
     RepositoryIn,
     RoleIn,
     SecurityDocumentIn,
+)
+
+from project_service import (
     actor,
-    configured_ai_providers,
+    ai_integration_status,
+    create_invitation,
     db,
     fetch_security_document,
     is_platform_admin,
     membership,
-    password_hash,
-    project_ai_provider,
     require_platform_admin,
+    validate_branch_name,
+    validate_repository_url,
 )
 
 SERVICE = 'projects'
@@ -69,20 +67,7 @@ def members(project:str,x_demo_user:str|None=Header(None)):
 @router.post("/api/v1/projects/{project}/invitations",status_code=201)
 def invite(project:str,payload:InviteIn,x_demo_user:str|None=Header(None)):
     u,_=membership(project,x_demo_user,owner=True)
-    token=secrets.token_urlsafe(32); token_hash=hashlib.sha256(token.encode()).hexdigest(); expires=datetime.now(timezone.utc)+timedelta(days=7)
-    temporary_password=None
-    with db() as c:
-        iid=uuid.uuid4(); invited=c.execute("select id from users where email=%s",(payload.email.lower(),)).fetchone()
-        if not invited and AUTH_PROVIDER=="database":
-            temporary_password=secrets.token_urlsafe(12); user_id=uuid.uuid4()
-            c.execute("insert into users(id,email,display_name,password_hash) values(%s,%s,%s,%s)",(user_id,payload.email.lower(),payload.email.split("@")[0],password_hash(temporary_password)))
-            invited=(user_id,)
-        accepted=datetime.now(timezone.utc) if invited and AUTH_PROVIDER in ("database","demo") else None
-        c.execute("insert into invitations(id,project_id,email,role,token_hash,invited_by,expires_at,accepted_at) values(%s,%s,%s,%s,%s,%s,%s,%s)",(iid,project,payload.email.lower(),payload.role,token_hash,u[0],expires,accepted))
-        if accepted:
-            c.execute("insert into project_members(project_id,user_id,role) values(%s,%s,%s) on conflict(project_id,user_id) do update set role=excluded.role",(project,invited[0],payload.role))
-            c.execute("insert into notification_preferences(project_id,user_id) values(%s,%s) on conflict do nothing",(project,invited[0]))
-    return {"id":iid,"expiresAt":expires,"accepted":bool(accepted),"temporaryPassword":temporary_password,"acceptanceToken":None if accepted else token,"warning":"Share a temporary password securely and require the user to change it outside this baseline. OIDC invitations require delivery/acceptance integration."}
+    return create_invitation(project, payload, u)
 
 @router.delete("/api/v1/projects/{project}/members/{user_id}",status_code=204)
 def remove_member(project:str,user_id:str,x_demo_user:str|None=Header(None)):
@@ -113,9 +98,8 @@ def repositories(project:str,x_demo_user:str|None=Header(None)):
 @router.post("/api/v1/projects/{project}/repositories",status_code=201)
 def add_repository(project:str,payload:RepositoryIn,x_demo_user:str|None=Header(None)):
     u,_=membership(project,x_demo_user,write=True)
-    parsed=urlparse(payload.clone_url)
-    if parsed.scheme!="https" or parsed.hostname not in ("github.com","www.github.com") or not parsed.path.endswith(".git"): raise HTTPException(400,"local public-repository mode accepts only HTTPS github.com URLs ending in .git")
-    if not re.fullmatch(r"[A-Za-z0-9._/-]+",payload.default_branch): raise HTTPException(400,"invalid branch name")
+    validate_repository_url(payload.clone_url)
+    validate_branch_name(payload.default_branch)
     rid=uuid.uuid4()
     try:
         with db() as c: c.execute("insert into repositories(id,project_id,name,clone_url,default_branch,created_by) values(%s,%s,%s,%s,%s,%s)",(rid,project,payload.name.strip(),payload.clone_url,payload.default_branch,u[0]))
@@ -188,10 +172,11 @@ def delete_security_document(project:str,document_id:str,x_demo_user:str|None=He
 def integrations(project:str,x_demo_user:str|None=Header(None)):
     membership(project,x_demo_user)
     def configured(name): return bool(os.getenv(name))
+    ai = ai_integration_status(project)
     return [{"id":"github","name":"GitHub App","configured":configured("GITHUB_APP_ID") and configured("GITHUB_PRIVATE_KEY"),"mode":"live"},
             {"id":"google","name":"Google OIDC","configured":configured("GOOGLE_CLIENT_ID") and configured("GOOGLE_CLIENT_SECRET"),"mode":"live"},
             {"id":"microsoft","name":"Microsoft OIDC","configured":configured("MICROSOFT_CLIENT_ID") and configured("MICROSOFT_CLIENT_SECRET"),"mode":"live"},
-            {"id":"ai","name":"AI provider","configured":configured_ai_providers().get(project_ai_provider(project),False),"mode":project_ai_provider(project)},
+            {"id":"ai","name":"AI provider",**ai},
             {"id":"telegram","name":"Telegram bot","configured":configured("TELEGRAM_BOT_TOKEN"),"mode":"live"},
             {"id":"storage","name":"S3-compatible evidence","configured":configured("S3_ENDPOINT"),"mode":"local" if os.getenv("SECUREHUB_ENV")=="local" else "live"}]
 

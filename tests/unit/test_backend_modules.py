@@ -33,6 +33,7 @@ def test_shared_routing_owns_domain_paths():
     assert owner("/api/v1/projects/p/scans") == "scans"
     assert owner("/api/v1/projects/p/findings/f/analysis") == "ai-analysis"
     assert owner("/api/v1/projects/p/notifications") == "notifications"
+    assert owner("/api/internal/scans/projects/p/telegram") == "scans"
 
 
 def test_scanner_registry_rejects_unbounded_metadata():

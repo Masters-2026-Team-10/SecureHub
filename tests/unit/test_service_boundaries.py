@@ -1,3 +1,5 @@
+import ast
+import importlib
 import importlib.util
 import inspect
 import os
@@ -47,6 +49,7 @@ EXPECTED_DOMAIN_ROUTES = {
         ("GET", "/api/v1/projects/{project}/integrations"),
     },
     "scans": {
+        ("POST", "/api/internal/scans/projects/{project}/telegram"),
         ("GET", "/api/v1/projects/{project}/scan-types"),
         ("GET", "/api/v1/projects/{project}/scan-profiles"),
         ("POST", "/api/v1/projects/{project}/scan-profiles"),
@@ -63,6 +66,9 @@ EXPECTED_DOMAIN_ROUTES = {
         ("POST", "/api/v1/projects/{project}/findings/{finding}/comments"),
     },
     "ai-analysis": {
+        ("GET", "/api/internal/ai/projects/{project}/provider"),
+        ("GET", "/api/internal/ai/projects/{project}/guardrails"),
+        ("POST", "/api/internal/ai/projects/{project}/telegram-chat"),
         ("GET", "/api/v1/projects/{project}/ai-settings"),
         ("PUT", "/api/v1/projects/{project}/ai-settings"),
         ("GET", "/api/v1/projects/{project}/ai-guardrails"),
@@ -100,11 +106,24 @@ def _load_registrar(service: str):
     module_name = f"securehub_test_routes_{service.replace('-', '_')}"
     sys.modules.pop(module_name, None)
     sys.modules.pop("securehub.legacy_app", None)
+    sys.modules.pop("auth_service", None)
+    sys.modules.pop("project_service", None)
+    sys.modules.pop("scans_service", None)
+    sys.modules.pop("findings_service", None)
+    sys.modules.pop("ai_service", None)
+    sys.modules.pop("notifications_service", None)
+    sys.modules.pop("telegram_service", None)
+    route_dir = str(route_path.parent)
+    sys.path.insert(0, route_dir)
     spec = importlib.util.spec_from_file_location(module_name, route_path)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     sys.modules[module_name] = module
-    spec.loader.exec_module(module)
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        if sys.path[0] == route_dir:
+            sys.path.pop(0)
     return module.register_routes
 
 
@@ -112,7 +131,7 @@ def _service_app(service: str):
     from securehub.app_factory import create_service_app
 
     registrar = _load_registrar(service)
-    legacy_app = sys.modules["securehub.legacy_app"].app
+    legacy_app = importlib.import_module("securehub.legacy_app").app
     return create_service_app(service, registrar), legacy_app
 
 
@@ -153,8 +172,15 @@ def test_extracted_routes_match_legacy_signatures_and_openapi():
         app, legacy_app = _service_app(service)
         extracted = _route_records(app)
         legacy = _route_records(legacy_app)
-        assert set(extracted) == set(legacy)
-        for key in extracted:
+        extra_routes = {
+            ("GET", "/api/internal/ai/projects/{project}/provider"),
+            ("GET", "/api/internal/ai/projects/{project}/guardrails"),
+            ("POST", "/api/internal/ai/projects/{project}/telegram-chat"),
+        } if service == "ai-analysis" else set()
+        if service == "scans":
+            extra_routes.add(("POST", "/api/internal/scans/projects/{project}/telegram"))
+        assert set(extracted) == set(legacy) | extra_routes
+        for key in set(extracted) - extra_routes:
             extracted_route = extracted[key]
             legacy_route = legacy[key]
             assert list(inspect.signature(extracted_route.endpoint).parameters) == list(
@@ -162,7 +188,9 @@ def test_extracted_routes_match_legacy_signatures_and_openapi():
             )
             assert extracted_route.status_code == legacy_route.status_code
             assert extracted_route.response_model == legacy_route.response_model
-        assert set(app.openapi()["paths"]) == set(legacy_app.openapi()["paths"])
+        assert set(app.openapi()["paths"]) == set(legacy_app.openapi()["paths"]) | {
+            path for _, path in extra_routes
+        }
 
 
 def test_route_status_codes_match_legacy_contract():
@@ -181,6 +209,7 @@ def test_route_status_codes_match_legacy_contract():
     expected_accepted = {
         ("POST", "/api/v1/projects/{project}/scan-profiles/{profile_id}/run"),
         ("POST", "/api/v1/projects/{project}/scans"),
+        ("POST", "/api/internal/scans/projects/{project}/telegram"),
     }
     expected_no_content = {
         ("POST", "/api/v1/auth/logout"),
@@ -228,3 +257,90 @@ def test_authentication_service_initializes_seeded_passwords_on_startup():
         handler.__name__ == "initialize_local_passwords"
         for handler in app.router.on_startup
     )
+
+
+def test_authentication_routes_do_not_import_legacy_runtime():
+    sys.modules.pop("securehub.legacy_app", None)
+    _load_registrar("authentication")
+    assert "securehub.legacy_app" not in sys.modules
+
+
+def test_projects_routes_have_only_the_documented_compatibility_imports():
+    route_source = (SERVICES / "projects" / "routes.py").read_text()
+    assert "securehub.legacy_app" not in route_source
+
+    service_source = (SERVICES / "projects" / "project_service.py").read_text()
+    tree = ast.parse(service_source)
+    imported = {
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module == "securehub.legacy_app"
+        for alias in node.names
+    }
+    assert imported == set()
+
+
+def test_scans_routes_do_not_import_legacy_runtime():
+    sys.modules.pop("securehub.legacy_app", None)
+    _load_registrar("scans")
+    assert "securehub.legacy_app" not in sys.modules
+
+
+def test_findings_routes_have_only_documented_ai_compatibility_imports():
+    sys.modules.pop("securehub.legacy_app", None)
+    _load_registrar("findings")
+    assert "securehub.legacy_app" not in sys.modules
+
+    service_source = (SERVICES / "findings" / "findings_service.py").read_text()
+    tree = ast.parse(service_source)
+    imported = {
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module == "securehub.legacy_app"
+        for alias in node.names
+    }
+    assert imported == set()
+
+
+def test_ai_routes_do_not_import_legacy_runtime():
+    sys.modules.pop("securehub.legacy_app", None)
+    _load_registrar("ai-analysis")
+    assert "securehub.legacy_app" not in sys.modules
+
+
+def test_notifications_routes_do_not_import_legacy_runtime():
+    sys.modules.pop("securehub.legacy_app", None)
+    _load_registrar("notifications")
+    assert "securehub.legacy_app" not in sys.modules
+
+    service_source = (SERVICES / "notifications" / "notifications_service.py").read_text()
+    tree = ast.parse(service_source)
+    imported = {
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module == "securehub.legacy_app"
+        for alias in node.names
+    }
+    assert imported == set()
+
+
+def test_telegram_routes_do_not_import_legacy_runtime():
+    sys.modules.pop("securehub.legacy_app", None)
+    _load_registrar("telegram")
+    assert "securehub.legacy_app" not in sys.modules
+
+    service_source = (SERVICES / "telegram" / "telegram_service.py").read_text()
+    tree = ast.parse(service_source)
+    imported = {
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module == "securehub.legacy_app"
+        for alias in node.names
+    }
+    assert imported == set()
+
+
+def test_scans_service_does_not_use_legacy_ai_fallback():
+    source = (SERVICES / "scans" / "scans_service.py").read_text()
+    assert "securehub.legacy_app" not in source
+    assert "create_analysis" not in source

@@ -1,8 +1,4 @@
-"""HTTP routes owned by the ai-analysis service.
-
-The compatibility runtime supplies shared primitives during this incremental
-migration. These handlers are now registered only in this service process.
-"""
+"""HTTP routes owned by the AI Analysis service."""
 
 import json
 import os
@@ -11,10 +7,9 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Header, HTTPException
-from securehub.legacy_app import (
-    AIGuardrailsIn,
-    AISettingsIn,
-    ChatIn,
+from securehub.models import AIGuardrailsIn, AISettingsIn, ChatIn, TelegramChatIn
+
+from ai_service import (
     audit,
     ai_provider_details,
     configured_ai_providers,
@@ -27,10 +22,43 @@ from securehub.legacy_app import (
     project_ai_provider,
     redact_analysis_value,
     run_security_chat,
+    telegram_chat,
 )
 
 SERVICE = 'ai-analysis'
 router = APIRouter()
+
+
+def _require_internal_token(authorization: str | None) -> None:
+    """Authenticate service-to-service requests with the shared internal token."""
+
+    expected = os.getenv("INTERNAL_TOKEN")
+    if not expected or not secrets.compare_digest(authorization or "", "Bearer " + expected):
+        raise HTTPException(403, "invalid internal service credential")
+
+
+@router.get("/api/internal/ai/projects/{project}/provider")
+def internal_provider_details(project: str, authorization: str | None = Header(None)):
+    _require_internal_token(authorization)
+    return ai_provider_details(project)
+
+
+@router.get("/api/internal/ai/projects/{project}/guardrails")
+def internal_guardrails(project: str, authorization: str | None = Header(None)):
+    _require_internal_token(authorization)
+    return guardrails_for(project)
+
+
+@router.post("/api/internal/ai/projects/{project}/telegram-chat")
+def internal_telegram_chat(
+    project: str,
+    payload: TelegramChatIn,
+    authorization: str | None = Header(None),
+):
+    _require_internal_token(authorization)
+    return telegram_chat(project, payload)
+
+
 @router.get("/api/v1/projects/{project}/ai-settings")
 def get_ai_settings(project:str,x_demo_user:str|None=Header(None)):
     _,role=membership(project,x_demo_user)
@@ -133,8 +161,7 @@ def chat(project:str,payload:ChatIn,x_demo_user:str|None=Header(None)):
 
 @router.post("/api/internal/ai/projects/{project}/scans/{scan_id}",status_code=201)
 def internal_scan_analysis(project:str,scan_id:str,authorization:str|None=Header(None)):
-    expected="Bearer "+os.environ["INTERNAL_TOKEN"]
-    if not secrets.compare_digest(authorization or "",expected): raise HTTPException(403,"invalid internal service credential")
+    _require_internal_token(authorization)
     with db() as c: requester=c.execute("select u.id,u.email,u.display_name from project_members m join users u on u.id=m.user_id where m.project_id=%s order by case m.role when 'OWNER' then 0 else 1 end limit 1",(project,)).fetchone()
     if not requester: raise HTTPException(404,"project has no analysis requester")
     return create_analysis(project,requester,scan_id=scan_id)
