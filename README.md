@@ -170,7 +170,7 @@ The split provides separate images, health checks, scaling boundaries, and route
 | `docs/design-docs/repository-structure.md` | Directory ownership rules and guidance for adding services. |
 | `.env.example` | Safe configuration template. Copy to the Git-ignored `.env`; never place real tokens in the template or commit them. |
 | `securehub` | macOS/Linux operator CLI for setup, local lifecycle, tests, backup/restore, integration hints, and cloud planning. |
-| `securehub.ps1` | Native Windows PowerShell operator CLI for setup, lifecycle, tests, SQL backup/restore, and integration hints. It generates secrets without requiring OpenSSL. |
+| `scripts/securehub.ps1` | Native Windows PowerShell operator CLI for setup, lifecycle, tests, SQL backup/restore, and integration hints. It generates secrets without requiring OpenSSL. |
 | `.gitattributes` | Preserves Linux line endings for scripts mounted into containers while retaining native PowerShell line endings on Windows. |
 
 ## How SecureHub works
@@ -274,7 +274,7 @@ The Linux bootstrap path has not yet been verified on a clean host.
 
 ## Windows local setup
 
-Windows is supported through Docker Desktop with the WSL 2 backend and the repository's native `securehub.ps1` launcher. The application containers remain Linux containers; team members do not need Python, Node.js, PostgreSQL, Semgrep, or ZAP installed on Windows.
+Windows is supported through Docker Desktop with the WSL 2 backend and the repository's native `scripts/securehub.ps1` launcher. The application containers remain Linux containers; team members do not need Python, Node.js, PostgreSQL, Semgrep, or ZAP installed on Windows.
 
 ### 1. Install prerequisites
 
@@ -309,14 +309,14 @@ Keep the repository in a short local path such as `C:\src\SecureHub`. Docker bin
 git clone YOUR_REPOSITORY_URL C:\src\SecureHub
 Set-Location C:\src\SecureHub
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\securehub.ps1 doctor
-.\securehub.ps1 setup
+.\scripts\securehub.ps1 doctor
+.\scripts\securehub.ps1 setup
 ```
 
 `-Scope Process` changes policy only for the current PowerShell window. It does not weaken the machine-wide policy. Alternatively, invoke an individual command without changing the current process policy:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\securehub.ps1 setup
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\securehub.ps1 setup
 ```
 
 Setup creates the Git-ignored `.env`, prints the generated local Owner password once, applies migrations, builds the Linux containers, starts the application, and runs acceptance checks. Open <http://localhost:8080> after the services are healthy.
@@ -325,20 +325,20 @@ Setup creates the Git-ignored `.env`, prints the generated local Owner password 
 
 ```powershell
 # Start or rebuild while preserving data
-.\securehub.ps1 local up
+.\scripts\securehub.ps1 local up
 
 # Inspect status or follow logs
-.\securehub.ps1 local status
-.\securehub.ps1 local logs
+.\scripts\securehub.ps1 local status
+.\scripts\securehub.ps1 local logs
 
 # Run acceptance checks
-.\securehub.ps1 local test
+.\scripts\securehub.ps1 local test
 
 # Stop containers while preserving the database volume
-.\securehub.ps1 local down
+.\scripts\securehub.ps1 local down
 ```
 
-Press `Ctrl+C` to stop following logs; this does not stop the application. Use `.\securehub.ps1 local reset` only when all local database data can be permanently deleted.
+Press `Ctrl+C` to stop following logs; this does not stop the application. Use `.\scripts\securehub.ps1 local reset` only when all local database data can be permanently deleted.
 
 ### 4. Optional Ollama on Windows
 
@@ -357,14 +357,14 @@ OLLAMA_BASE_URL=http://host.docker.internal:11434
 OLLAMA_MODEL=qwen2.5-coder:7b
 ```
 
-Then run `.\securehub.ps1 local up`. Docker Desktop resolves `host.docker.internal` to the Windows host. If Ollama is blocked, allow its private-network access in Windows Defender Firewall; do not expose port 11434 to public networks.
+Then run `.\scripts\securehub.ps1 local up`. Docker Desktop resolves `host.docker.internal` to the Windows host. If Ollama is blocked, allow its private-network access in Windows Defender Firewall; do not expose port 11434 to public networks.
 
 ### Windows troubleshooting
 
-- **`/proc/1/comm` or `pg_isready` reports `syntax error: unexpected end of file`:** update `securehub.ps1` to the current version and rerun `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\securehub.ps1 local up`. The launcher now invokes `pg_isready` directly in the PostgreSQL container and does not pass nested shell quoting through Windows PowerShell. The already-created database volume and `.env` are preserved.
-- **`local up` attaches to PostgreSQL instead of returning to the prompt:** update to the fixed `securehub.ps1` and rerun `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\securehub.ps1 local up`. The launcher passes `-d` to Docker Compose, so startup should return to the prompt after the containers start. If an earlier foreground run was interrupted with Ctrl+C, rerunning `local up` restarts PostgreSQL without deleting its database volume.
-- **`docker compose ps` says `no configuration file provided`:** the Compose file is under `infrastructure/local/`, not the repository root. Use `.\securehub.ps1 local status`, or `docker compose -f .\infrastructure\local\compose.yml --env-file .env ps` from the repository root.
-- **Docker command exists but the engine is unavailable:** start Docker Desktop, confirm it is using Linux containers, and wait for the engine before rerunning `.\securehub.ps1 doctor`.
+- **`/proc/1/comm` or `pg_isready` reports `syntax error: unexpected end of file`:** update `scripts/securehub.ps1` to the current version and rerun `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\securehub.ps1 local up`. The launcher now invokes `pg_isready` directly in the PostgreSQL container and does not pass nested shell quoting through Windows PowerShell. The already-created database volume and `.env` are preserved.
+- **`local up` attaches to PostgreSQL instead of returning to the prompt:** update to the fixed `scripts/securehub.ps1` and rerun `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\securehub.ps1 local up`. The launcher passes `-d` to Docker Compose, so startup should return to the prompt after the containers start. If an earlier foreground run was interrupted with Ctrl+C, rerunning `local up` restarts PostgreSQL without deleting its database volume.
+- **`docker compose ps` says `no configuration file provided`:** the Compose file is under `infrastructure/local/`, not the repository root. Use `.\scripts\securehub.ps1 local status`, or `docker compose -f .\infrastructure\local\compose.yml --env-file .env ps` from the repository root.
+- **Docker command exists but the engine is unavailable:** start Docker Desktop, confirm it is using Linux containers, and wait for the engine before rerunning `.\scripts\securehub.ps1 doctor`.
 - **PowerShell says scripts are disabled:** use the process-scoped execution-policy command shown above; administrator access is not required for normal SecureHub commands.
 - **`run.sh` contains `^M` or acceptance fails immediately:** run `git add --renormalize .` only in a clean, reviewed worktree, or clone again after this repository's `.gitattributes` is present. Do not blindly commit unrelated normalization changes.
 - **Port 8080 is already allocated:** find the owner with `Get-NetTCPConnection -LocalPort 8080`, stop the conflicting program, or intentionally change the web port mapping in `infrastructure/local/compose.yml`.
@@ -408,8 +408,8 @@ On Windows, use the equivalent PowerShell commands:
 
 ```powershell
 Set-Location C:\src\SecureHub
-.\securehub.ps1 doctor
-.\securehub.ps1 setup
+.\scripts\securehub.ps1 doctor
+.\scripts\securehub.ps1 setup
 ```
 
 The command:
@@ -644,9 +644,9 @@ Run project commands from the repository root:
 cd /Users/<user>/git_repos/Master_Project_2026/SecureHub
 ```
 
-`./securehub` on macOS/Linux and `.\securehub.ps1` on Windows are the supported wrappers around Docker Compose. Both select the same Compose file and `.env`, apply database migrations during startup, and expose matching local lifecycle operations.
+`./securehub` on macOS/Linux and `.\scripts\securehub.ps1` on Windows are the supported wrappers around Docker Compose. Both select the same Compose file and `.env`, apply database migrations during startup, and expose matching local lifecycle operations.
 
-For the `doctor`, `setup`, `configure integrations`, and `local` commands below, Windows users replace `./securehub` with `.\securehub.ps1`. Windows database backups use `.sql` files; macOS/Linux backups use `.sql.gz` files. The `cloud` command group currently exists only in the POSIX launcher and remains a planning/placeholder workflow rather than a supported Windows deployment path.
+For the `doctor`, `setup`, `configure integrations`, and `local` commands below, Windows users replace `./securehub` with `.\scripts\securehub.ps1`. Windows database backups use `.sql` files; macOS/Linux backups use `.sql.gz` files. The `cloud` command group currently exists only in the POSIX launcher and remains a planning/placeholder workflow rather than a supported Windows deployment path.
 
 ### SecureHub command catalog
 
@@ -1009,7 +1009,7 @@ Do not run `terraform apply` until image publication, secure `.env.cloud` delive
 The following source-level checks passed:
 
 - POSIX shell syntax validation for `securehub` and the acceptance script.
-- PowerShell parser/runtime validation for `securehub.ps1`; CI also executes its help path with `pwsh`.
+- PowerShell parser/runtime validation for `scripts/securehub.ps1`; CI also executes its help path with `pwsh`.
 - Python byte-code compilation for shared backend code, gateway/domain entry points, and scanner workers.
 - JSON parsing for contract files.
 - Terraform formatting validation.
