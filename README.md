@@ -37,10 +37,10 @@ Important: local Semgrep and ZAP requests are dispatched by the Scans service as
 Run all commands from the project root:
 
 ```bash
-cd /Users/bhaarathan/git_repos/Master_Project_2026/SecureHub
+cd /Users/<user>/git_repos/Master_Project_2026/SecureHub
 ```
 
-Do not use `/Users/bhaarathan/git_repos/ASS_PM`. Inside this repository, `securehub` is an executable file, not a directory.
+Do not use `/Users/<user>/git_repos/ASS_PM`. Inside this repository, `securehub` is an executable file, not a directory.
 
 ## Repository layout
 
@@ -393,14 +393,14 @@ ollama pull qwen2.5-coder:7b
 Confirm Docker, Ollama, and the model are ready:
 
 ```bash
-cd /Users/bhaarathan/git_repos/Master_Project_2026/SecureHub
+cd /Users/<user>/git_repos/Master_Project_2026/SecureHub
 ./securehub doctor
 ```
 
 Then start SecureHub:
 
 ```bash
-cd /Users/bhaarathan/git_repos/Master_Project_2026/SecureHub
+cd /Users/<user>/git_repos/Master_Project_2026/SecureHub
 ./securehub setup
 ```
 
@@ -641,7 +641,7 @@ Security-document contents are downloaded once and stored as bounded snapshots. 
 Run project commands from the repository root:
 
 ```bash
-cd /Users/bhaarathan/git_repos/Master_Project_2026/SecureHub
+cd /Users/<user>/git_repos/Master_Project_2026/SecureHub
 ```
 
 `./securehub` on macOS/Linux and `.\securehub.ps1` on Windows are the supported wrappers around Docker Compose. Both select the same Compose file and `.env`, apply database migrations during startup, and expose matching local lifecycle operations.
