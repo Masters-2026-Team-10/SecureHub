@@ -12,17 +12,29 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+if ($PSVersionTable.PSVersion.Major -ge 7) { $PSNativeCommandUseErrorActionPreference = $false }
+$Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $ComposeFile = Join-Path $Root "infrastructure/local/compose.yml"
 $EnvFile = Join-Path $Root ".env"
 
 function Invoke-Compose {
     param([string[]]$ComposeCommand)
-    & docker compose -f $ComposeFile --env-file $EnvFile @ComposeCommand
+    # Docker Compose writes status/progress to stderr. Under Windows PowerShell
+    # 5.1, $ErrorActionPreference="Stop" turns any stderr line from a native
+    # command into a terminating NativeCommandError, even with 2>&1. Lower the
+    # preference for this call and render stderr lines as plain text; real
+    # failures are still detected via $LASTEXITCODE.
+    $ErrorActionPreference = "Continue"
+    & docker compose -f $ComposeFile --env-file $EnvFile @ComposeCommand 2>&1 |
+        ForEach-Object {
+            if ($_ -is [System.Management.Automation.ErrorRecord]) { $_.Exception.Message }
+            else { $_ }
+        }
     if ($LASTEXITCODE -ne 0) { throw "Docker Compose failed with exit code $LASTEXITCODE." }
 }
 
 function Assert-Docker {
+    $ErrorActionPreference = "Continue"
     if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
         throw "Docker Desktop is required. Install it from https://docs.docker.com/desktop/install/windows-install/"
     }
@@ -43,29 +55,67 @@ function New-LocalPassword {
 }
 
 function Initialize-Environment {
-    if (Test-Path $EnvFile) { return }
-    $session = New-HexSecret 32
-    $internal = New-HexSecret 32
-    $database = New-HexSecret 20
-    $rabbit = New-HexSecret 20
-    $storage = New-HexSecret 20
-    $telegramWebhook = New-HexSecret 32
-    $localPassword = New-LocalPassword
-    $template = [IO.File]::ReadAllText((Join-Path $Root ".env.example"))
-    $content = $template.Replace("SESSION_SECRET=generated-by-setup", "SESSION_SECRET=$session")
-    $content = $content.Replace("INTERNAL_TOKEN=generated-by-setup", "INTERNAL_TOKEN=$internal")
-    $content = $content.Replace("LOCAL_DEMO_PASSWORD=generated-by-setup", "LOCAL_DEMO_PASSWORD=$localPassword")
-    $content = $content.Replace("securehub:generated@postgres", "securehub:$database@postgres")
-    $content = $content.Replace("securehub:generated@rabbitmq", "securehub:$rabbit@rabbitmq")
-    $content = $content.Replace("S3_SECRET_KEY=generated-by-setup", "S3_SECRET_KEY=$storage")
-    $content = $content.Replace("TELEGRAM_WEBHOOK_SECRET=generated-by-setup", "TELEGRAM_WEBHOOK_SECRET=$telegramWebhook")
-    $content += "`nPOSTGRES_PASSWORD=$database`nRABBITMQ_PASSWORD=$rabbit`nMINIO_ROOT_PASSWORD=$storage`n"
-    [IO.File]::WriteAllText($EnvFile, $content, (New-Object Text.UTF8Encoding($false)))
-    Write-Host "Created .env. Local login: owner@demo.local / $localPassword"
-    Write-Warning "The password is shown once. Store it securely; .env is excluded from Git."
+    $templatePath = Join-Path $Root ".env.example"
+    $wasNew = -not (Test-Path $EnvFile)
+
+    # Preserve any existing .env values, then fill in keys introduced by newer
+    # templates. Existing values always win over template defaults.
+    $map = [ordered]@{}
+    foreach ($path in @($EnvFile, $templatePath)) {
+        if (-not (Test-Path $path)) { continue }
+        foreach ($line in [IO.File]::ReadAllLines($path)) {
+            if ($line.Trim() -eq "" -or $line -match "^\s*#") { continue }
+            $idx = $line.IndexOf("=")
+            if ($idx -le 0) { continue }
+            $key = $line.Substring(0, $idx).Trim()
+            if (-not $map.Contains($key)) { $map[$key] = $line.Substring($idx + 1).Trim() }
+        }
+    }
+
+    $changed = $false
+
+    # Generate fresh secrets for any key that is missing or still a placeholder.
+    foreach ($key in @("SESSION_SECRET", "INTERNAL_TOKEN", "LOCAL_DEMO_PASSWORD", "POSTGRES_PASSWORD", "RABBITMQ_PASSWORD", "MINIO_ROOT_PASSWORD", "S3_SECRET_KEY", "TELEGRAM_WEBHOOK_SECRET")) {
+        $current = ""
+        if ($map.Contains($key)) { $current = $map[$key] }
+        if ($current -eq "" -or $current -eq "generated-by-setup") {
+            switch ($key) {
+                "LOCAL_DEMO_PASSWORD" { $map[$key] = New-LocalPassword }
+                "POSTGRES_PASSWORD"   { $map[$key] = New-HexSecret 20 }
+                "RABBITMQ_PASSWORD"   { $map[$key] = New-HexSecret 20 }
+                "MINIO_ROOT_PASSWORD" { $map[$key] = New-HexSecret 20 }
+                "S3_SECRET_KEY"       { $map[$key] = New-HexSecret 20 }
+                default               { $map[$key] = New-HexSecret 32 }
+            }
+            $changed = $true
+        }
+    }
+
+    # Keep the credential URLs in sync with the generated passwords.
+    $db = $map["POSTGRES_PASSWORD"]
+    $mq = $map["RABBITMQ_PASSWORD"]
+    if ($map.Contains("DATABASE_URL") -and $map["DATABASE_URL"] -match ":generated@postgres") {
+        $map["DATABASE_URL"] = $map["DATABASE_URL"].Replace("securehub:generated@postgres", "securehub:$db@postgres")
+        $changed = $true
+    }
+    if ($map.Contains("RABBITMQ_URL") -and $map["RABBITMQ_URL"] -match ":generated@rabbitmq") {
+        $map["RABBITMQ_URL"] = $map["RABBITMQ_URL"].Replace("securehub:generated@rabbitmq", "securehub:$mq@rabbitmq")
+        $changed = $true
+    }
+
+    if ($changed -or $wasNew) {
+        $lines = foreach ($entry in $map.GetEnumerator()) { "$($entry.Key)=$($entry.Value)" }
+        [IO.File]::WriteAllText($EnvFile, ($lines -join "`n") + "`n", (New-Object Text.UTF8Encoding($false)))
+    }
+
+    if ($wasNew) {
+        Write-Host "Created .env. Local login: owner@demo.local / $($map['LOCAL_DEMO_PASSWORD'])"
+        Write-Warning "The password is shown once. Store it securely; .env is excluded from Git."
+    }
 }
 
 function Invoke-Migrations {
+    $ErrorActionPreference = "Continue"
     $ready = $false
     for ($attempt = 1; $attempt -le 60; $attempt++) {
         # Invoke pg_isready directly so PowerShell never has to pass a nested
@@ -78,17 +128,22 @@ function Invoke-Migrations {
         Start-Sleep -Seconds 1
     }
     if (-not $ready) {
-        & docker compose -f $ComposeFile --env-file $EnvFile logs --tail=100 postgres
+        & docker compose -f $ComposeFile --env-file $EnvFile logs --tail=100 postgres 2>&1 |
+            ForEach-Object { if ($_ -is [System.Management.Automation.ErrorRecord]) { $_.Exception.Message } else { $_ } }
         throw "PostgreSQL did not become ready within 60 seconds."
     }
     Get-ChildItem (Join-Path $Root "backend/database/migrations/*.sql") | Sort-Object Name | ForEach-Object {
-        Get-Content -Raw $_.FullName | & docker compose -f $ComposeFile --env-file $EnvFile exec -T postgres psql -v ON_ERROR_STOP=1 -U securehub -d securehub | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw "Database migration failed: $($_.Name)" }
+        $migrationOutput = Get-Content -Raw $_.FullName | & docker compose -f $ComposeFile --env-file $EnvFile exec -T postgres psql -v ON_ERROR_STOP=1 -U securehub -d securehub 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            $migrationOutput | Out-String | Write-Host
+            throw "Database migration failed: $($_.Name)"
+        }
     }
     Write-Host "Database migrations applied."
 }
 
 function Show-Doctor {
+    $ErrorActionPreference = "Continue"
     Write-Host "SecureHub doctor"
     Write-Host "OS: Windows $([Environment]::OSVersion.Version)"
     Write-Host "PowerShell: $($PSVersionTable.PSVersion)"
