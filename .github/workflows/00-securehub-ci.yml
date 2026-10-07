@@ -3,7 +3,9 @@ run-name: SecureHub CI - ${{ github.ref_name }}
 
 on:
   push:
+    branches: [master]
   pull_request:
+    branches: [master]
 
 permissions:
   contents: read
@@ -13,13 +15,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    name: 0 - Lint
+    uses: ./.github/workflows/05-lint.yml
+
   backend-validation:
     name: 1 - Backend validation
+    needs: lint
     uses: ./.github/workflows/01-backend-validation.yml
+
+  security-scan:
+    name: 1b - Security scan
+    needs: lint
+    uses: ./.github/workflows/06-security-scan.yml
 
   frontend-build:
     name: 2 - Frontend build
-    needs: backend-validation
+    needs: [backend-validation, security-scan]
     uses: ./.github/workflows/02-frontend-build.yml
 
   local-acceptance:

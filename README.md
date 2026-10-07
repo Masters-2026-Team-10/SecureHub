@@ -165,7 +165,7 @@ The split provides separate images, health checks, scaling boundaries, and route
 | `.github/workflows/02-frontend-build.yml` | Reusable frontend dependency audit and production-build stage. |
 | `.github/workflows/03-local-acceptance.yml` | Reusable Docker build, integration, acceptance, failure-log, and cleanup stage. |
 | `scripts/validate-deployment.sh` | Static validation of Compose and DigitalOcean deployment files. |
-| `docs/design-docs/architecture-diagrams/05-logical-architecture.md` | Logical architecture and trust boundaries (PlantUML), with its [guide](docs/design-docs/architecture-diagrams/README.md). |
+| `docs/design-docs/architecture-diagrams/README.md` | Current local, current DigitalOcean, and future target architecture diagrams (Mermaid sources with rendered SVG/PNG exports). |
 | `docs/design-docs/operations.md` | Startup, monitoring, backup, recovery, and incident-oriented operations. |
 | `docs/design-docs/repository-structure.md` | Directory ownership rules and guidance for adding services. |
 | `.env.example` | Safe configuration template. Copy to the Git-ignored `.env`; never place real tokens in the template or commit them. |
@@ -226,7 +226,7 @@ PostgreSQL is the source of truth. The frontend polls active scan data so queued
 
 ## Architecture diagrams
 
-SecureHub's architecture documentation is maintained in [`docs/design-docs/README.md`](docs/design-docs/README.md), the entrypoint for the logical architecture and trust-boundary diagram, the scan-creation and worker-claim sequence diagrams, the entity-relationship model, the API specification, and observability.
+SecureHub's architecture documentation is maintained in [`docs/design-docs/architecture-diagrams/README.md`](docs/design-docs/architecture-diagrams/README.md), the entrypoint for the current local, current DigitalOcean, and future target architecture diagrams.
 
 > Those diagrams express the intended target architecture. Review [Current implementation status](#current-implementation-status) for what is implemented and verified today.
 
