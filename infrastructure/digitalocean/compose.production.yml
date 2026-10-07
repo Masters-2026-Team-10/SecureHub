@@ -1,10 +1,4 @@
 name: securehub-production
-# Hosted topology for the DigitalOcean Droplet. Application images are built and
-# pushed to the DigitalOcean Container Registry by the CD workflow
-# (.github/workflows/04-deploy-digitalocean.yml) and pulled here by immutable
-# tag, so the Droplet never needs the source tree. SECUREHUB_REGISTRY and
-# IMAGE_VERSION are supplied by the deploy step; the defaults keep
-# `docker compose config` working for local validation.
 x-backend: &backend
   env_file: ${SECUREHUB_ENV_FILE:-../../.env.cloud}
   restart: unless-stopped
@@ -28,48 +22,48 @@ services:
     depends_on: [web]
     networks: [control]
   web:
-    image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com}/securehub/web:${IMAGE_VERSION:-latest}
+    build: ../../frontend/web
     restart: unless-stopped
     depends_on: {api-gateway: {condition: service_healthy}}
     networks: [control]
   authentication:
     <<: *backend
-    image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com}/securehub/authentication:${IMAGE_VERSION:-latest}
+    build: {context: ../../backend, dockerfile: services/authentication/Dockerfile}
     environment: {SERVICE_NAME: authentication, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false"}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
   projects:
     <<: *backend
-    image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com}/securehub/projects:${IMAGE_VERSION:-latest}
+    build: {context: ../../backend, dockerfile: services/projects/Dockerfile}
     environment: {SERVICE_NAME: projects, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false"}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
   scans:
     <<: *backend
-    image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com}/securehub/scans:${IMAGE_VERSION:-latest}
+    build: {context: ../../backend, dockerfile: services/scans/Dockerfile}
     environment: {SERVICE_NAME: scans, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false", SEMGREP_WORKER_URL: "http://semgrep-worker:8000", ZAP_WORKER_URL: "http://zap-worker:8000", AI_SERVICE_URL: "http://ai-analysis:8000"}
     depends_on: {migrate: {condition: service_completed_successfully}, semgrep-worker: {condition: service_healthy}, zap-worker: {condition: service_healthy}, ai-analysis: {condition: service_healthy}}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
   findings:
     <<: *backend
-    image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com}/securehub/findings:${IMAGE_VERSION:-latest}
+    build: {context: ../../backend, dockerfile: services/findings/Dockerfile}
     environment: {SERVICE_NAME: findings, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false"}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
   ai-analysis:
     <<: *backend
-    image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com}/securehub/ai-analysis:${IMAGE_VERSION:-latest}
+    build: {context: ../../backend, dockerfile: services/ai-analysis/Dockerfile}
     environment: {SERVICE_NAME: ai-analysis, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false"}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
   notifications:
     <<: *backend
-    image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com}/securehub/notifications:${IMAGE_VERSION:-latest}
+    build: {context: ../../backend, dockerfile: services/notifications/Dockerfile}
     environment: {SERVICE_NAME: notifications, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false"}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
   telegram:
     <<: *backend
-    image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com}/securehub/telegram:${IMAGE_VERSION:-latest}
+    build: {context: ../../backend, dockerfile: services/telegram/Dockerfile}
     environment: {SERVICE_NAME: telegram, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false", TELEGRAM_MODE: webhook}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
   api-gateway:
-    image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com}/securehub/api-gateway:${IMAGE_VERSION:-latest}
+    build: {context: ../../backend, dockerfile: services/api-gateway/Dockerfile}
     restart: unless-stopped
     networks: [control]
     depends_on:
@@ -85,9 +79,7 @@ services:
     image: postgres:16.4-alpine
     restart: unless-stopped
     environment: {POSTGRES_USER: securehub, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: securehub}
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-      - ${SECUREHUB_MIGRATIONS_DIR:-../../backend/database/migrations}:/docker-entrypoint-initdb.d:ro
+    volumes: [pgdata:/var/lib/postgresql/data, ../../backend/database/migrations:/docker-entrypoint-initdb.d:ro]
     healthcheck: {test: [CMD-SHELL, pg_isready -U securehub], interval: 10s, timeout: 3s, retries: 20}
     networks: [control]
   migrate:
@@ -95,8 +87,7 @@ services:
     restart: "no"
     env_file: ${SECUREHUB_ENV_FILE:-../../.env.cloud}
     environment: {PGPASSWORD: "${POSTGRES_PASSWORD}"}
-    volumes:
-      - ${SECUREHUB_MIGRATIONS_DIR:-../../backend/database/migrations}:/migrations:ro
+    volumes: [../../backend/database/migrations:/migrations:ro]
     command: [sh, -c, "for f in /migrations/*.sql; do psql -v ON_ERROR_STOP=1 -h postgres -U securehub -d securehub -f $$f; done"]
     depends_on:
       postgres: {condition: service_healthy}
@@ -116,13 +107,13 @@ services:
     volumes: [rabbitdata:/var/lib/rabbitmq]
     networks: [control]
   semgrep-worker:
-    image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com}/securehub/semgrep-worker:${IMAGE_VERSION:-latest}
+    build: ../../services/scanners/semgrep
     restart: unless-stopped
     environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}"}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
     networks: [control]
   zap-worker:
-    image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com}/securehub/zap-worker:${IMAGE_VERSION:-latest}
+    build: ../../services/scanners/zap
     restart: unless-stopped
     environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}"}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}

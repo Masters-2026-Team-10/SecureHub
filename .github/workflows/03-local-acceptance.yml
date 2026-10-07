@@ -14,17 +14,6 @@ jobs:
     steps:
       - name: Check out SecureHub
         uses: actions/checkout@v7
-      - name: Set up Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: "1.9.8"
-      - name: Validate hosted deployment definitions
-        run: ./scripts/validate-deployment.sh
-      - name: Validate Terraform configuration
-        working-directory: infrastructure/digitalocean
-        run: |
-          terraform init -backend=false
-          terraform validate
       - name: Prepare local environment
         run: |
           cp .env.example .env

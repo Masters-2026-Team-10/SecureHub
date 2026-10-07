@@ -1,8 +1,6 @@
 .env
 .env.cloud
 .env.cloud.validation
-infrastructure/digitalocean/.env.cloud.example
-
 .local/
 backups/
 dist/
@@ -12,6 +10,3 @@ __pycache__/
 *.tfvars
 !*.tfvars.example
 .terraform/
-backend.hcl
-
-

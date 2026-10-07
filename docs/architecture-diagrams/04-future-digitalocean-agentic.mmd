@@ -1,0 +1,152 @@
+---
+title: SecureHub — Future DigitalOcean Target Architecture with Agentic AI
+---
+flowchart LR
+  %% Future target: production-oriented DigitalOcean evolution without Kubernetes
+  classDef user fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+  classDef app fill:#dcfce7,stroke:#15803d,color:#052e16,stroke-width:2px,stroke-dasharray:7 5
+  classDef ai fill:#f3e8ff,stroke:#7e22ce,color:#3b0764,stroke-width:2px,stroke-dasharray:7 5
+  classDef scan fill:#ffedd5,stroke:#c2410c,color:#431407,stroke-width:2px,stroke-dasharray:7 5
+  classDef infra fill:#fef3c7,stroke:#ca8a04,color:#422006,stroke-width:2px,stroke-dasharray:7 5
+  classDef data fill:#d1fae5,stroke:#065f46,color:#022c22,stroke-width:2px,stroke-dasharray:7 5
+  classDef external fill:#f3f4f6,stroke:#4b5563,color:#111827,stroke-width:2px
+  classDef control fill:#fee2e2,stroke:#dc2626,color:#450a0a,stroke-width:2px,stroke-dasharray:7 5
+
+  subgraph INTERNET["Internet / external systems"]
+    direction TB
+    USERS@{ icon: "mdi:account-group", form: "rounded", label: "Web + Telegram users", pos: "b", h: 56 }
+    TG@{ icon: "simple-icons:telegram", form: "rounded", label: "Telegram Bot API", pos: "b", h: 56 }
+    GH@{ icon: "simple-icons:github", form: "rounded", label: "GitHub App / webhooks", pos: "b", h: 56 }
+    IDP@{ icon: "mdi:shield-account", form: "rounded", label: "Google / Microsoft / Okta OIDC", pos: "b", h: 56 }
+    MODELS@{ icon: "mdi:brain", form: "rounded", label: "Hosted AI providers", pos: "b", h: 56 }
+    CONN@{ icon: "mdi:ticket", form: "rounded", label: "Ticketing / chat platforms", pos: "b", h: 56 }
+    TARGET@{ icon: "mdi:web-check", form: "rounded", label: "Authorized DAST targets / references", pos: "b", h: 56 }
+  end
+
+  subgraph DELIVERY["Future delivery pipeline"]
+    direction TB
+    CI@{ icon: "simple-icons:githubactions", form: "rounded", label: "CI pipeline", pos: "b", h: 52 }
+    REGISTRY@{ icon: "simple-icons:docker", form: "rounded", label: "Container registry", pos: "b", h: 52 }
+    DEPLOY["Automated deploy • migration<br/>health checks • smoke tests • rollback"]:::infra
+    DRILL["Backup verification<br/>and restore drills"]:::infra
+  end
+
+  subgraph DO["DigitalOcean VPC — future target; no Kubernetes assumed"]
+    direction TB
+    DNS@{ icon: "simple-icons:digitalocean", form: "rounded", label: "DigitalOcean DNS", pos: "b", h: 60 }
+    FW@{ icon: "mdi:security", form: "rounded", label: "Cloud Firewall • public 80/443", pos: "b", h: 60 }
+
+    subgraph EDGE["Public edge tier"]
+      CADDY@{ icon: "simple-icons:caddy", form: "rounded", label: "Caddy HTTPS reverse proxy", pos: "b", h: 60 }
+    end
+
+    subgraph APPTIER["Private application / control tier"]
+      direction LR
+      WEB@{ icon: "simple-icons:react", form: "rounded", label: "Web frontend", pos: "b", h: 52 }
+      GW@{ icon: "mdi:api", form: "rounded", label: "API Gateway", pos: "b", h: 52 }
+      DOMAIN["Authentication • Projects • Scans • Findings<br/>AI Analysis • Notifications<br/>Telegram webhook adapter"]:::app
+      MIG@{ icon: "mdi:database-arrow-up", form: "rounded", label: "Database migrations", pos: "b", h: 52 }
+      WORK["Background workers<br/>scan • parse • ingest • notify<br/>agent • retention"]:::scan
+      AGENT@{ icon: "mdi:robot", form: "rounded", label: "Agent Gateway / Orchestrator", pos: "b", h: 60 }
+      POLICY["Tool Registry + authorization policy<br/>human approval + audit trail<br/>guardrails + prompt-injection defense"]:::control
+      subgraph MCP["Least-privilege authenticated MCP / tool layer"]
+        direction LR
+        KB["Knowledge Base MCP"]:::ai
+        BACK["SecureHub Backend MCP"]:::ai
+        SMCP["Scan Management MCP"]:::ai
+        FMCP["Findings MCP"]:::ai
+        NMCP["Notifications / Ticketing MCP"]:::ai
+        GMCP["GitHub App MCP"]:::ai
+      end
+    end
+
+    subgraph SCANTIER["Isolated scanner / execution tier — no public inbound ports"]
+      direction LR
+      EG["Controlled egress<br/>allowlists • DNS/redirect revalidation"]:::control
+      SEM["Semgrep workers<br/>temporary workspace + limits"]:::scan
+      ZAP["ZAP workers<br/>temporary workspace + limits"]:::scan
+    end
+
+    subgraph DATATIER["Private data / messaging tier"]
+      direction LR
+      PG@{ icon: "simple-icons:postgresql", form: "rounded", label: "Managed PostgreSQL", pos: "b", h: 60 }
+      VECTOR@{ icon: "mdi:vector-polyline", form: "rounded", label: "Vector / semantic-memory storage", pos: "b", h: 56 }
+      REDIS@{ icon: "simple-icons:redis", form: "rounded", label: "Redis • cache / limits / run state", pos: "b", h: 56 }
+      MQ@{ icon: "simple-icons:rabbitmq", form: "rounded", label: "RabbitMQ • jobs / retries / DLQ", pos: "b", h: 56 }
+      SPACES@{ icon: "simple-icons:digitalocean", form: "rounded", label: "DigitalOcean Spaces • S3 evidence", pos: "b", h: 60 }
+      BACKUP[("Encrypted backups<br/>coordinated DB + object restore")]:::data
+      SECRETS["Central secret injection<br/>short-lived service credentials<br/>encryption in transit + at rest"]:::control
+    end
+
+    subgraph OBS["Observability — correlate request/project/scan/conversation/agent-run IDs"]
+      direction LR
+      OTEL@{ icon: "simple-icons:opentelemetry", form: "rounded", label: "OpenTelemetry Collector", pos: "b", h: 52 }
+      PROM@{ icon: "simple-icons:prometheus", form: "rounded", label: "Prometheus", pos: "b", h: 52 }
+      TEMPO["Tempo"]:::infra
+      LOKI["Loki"]:::infra
+      GRAF@{ icon: "simple-icons:grafana", form: "rounded", label: "Grafana + alerting", pos: "b", h: 52 }
+      LANG["Optional Langfuse"]:::infra
+    end
+  end
+
+  class USERS user
+  class TG,GH,IDP,MODELS,CONN,TARGET external
+  class CI,REGISTRY,REDIS,MQ,OTEL,PROM,GRAF infra
+  class DNS,CADDY,WEB,GW,MIG app
+  class FW control
+  class AGENT ai
+  class PG,VECTOR,SPACES data
+
+  USERS -.->|"1 HTTPS"| DNS -.-> FW -.->|"HTTPS :443"| CADDY -.-> WEB -.->|"HTTP REST /api"| GW -.-> DOMAIN
+  USERS -.->|"2 Telegram"| TG -.->|"authenticated HTTPS webhook"| CADDY
+  DOMAIN -.->|"Telegram Bot API replies / delivery"| TG
+  DOMAIN -.->|"OIDC redirect/callback; account linking"| IDP
+  DOMAIN -.->|"secure server-side session + CSRF"| GW
+  USERS -.->|"8 authenticated conversation"| AGENT
+  AGENT -.-> POLICY -.->|"MCP / typed calls"| KB & BACK & SMCP & FMCP & NMCP & GMCP
+  POLICY -.->|"9 explicit approval for mutations"| USERS
+  AGENT -.->|"redacted hosted inference"| MODELS
+  GMCP -.->|"3 GitHub App; short-lived token<br/>immutable commit-pinned checkout"| GH
+  GH -.->|"webhook HTTPS"| CADDY
+  SMCP -.->|"4/5 AMQP durable job"| MQ -.-> WORK
+  WORK -.-> SEM & ZAP
+  SEM & ZAP -.-> EG
+  EG -.->|"controlled HTTPS egress"| GH & TARGET
+  SEM & ZAP -.->|"6 S3 API raw immutable results"| SPACES
+  WORK -.->|"6 normalized event / AMQP"| MQ
+  WORK -.->|"PostgreSQL findings + occurrences"| PG
+  KB -.->|"7 permission-scoped retrieval + citations"| VECTOR & PG & SPACES
+  NMCP -.->|"10 connector API"| CONN
+  DOMAIN -.->|"cache/rate limit / Redis protocol"| REDIS
+  AGENT -.->|"short-lived run state / Redis"| REDIS
+  MIG -.->|"PostgreSQL migration"| PG
+  PG & SPACES -.->|"12 coordinated backup/restore"| BACKUP
+  SECRETS -.-> DOMAIN & AGENT & WORK & MCP
+
+  WEB & GW & DOMAIN & AGENT & MCP & WORK & SEM & ZAP & PG & VECTOR & REDIS & MQ & SPACES -.->|"11 OTLP telemetry"| OTEL
+  OTEL -.-> PROM & TEMPO & LOKI
+  PROM & TEMPO & LOKI -.-> GRAF
+  AGENT -.->|"optional prompt/model/tool trace"| LANG
+
+  CI -.-> REGISTRY -.-> DEPLOY -.-> APPTIER
+  DEPLOY -.-> MIG
+  DRILL -.-> BACKUP
+
+  PRIV["PRIVACY: never export secrets, unrestricted source,<br/>private evidence, or raw prompts as log labels<br/>or unredacted telemetry"]:::control
+  ASSUME["ASSUMPTION: tier separation may use Droplets/<br/>managed services and firewalls; exact sizing, HA topology,<br/>regions, and vendor choices require design validation"]:::control
+  PRIV -.-> OTEL
+  ASSUME -.-> DO
+
+  subgraph LEGEND["Legend — dashed = future/proposed; not production-ready today"]
+    direction LR
+    L1["Future app / edge"]:::app
+    L2["Future Agentic AI / MCP"]:::ai
+    L3["Future scanner / worker"]:::scan
+    L4["Future queue/cache/telemetry"]:::infra
+    L5["Future data store"]:::data
+    L6["Security control / assumption"]:::control
+    L1 -.->|"synchronous request"| L2
+    L3 -.->|"asynchronous event/job"| L4
+    L1 -.->|"data persistence"| L5
+    L2 -.->|"telemetry"| L4
+  end
