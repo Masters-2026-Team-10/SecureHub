@@ -5,7 +5,7 @@ SecureHub is an application-security orchestration capstone for coordinating sta
 
 This repository currently contains a **working local-development baseline**, not a production-ready hosted platform. It includes database authentication, a React interface, independently deployable backend processes, PostgreSQL persistence, public GitHub source registration, Semgrep and OWASP ZAP workers, Ollama/Cloudflare Workers AI/Groq-assisted review, security-reference documents, project membership controls, in-app notifications, and a Telegram bot adapter. Initial DigitalOcean definitions are included, but automated deployment is not complete.
 
-Important: local Semgrep and ZAP requests are dispatched by the Scans service as background tasks and normalized findings are imported into PostgreSQL. Durable RabbitMQ scan orchestration, leases, retries, artifact storage, and immutable finding occurrences are not implemented. External identity providers, private GitHub integration, and production deployment automation also remain incomplete. Telegram requires administrator-supplied BotFather credentials. Review [Current implementation status](#current-implementation-status) and [docs/acceptance.md](docs/acceptance.md).
+Important: local Semgrep and ZAP requests are dispatched by the Scans service as background tasks and normalized findings are imported into PostgreSQL. Durable RabbitMQ scan orchestration, leases, retries, artifact storage, and immutable finding occurrences are not implemented. External identity providers, private GitHub integration, and production deployment automation also remain incomplete. Telegram requires administrator-supplied BotFather credentials. Review [Current implementation status](#current-implementation-status).
 
 ## Contents
 
@@ -141,7 +141,7 @@ The split provides separate images, health checks, scaling boundaries, and route
 | Path | Responsibility |
 |---|---|
 | `services/scanners/semgrep/worker.py` | Authenticated HTTP adapter that shallow-clones an approved public GitHub branch into a temporary directory, invokes Semgrep, and converts output to SecureHub's normalized result contract. |
-| `services/scanners/semgrep/rules.yml` | Local Semgrep rules used by the controlled baseline. Extend or replace these with reviewed rulesets appropriate to the languages being scanned. |
+| `services/scanners/semgrep/rules.yml` and `rules/gitlab/` | SecureHub's local command-execution rule and a pinned set of GitLab SAST rules for JavaScript/TypeScript, Python, Java, Go, and C#. Rule provenance and licenses are recorded in `services/scanners/semgrep/rules/README.md`. |
 | `services/scanners/zap/worker.py` | Authenticated adapter for OWASP ZAP baseline website scans, including target and network safety checks and result normalization. |
 | `services/scanners/*/Dockerfile` | Isolated scanner runtime images. Scanner tools do not execute inside the API containers. |
 | `fixtures/source/vulnerable.js` | Intentionally vulnerable source used to prove that the SAST path produces a finding. Never copy it into production code. |
@@ -164,9 +164,8 @@ The split provides separate images, health checks, scaling boundaries, and route
 | `.github/workflows/02-frontend-build.yml` | Reusable frontend dependency audit and production-build stage. |
 | `.github/workflows/03-local-acceptance.yml` | Reusable Docker build, integration, acceptance, failure-log, and cleanup stage. |
 | `scripts/validate-deployment.sh` | Static validation of Compose and DigitalOcean deployment files. |
-| `docs/architecture.md` | Architecture boundaries, decisions, trust zones, and known limitations. |
+| `docs/architecture-diagrams/05-logical-architecture.md` | Logical architecture and trust boundaries (PlantUML), with its [guide](docs/architecture-diagrams/README.md). |
 | `docs/operations.md` | Startup, monitoring, backup, recovery, and incident-oriented operations. |
-| `docs/acceptance.md` | Tested behaviours, evidence, and remaining acceptance gaps. |
 | `docs/repository-structure.md` | Directory ownership rules and guidance for adding services. |
 | `.env.example` | Safe configuration template. Copy to the Git-ignored `.env`; never place real tokens in the template or commit them. |
 | `securehub` | macOS/Linux operator CLI for setup, local lifecycle, tests, backup/restore, integration hints, and cloud planning. |
@@ -226,23 +225,9 @@ PostgreSQL is the source of truth. The frontend polls active scan data so queued
 
 ## Architecture diagrams
 
-The current diagrams reflect the repository at commit `06013a1`. Solid components and paths represent the working local baseline; dashed components and paths represent definitions that are incomplete, optional, or future targets. See the [architecture-diagram guide](docs/architecture-diagrams/README.md) for detailed flows, assumptions, limitations, editable Mermaid sources, and SVG exports.
+SecureHub's architecture documentation is maintained in [`docs/README.md`](docs/README.md), the entrypoint for the logical architecture and trust-boundary diagram, the scan-creation and worker-claim sequence diagrams, the entity-relationship model, the API specification, and observability.
 
-### Current local architecture
-
-[![SecureHub current local architecture](docs/architecture-diagrams/01-current-local.png)](docs/architecture-diagrams/01-current-local.svg)
-
-### Current DigitalOcean definition
-
-[![SecureHub current DigitalOcean definition](docs/architecture-diagrams/02-current-digitalocean.png)](docs/architecture-diagrams/02-current-digitalocean.svg)
-
-### Future local target with Agentic AI
-
-[![SecureHub future local target architecture with Agentic AI](docs/architecture-diagrams/03-future-local-agentic.png)](docs/architecture-diagrams/03-future-local-agentic.svg)
-
-### Future DigitalOcean target with Agentic AI
-
-[![SecureHub future DigitalOcean target architecture with Agentic AI](docs/architecture-diagrams/04-future-digitalocean-agentic.png)](docs/architecture-diagrams/04-future-digitalocean-agentic.svg)
+> Those diagrams express the intended target architecture. Review [Current implementation status](#current-implementation-status) for what is implemented and verified today.
 
 ## Prerequisites
 
@@ -470,7 +455,7 @@ The Compose build, startup, browser endpoint, API endpoint, baseline HTTP accept
 | ZAP worker | Real ZAP baseline scan and normalized result adapter | Internal scanner network |
 | Vulnerable fixture | Controlled DAST target | Isolated scanner network only |
 | Ollama | Free local LLM for false-positive assessment, summaries, remediation, and verification guidance | `http://localhost:11434`; called from Docker through `host.docker.internal` |
-Each backend process exposes only its owned API routes and has an independent Dockerfile and health check. Common authentication, validation, provider adapters, and database primitives are shared as a backend library. The services currently share one PostgreSQL schema; this is documented as a transitional limitation rather than separate database ownership. Optional Redis, RabbitMQ, and MinIO definitions use the `future-infrastructure` profile. See [repository structure](docs/repository-structure.md) and [architecture decisions](docs/architecture.md).
+Each backend process exposes only its owned API routes and has an independent Dockerfile and health check. Common authentication, validation, provider adapters, and database primitives are shared as a backend library. The services currently share one PostgreSQL schema; this is documented as a transitional limitation rather than separate database ownership. Optional Redis, RabbitMQ, and MinIO definitions use the `future-infrastructure` profile. See [repository structure](docs/repository-structure.md) and the [logical architecture diagram](docs/architecture-diagrams/05-logical-architecture.md).
 
 The local environment currently uses the archived `bitnamilegacy/minio` image because anonymous Quay manifest resolution returned `401` on the verified Docker Desktop setup. This image is no longer maintained and is acceptable only for the isolated local baseline. A maintained, approved S3-compatible image or hosted object store must replace it before deployment.
 
@@ -1029,7 +1014,7 @@ The following source-level checks passed:
 - Terraform formatting validation.
 - `./securehub doctor` on macOS Apple Silicon.
 
-Docker Desktop 4.92.0 was started on macOS Apple Silicon. Images built, the Compose environment started, the UI and API responded through `http://localhost:8080`, the expanded HTTP acceptance script passed, and real Semgrep and ZAP fixture scans reached `SUCCEEDED`. Semgrep produced and imported a normalized command-injection finding. The broader acceptance matrix remains incomplete; see [docs/acceptance.md](docs/acceptance.md).
+Docker Desktop 4.92.0 was started on macOS Apple Silicon. Images built, the Compose environment started, the UI and API responded through `http://localhost:8080`, the expanded HTTP acceptance script passed, and real Semgrep and ZAP fixture scans reached `SUCCEEDED`. Semgrep produced and imported a normalized command-injection finding. The broader acceptance coverage remains incomplete; see [Current implementation status](#current-implementation-status).
 
 The Windows launcher has been syntax/runtime checked with PowerShell and uses the same validated Compose topology. A complete Docker Desktop setup-and-scan smoke test on a physical Windows workstation remains required before claiming Windows production parity.
 
@@ -1193,7 +1178,6 @@ Do not describe SecureHub as complete or production-ready until these gaps have 
 
 ## Additional documentation
 
-- [Architecture and decisions](docs/architecture.md)
+- [Logical architecture and trust boundaries](docs/architecture-diagrams/05-logical-architecture.md)
 - [Operations and recovery](docs/operations.md)
-- [Acceptance evidence and gaps](docs/acceptance.md)
 - [DigitalOcean topology notes](infrastructure/digitalocean/README.md)

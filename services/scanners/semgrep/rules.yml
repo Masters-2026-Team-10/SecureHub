@@ -1,7 +1,7 @@
 rules:
   - id: securehub.javascript.command-injection
-    message: User-controlled input may reach a child-process execution sink.
-    severity: ERROR
+    message: Node.js child-process exec or execSync is used. Review whether untrusted input can influence the command.
+    severity: WARNING
     languages: [javascript, typescript]
     patterns:
       - pattern-either:
@@ -14,6 +14,6 @@ rules:
       references:
         - https://cwe.mitre.org/data/definitions/78.html
         - https://owasp.org/Top10/A03_2021-Injection/
-      confidence: HIGH
+      confidence: LOW
       impact: HIGH
       likelihood: MEDIUM
