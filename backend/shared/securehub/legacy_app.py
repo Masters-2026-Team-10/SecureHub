@@ -303,21 +303,6 @@ def telegram_worker():
         except Exception as exc:
             print("telegram worker error:",str(exc)[:500],flush=True); time.sleep(5)
 
-@app.on_event("startup")
-def initialize_local_passwords():
-    if SERVICE=="authentication" and AUTH_PROVIDER=="database":
-        password=os.getenv("LOCAL_DEMO_PASSWORD")
-        if not password or password=="generated-by-setup": raise RuntimeError("LOCAL_DEMO_PASSWORD must be configured for database authentication")
-        encoded=password_hash(password)
-        with db() as c: c.execute("update users set password_hash=%s where email in ('owner@demo.local','editor@demo.local','viewer@demo.local') and password_hash is null",(encoded,))
-    if SERVICE=="telegram" and os.getenv("TELEGRAM_BOT_TOKEN"):
-        mode=os.getenv("TELEGRAM_MODE","polling")
-        if mode=="webhook":
-            secret=os.getenv("TELEGRAM_WEBHOOK_SECRET")
-            if not secret: raise RuntimeError("TELEGRAM_WEBHOOK_SECRET is required in webhook mode")
-            telegram_call("setWebhook",{"url":os.getenv("PUBLIC_URL","").rstrip("/")+"/api/v1/telegram/webhook","secret_token":secret,"allowed_updates":["message"]})
-        else: telegram_call("deleteWebhook",{"drop_pending_updates":False})
-        threading.Thread(target=telegram_worker,daemon=True).start()
 def execute_scan(scan_id,project,target_type,target,repo_url=None,branch="main"):
     scanner=scanner_registry().get(target_type)
     worker=os.getenv(scanner.get("workerUrlEnv","")) if scanner else None
@@ -670,9 +655,6 @@ def scan_scheduler():
                 except Exception: pass
         except Exception: pass
         time.sleep(30)
-@app.on_event("startup")
-def start_scan_scheduler():
-    if SERVICE=="scans": threading.Thread(target=scan_scheduler,daemon=True).start()
 @app.post("/api/v1/projects/{project}/scans",status_code=202)
 def scan(project:str,payload:ScanIn,background_tasks:BackgroundTasks,x_demo_user:str|None=Header(None)):
     membership(project,x_demo_user,write=True)
