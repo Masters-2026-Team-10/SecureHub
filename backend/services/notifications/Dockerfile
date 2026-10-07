@@ -7,5 +7,6 @@ COPY shared/securehub/legacy_app.py ./securehub/legacy_app.py
 COPY shared/securehub ./securehub
 COPY services/notifications/main.py .
 COPY services/notifications/routes.py ./routes.py
+COPY services/notifications/notifications_service.py ./notifications_service.py
 USER 65532:65532
 CMD ["python","-m","uvicorn","main:app","--host","0.0.0.0","--port","8000"]

@@ -5,13 +5,14 @@ migration. These handlers are now registered only in this service process.
 """
 
 import os
+import secrets
 import uuid
 
 import psycopg
 from fastapi import APIRouter, BackgroundTasks, Header, HTTPException
-from securehub.legacy_app import (
-    ScanIn,
-    ScanProfileIn,
+from securehub.models import ScanIn, ScanProfileIn, TelegramScanIn
+
+from scans_service import (
     db,
     execute_scan,
     is_local_dast_fixture,
@@ -21,10 +22,31 @@ from securehub.legacy_app import (
     scan_profile_json,
     scanner_registry,
     validate_scan_profile,
+    queue_telegram_repository_scan,
 )
 
 SERVICE = 'scans'
 router = APIRouter()
+
+
+def _require_internal_token(authorization: str | None) -> None:
+    """Authenticate service-to-service scan requests."""
+
+    expected = os.getenv("INTERNAL_TOKEN")
+    if not expected or not secrets.compare_digest(authorization or "", "Bearer " + expected):
+        raise HTTPException(403, "invalid internal service credential")
+
+
+@router.post("/api/internal/scans/projects/{project}/telegram", status_code=202)
+def internal_telegram_scan(
+    project: str,
+    payload: TelegramScanIn,
+    authorization: str | None = Header(None),
+):
+    _require_internal_token(authorization)
+    return queue_telegram_repository_scan(project, payload)
+
+
 @router.get("/api/v1/projects/{project}/scan-types")
 def scan_types(project:str,x_demo_user:str|None=Header(None)):
     membership(project,x_demo_user)

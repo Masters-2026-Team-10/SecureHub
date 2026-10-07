@@ -21,6 +21,8 @@ def owner(path: str, service: str | None = None) -> str:
         return service or "platform"
     if path.startswith("/api/internal/ai/"):
         return "ai-analysis"
+    if path.startswith("/api/internal/scans/"):
+        return "scans"
     if path.startswith("/api/v1/auth/"):
         return "authentication"
     if path.startswith("/api/v1/telegram/") or "/telegram" in path:

@@ -49,7 +49,7 @@ services:
   projects:
     <<: *backend
     build: {context: ../../backend, dockerfile: services/projects/Dockerfile}
-    environment: {SERVICE_NAME: projects, PORT: 8000}
+    environment: {SERVICE_NAME: projects, PORT: 8000, AI_SERVICE_URL: "http://ai-analysis:8000"}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
   scans:
     <<: *backend
@@ -64,7 +64,7 @@ services:
   findings:
     <<: *backend
     build: {context: ../../backend, dockerfile: services/findings/Dockerfile}
-    environment: {SERVICE_NAME: findings, PORT: 8000}
+    environment: {SERVICE_NAME: findings, PORT: 8000, AI_SERVICE_URL: "http://ai-analysis:8000"}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
   ai-analysis:
     <<: *backend
