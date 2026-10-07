@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 DOCKER=docker
 if [ -x /Applications/Docker.app/Contents/Resources/bin/docker ]; then
   export PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"
