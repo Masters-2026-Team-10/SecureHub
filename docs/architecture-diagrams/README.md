@@ -33,7 +33,7 @@ Repeat the final command for each source and choose `.svg` or `.png` as the outp
 
 ### Architecture summary
 
-The current local topology is a Docker Compose control network fronted by the React/Nginx container on `localhost:8080`. Nginx proxies `/api` to the API Gateway, which routes requests to seven domain services. Those services are independently containerized but share `backend/shared/securehub_app.py` and a single PostgreSQL schema. PostgreSQL 16 is the only active durable system of record.
+The current local topology is a Docker Compose control network fronted by the React/Nginx container on `localhost:8080`. Nginx proxies `/api` to the API Gateway, which routes requests to seven domain services. Those services are independently containerized, share the `backend/shared/securehub` policy/infrastructure package, and use a single PostgreSQL schema. PostgreSQL 16 is the only active durable system of record.
 
 Semgrep and ZAP are connected HTTP workers. ZAP also joins an internal scanner network containing the vulnerable fixture; the fixture has no control-network attachment. Scan dispatch is process-local and therefore non-durable. Redis, RabbitMQ, and legacy MinIO exist only under the inactive `future-infrastructure` profile and have no active callers. AI is advisory and uses demo, host Ollama, Cloudflare Workers AI, or Groq according to configuration. Telegram code supports local long polling, but human account linking and outbound delivery remain external/manual verification points.
 
@@ -224,7 +224,7 @@ Cross-checked against:
 - `README.md`, especially runtime flows, configuration, DigitalOcean notes, validation evidence, and current implementation status.
 - `docs/architecture.md`, `docs/acceptance.md`, `docs/operations.md`, and `docs/repository-structure.md`.
 - Local and production Compose definitions, Terraform, Caddyfile, `.env.example`, ordered migrations, and scanner/event/AI-tool contracts.
-- Runtime references in `backend/shared/securehub_app.py` for process-local FastAPI background tasks, worker calls, AI providers, knowledge fetching, Telegram polling/webhook modes, authorization, and persistence.
+- Runtime references in the owning service packages for process-local FastAPI background tasks, worker calls, AI providers, knowledge fetching, Telegram polling/webhook modes, authorization, and persistence.
 
 Interpretive decisions:
 

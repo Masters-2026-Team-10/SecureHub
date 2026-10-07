@@ -24,7 +24,7 @@ Read the main skill before changing code and then read only the references relev
 Backend changes:
 
 ```bash
-python3.12 -m py_compile backend/shared/securehub_app.py backend/services/*/main.py services/scanners/*/worker.py
+python3.12 -m py_compile backend/services/*/main.py backend/shared/securehub/*.py services/scanners/*/worker.py
 python3.12 -m pytest -q tests/unit
 ```
 

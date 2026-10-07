@@ -108,7 +108,7 @@ flowchart LR
   GW -.->|"Redis protocol — not connected"| REDIS
 
   R1["RISK: Scans service restart<br/>may interrupt execution"]:::risk
-  R2["LIMIT: services share<br/>securehub_app.py + one schema"]:::risk
+  R2["LIMIT: services share<br/>securehub policy package + one schema"]:::risk
   R3["LIMIT: no active durable queue<br/>or artifact object store"]:::risk
   R1 -.-> SCANS
   R2 -.-> GW

@@ -110,13 +110,13 @@ Each directory in `backend/services/` is an independently built container with i
 | `notifications/` | In-app inbox, read state, notification preferences, and scan-event delivery records. |
 | `telegram/` | SecureHub account linking, Telegram webhook/polling operations, permission-aware commands, conversation context, and message delivery. |
 
-The split provides separate images, health checks, scaling boundaries, and route ownership. It is intentionally a transitional architecture: the services currently reuse `backend/shared/securehub_app.py` and one PostgreSQL schema. Future extraction should move domain logic into service-local packages and give each service ownership of its data without changing the public API contracts.
+The split provides separate images, health checks, scaling boundaries, and route ownership. The services reuse the `backend/shared/securehub` policy and infrastructure package and one PostgreSQL schema. Future extraction can give each service ownership of its data without changing the public API contracts.
 
 ### Shared backend and database
 
 | Path | Responsibility |
 |---|---|
-| `backend/shared/securehub_app.py` | Shared FastAPI models, authentication/RBAC helpers, database access, source validation, scan orchestration, AI provider adapters, redaction, token accounting, notification logic, and route definitions. `SERVICE` filtering ensures each process exposes only its assigned routes. |
+| `backend/shared/securehub/` | Shared HTTP boundary models, authentication/RBAC policy, database access, validation, service clients, redaction, scanner metadata, application composition, and route ownership. Domain route modules remain in their owning services. |
 | `backend/shared/requirements.txt` | Runtime Python dependencies shared by domain services. |
 | `backend/shared/requirements-dev.txt` | Test and development dependencies. |
 | `backend/database/migrations/` | Ordered, idempotent PostgreSQL migrations. They cover the core schema (`001`), workflows (`002`), projects/repositories (`003`), AI results (`004`), database sessions (`005`), knowledge documents (`006`, `009`, `013`), Telegram (`007`, `010`), scan diagnostics (`008`), provider settings/guardrails (`011`, `012`), scan profiles (`014`), governance/metrics (`015`), the extensible scanner registry (`016`), and user-owned AI conversations (`017`). Never edit an already-deployed migration; add the next numbered file. |

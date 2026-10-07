@@ -1,8 +1,4 @@
-"""HTTP routes owned by the findings service.
-
-The compatibility runtime supplies shared primitives during this incremental
-migration. These handlers are now registered only in this service process.
-"""
+"""HTTP routes owned by the Findings service."""
 
 from fastapi import APIRouter, Header
 from securehub.models import CommentIn, FindingUpdateIn

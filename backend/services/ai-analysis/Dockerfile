@@ -2,7 +2,6 @@ FROM python:3.12.5-slim
 WORKDIR /app
 COPY shared/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
-COPY shared/securehub_app.py .
 COPY shared/securehub ./securehub
 COPY services/ai-analysis/main.py .
 COPY services/ai-analysis/routes.py ./routes.py

@@ -1,8 +1,4 @@
-"""HTTP routes owned by the projects service.
-
-The compatibility runtime supplies shared primitives during this incremental
-migration. These handlers are now registered only in this service process.
-"""
+"""HTTP routes owned by the Projects service."""
 
 import os
 import uuid
