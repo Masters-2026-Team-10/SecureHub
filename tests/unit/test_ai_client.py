@@ -12,7 +12,7 @@ def test_ai_settings_forwards_internal_token_and_user_identity(monkeypatch):
 
     def request(method, url, **kwargs):
         calls.append((method, url, kwargs))
-        return httpx.Response(200, json={"selected": "demo"})
+        return httpx.Response(200, json={"selected": "demo"}, request=httpx.Request(method, url))
 
     monkeypatch.setattr(ai_client.httpx, "request", request)
 
