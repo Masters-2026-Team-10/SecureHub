@@ -9,7 +9,7 @@ import secrets
 import uuid
 
 import psycopg
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Header, HTTPException
 from securehub.models import ScanIn, ScanProfileIn, TelegramScanIn
 
 from scans_service import (
@@ -83,7 +83,13 @@ def run_scan_profile(project:str,profile_id:str,x_demo_user:str|None=Header(None
     membership(project,x_demo_user,write=True); sid=queue_profile_scan(project,profile_id); return {"requestId":sid,"status":"QUEUED"}
 
 @router.post("/api/v1/projects/{project}/scans",status_code=202)
-def scan(project:str,payload:ScanIn,x_demo_user:str|None=Header(None)):
+def scan(
+    project: str,
+    payload: ScanIn,
+    # Retained for compatibility with the legacy route signature; ScanRuntime owns dispatch.
+    background_tasks: BackgroundTasks,
+    x_demo_user: str | None = Header(None),
+):
     membership(project,x_demo_user,write=True)
     scanner=scanner_registry().get(payload.target_type)
     if not scanner: raise HTTPException(400,"scan type is not registered")
