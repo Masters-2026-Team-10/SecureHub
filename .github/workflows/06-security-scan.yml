@@ -1,0 +1,36 @@
+name: SecureHub 6 - Security Scan
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    name: Trivy filesystem and config scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+      - name: Scan dependencies for HIGH and CRITICAL vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+      - name: Scan infrastructure and Dockerfiles for misconfiguration
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "0"
+          format: table

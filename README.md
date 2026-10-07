@@ -37,10 +37,10 @@ Important: local Semgrep and ZAP requests are dispatched by the Scans service as
 Run all commands from the project root:
 
 ```bash
-cd /Users/bhaarathan/git_repos/Master_Project_2026/SecureHub
+cd /Users/<user>/git_repos/Master_Project_2026/SecureHub
 ```
 
-Do not use `/Users/bhaarathan/git_repos/ASS_PM`. Inside this repository, `securehub` is an executable file, not a directory.
+Do not use `/Users/<user>/git_repos/ASS_PM`. Inside this repository, `securehub` is an executable file, not a directory.
 
 ## Repository layout
 
@@ -59,16 +59,17 @@ SecureHub/
 ├── infrastructure/digitalocean/    Initial Terraform configuration
 ├── tests/acceptance/                Baseline HTTP acceptance script
 ├── skills/                           Repository engineering skill and references
-├── docs/                            Architecture, operations, and status
+├── docs/design-docs/                 Architecture, operations, and structure documentation
+├── docs/exec-plans/                  Execution plans and gap work items
 ├── CONTRIBUTING.md                  Mandatory contributor workflow and review policy
 └── securehub                        Local command-line entry point
 ```
 
-Only independently deployable processes have Dockerfiles. See the [repository structure and ownership guide](docs/repository-structure.md).
+Only independently deployable processes have Dockerfiles. See the [repository structure and ownership guide](docs/design-docs/repository-structure.md).
 
 ## Contributing and engineering standards
 
-Every contributor and coding agent must follow [CONTRIBUTING.md](CONTRIBUTING.md) and the [SecureHub engineering standards skill](skills/securehub-engineering-standards/SKILL.md). The standards cover pragmatic SOLID and object-oriented design, Python/FastAPI, TypeScript/React, microservice contracts, secure coding, observability, and testing.
+Every contributor and coding agent must follow [CONTRIBUTING.md](CONTRIBUTING.md) and the [SecureHub engineering standards skill](skills/securehub-engineering-standards/SKILL.md). The standards cover pragmatic SOLID and object-oriented design, Python/FastAPI, TypeScript/React, microservice contracts, secure coding, observability, testing, and [PR handoff](skills/securehub-engineering-standards/references/pull-request-handoff.md).
 
 Pull requests receive the repository checklist automatically. CI validates that the standards package remains present and complete before continuing to frontend and acceptance stages. Configure the `SecureHub Build, Test and Acceptance` workflow as a required branch-protection check on `master` so changes cannot merge when CI fails.
 
@@ -86,14 +87,28 @@ This section is the starting point for developers deciding where a change belong
 
 | Path | Responsibility |
 |---|---|
-| `frontend/web/src.tsx` | React application entry point and the current page/component implementation. It owns routing, authenticated API calls, dashboards, project workspaces, scan configuration, findings, intelligence, governance, integrations, and settings views. |
-| `frontend/web/style.css` | Shared design system: colour tokens, typography, layout, navigation, cards, forms, tables, responsive rules, and login styling. |
-| `frontend/web/workflows.css` | Styles for workflow-heavy screens such as sources, scans, findings, provider configuration, knowledge base, and guardrails. |
+| `frontend/web/src/main.tsx` | Minimal browser bootstrap. It validates the root element and mounts the React application in strict mode. |
+| `frontend/web/src/App.tsx` | Session-aware navigation, project selection, initial data loading, and scoped live refresh. Page implementations live in `features/`. |
+| `frontend/web/src/routes.ts` | Central URL construction and matching for project tabs, workspace pages, and scan-result deep links. |
+| `frontend/web/src/auth/` | Session context, current-user lookup, sign-in screen, and sign-out. Browser requests use the HttpOnly cookie; no session token is stored in browser storage. |
+| `frontend/web/src/api/` | Central HTTP client, authentication response validation, cancellation support, and domain endpoint adapters for authentication, projects, scans, findings, intelligence, and notifications. |
+| `frontend/web/src/components/` | Accessible reusable controls and state components, including buttons, data tables, alerts, loading/empty states, status badges, tabs, and modal dialogs. |
+| `frontend/web/src/layout/` | Application shell, navigation, top bar, global search, and notification panel components used by `App.tsx`. |
+| `frontend/web/src/features/` | Page implementations and types for projects, scan profiles/history, findings, intelligence, AI, reports, integrations, policies, and settings. Code and website scan inputs have separate forms. |
+| `frontend/web/src/hooks/` | Shared lifecycle hooks for polling, project selection, and document visibility. |
+| `frontend/web/src/types/` | Cross-feature API, session, project, scan, and finding contracts. Feature-only contracts remain inside their feature directory. |
+| `frontend/web/tests/unit/` | Vitest and Testing Library setup and behavior-focused frontend unit/component tests. Separate cross-service acceptance tests live in `tests/acceptance/`. |
+| `frontend/web/AGENTS.md` | Scoped instructions for frontend contributors and coding agents; links to the authoritative engineering skill. |
+| `frontend/web/src/styles/` | Ordered CSS modules for tokens, global rules, layout, components, and responsive breakpoints. `main.tsx` imports them in that order. |
 | `frontend/web/index.html` | Browser document shell into which React is mounted. |
 | `frontend/web/public/` | Static assets copied into the production frontend bundle. |
 | `frontend/web/package.json` | Frontend scripts and JavaScript dependencies. `package-lock.json` pins exact dependency versions for reproducible CI builds. |
 | `frontend/web/nginx.conf` | Serves the compiled single-page application and proxies `/api/` requests to the API Gateway. Browser routes fall back to `index.html`. |
 | `frontend/web/Dockerfile` | Multi-stage frontend build followed by the small Nginx runtime image. |
+
+Frontend contributors use `npm ci --ignore-scripts`, `npm run format`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` from `frontend/web/`. CI runs the non-mutating checks before building. For hot reload, first start the local stack with `./securehub local up`, then run `npm run dev` from `frontend/web/` and open <http://127.0.0.1:5173>; Vite proxies `/api` to the stack on port 8080. The Docker-served site remains <http://localhost:8080>.
+
+React Router provides direct project/page links and browser back/forward navigation. The active project is taken from `/projects/:projectId/...`; `?scan=<scan-id>` selects one scan's findings. `/login` is used for unauthenticated requests, and unknown addresses show a not-found message. The browser authenticates using an HttpOnly session cookie; application or provider credentials must never be stored in `localStorage`. The API client sends that cookie with each request. Initial project data loads once; live refresh requests scans, findings, notifications, and dashboard counts. Requests from a project left behind are aborted or ignored before updating the screen.
 
 ### Backend services
 
@@ -150,10 +165,9 @@ The split provides separate images, health checks, scaling boundaries, and route
 | `.github/workflows/02-frontend-build.yml` | Reusable frontend dependency audit and production-build stage. |
 | `.github/workflows/03-local-acceptance.yml` | Reusable Docker build, integration, acceptance, failure-log, and cleanup stage. |
 | `scripts/validate-deployment.sh` | Static validation of Compose and DigitalOcean deployment files. |
-| `docs/architecture.md` | Architecture boundaries, decisions, trust zones, and known limitations. |
-| `docs/operations.md` | Startup, monitoring, backup, recovery, and incident-oriented operations. |
-| `docs/acceptance.md` | Tested behaviours, evidence, and remaining acceptance gaps. |
-| `docs/repository-structure.md` | Directory ownership rules and guidance for adding services. |
+| `docs/design-docs/architecture-diagrams/README.md` | Current local, current DigitalOcean, and future target architecture diagrams (Mermaid sources with rendered SVG/PNG exports). |
+| `docs/design-docs/operations.md` | Startup, monitoring, backup, recovery, and incident-oriented operations. |
+| `docs/design-docs/repository-structure.md` | Directory ownership rules and guidance for adding services. |
 | `.env.example` | Safe configuration template. Copy to the Git-ignored `.env`; never place real tokens in the template or commit them. |
 | `securehub` | macOS/Linux operator CLI for setup, local lifecycle, tests, backup/restore, integration hints, and cloud planning. |
 | `securehub.ps1` | Native Windows PowerShell operator CLI for setup, lifecycle, tests, SQL backup/restore, and integration hints. It generates secrets without requiring OpenSSL. |
@@ -212,23 +226,9 @@ PostgreSQL is the source of truth. The frontend polls active scan data so queued
 
 ## Architecture diagrams
 
-The current diagrams reflect the repository at commit `06013a1`. Solid components and paths represent the working local baseline; dashed components and paths represent definitions that are incomplete, optional, or future targets. See the [architecture-diagram guide](docs/architecture-diagrams/README.md) for detailed flows, assumptions, limitations, editable Mermaid sources, and SVG exports.
+SecureHub's architecture documentation is maintained in [`docs/design-docs/architecture-diagrams/README.md`](docs/design-docs/architecture-diagrams/README.md), the entrypoint for the current local, current DigitalOcean, and future target architecture diagrams.
 
-### Current local architecture
-
-[![SecureHub current local architecture](docs/architecture-diagrams/01-current-local.png)](docs/architecture-diagrams/01-current-local.svg)
-
-### Current DigitalOcean definition
-
-[![SecureHub current DigitalOcean definition](docs/architecture-diagrams/02-current-digitalocean.png)](docs/architecture-diagrams/02-current-digitalocean.svg)
-
-### Future local target with Agentic AI
-
-[![SecureHub future local target architecture with Agentic AI](docs/architecture-diagrams/03-future-local-agentic.png)](docs/architecture-diagrams/03-future-local-agentic.svg)
-
-### Future DigitalOcean target with Agentic AI
-
-[![SecureHub future DigitalOcean target architecture with Agentic AI](docs/architecture-diagrams/04-future-digitalocean-agentic.png)](docs/architecture-diagrams/04-future-digitalocean-agentic.svg)
+> Those diagrams express the intended target architecture. Review [Current implementation status](#current-implementation-status) for what is implemented and verified today.
 
 ## Prerequisites
 
@@ -361,6 +361,9 @@ Then run `.\securehub.ps1 local up`. Docker Desktop resolves `host.docker.intern
 
 ### Windows troubleshooting
 
+- **`/proc/1/comm` or `pg_isready` reports `syntax error: unexpected end of file`:** update `securehub.ps1` to the current version and rerun `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\securehub.ps1 local up`. The launcher now invokes `pg_isready` directly in the PostgreSQL container and does not pass nested shell quoting through Windows PowerShell. The already-created database volume and `.env` are preserved.
+- **`local up` attaches to PostgreSQL instead of returning to the prompt:** update to the fixed `securehub.ps1` and rerun `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\securehub.ps1 local up`. The launcher passes `-d` to Docker Compose, so startup should return to the prompt after the containers start. If an earlier foreground run was interrupted with Ctrl+C, rerunning `local up` restarts PostgreSQL without deleting its database volume.
+- **`docker compose ps` says `no configuration file provided`:** the Compose file is under `infrastructure/local/`, not the repository root. Use `.\securehub.ps1 local status`, or `docker compose -f .\infrastructure\local\compose.yml --env-file .env ps` from the repository root.
 - **Docker command exists but the engine is unavailable:** start Docker Desktop, confirm it is using Linux containers, and wait for the engine before rerunning `.\securehub.ps1 doctor`.
 - **PowerShell says scripts are disabled:** use the process-scoped execution-policy command shown above; administrator access is not required for normal SecureHub commands.
 - **`run.sh` contains `^M` or acceptance fails immediately:** run `git add --renormalize .` only in a clean, reviewed worktree, or clone again after this repository's `.gitattributes` is present. Do not blindly commit unrelated normalization changes.
@@ -390,14 +393,14 @@ ollama pull qwen2.5-coder:7b
 Confirm Docker, Ollama, and the model are ready:
 
 ```bash
-cd /Users/bhaarathan/git_repos/Master_Project_2026/SecureHub
+cd /Users/<user>/git_repos/Master_Project_2026/SecureHub
 ./securehub doctor
 ```
 
 Then start SecureHub:
 
 ```bash
-cd /Users/bhaarathan/git_repos/Master_Project_2026/SecureHub
+cd /Users/<user>/git_repos/Master_Project_2026/SecureHub
 ./securehub setup
 ```
 
@@ -453,7 +456,7 @@ The Compose build, startup, browser endpoint, API endpoint, baseline HTTP accept
 | ZAP worker | Real ZAP baseline scan and normalized result adapter | Internal scanner network |
 | Vulnerable fixture | Controlled DAST target | Isolated scanner network only |
 | Ollama | Free local LLM for false-positive assessment, summaries, remediation, and verification guidance | `http://localhost:11434`; called from Docker through `host.docker.internal` |
-Each backend process exposes only its owned API routes and has an independent Dockerfile and health check. Common authentication, validation, provider adapters, and database primitives are shared as a backend library. The services currently share one PostgreSQL schema; this is documented as a transitional limitation rather than separate database ownership. Optional Redis, RabbitMQ, and MinIO definitions use the `future-infrastructure` profile. See [repository structure](docs/repository-structure.md) and [architecture decisions](docs/architecture.md).
+Each backend process exposes only its owned API routes and has an independent Dockerfile and health check. Common authentication, validation, provider adapters, and database primitives are shared as a backend library. The services currently share one PostgreSQL schema; this is documented as a transitional limitation rather than separate database ownership. Optional Redis, RabbitMQ, and MinIO definitions use the `future-infrastructure` profile. See [repository structure](docs/design-docs/repository-structure.md) and the [logical architecture diagram](docs/design-docs/architecture-diagrams/05-logical-architecture.md).
 
 The local environment currently uses the archived `bitnamilegacy/minio` image because anonymous Quay manifest resolution returned `401` on the verified Docker Desktop setup. This image is no longer maintained and is acceptable only for the isolated local baseline. A maintained, approved S3-compatible image or hosted object store must replace it before deployment.
 
@@ -469,7 +472,7 @@ After successful startup, open <http://localhost:8080>.
 
 The login page accepts an email address and password. All three seeded accounts initially use the password stored as `LOCAL_DEMO_PASSWORD` in the Git-ignored `.env` file. New setup runs generate a random password and print it once. Inspect the local file on the machine when needed; credentials are deliberately not repeated in this README. Change the password before sharing an environment.
 
-Successful login creates a random server-side session whose SHA-256 digest, expiry, and last-use timestamp are stored in PostgreSQL. The browser keeps the opaque token and sign-out revokes the database session. Project APIs resolve the user from that session and then enforce project membership and role.
+Successful login creates a random server-side session whose SHA-256 digest, expiry, and last-use timestamp are stored in PostgreSQL. The browser receives an HttpOnly, SameSite=Lax cookie; its login response does not include the raw token. SecureHub's existing command-line acceptance flow may explicitly request a token with the `X-SecureHub-CLI: 1` header when no browser `Origin` header is present. Sign-out revokes the database session. Project APIs resolve the user from that session and enforce project membership and role.
 
 Set `AUTH_PROVIDER=database` for the working local database login. `AUTH_PROVIDER=okta` reserves the external OIDC mode, but the Okta redirect/callback adapter is not implemented yet and must not be selected for a deployment until completed. Legacy `AUTH_PROVIDER=demo` is retained only for isolated development and is rejected by the production profile.
 
@@ -638,7 +641,7 @@ Security-document contents are downloaded once and stored as bounded snapshots. 
 Run project commands from the repository root:
 
 ```bash
-cd /Users/bhaarathan/git_repos/Master_Project_2026/SecureHub
+cd /Users/<user>/git_repos/Master_Project_2026/SecureHub
 ```
 
 `./securehub` on macOS/Linux and `.\securehub.ps1` on Windows are the supported wrappers around Docker Compose. Both select the same Compose file and `.env`, apply database migrations during startup, and expose matching local lifecycle operations.
@@ -1176,7 +1179,6 @@ Do not describe SecureHub as complete or production-ready until these gaps have 
 
 ## Additional documentation
 
-- [Architecture and decisions](docs/architecture.md)
-- [Operations and recovery](docs/operations.md)
-- [Acceptance evidence and gaps](docs/acceptance.md)
+- [Logical architecture and trust boundaries](docs/design-docs/architecture-diagrams/05-logical-architecture.md)
+- [Operations and recovery](docs/design-docs/operations.md)
 - [DigitalOcean topology notes](infrastructure/digitalocean/README.md)

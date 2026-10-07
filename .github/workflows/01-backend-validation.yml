@@ -32,4 +32,6 @@ jobs:
         run: sh -n securehub
       - name: Validate Windows PowerShell launcher
         shell: pwsh
-        run: ./securehub.ps1 help
+        run: |
+          ./securehub.ps1 help
+          ./scripts/test-windows-launcher.ps1
