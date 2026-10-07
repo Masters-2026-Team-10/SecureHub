@@ -1,10 +1,5 @@
 name: SecureHub 6 - Security Scan
 
-# Trivy static analysis for the repository itself: dependency vulnerabilities
-# in the filesystem (Python/Node lockfiles) and misconfiguration in the
-# Dockerfiles, Compose files and Terraform. Image scanning of the built
-# artifacts happens in the CD workflow (04-deploy-digitalocean.yml).
-
 on:
   workflow_call:
 
