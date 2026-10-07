@@ -5,7 +5,7 @@ SecureHub is an application-security orchestration capstone for coordinating sta
 
 This repository currently contains a **working local-development baseline**, not a production-ready hosted platform. It includes database authentication, a React interface, independently deployable backend processes, PostgreSQL persistence, public GitHub source registration, Semgrep and OWASP ZAP workers, Ollama/Cloudflare Workers AI/Groq-assisted review, security-reference documents, project membership controls, in-app notifications, and a Telegram bot adapter. Initial DigitalOcean definitions are included, but automated deployment is not complete.
 
-Important: local Semgrep and ZAP requests are dispatched by the Scans service as background tasks and normalized findings are imported into PostgreSQL. Durable RabbitMQ scan orchestration, leases, retries, artifact storage, and immutable finding occurrences are not implemented. External identity providers, private GitHub integration, and production deployment automation also remain incomplete. Telegram requires administrator-supplied BotFather credentials. Review [Current implementation status](#current-implementation-status).
+Important: local Semgrep and ZAP requests are dispatched by the Scans service as background tasks and normalized findings are imported into PostgreSQL. Durable RabbitMQ scan orchestration, leases, retries, artifact storage, and immutable finding occurrences are not implemented. External identity providers, private GitHub integration, and production deployment automation also remain incomplete. Telegram requires administrator-supplied BotFather credentials. Review [Current implementation status](#current-implementation-status) and [docs/acceptance.md](docs/acceptance.md).
 
 ## Contents
 
@@ -142,7 +142,7 @@ The split provides separate images, health checks, scaling boundaries, and route
 | Path | Responsibility |
 |---|---|
 | `services/scanners/semgrep/worker.py` | Authenticated HTTP adapter that shallow-clones an approved public GitHub branch into a temporary directory, invokes Semgrep, and converts output to SecureHub's normalized result contract. |
-| `services/scanners/semgrep/rules.yml` and `rules/gitlab/` | SecureHub's local command-execution rule and a pinned set of GitLab SAST rules for JavaScript/TypeScript, Python, Java, Go, and C#. Rule provenance and licenses are recorded in `services/scanners/semgrep/rules/README.md`. |
+| `services/scanners/semgrep/rules.yml` | Local Semgrep rules used by the controlled baseline. Extend or replace these with reviewed rulesets appropriate to the languages being scanned. |
 | `services/scanners/zap/worker.py` | Authenticated adapter for OWASP ZAP baseline website scans, including target and network safety checks and result normalization. |
 | `services/scanners/*/Dockerfile` | Isolated scanner runtime images. Scanner tools do not execute inside the API containers. |
 | `fixtures/source/vulnerable.js` | Intentionally vulnerable source used to prove that the SAST path produces a finding. Never copy it into production code. |
@@ -361,6 +361,9 @@ Then run `.\securehub.ps1 local up`. Docker Desktop resolves `host.docker.intern
 
 ### Windows troubleshooting
 
+- **`/proc/1/comm` or `pg_isready` reports `syntax error: unexpected end of file`:** update `securehub.ps1` to the current version and rerun `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\securehub.ps1 local up`. The launcher now invokes `pg_isready` directly in the PostgreSQL container and does not pass nested shell quoting through Windows PowerShell. The already-created database volume and `.env` are preserved.
+- **`local up` attaches to PostgreSQL instead of returning to the prompt:** update to the fixed `securehub.ps1` and rerun `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\securehub.ps1 local up`. The launcher passes `-d` to Docker Compose, so startup should return to the prompt after the containers start. If an earlier foreground run was interrupted with Ctrl+C, rerunning `local up` restarts PostgreSQL without deleting its database volume.
+- **`docker compose ps` says `no configuration file provided`:** the Compose file is under `infrastructure/local/`, not the repository root. Use `.\securehub.ps1 local status`, or `docker compose -f .\infrastructure\local\compose.yml --env-file .env ps` from the repository root.
 - **Docker command exists but the engine is unavailable:** start Docker Desktop, confirm it is using Linux containers, and wait for the engine before rerunning `.\securehub.ps1 doctor`.
 - **PowerShell says scripts are disabled:** use the process-scoped execution-policy command shown above; administrator access is not required for normal SecureHub commands.
 - **`run.sh` contains `^M` or acceptance fails immediately:** run `git add --renormalize .` only in a clean, reviewed worktree, or clone again after this repository's `.gitattributes` is present. Do not blindly commit unrelated normalization changes.
@@ -1012,7 +1015,7 @@ The following source-level checks passed:
 - Terraform formatting validation.
 - `./securehub doctor` on macOS Apple Silicon.
 
-Docker Desktop 4.92.0 was started on macOS Apple Silicon. Images built, the Compose environment started, the UI and API responded through `http://localhost:8080`, the expanded HTTP acceptance script passed, and real Semgrep and ZAP fixture scans reached `SUCCEEDED`. Semgrep produced and imported a normalized command-injection finding. The broader acceptance coverage remains incomplete; see [Current implementation status](#current-implementation-status).
+Docker Desktop 4.92.0 was started on macOS Apple Silicon. Images built, the Compose environment started, the UI and API responded through `http://localhost:8080`, the expanded HTTP acceptance script passed, and real Semgrep and ZAP fixture scans reached `SUCCEEDED`. Semgrep produced and imported a normalized command-injection finding. The broader acceptance matrix remains incomplete; see [docs/acceptance.md](docs/acceptance.md).
 
 The Windows launcher has been syntax/runtime checked with PowerShell and uses the same validated Compose topology. A complete Docker Desktop setup-and-scan smoke test on a physical Windows workstation remains required before claiming Windows production parity.
 

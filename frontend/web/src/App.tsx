@@ -107,6 +107,13 @@ export default function App() {
     [searchOpen, setSearchOpen] = useState(false),
     [notificationsOpen, setNotificationsOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const closeMobileNav = useCallback(() => setMobileNavOpen(false), []);
+  const navigateSidebar = (next: string) => {
+    closeMobileNav();
+    if (next === "Sources") navigate(projectPath(projectId, "Sources"));
+    else setPage(next);
+  };
   const api = apiRequest;
   const activeProjectId = useRef(projectId);
   activeProjectId.current = projectId;
@@ -397,18 +404,30 @@ export default function App() {
   return (
     <AppShell
       collapsed={sidebarCollapsed}
+      mobileOpen={mobileNavOpen}
+      onMobileClose={closeMobileNav}
       sidebar={
         <Sidebar
-          page={page}
+          page={
+            page === "Project"
+              ? projectTab === "Overview"
+                ? "Projects"
+                : projectTab
+              : page
+          }
           collapsed={sidebarCollapsed}
+          mobileOpen={mobileNavOpen}
+          onMobileClose={closeMobileNav}
           onToggle={() => setSidebarCollapsed((current) => !current)}
-          onNavigate={setPage}
+          onNavigate={navigateSidebar}
         />
       }
     >
       <TopBar
         page={page}
+        projectTab={projectTab}
         projectName={project.name}
+        onOpenNavigation={() => setMobileNavOpen(true)}
         user={user}
         role={project.role}
         live={Boolean(lastSyncedAt)}
@@ -448,6 +467,7 @@ export default function App() {
             scans={scans}
             findings={findings}
             onProject={chooseProject}
+            onProjects={() => setPage("Projects")}
             onScan={() => {
               setPage("Project");
               setProjectTab("Scans");

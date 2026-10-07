@@ -48,6 +48,24 @@ export function ScanProfileForm({
           </button>
         )}
       </div>
+      <ol className="scan-steps" aria-label="Scan setup steps">
+        <li>
+          <b>1</b>
+          <span>
+            Choose {type.targetKind === "repository" ? "repository" : "website"}
+          </span>
+        </li>
+        <li>
+          <b>2</b>
+          <span>
+            Set schedule{type.targetKind === "url" ? " and authorization" : ""}
+          </span>
+        </li>
+        <li>
+          <b>3</b>
+          <span>Save profile, then run</span>
+        </li>
+      </ol>
       <label>
         Configuration name
         <input

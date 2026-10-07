@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { useSearchParams } from "react-router";
+import { DetailDrawer } from "../../components/DetailDrawer";
 import { FindingList } from "./FindingList";
 import { FindingDetail } from "./FindingDetail";
 import type {
@@ -34,13 +36,14 @@ export function Findings({
 }: FindingsProps) {
   const [filter, setFilter] = useState("ALL"),
     [localQuery, setLocalQuery] = useState(""),
+    [searchParams, setSearchParams] = useSearchParams(),
     [findingSort, setFindingSort] = useState<
       "severity" | "title" | "reviewState" | "assignee"
     >("severity");
   const scanFindings = scan
       ? findings.filter((f) => String(f.scanId) === String(scan.id))
       : findings,
-    [selectedId, setSelectedId] = useState<string | null>(null),
+    selectedId = searchParams.get("finding"),
     searched = scanFindings.filter((f) =>
       (f.title + f.ruleId + f.location + (f.assignee || ""))
         .toLowerCase()
@@ -53,8 +56,21 @@ export function Findings({
           String(b[findingSort] || ""),
         ),
       );
-  const selected =
-    filtered.find((finding) => finding.id === selectedId) || filtered[0];
+  const selected = findings.find((finding) => finding.id === selectedId);
+  const closeDetail = useCallback(() => {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      next.delete("finding");
+      return next;
+    });
+  }, [setSearchParams]);
+  const openDetail = (finding: Finding) => {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      next.set("finding", finding.id);
+      return next;
+    });
+  };
   const exportFindings = () => {
     const payload = {
       exportedAt: new Date().toISOString(),
@@ -152,18 +168,22 @@ export function Findings({
           <FindingList
             findings={filtered}
             selectedId={selected?.id}
-            onSelect={(finding) => setSelectedId(finding.id)}
+            onSelect={openDetail}
           />
         </section>
-        <FindingDetail
-          projectId={projectId}
-          finding={selected}
-          role={projectRole}
-          members={members}
-          api={api}
-          reload={reload}
-        />
       </div>
+      {selected && (
+        <DetailDrawer title={`Finding ${selected.title}`} onClose={closeDetail}>
+          <FindingDetail
+            projectId={projectId}
+            finding={selected}
+            role={projectRole}
+            members={members}
+            api={api}
+            reload={reload}
+          />
+        </DetailDrawer>
+      )}
     </>
   );
 }

@@ -1192,7 +1192,7 @@ td {
   color: #0875ed;
   margin-bottom: 10px;
 }
-.login-card > h1 {
+.login-card > h2 {
   font-size: 38px;
   letter-spacing: -1.2px;
   margin: 0 0 9px;
@@ -1427,7 +1427,7 @@ td {
   .login-mobile-brand {
     display: flex;
   }
-  .login-card > h1 {
+  .login-card > h2 {
     font-size: 32px;
   }
   .login-card form {

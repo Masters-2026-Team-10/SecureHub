@@ -238,6 +238,10 @@ export function FindingDetail({
         <section>
           <h3>Finding details</h3>
           <dl>
+            <dt>Project</dt>
+            <dd>{projectId}</dd>
+            <dt>Scan</dt>
+            <dd>{finding.scanId}</dd>
             <dt>Scanner</dt>
             <dd>{finding.scanner}</dd>
             <dt>Rule ID</dt>

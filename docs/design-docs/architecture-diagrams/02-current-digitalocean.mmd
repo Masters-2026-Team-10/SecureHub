@@ -1,0 +1,102 @@
+---
+title: SecureHub — Current DigitalOcean Definition
+---
+flowchart LR
+  %% SecureHub current DigitalOcean definition — defined, not confirmed deployed
+  classDef user fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:2px
+  classDef defined fill:#fef3c7,stroke:#d97706,color:#451a03,stroke-width:2px,stroke-dasharray:7 5
+  classDef inactive fill:#f3f4f6,stroke:#6b7280,color:#374151,stroke-width:2px,stroke-dasharray:7 5
+  classDef external fill:#f3f4f6,stroke:#4b5563,color:#111827,stroke-width:2px
+  classDef risk fill:#fee2e2,stroke:#dc2626,color:#450a0a,stroke-width:2px
+
+  subgraph INTERNET["Internet / external trust zone"]
+    direction TB
+    U@{ icon: "mdi:web", form: "rounded", label: "Web user", pos: "b", h: 56 }
+    TU@{ icon: "simple-icons:telegram", form: "rounded", label: "Telegram user", pos: "b", h: 56 }
+    DNS@{ icon: "mdi:dns", form: "rounded", label: "DigitalOcean DNS • A record", pos: "b", h: 56 }
+    TG@{ icon: "simple-icons:telegram", form: "rounded", label: "Telegram Bot API", pos: "b", h: 56 }
+    GH@{ icon: "simple-icons:github", form: "rounded", label: "Public GitHub", pos: "b", h: 56 }
+    MODEL@{ icon: "mdi:brain", form: "rounded", label: "Cloudflare AI / Groq", pos: "b", h: 56 }
+    EXT@{ icon: "mdi:web-check", form: "rounded", label: "Approved HTTPS sources / targets", pos: "b", h: 56 }
+  end
+
+  subgraph DO["DigitalOcean — current Terraform definition"]
+    direction TB
+    FW@{ icon: "mdi:security", form: "rounded", label: "Cloud Firewall • 22/80/443", pos: "b", h: 56 }
+    VPC@{ icon: "mdi:lan", form: "rounded", label: "VPC 10.30.0.0/24", pos: "b", h: 56 }
+
+    subgraph DROP["One Ubuntu 24.04 Droplet — monitoring + backups enabled"]
+      direction TB
+      CADDY@{ icon: "simple-icons:caddy", form: "rounded", label: "Caddy 2.8.4 • HTTPS edge", pos: "b", h: 56 }
+
+      subgraph COMPOSE["Docker Compose control network"]
+        direction LR
+        WEB@{ icon: "simple-icons:react", form: "rounded", label: "React SPA / Nginx", pos: "b", h: 52 }
+        GW@{ icon: "mdi:api", form: "rounded", label: "API Gateway", pos: "b", h: 52 }
+        ID@{ icon: "mdi:shield-account", form: "rounded", label: "Authentication", pos: "b", h: 52 }
+        PRJ@{ icon: "mdi:folder-multiple", form: "rounded", label: "Projects", pos: "b", h: 48 }
+        SCANS@{ icon: "mdi:radar", form: "rounded", label: "Scans", pos: "b", h: 48 }
+        FIND@{ icon: "mdi:alert-circle", form: "rounded", label: "Findings", pos: "b", h: 48 }
+        AI@{ icon: "mdi:brain", form: "rounded", label: "AI Analysis", pos: "b", h: 48 }
+        NOTIF@{ icon: "mdi:bell", form: "rounded", label: "Notifications", pos: "b", h: 48 }
+        TEL@{ icon: "simple-icons:telegram", form: "rounded", label: "Telegram • webhook", pos: "b", h: 48 }
+        SEM@{ icon: "mdi:code-braces", form: "rounded", label: "Semgrep worker", pos: "b", h: 52 }
+        MIG@{ icon: "mdi:database-arrow-up", form: "rounded", label: "Migration job", pos: "b", h: 52 }
+        PG@{ icon: "simple-icons:postgresql", form: "rounded", label: "PostgreSQL 16 • pgdata", pos: "b", h: 60 }
+        CV[("Caddy data +<br/>config volumes")]:::defined
+        REDIS@{ icon: "simple-icons:redis", form: "rounded", label: "Redis profile • inactive", pos: "b", h: 48 }
+        RMQ@{ icon: "simple-icons:rabbitmq", form: "rounded", label: "RabbitMQ profile • inactive", pos: "b", h: 48 }
+      end
+    end
+  end
+
+  class U,TU user
+  class TG,GH,MODEL,EXT external
+  class DNS,FW,VPC,CADDY,WEB,GW,ID,PRJ,SCANS,FIND,AI,NOTIF,TEL,SEM,MIG,PG defined
+  class REDIS,RMQ inactive
+
+  U -.->|"HTTPS"| DNS -.-> FW -.->|"TCP 443"| CADDY
+  CADDY -.->|"HTTP reverse proxy"| WEB
+  CADDY -.->|"certificate/config state"| CV
+  WEB -.->|"HTTP REST /api"| GW
+  GW -.->|"HTTP REST"| ID & PRJ & SCANS & FIND & AI & NOTIF & TEL
+  ID -.->|"PostgreSQL"| PG
+  PRJ -.->|"PostgreSQL"| PG
+  SCANS -.->|"PostgreSQL"| PG
+  FIND -.->|"PostgreSQL"| PG
+  AI -.->|"PostgreSQL"| PG
+  NOTIF -.->|"PostgreSQL"| PG
+  TEL -.->|"PostgreSQL"| PG
+  MIG -.->|"PostgreSQL migrations before startup"| PG
+  SCANS -.->|"HTTP REST"| SEM
+  SEM -.->|"HTTPS shallow clone"| GH
+  AI -.->|"HTTPS egress"| MODEL
+  PRJ -.->|"HTTPS fetch"| EXT
+  TG -.->|"authenticated HTTPS webhook<br/>/api/v1/telegram/webhook"| CADDY
+  TEL -.->|"Telegram Bot API replies"| TG
+  TG -.-> TU
+  SCANS -.->|"AMQP — not connected"| RMQ
+  GW -.->|"Redis protocol — not connected"| REDIS
+  VPC --- DROP
+
+  G1["GAP: ZAP worker absent from<br/>production Compose"]:::risk
+  G2["GAP: no MinIO or Spaces;<br/>evidence S3 path not connected"]:::risk
+  G3["GAP: Caddy exists in code,<br/>deployment not confirmed"]:::risk
+  G4["GAP: external OIDC missing;<br/>public production blocked"]:::risk
+  G5["RISK: single Droplet, shared schema/library,<br/>no HA; scanning isolation insufficient"]:::risk
+  G6["GAP: deploy/secrets/rollback/upgrades/<br/>backup-restore/smoke tests incomplete"]:::risk
+  G1 -.-> SCANS
+  G2 -.-> PG
+  G3 -.-> CADDY
+  G4 -.-> ID
+  G5 -.-> DROP
+  G6 -.-> DROP
+
+  subgraph LEGEND["Legend — all amber paths are definitions, not proof of deployment"]
+    direction LR
+    L1["Defined / partially verified"]:::defined
+    L2["Optional / inactive"]:::inactive
+    L3["Gap / risk"]:::risk
+    L1 -.->|"defined synchronous path"| L2
+    L1 -.->|"defined persistence path"| L3
+  end

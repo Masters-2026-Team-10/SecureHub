@@ -3,7 +3,9 @@ import { Search, type SearchResult } from "./Search";
 
 interface Props {
   page: string;
+  projectTab?: string;
   projectName: string;
+  onOpenNavigation: () => void;
   user: string;
   role?: string;
   live: boolean;
@@ -24,7 +26,9 @@ interface Props {
 
 export function TopBar({
   page,
+  projectTab,
   projectName,
+  onOpenNavigation,
   user,
   role,
   live,
@@ -45,13 +49,23 @@ export function TopBar({
   const unread = notifications.filter((item) => !item.readAt).length;
   return (
     <header className="topbar">
+      <button
+        className="mobile-menu"
+        aria-label="Open navigation"
+        onClick={onOpenNavigation}
+      >
+        ☰
+      </button>
       <div className="crumb">
         {page === "Project" ? (
           <>
-            Projects <b>›</b> {projectName}
+            Projects <b>›</b> {projectName} <b>›</b>{" "}
+            <strong>{projectTab}</strong>
           </>
         ) : (
-          page
+          <>
+            {projectName} <b>›</b> <strong>{page}</strong>
+          </>
         )}
       </div>
       <div className="topactions">

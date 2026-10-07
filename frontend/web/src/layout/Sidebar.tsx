@@ -1,8 +1,9 @@
-import { Fragment } from "react";
+import { Fragment, useEffect, useRef } from "react";
 
 const NAVIGATION = [
   ["Dashboard", "⌂"],
   ["Projects", "▣"],
+  ["Sources", "⌘"],
   ["Scans", "▷"],
   ["Findings", "◇"],
   ["Policies", "✓"],
@@ -18,16 +19,57 @@ const NAVIGATION = [
 export function Sidebar({
   page,
   collapsed,
+  mobileOpen,
+  onMobileClose,
   onToggle,
   onNavigate,
 }: {
   page: string;
   collapsed: boolean;
+  mobileOpen: boolean;
+  onMobileClose: () => void;
   onToggle: () => void;
   onNavigate: (page: string) => void;
 }) {
+  const sidebarRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    sidebarRef.current
+      ?.querySelector<HTMLButtonElement>(".mobile-nav-close")
+      ?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onMobileClose();
+      if (event.key !== "Tab" || !sidebarRef.current) return;
+      const controls = Array.from(
+        sidebarRef.current.querySelectorAll<HTMLButtonElement>(
+          "button:not([disabled])",
+        ),
+      );
+      const first = controls[0];
+      const last = controls.at(-1);
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      previousFocus?.focus();
+    };
+  }, [mobileOpen, onMobileClose]);
   return (
-    <aside className="sidebar">
+    <aside
+      ref={sidebarRef}
+      className={`sidebar ${mobileOpen ? "mobile-open" : ""}`}
+      aria-label="Workspace navigation"
+      role={mobileOpen ? "dialog" : undefined}
+      aria-modal={mobileOpen ? "true" : undefined}
+    >
       <div className="brand">
         <div className="brandmark">
           <span />
@@ -43,31 +85,46 @@ export function Sidebar({
         >
           {collapsed ? "›" : "‹"}
         </button>
+        <button
+          className="mobile-nav-close"
+          aria-label="Close navigation"
+          onClick={onMobileClose}
+        >
+          ×
+        </button>
       </div>
       <nav aria-label="Main navigation">
         {NAVIGATION.map(([name, icon]) => (
           <Fragment key={name}>
+            {name === "Projects" && (
+              <small className="sidegroup">PROJECTS & SOURCES</small>
+            )}
+            {name === "Scans" && (
+              <small className="sidegroup">OPERATIONS</small>
+            )}
             {name === "Insights" && (
               <small className="sidegroup">INTELLIGENCE</small>
             )}
-            {name === "AI Guardrails" && (
+            {name === "Policies" && (
               <small className="sidegroup">GOVERNANCE</small>
+            )}
+            {name === "Settings" && (
+              <small className="sidegroup">ADMINISTRATION</small>
             )}
             <button
               className={page === name ? "active" : ""}
               onClick={() => onNavigate(name)}
+              aria-label={name}
+              aria-current={page === name ? "page" : undefined}
             >
-              <span className="ico">{icon}</span>
+              <span className="ico" aria-hidden="true">
+                {icon}
+              </span>
               {name}
             </button>
           </Fragment>
         ))}
       </nav>
-      <div className="sidefoot">
-        <button>
-          <span className="ico">?</span>Help & support
-        </button>
-      </div>
     </aside>
   );
 }
