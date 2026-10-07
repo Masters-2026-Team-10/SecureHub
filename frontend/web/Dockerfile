@@ -1,4 +1,4 @@
-FROM node:22.9.0-alpine AS build
+FROM node:22.13.0-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json tsconfig.json vite.config.ts eslint.config.js index.html src.tsx style.css workflows.css ./
 COPY src ./src
