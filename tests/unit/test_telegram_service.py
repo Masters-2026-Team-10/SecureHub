@@ -103,3 +103,43 @@ def test_telegram_scan_summary_handles_missing_scan():
     result = telegram_service.telegram_scan_summary(None)
 
     assert "couldn't find a scan" in result
+
+
+def test_telegram_runtime_start_is_idempotent_and_shutdown_joins_worker():
+    runtime = telegram_service.TelegramRuntime()
+
+    class FakeThread:
+        def __init__(self, **kwargs):
+            self.started = False
+            self.joined = False
+
+        def start(self):
+            self.started = True
+
+        def is_alive(self):
+            return self.started and not self.joined
+
+        def join(self):
+            self.joined = True
+
+    with patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "configured"}):
+        with patch.object(telegram_service, "initialize_telegram") as initialize:
+            with patch.object(
+                telegram_service.threading, "Thread", side_effect=FakeThread
+            ) as thread:
+                runtime.start()
+                runtime.start()
+                runtime.stop()
+
+    initialize.assert_called_once()
+    assert thread.call_count == 1
+
+
+def test_telegram_worker_stops_before_polling_when_signalled():
+    stop_event = telegram_service.threading.Event()
+    stop_event.set()
+
+    with patch.object(telegram_service, "telegram_call") as telegram_call:
+        telegram_service.telegram_worker(stop_event)
+
+    telegram_call.assert_not_called()

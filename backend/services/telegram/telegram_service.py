@@ -8,7 +8,6 @@ import os
 import re
 import secrets
 import threading
-import time
 import uuid
 from typing import Any
 
@@ -22,6 +21,45 @@ from securehub.security import membership as require_membership
 
 
 db = connect
+
+
+class TelegramRuntime:
+    """Own Telegram webhook setup, polling, and delivery processing."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._stop_event = threading.Event()
+        self._worker_thread: threading.Thread | None = None
+
+    def start(self) -> None:
+        """Configure Telegram and start one worker when the bot is enabled."""
+
+        if not os.getenv("TELEGRAM_BOT_TOKEN"):
+            return
+        with self._lock:
+            if self._worker_thread and self._worker_thread.is_alive():
+                return
+            self._stop_event.clear()
+            initialize_telegram()
+            self._worker_thread = threading.Thread(
+                target=telegram_worker,
+                args=(self._stop_event,),
+                name="securehub-telegram-worker",
+                daemon=True,
+            )
+            self._worker_thread.start()
+
+    def stop(self) -> None:
+        """Signal and join Telegram polling and delivery processing."""
+
+        with self._lock:
+            self._stop_event.set()
+            worker = self._worker_thread
+        if worker:
+            worker.join()
+
+
+telegram_runtime = TelegramRuntime()
 
 
 def actor(credential: str | None) -> Any:
@@ -518,11 +556,12 @@ def telegram_process(update: dict[str, Any]) -> None:
     telegram_send(chat_id, "I can help with that, but I need a little more detail. Try “show me the latest scan”, “explain the latest findings”, or “scan https://github.com/owner/repo in Project Name”.")
 
 
-def telegram_worker() -> None:
+def telegram_worker(stop_event: threading.Event | None = None) -> None:
     """Poll Telegram and deliver pending notifications with bounded retries."""
 
+    stop_event = stop_event or threading.Event()
     offset = 0
-    while True:
+    while not stop_event.is_set():
         try:
             if os.getenv("TELEGRAM_MODE", "polling") == "polling":
                 updates = telegram_call(
@@ -530,8 +569,13 @@ def telegram_worker() -> None:
                     {"offset": offset, "timeout": 20, "allowed_updates": ["message"]},
                 )
                 for update in updates:
+                    if stop_event.is_set():
+                        break
                     offset = max(offset, int(update.get("update_id", 0)) + 1)
                     telegram_process(update)
+            if stop_event.is_set():
+                break
+            delivery = None
             with db() as connection:
                 connection.execute(
                     "update telegram_deliveries d set status='FAILED',attempts=5,"
@@ -573,10 +617,10 @@ def telegram_worker() -> None:
                             (str(exc)[:500], delivery[0]),
                         )
             if os.getenv("TELEGRAM_MODE", "polling") != "polling" or not delivery:
-                time.sleep(2)
+                stop_event.wait(2)
         except Exception as exc:
             print("telegram worker error:", str(exc)[:500], flush=True)
-            time.sleep(5)
+            stop_event.wait(5)
 
 
 def handle_webhook(payload: dict[str, Any], credential: str | None) -> None:
@@ -593,7 +637,7 @@ def handle_webhook(payload: dict[str, Any], credential: str | None) -> None:
 
 
 def initialize_telegram() -> None:
-    """Configure Telegram's webhook during the future owned startup hook."""
+    """Configure Telegram's webhook for the Telegram service runtime."""
 
     if not os.getenv("TELEGRAM_BOT_TOKEN"):
         return
@@ -612,3 +656,15 @@ def initialize_telegram() -> None:
         )
     else:
         telegram_call("deleteWebhook", {"drop_pending_updates": False})
+
+
+def start_telegram_runtime() -> None:
+    """Start Telegram-owned background work once for the service process."""
+
+    telegram_runtime.start()
+
+
+def stop_telegram_runtime() -> None:
+    """Stop and join Telegram-owned background work during service shutdown."""
+
+    telegram_runtime.stop()

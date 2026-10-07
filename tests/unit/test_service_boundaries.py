@@ -279,6 +279,42 @@ def test_authentication_service_initializes_seeded_passwords_on_startup():
     )
 
 
+def test_background_worker_startup_is_owned_by_scans_and_telegram():
+    scans_app, _ = _service_app("scans")
+    telegram_app, _ = _service_app("telegram")
+    authentication_app, _ = _service_app("authentication")
+    passive_services = [
+        _service_app(service)[0]
+        for service in ("projects", "findings", "ai-analysis", "notifications")
+    ]
+
+    assert [handler.__name__ for handler in scans_app.router.on_startup] == [
+        "start_scans_runtime"
+    ]
+    assert [handler.__name__ for handler in scans_app.router.on_shutdown] == [
+        "stop_scans_runtime"
+    ]
+    assert [handler.__name__ for handler in telegram_app.router.on_startup] == [
+        "start_telegram_runtime"
+    ]
+    assert [handler.__name__ for handler in telegram_app.router.on_shutdown] == [
+        "stop_telegram_runtime"
+    ]
+    assert [handler.__name__ for handler in authentication_app.router.on_startup] == [
+        "initialize_local_passwords"
+    ]
+    assert authentication_app.router.on_shutdown == []
+    assert all(not app.router.on_startup and not app.router.on_shutdown for app in passive_services)
+
+
+def test_legacy_runtime_has_no_domain_startup_hooks():
+    legacy_source = (SHARED / "securehub" / "legacy_app.py").read_text()
+
+    assert "@app.on_event(\"startup\")" not in legacy_source
+    assert "def initialize_local_passwords" not in legacy_source
+    assert "def start_scan_scheduler" not in legacy_source
+
+
 def test_authentication_routes_do_not_import_legacy_runtime():
     sys.modules.pop("securehub.legacy_app", None)
     _load_registrar("authentication")

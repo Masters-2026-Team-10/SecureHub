@@ -9,7 +9,7 @@ import secrets
 import uuid
 
 import psycopg
-from fastapi import APIRouter, BackgroundTasks, Header, HTTPException
+from fastapi import APIRouter, Header, HTTPException
 from securehub.models import ScanIn, ScanProfileIn, TelegramScanIn
 
 from scans_service import (
@@ -23,6 +23,9 @@ from scans_service import (
     scanner_registry,
     validate_scan_profile,
     queue_telegram_repository_scan,
+    scan_runtime,
+    start_scans_runtime,
+    stop_scans_runtime,
 )
 
 SERVICE = 'scans'
@@ -80,7 +83,7 @@ def run_scan_profile(project:str,profile_id:str,x_demo_user:str|None=Header(None
     membership(project,x_demo_user,write=True); sid=queue_profile_scan(project,profile_id); return {"requestId":sid,"status":"QUEUED"}
 
 @router.post("/api/v1/projects/{project}/scans",status_code=202)
-def scan(project:str,payload:ScanIn,background_tasks:BackgroundTasks,x_demo_user:str|None=Header(None)):
+def scan(project:str,payload:ScanIn,x_demo_user:str|None=Header(None)):
     membership(project,x_demo_user,write=True)
     scanner=scanner_registry().get(payload.target_type)
     if not scanner: raise HTTPException(400,"scan type is not registered")
@@ -97,7 +100,16 @@ def scan(project:str,payload:ScanIn,background_tasks:BackgroundTasks,x_demo_user
         repo_url,branch=repo
     sid=uuid.uuid4()
     with db() as c: c.execute("insert into scan_requests(id,project_id,target_type,target,status) values(%s,%s,%s,%s,'QUEUED')",(sid,project,payload.target_type,payload.target))
-    background_tasks.add_task(execute_scan,sid,project,payload.target_type,payload.target,repo_url,branch)
+    scan_runtime.submit(
+        execute_scan,
+        sid,
+        project,
+        payload.target_type,
+        payload.target,
+        repo_url,
+        branch,
+        scan_runtime.stop_event,
+    )
     return {"requestId":sid,"jobIds":[sid],"status":"QUEUED"}
 
 @router.get("/api/v1/projects/{project}/scans")
@@ -109,3 +121,5 @@ def scans(project:str,x_demo_user:str|None=Header(None)):
 def register_routes(app):
     """Register this domain's routes on the service application."""
     app.include_router(router)
+    app.add_event_handler("startup", start_scans_runtime)
+    app.add_event_handler("shutdown", stop_scans_runtime)

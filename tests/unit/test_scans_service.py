@@ -113,3 +113,38 @@ def test_disabled_profile_has_no_next_run():
         assert scans_service.profile_next(payload) is None
 
     calculate.assert_not_called()
+
+
+def test_scan_runtime_start_is_idempotent_and_shutdown_joins_scheduler():
+    runtime = scans_service.ScanRuntime()
+
+    class FakeThread:
+        def __init__(self, **kwargs):
+            self.target = kwargs["target"]
+            self.started = False
+            self.joined = False
+
+        def start(self):
+            self.started = True
+
+        def is_alive(self):
+            return self.started and not self.joined
+
+        def join(self):
+            self.joined = True
+
+    with patch.object(scans_service.threading, "Thread", side_effect=FakeThread) as thread:
+        runtime.start()
+        runtime.start()
+        assert thread.call_count == 1
+        runtime.stop()
+
+    assert runtime.stop_event.is_set()
+
+
+def test_scan_runtime_rejects_new_jobs_after_shutdown():
+    runtime = scans_service.ScanRuntime()
+    runtime.stop()
+
+    with pytest.raises(RuntimeError, match="shutting down"):
+        runtime.submit(lambda: None)

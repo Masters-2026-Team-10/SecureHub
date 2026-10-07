@@ -27,6 +27,78 @@ from securehub.validation import validate_scan_target_url
 db = connect
 
 
+class ScanRuntime:
+    """Own the Scans service scheduler and in-process scan jobs."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._stop_event = threading.Event()
+        self._scheduler_thread: threading.Thread | None = None
+        self._jobs: set[threading.Thread] = set()
+        self._stopping = False
+
+    @property
+    def stop_event(self) -> threading.Event:
+        """Return the event shared by the scheduler and owned jobs."""
+
+        return self._stop_event
+
+    def start(self) -> None:
+        """Start the scheduler once for the lifetime of this service process."""
+
+        with self._lock:
+            if self._scheduler_thread and self._scheduler_thread.is_alive():
+                return
+            self._stopping = False
+            self._stop_event.clear()
+            self._scheduler_thread = threading.Thread(
+                target=scan_scheduler,
+                args=(self._stop_event,),
+                name="securehub-scan-scheduler",
+                daemon=True,
+            )
+            self._scheduler_thread.start()
+
+    def submit(self, target: Any, *args: Any) -> None:
+        """Track and start one scan job unless shutdown has begun."""
+
+        with self._lock:
+            if self._stopping:
+                raise RuntimeError("Scans service is shutting down")
+            job: threading.Thread
+
+            def run() -> None:
+                try:
+                    target(*args)
+                finally:
+                    with self._lock:
+                        self._jobs.discard(job)
+
+            job = threading.Thread(
+                target=run,
+                name="securehub-scan-job",
+                daemon=True,
+            )
+            self._jobs.add(job)
+            job.start()
+
+    def stop(self) -> None:
+        """Stop new work and join the scheduler and all active scan jobs."""
+
+        with self._lock:
+            self._stopping = True
+            self._stop_event.set()
+            scheduler = self._scheduler_thread
+            jobs = list(self._jobs)
+        if scheduler:
+            scheduler.join()
+        for job in jobs:
+            job.join()
+
+
+scan_runtime = ScanRuntime()
+
+
 def scanner_registry() -> dict[str, dict[str, Any]]:
     """Load the configured scanner registry for this process."""
 
@@ -152,11 +224,16 @@ def queue_profile_scan(project: str, profile_id: str) -> uuid.UUID:
             "values(%s,%s,%s,%s,'QUEUED')",
             (scan_id, project, scan_type, target),
         )
-    threading.Thread(
-        target=execute_scan,
-        args=(scan_id, project, scan_type, target, clone_url, branch or "main"),
-        daemon=True,
-    ).start()
+    scan_runtime.submit(
+        execute_scan,
+        scan_id,
+        project,
+        scan_type,
+        target,
+        clone_url,
+        branch or "main",
+        scan_runtime.stop_event,
+    )
     return scan_id
 
 
@@ -204,11 +281,16 @@ def queue_telegram_repository_scan(project: str, payload: TelegramScanIn) -> dic
             "values(%s,%s,'SAST',%s,'QUEUED')",
             (scan_id, project, repository_id),
         )
-    threading.Thread(
-        target=execute_scan,
-        args=(scan_id, project, "SAST", str(repository_id), payload.repository_url, branch),
-        daemon=True,
-    ).start()
+    scan_runtime.submit(
+        execute_scan,
+        scan_id,
+        project,
+        "SAST",
+        str(repository_id),
+        payload.repository_url,
+        branch,
+        scan_runtime.stop_event,
+    )
     return {"requestId": scan_id, "status": "QUEUED"}
 
 
@@ -250,6 +332,7 @@ def execute_scan(
     target: str,
     repo_url: str | None = None,
     branch: str = "main",
+    stop_event: threading.Event | None = None,
 ) -> None:
     """Dispatch one bounded scanner job and persist its normalized result."""
 
@@ -276,6 +359,8 @@ def execute_scan(
             )
         response = None
         for attempt in range(5):
+            if stop_event and stop_event.is_set():
+                raise RuntimeError("Scans service is shutting down")
             try:
                 response = httpx.post(
                     worker,
@@ -285,7 +370,7 @@ def execute_scan(
                 )
                 break
             except (httpx.ConnectError, httpx.ConnectTimeout):
-                if attempt == 4:
+                if attempt == 4 or (stop_event and stop_event.is_set()):
                     raise
                 time.sleep(2 * (attempt + 1))
         if response is None:
@@ -352,3 +437,44 @@ def execute_scan(
                 "from project_members where project_id=%s",
                 (str(exc)[:500], f"/scans/{scan_id}", project),
             )
+
+
+def scan_scheduler(stop_event: threading.Event) -> None:
+    """Dispatch due scheduled profiles until the Scans service stops."""
+
+    while not stop_event.is_set():
+        try:
+            with db() as connection:
+                rows = connection.execute(
+                    "select id,project_id,frequency,schedule_hour,schedule_day "
+                    "from scan_profiles where enabled=true and frequency<>'MANUAL' "
+                    "and next_run_at<=now() order by next_run_at "
+                    "for update skip locked limit 10"
+                ).fetchall()
+                for profile_id, project, frequency, hour, day in rows:
+                    connection.execute(
+                        "update scan_profiles set next_run_at=%s,updated_at=now() where id=%s",
+                        (calculate_next_schedule(frequency, hour, day), profile_id),
+                    )
+            for profile_id, project, _, _, _ in rows:
+                if stop_event.is_set():
+                    break
+                try:
+                    queue_profile_scan(project, profile_id)
+                except Exception:
+                    pass
+        except Exception:
+            pass
+        stop_event.wait(30)
+
+
+def start_scans_runtime() -> None:
+    """Start Scans-owned background work once for the service process."""
+
+    scan_runtime.start()
+
+
+def stop_scans_runtime() -> None:
+    """Stop and join Scans-owned background work during service shutdown."""
+
+    scan_runtime.stop()

@@ -2,7 +2,14 @@
 
 from fastapi import APIRouter, Header, Response
 
-from telegram_service import create_link, disconnect, handle_webhook, project_status
+from telegram_service import (
+    create_link,
+    disconnect,
+    handle_webhook,
+    project_status,
+    start_telegram_runtime,
+    stop_telegram_runtime,
+)
 
 
 SERVICE = "telegram"
@@ -38,3 +45,5 @@ def register_routes(app):
     """Register this domain's routes on the service application."""
 
     app.include_router(router)
+    app.add_event_handler("startup", start_telegram_runtime)
+    app.add_event_handler("shutdown", stop_telegram_runtime)
