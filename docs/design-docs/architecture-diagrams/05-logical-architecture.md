@@ -17,16 +17,18 @@ rectangle "Public Edge" as edge {
 
 rectangle "Trusted Control Plane" as trusted {
 
-    component "Identity Service" as identity
+    component "Identity / RBAC Service" as identity
     component "Scan Service\nSource of Truth\nState | Lease | Reaper" as scan
     component "Findings Service\nIdempotent Ingest" as findings
     component "Notification Service" as notification
     component "AI Service\nScan / Finding Summary" as ai
+    component "Projects Service" as projects
 
     database "identity_db" as identitydb
     database "scan_db + outbox" as scandb
     database "findings_db" as findingsdb
     database "notification_db" as notificationdb
+    database "projects_db" as projectsdb
 }
 
 rectangle "Messaging" as messaging {
@@ -54,6 +56,7 @@ gateway --> identity
 gateway --> scan
 gateway --> findings
 gateway --> ai
+gateway --> projects
 
 scandb --> relay
 relay --> rabbit
@@ -64,6 +67,7 @@ identity --> identitydb
 scan --> scandb
 findings --> findingsdb
 notification --> notificationdb
+projects --> projectsdb
 ai --> findings
 
 rabbit --> sast
