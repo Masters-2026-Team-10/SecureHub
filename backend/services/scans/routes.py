@@ -5,12 +5,11 @@ import secrets
 import uuid
 
 import psycopg
-from fastapi import APIRouter, BackgroundTasks, Header, HTTPException
+from fastapi import APIRouter, Header, HTTPException
 from securehub.models import ScanIn, ScanProfileIn, TelegramScanIn
 
 from scans_service import (
     db,
-    execute_scan,
     is_local_dast_fixture,
     membership,
     profile_next,
@@ -19,10 +18,10 @@ from scans_service import (
     scanner_registry,
     validate_scan_profile,
     queue_telegram_repository_scan,
-    scan_runtime,
     start_scans_runtime,
     stop_scans_runtime,
 )
+from orchestration import accept_result, claim_job, enqueue_scan, heartbeat, request_cancel, scan_attempts
 
 SERVICE = 'scans'
 router = APIRouter()
@@ -49,7 +48,7 @@ def internal_telegram_scan(
 @router.get("/api/v1/projects/{project}/scan-types")
 def scan_types(project:str,x_demo_user:str|None=Header(None)):
     membership(project,x_demo_user)
-    return [{**value,"configured":bool(os.getenv(value["workerUrlEnv"]))} for value in scanner_registry().values()]
+    return [{**value,"configured":bool(os.getenv("RABBITMQ_URL")) and key in {"SAST","DAST"}} for key,value in scanner_registry().items()]
 
 @router.get("/api/v1/projects/{project}/scan-profiles")
 def scan_profiles(project:str,x_demo_user:str|None=Header(None)):
@@ -82,14 +81,16 @@ def run_scan_profile(project:str,profile_id:str,x_demo_user:str|None=Header(None
 def scan(
     project: str,
     payload: ScanIn,
-    # Retained for compatibility with the legacy route signature; ScanRuntime owns dispatch.
-    background_tasks: BackgroundTasks,
     x_demo_user: str | None = Header(None),
+    idempotency_key: str | None = Header(None, alias="Idempotency-Key"),
 ):
     membership(project,x_demo_user,write=True)
     scanner=scanner_registry().get(payload.target_type)
     if not scanner: raise HTTPException(400,"scan type is not registered")
-    if not os.getenv(scanner["workerUrlEnv"]): raise HTTPException(503,"scanner worker is not configured")
+    if payload.target_type not in {"SAST","DAST"}: raise HTTPException(400,"no RabbitMQ worker queue is configured for this scan type")
+    if not os.getenv("RABBITMQ_URL"): raise HTTPException(503,"scanner queue is not configured")
+    if idempotency_key and (len(idempotency_key) > 200 or not idempotency_key.strip()):
+        raise HTTPException(400,"Idempotency-Key must contain 1 to 200 characters")
     if scanner["targetKind"]=="url" and not is_local_dast_fixture(payload.target):
         with db() as c: authorized=c.execute("select 1 from scan_profiles where project_id=%s and scan_type=%s and target_url=%s and authorization_confirmed=true",(project,payload.target_type,payload.target)).fetchone()
         if not authorized: raise HTTPException(400,"website target is not an authorized project scan configuration")
@@ -100,25 +101,73 @@ def scan(
         with db() as c: repo=c.execute("select clone_url,default_branch from repositories where id=%s and project_id=%s and approved=true",(repository_id,project)).fetchone()
         if not repo: raise HTTPException(404,"approved repository not found")
         repo_url,branch=repo
-    sid=uuid.uuid4()
-    with db() as c: c.execute("insert into scan_requests(id,project_id,target_type,target,status) values(%s,%s,%s,%s,'QUEUED')",(sid,project,payload.target_type,payload.target))
-    scan_runtime.submit(
-        execute_scan,
-        sid,
-        project,
-        payload.target_type,
-        payload.target,
-        repo_url,
-        branch,
-        scan_runtime.stop_event,
+    snapshot = (
+        {"targetKind":"repository","repoUrl":repo_url,"branch":branch,"path":"/fixtures/source"}
+        if scanner["targetKind"]=="repository"
+        else {"targetKind":"url","target":payload.target}
     )
-    return {"requestId":sid,"jobIds":[sid],"status":"QUEUED"}
+    with db() as c:
+        sid=enqueue_scan(c,project,payload.target_type,payload.target,snapshot,idempotency_key)
+        current_status=c.execute("select status from scan_requests where id=%s",(sid,)).fetchone()[0]
+        job_id=c.execute("select id from scan_jobs where scan_id=%s",(sid,)).fetchone()[0]
+    return {"requestId":sid,"jobIds":[job_id],"status":current_status}
 
 @router.get("/api/v1/projects/{project}/scans")
 def scans(project:str,x_demo_user:str|None=Header(None)):
     membership(project,x_demo_user)
     with db() as c: rows=c.execute("select s.id,s.target_type,s.target,s.status,s.created_at,s.completed_at,s.failure_reason,count(f.id) from scan_requests s left join findings f on f.scan_id=s.id where s.project_id=%s group by s.id order by s.created_at desc limit 100",(project,)).fetchall()
     return [{"id":r[0],"targetType":r[1],"target":r[2],"status":r[3],"createdAt":r[4],"completedAt":r[5],"failureReason":r[6],"findingCount":r[7]} for r in rows]
+
+@router.post("/api/v1/projects/{project}/scans/{scan_id}/cancel")
+def cancel_scan(project:str,scan_id:str,x_demo_user:str|None=Header(None)):
+    membership(project,x_demo_user,write=True)
+    status=request_cancel(project,scan_id)
+    return {"requestId":scan_id,"status":status}
+
+@router.get("/api/v1/projects/{project}/scans/{scan_id}/attempts")
+def attempts(project:str,scan_id:str,x_demo_user:str|None=Header(None)):
+    membership(project,x_demo_user)
+    with db() as c:
+        exists=c.execute("select 1 from scan_requests where id=%s and project_id=%s",(scan_id,project)).fetchone()
+    if not exists: raise HTTPException(404,"scan not found")
+    return scan_attempts(project,scan_id)
+
+@router.post("/api/internal/scanner-jobs/{job_id}/claim")
+def internal_claim(job_id:str,payload:dict[str,str],authorization:str|None=Header(None)):
+    _require_internal_token(authorization)
+    try:
+        worker_id=str(payload["workerId"])
+        scan_type=str(payload["scanType"]).upper()
+    except (KeyError,TypeError):
+        raise HTTPException(422,"workerId and scanType are required")
+    if scan_type not in {"SAST","DAST"} or not worker_id or len(worker_id)>160:
+        raise HTTPException(422,"invalid worker claim")
+    return claim_job(job_id,worker_id,scan_type)
+
+@router.post("/api/internal/scanner-jobs/{job_id}/heartbeat")
+def internal_heartbeat(job_id:str,payload:dict[str,object],authorization:str|None=Header(None)):
+    _require_internal_token(authorization)
+    try:
+        attempt_id=str(payload["attemptId"])
+        fencing_token=int(payload["fencingToken"])
+    except (KeyError,TypeError,ValueError):
+        raise HTTPException(422,"attemptId and fencingToken are required")
+    return heartbeat(job_id,attempt_id,fencing_token)
+
+@router.post("/api/internal/scanner-jobs/{job_id}/result",status_code=202)
+def internal_result(job_id:str,payload:dict[str,object],authorization:str|None=Header(None)):
+    _require_internal_token(authorization)
+    try:
+        attempt_id=str(payload["attemptId"])
+        fencing_token=int(payload["fencingToken"])
+        outcome=str(payload["outcome"]).upper()
+        normalized=payload["normalizedResult"]
+        raw_report=payload["rawReport"]
+    except (KeyError,TypeError,ValueError):
+        raise HTTPException(422,"attempt, outcome, rawReport, and normalizedResult are required")
+    if not isinstance(normalized,dict) or not isinstance(raw_report,dict):
+        raise HTTPException(422,"rawReport and normalizedResult must be JSON objects")
+    return accept_result(job_id,attempt_id,fencing_token,outcome,normalized,raw_report,str(payload.get("failureCode") or "")[:120] or None)
 
 def register_routes(app):
     """Register this domain's routes on the service application."""

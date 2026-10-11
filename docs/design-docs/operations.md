@@ -2,7 +2,7 @@
 
 - `./securehub doctor` performs non-mutating prerequisite checks.
 - `./securehub local status` and `logs` inspect the local deployment.
-- `./securehub local backup` creates a timestamped compressed logical PostgreSQL dump. MinIO backup coordination is not implemented yet, so this is not a complete evidence backup.
+- `./securehub local backup` creates a timestamped compressed logical PostgreSQL dump. It includes raw scanner reports stored in `scan_attempt_results.raw_report_json`; RabbitMQ state is not included, so this is not a coordinated full-platform backup. MinIO/S3 is currently unused by scanner evidence storage.
 - On Windows PowerShell, use `.\securehub.ps1` for `doctor`, `setup`, `configure integrations`, and all `local` lifecycle commands. Windows backups are uncompressed `.sql` files copied directly through Docker to avoid PowerShell encoding changes.
 - Restore requires typing `yes`; reset also requires confirmation and removes named volumes.
 - Do not treat image rollback as database rollback. Only deploy backward-compatible migrations; capture a database/object manifest before upgrade.
