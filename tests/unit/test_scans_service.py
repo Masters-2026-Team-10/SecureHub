@@ -76,7 +76,7 @@ def test_validate_repository_scan_profile_requires_approved_repository():
         repository_id=str(uuid.uuid4()),
     )
     connection = FakeConnection()
-    with patch.dict(os.environ, {"SEMGREP_WORKER_URL": "http://semgrep"}, clear=False):
+    with patch.dict(os.environ, {"RABBITMQ_URL": "amqp://guest:guest@localhost:5672/%2F"}, clear=False):
         with patch.object(scans_service, "db", return_value=connection):
             with pytest.raises(HTTPException) as error:
                 scans_service.validate_scan_profile("project-id", payload)
@@ -92,13 +92,30 @@ def test_validate_website_scan_profile_normalizes_authorized_target():
         target_url="https://example.com/",
         authorization_confirmed=True,
     )
-    with patch.dict(os.environ, {"ZAP_WORKER_URL": "http://zap"}, clear=False):
+    with patch.dict(os.environ, {"RABBITMQ_URL": "amqp://guest:guest@localhost:5672/%2F"}, clear=False):
         with patch.object(scans_service, "validate_scan_target_url", return_value="https://example.com") as validator:
             repository_id, target_url = scans_service.validate_scan_profile("project-id", payload)
 
     assert repository_id is None
     assert target_url == "https://example.com"
     validator.assert_called_once_with("https://example.com/")
+
+
+def test_validate_scan_profile_requires_rabbitmq():
+    payload = ScanProfileIn(
+        scan_type="SAST",
+        name="Repository",
+        repository_id=str(uuid.uuid4()),
+    )
+
+    with patch.dict(os.environ, {"RABBITMQ_URL": ""}, clear=False):
+        with patch.object(scans_service, "db") as database:
+            with pytest.raises(HTTPException) as error:
+                scans_service.validate_scan_profile("project-id", payload)
+
+    assert error.value.status_code == 503
+    assert error.value.detail == "scanner queue is not configured"
+    database.assert_not_called()
 
 
 def test_disabled_profile_has_no_next_run():
@@ -117,12 +134,15 @@ def test_disabled_profile_has_no_next_run():
 
 def test_scan_runtime_start_is_idempotent_and_shutdown_joins_scheduler():
     runtime = scans_service.ScanRuntime()
+    created_threads = []
 
     class FakeThread:
         def __init__(self, **kwargs):
             self.target = kwargs["target"]
+            self.args = kwargs["args"]
             self.started = False
             self.joined = False
+            created_threads.append(self)
 
         def start(self):
             self.started = True
@@ -139,12 +159,37 @@ def test_scan_runtime_start_is_idempotent_and_shutdown_joins_scheduler():
         assert thread.call_count == 1
         runtime.stop()
 
-    assert runtime.stop_event.is_set()
+    assert created_threads[0].joined
+    assert created_threads[0].args[0].is_set()
 
 
-def test_scan_runtime_rejects_new_jobs_after_shutdown():
+def test_scan_runtime_can_restart_scheduler_after_shutdown():
     runtime = scans_service.ScanRuntime()
-    runtime.stop()
+    created_threads = []
 
-    with pytest.raises(RuntimeError, match="shutting down"):
-        runtime.submit(lambda: None)
+    class FakeThread:
+        def __init__(self, **kwargs):
+            self.args = kwargs["args"]
+            self.started = False
+            self.joined = False
+            created_threads.append(self)
+
+        def start(self):
+            self.started = True
+
+        def is_alive(self):
+            return self.started and not self.joined
+
+        def join(self):
+            self.joined = True
+
+    with patch.object(scans_service.threading, "Thread", side_effect=FakeThread) as thread:
+        runtime.start()
+        runtime.stop()
+        runtime.start()
+        assert thread.call_count == 2
+        assert created_threads[1].args[0] is created_threads[0].args[0]
+        assert not created_threads[1].args[0].is_set()
+        runtime.stop()
+
+    assert all(item.joined for item in created_threads)
