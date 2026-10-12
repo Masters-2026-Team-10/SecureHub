@@ -47,8 +47,8 @@ export function RegisterPage({
           <h2>Create your account</h2>
 
           <p>
-            Register for a SecureHub account. You will need to verify your
-            email address before signing in.
+            Register for a SecureHub account. You will need to verify your email
+            address before signing in.
           </p>
 
           <form onSubmit={submit} aria-busy={busy}>

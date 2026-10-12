@@ -43,10 +43,7 @@ export const authenticationApi = {
     };
   },
 
-  login: async (
-  email: string,
-  password: string,
-  ): Promise<LoginResult> => {
+  login: async (email: string, password: string): Promise<LoginResult> => {
     const result = await signIn({
       username: email,
       password,
@@ -73,14 +70,10 @@ export const authenticationApi = {
       };
     }
 
-    if (
-      result.nextStep.signInStep ===
-      "CONTINUE_SIGN_IN_WITH_TOTP_SETUP"
-    ) {
-      const setupUri =
-        result.nextStep.totpSetupDetails
-          .getSetupUri("SecureHub", email)
-          .toString();
+    if (result.nextStep.signInStep === "CONTINUE_SIGN_IN_WITH_TOTP_SETUP") {
+      const setupUri = result.nextStep.totpSetupDetails
+        .getSetupUri("SecureHub", email)
+        .toString();
 
       return {
         status: "totpSetup",
@@ -88,10 +81,7 @@ export const authenticationApi = {
       };
     }
 
-    if (
-      result.nextStep.signInStep ===
-      "CONFIRM_SIGN_IN_WITH_TOTP_CODE"
-    ) {
+    if (result.nextStep.signInStep === "CONFIRM_SIGN_IN_WITH_TOTP_CODE") {
       return {
         status: "totpCode",
       };
@@ -101,10 +91,8 @@ export const authenticationApi = {
       `Unsupported authentication step: ${result.nextStep.signInStep}`,
     );
   },
-  
-  confirmTOTP: async (
-    code: string,
-  ): Promise<LoginResult> => {
+
+  confirmTOTP: async (code: string): Promise<LoginResult> => {
     const result = await confirmSignIn({
       challengeResponse: code,
     });
@@ -152,10 +140,7 @@ export const authenticationApi = {
     });
   },
 
-confirmRegistration: async (
-    email: string,
-    code: string,
-  ): Promise<void> => {
+  confirmRegistration: async (email: string, code: string): Promise<void> => {
     await confirmSignUp({
       username: email,
       confirmationCode: code,
@@ -165,5 +150,4 @@ confirmRegistration: async (
   logout: async (): Promise<void> => {
     await signOut();
   },
-  
 };

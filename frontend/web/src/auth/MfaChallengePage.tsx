@@ -6,9 +6,7 @@ interface MfaChallengePageProps {
   onComplete: (session: LoginSession) => void;
 }
 
-export function MfaChallengePage({
-  onComplete,
-}: MfaChallengePageProps) {
+export function MfaChallengePage({ onComplete }: MfaChallengePageProps) {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -48,8 +46,8 @@ export function MfaChallengePage({
       <section className="auth-card">
         <h1>Two-factor authentication</h1>
         <p>
-          Open your authenticator app and enter the 6-digit
-          verification code for your SecureHub account.
+          Open your authenticator app and enter the 6-digit verification code
+          for your SecureHub account.
         </p>
 
         <form onSubmit={handleSubmit}>
@@ -70,10 +68,7 @@ export function MfaChallengePage({
 
           {error && <p className="auth-error">{error}</p>}
 
-          <button
-            type="submit"
-            disabled={busy || code.length !== 6}
-          >
+          <button type="submit" disabled={busy || code.length !== 6}>
             {busy ? "Verifying..." : "Verify and continue"}
           </button>
         </form>

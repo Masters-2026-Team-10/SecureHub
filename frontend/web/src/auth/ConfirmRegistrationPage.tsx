@@ -40,8 +40,8 @@ export function ConfirmRegistrationPage({
           <h2>Check your email</h2>
 
           <p>
-            We sent a verification code to <strong>{email}</strong>. Enter
-            the code below to activate your SecureHub account.
+            We sent a verification code to <strong>{email}</strong>. Enter the
+            code below to activate your SecureHub account.
           </p>
 
           <form onSubmit={submit} aria-busy={busy}>

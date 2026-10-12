@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import type { LoginResult } from "../api/endpoints/authentication";
 import { authenticationApi } from "../api/endpoints/authentication";
 
-
 interface LoginPageProps {
   onLogin: (result: LoginResult) => void;
 }
@@ -25,8 +24,8 @@ export function LoginPage({ onLogin }: LoginPageProps) {
     setBusy(true);
     setError("");
     try {
-        const result = await authenticationApi.login(email, password);
-        onLogin(result);
+      const result = await authenticationApi.login(email, password);
+      onLogin(result);
     } catch (problem: unknown) {
       setError(
         problem instanceof Error
@@ -170,11 +169,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
                 {error}
               </div>
             )}
-            <button
-              className="primary"
-              type="submit"
-              disabled={busy}
-            >
+            <button className="primary" type="submit" disabled={busy}>
               {busy ? (
                 <>
                   <span className="button-loader" aria-hidden="true" />

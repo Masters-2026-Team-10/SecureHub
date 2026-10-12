@@ -387,7 +387,7 @@ export default function App() {
   // Handle MFA setup before the general unauthenticated redirect.
   if (!user && location.pathname === "/setup-mfa") {
     if (!totpSetupUri) {
-    return <Navigate to="/login" replace />;
+      return <Navigate to="/login" replace />;
     }
 
     return (
@@ -403,50 +403,50 @@ export default function App() {
   }
 
   if (!user && location.pathname === "/mfa") {
-  if (!requiresTotpCode) {
-    return <Navigate to="/login" replace />;
-  }
-
-  return (
-    <MfaChallengePage
-      onComplete={(session: LoginSession) => {
-        acceptLogin(session);
-        setRequiresTotpCode(false);
-        navigate("/", { replace: true });
-      }}
-    />
-  );
-}
-
-// Redirect unauthenticated users to login unless they are
-// accessing registration or email confirmation.
-if (
-!user &&
-!["/login", "/register", "/confirm-email"].includes(location.pathname)
-) {
-return (
-<Navigate
-to="/login"
-replace
-state={{ from: location.pathname + location.search }}
-/>
-);
-}
-
-if (!user && location.pathname === "/register") {
-    return (
-    <RegisterPage
-    onRegistered={(email) => {
-    setRegistrationEmail(email);
-    navigate("/confirm-email");
-    }}
-    />
-    );
+    if (!requiresTotpCode) {
+      return <Navigate to="/login" replace />;
     }
 
-    if (!user && location.pathname === "/confirm-email") {
+    return (
+      <MfaChallengePage
+        onComplete={(session: LoginSession) => {
+          acceptLogin(session);
+          setRequiresTotpCode(false);
+          navigate("/", { replace: true });
+        }}
+      />
+    );
+  }
+
+  // Redirect unauthenticated users to login unless they are
+  // accessing registration or email confirmation.
+  if (
+    !user &&
+    !["/login", "/register", "/confirm-email"].includes(location.pathname)
+  ) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: location.pathname + location.search }}
+      />
+    );
+  }
+
+  if (!user && location.pathname === "/register") {
+    return (
+      <RegisterPage
+        onRegistered={(email) => {
+          setRegistrationEmail(email);
+          navigate("/confirm-email");
+        }}
+      />
+    );
+  }
+
+  if (!user && location.pathname === "/confirm-email") {
     if (!registrationEmail) {
-    return <Navigate to="/register" replace />;
+      return <Navigate to="/register" replace />;
     }
 
     return (
@@ -455,33 +455,30 @@ if (!user && location.pathname === "/register") {
         onConfirmed={() => navigate("/login", { replace: true })}
       />
     );
+  }
 
-    }
-
-    if (!user) {
+  if (!user) {
     return (
-    <LoginPage
-    onLogin={(result) => {
-    if (result.status === "totpSetup") {
-    setTotpSetupUri(result.setupUri);
-    navigate("/setup-mfa");
-    return;
-    }
+      <LoginPage
+        onLogin={(result) => {
+          if (result.status === "totpSetup") {
+            setTotpSetupUri(result.setupUri);
+            navigate("/setup-mfa");
+            return;
+          }
 
-      if (result.status === "totpCode") {
-        setRequiresTotpCode(true);
-        navigate("/mfa", {
-          replace: true,
-          state: location.state,
-        });
-        return;
-      }
+          if (result.status === "totpCode") {
+            setRequiresTotpCode(true);
+            navigate("/mfa", {
+              replace: true,
+              state: location.state,
+            });
+            return;
+          }
 
           acceptLogin(result.session);
 
-          const target = (
-            location.state as { from?: unknown } | null
-          )?.from;
+          const target = (location.state as { from?: unknown } | null)?.from;
 
           navigate(
             typeof target === "string" &&
@@ -495,8 +492,7 @@ if (!user && location.pathname === "/register") {
         }}
       />
     );
-
-}
+  }
   if (location.pathname === "/login") return <Navigate to="/" replace />;
   return (
     <AppShell

@@ -8,10 +8,7 @@ interface SetupMfaPageProps {
   onComplete: (session: LoginSession) => void;
 }
 
-export function SetupMfaPage({
-  setupUri,
-  onComplete,
-}: SetupMfaPageProps) {
+export function SetupMfaPage({ setupUri, onComplete }: SetupMfaPageProps) {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -52,8 +49,8 @@ export function SetupMfaPage({
         <h1>Set up authenticator</h1>
 
         <p>
-          Scan this QR code using Google Authenticator, Microsoft
-          Authenticator, or another compatible authenticator app.
+          Scan this QR code using Google Authenticator, Microsoft Authenticator,
+          or another compatible authenticator app.
         </p>
 
         <div className="mfa-qr">
@@ -61,8 +58,8 @@ export function SetupMfaPage({
         </div>
 
         <p>
-          After scanning the QR code, enter the 6-digit code shown in
-          your authenticator app.
+          After scanning the QR code, enter the 6-digit code shown in your
+          authenticator app.
         </p>
 
         <form onSubmit={handleSubmit}>
@@ -75,9 +72,7 @@ export function SetupMfaPage({
             autoComplete="one-time-code"
             maxLength={6}
             value={code}
-            onChange={(event) =>
-              setCode(event.target.value.replace(/\D/g, ""))
-            }
+            onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
             placeholder="123456"
           />
 
