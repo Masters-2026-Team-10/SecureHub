@@ -1,79 +1,115 @@
+
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { LoginPage } from "../../src/auth/LoginPage";
+import {
+  authenticationApi,
+  type LoginResult,
+} from "../../src/api/endpoints/authentication";
 
-afterEach(() => vi.restoreAllMocks());
+vi.mock("../../src/api/endpoints/authentication", () => ({
+  authenticationApi: {
+    configuration: vi.fn(),
+    login: vi.fn(),
+  },
+}));
 
-it("shows an accessible loader while authentication is pending", async () => {
-  let finishLogin: ((response: Response) => void) | undefined;
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
-    if (String(input).endsWith("/config")) {
-      return new Response(JSON.stringify({ provider: "database" }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-    return new Promise<Response>((resolve) => {
-      finishLogin = resolve;
-    });
+const signedInResult: LoginResult = {
+  status: "signedIn",
+  session: {
+    user: {
+      id: "1",
+      email: "owner@demo.local",
+      displayName: "Owner",
+      provider: "cognito",
+    },
+    expiresAt: "tomorrow",
+  },
+};
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  localStorage.removeItem("authToken");
+
+  vi.mocked(authenticationApi.configuration).mockResolvedValue({
+    provider: "cognito",
   });
-  const onLogin = vi.fn();
-  render(<LoginPage onLogin={onLogin} />);
-  await userEvent.type(
-    screen.getByLabelText("Email address"),
-    "owner@demo.local",
-  );
-  await userEvent.type(screen.getByLabelText("Password"), "test-password");
-  await userEvent.click(screen.getByRole("button", { name: /Sign in →/ }));
-
-  expect(screen.getByRole("button", { name: /Signing in/ })).toBeDisabled();
-  expect(
-    screen.getByRole("status", { name: /Opening your security workspace/ }),
-  ).toBeInTheDocument();
-
-  finishLogin?.(
-    new Response(
-      JSON.stringify({
-        user: { id: "1", email: "owner@demo.local", displayName: "Owner" },
-        expiresAt: "tomorrow",
-      }),
-      { status: 200, headers: { "Content-Type": "application/json" } },
-    ),
-  );
-  await waitFor(() => expect(onLogin).toHaveBeenCalledOnce());
 });
 
-it("signs in through the cookie based API without saving a browser token", async () => {
-  const requests: string[] = [];
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
-    const url = String(input);
-    requests.push(url);
-    return new Response(
-      JSON.stringify(
-        url.endsWith("/config")
-          ? { provider: "database" }
-          : {
-              user: {
-                id: "1",
-                email: "owner@demo.local",
-                displayName: "Owner",
-              },
-              expiresAt: "tomorrow",
-            },
-      ),
-      { status: 200, headers: { "Content-Type": "application/json" } },
-    );
-  });
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+it("shows an accessible loader while authentication is pending", async () => {
+  let finishLogin!: (result: LoginResult) => void;
+
+  vi.mocked(authenticationApi.login).mockImplementation(
+    () =>
+      new Promise<LoginResult>((resolve) => {
+        finishLogin = resolve;
+      }),
+  );
+
   const onLogin = vi.fn();
+  const user = userEvent.setup();
+
   render(<LoginPage onLogin={onLogin} />);
-  await userEvent.type(
+
+  await user.type(
     screen.getByLabelText("Email address"),
     "owner@demo.local",
   );
-  await userEvent.type(screen.getByLabelText("Password"), "test-password");
-  await userEvent.click(screen.getByRole("button", { name: /Sign in →/ }));
-  await waitFor(() => expect(onLogin).toHaveBeenCalledOnce());
-  expect(requests).toContain("/api/v1/auth/login");
+  await user.type(screen.getByLabelText("Password"), "test-password");
+  await user.click(screen.getByRole("button", { name: /Sign in/ }));
+
+  expect(
+    screen.getByRole("button", { name: /Signing in/ }),
+  ).toBeDisabled();
+
+  expect(
+    screen.getByRole("status", {
+      name: /Opening your security workspace/,
+    }),
+  ).toBeInTheDocument();
+
+  expect(authenticationApi.login).toHaveBeenCalledWith(
+    "owner@demo.local",
+    "test-password",
+  );
+
+  finishLogin(signedInResult);
+
+  await waitFor(() => {
+    expect(onLogin).toHaveBeenCalledOnce();
+    expect(onLogin).toHaveBeenCalledWith(signedInResult);
+  });
+});
+
+it("passes the Cognito login result to onLogin without storing a custom browser token", async () => {
+  vi.mocked(authenticationApi.login).mockResolvedValue(signedInResult);
+
+  const onLogin = vi.fn();
+  const user = userEvent.setup();
+
+  render(<LoginPage onLogin={onLogin} />);
+
+  await user.type(
+    screen.getByLabelText("Email address"),
+    "owner@demo.local",
+  );
+  await user.type(screen.getByLabelText("Password"), "test-password");
+  await user.click(screen.getByRole("button", { name: /Sign in/ }));
+
+  await waitFor(() => {
+    expect(onLogin).toHaveBeenCalledOnce();
+    expect(onLogin).toHaveBeenCalledWith(signedInResult);
+  });
+
+  expect(authenticationApi.login).toHaveBeenCalledWith(
+    "owner@demo.local",
+    "test-password",
+  );
+
   expect(localStorage.getItem("authToken")).toBeNull();
 });
