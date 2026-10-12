@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
-import type { LoginSession } from "../types/domain";
+import type { LoginResult } from "../api/endpoints/authentication";
 import { authenticationApi } from "../api/endpoints/authentication";
 
-export function LoginPage({
-  onLogin,
-}: {
-  onLogin: (session: LoginSession) => void;
-}) {
+interface LoginPageProps {
+  onLogin: (result: LoginResult) => void;
+}
+
+export function LoginPage({ onLogin }: LoginPageProps) {
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [provider, setProvider] = useState("database"),
@@ -24,7 +24,8 @@ export function LoginPage({
     setBusy(true);
     setError("");
     try {
-      onLogin(await authenticationApi.login(email, password));
+      const result = await authenticationApi.login(email, password);
+      onLogin(result);
     } catch (problem: unknown) {
       setError(
         problem instanceof Error
@@ -119,12 +120,6 @@ export function LoginPage({
                 <small>Use your authorised company account</small>
               </span>
             </div>
-            {provider !== "database" && (
-              <div className="alert info" role="status">
-                This workspace uses {provider} authentication. Database sign-in
-                is unavailable here.
-              </div>
-            )}
             <label>
               Email address
               <div className="login-input">
@@ -174,11 +169,7 @@ export function LoginPage({
                 {error}
               </div>
             )}
-            <button
-              className="primary"
-              type="submit"
-              disabled={busy || provider !== "database"}
-            >
+            <button className="primary" type="submit" disabled={busy}>
               {busy ? (
                 <>
                   <span className="button-loader" aria-hidden="true" />
@@ -213,7 +204,15 @@ export function LoginPage({
             </div>
           </form>
           <p className="login-help">
-            Need access? Contact your SecureHub workspace owner.
+            Don't have an account?{" "}
+            <button
+              type="button"
+              onClick={() => {
+                window.location.href = "/register";
+              }}
+            >
+              Create one
+            </button>
           </p>
         </div>
       </main>
