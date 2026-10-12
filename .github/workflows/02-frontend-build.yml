@@ -12,13 +12,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22.9.0"
+          cache: npm
+          cache-dependency-path: frontend/web/package-lock.json
+          
       - name: Install dependencies
         working-directory: frontend/web
         run: |
           node --version
           npm --version
           npm ci --ignore-scripts --verbose
-
 
       - name: Audit production dependencies
         working-directory: frontend/web
