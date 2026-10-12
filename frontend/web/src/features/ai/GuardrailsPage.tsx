@@ -1,73 +1,20 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Tabs } from "../../components/Tabs";
-import type { apiRequest } from "../../api/client";
 import type { AiGovernance, AiGuardrailSettings } from "./ai.types";
 
 export function Guardrails({
-  projectId,
   settings,
   governance,
-  api,
-  reload,
 }: {
-  projectId: string;
   settings: AiGuardrailSettings;
   governance: AiGovernance;
-  api: typeof apiRequest;
-  reload: () => Promise<unknown>;
 }) {
-  const [form, setForm] = useState(settings),
-    [msg, setMsg] = useState(""),
-    [tab, setTab] = useState("Controls");
-  useEffect(() => setForm(settings), [settings]);
-  const save = async () => {
-    try {
-      await api(`/v1/projects/${projectId}/ai-guardrails`, {
-        method: "PUT",
-        body: JSON.stringify({
-          allow_hosted_ai: !!form.allowHostedAi,
-          redact_secrets: !!form.redactSecrets,
-          require_human_review: !!form.requireHumanReview,
-          max_findings: Number(form.maxFindings || 50),
-          redact_pii: !!form.redactPii,
-          max_reference_chars: Number(form.maxReferenceChars || 3000),
-          min_confidence: Number(form.minConfidence ?? 0.6),
-          monthly_token_budget: Number(form.monthlyTokenBudget || 100000),
-          allowed_providers: form.allowedProviders || [
-            "ollama",
-            "cloudflare",
-            "groq",
-            "demo",
-          ],
-        }),
-      });
-      setMsg("AI guardrails saved.");
-      reload();
-    } catch (e: unknown) {
-      setMsg(e instanceof Error ? e.message : "Could not save AI guardrails.");
-    }
-  };
-  const toggle = (
-    key: "allowHostedAi" | "redactSecrets" | "requireHumanReview",
-  ) => (
-    <label className="toggle">
-      <input
-        type="checkbox"
-        checked={!!form[key]}
-        disabled={!settings.canManage}
-        onChange={() => setForm({ ...form, [key]: !form[key] })}
-      />
-      <span />
-      {key === "allowHostedAi"
-        ? "Allow hosted AI providers"
-        : key === "redactSecrets"
-          ? "Redact likely credentials before analysis"
-          : "Require human review before accepting AI conclusions"}
-    </label>
-  );
-  const score = [
-    form.allowHostedAi,
+  // Guardrails are configured by the administrator in .env; this page only reports them.
+  const form = settings;
+  const [tab, setTab] = useState("Controls");
+  const protections = [
     form.redactSecrets,
+    form.redactPii,
     form.requireHumanReview,
   ].filter(Boolean).length;
   return (
@@ -78,8 +25,7 @@ export function Guardrails({
           <p>Evidence boundaries and human oversight.</p>
         </div>
         <div className="trustscore">
-          <b>{score}/3</b>
-          <span>protections active</span>
+          <b>{protections}/3</b> <span>protections active</span>
         </div>
       </div>
       <Tabs
@@ -130,104 +76,31 @@ export function Guardrails({
               </small>
             )}
           </div>
-          {toggle("allowHostedAi")}
-          {toggle("redactSecrets")}
-          <label className="toggle">
-            <input
-              type="checkbox"
-              checked={!!form.redactPii}
-              disabled={!settings.canManage}
-              onChange={() => setForm({ ...form, redactPii: !form.redactPii })}
-            />
-            <span />
-            Redact email addresses and IP addresses
-          </label>
-          {toggle("requireHumanReview")}
-          <div className="guardrailgrid">
-            <label>
-              Maximum findings per request
-              <input
-                type="number"
-                min="1"
-                max="100"
-                value={form.maxFindings || 50}
-                disabled={!settings.canManage}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    maxFindings:
-                      e.target.value === ""
-                        ? undefined
-                        : e.target.valueAsNumber,
-                  })
-                }
-              />
-            </label>
-            <label>
-              Reference characters per document
-              <input
-                type="number"
-                min="500"
-                max="10000"
-                value={form.maxReferenceChars || 3000}
-                disabled={!settings.canManage}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    maxReferenceChars:
-                      e.target.value === ""
-                        ? undefined
-                        : e.target.valueAsNumber,
-                  })
-                }
-              />
-            </label>
-            <label>
-              Minimum AI confidence
-              <input
-                type="number"
-                min="0"
-                max="1"
-                step="0.05"
-                value={form.minConfidence ?? 0.6}
-                disabled={!settings.canManage}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    minConfidence:
-                      e.target.value === ""
-                        ? undefined
-                        : e.target.valueAsNumber,
-                  })
-                }
-              />
-            </label>
-            <label>
-              Monthly token budget
-              <input
-                type="number"
-                min="1000"
-                max="10000000"
-                value={form.monthlyTokenBudget || 100000}
-                disabled={!settings.canManage}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    monthlyTokenBudget:
-                      e.target.value === ""
-                        ? undefined
-                        : e.target.valueAsNumber,
-                  })
-                }
-              />
-            </label>
+          <div className="policyline">
+            <span>Redact likely credentials before analysis</span>
+            <b>{form.redactSecrets ? "On" : "Off"}</b>
           </div>
-          {settings.canManage && (
-            <button className="primary" onClick={save}>
-              Save guardrails
-            </button>
-          )}
-          {msg && <div className="alert info">{msg}</div>}
+          <div className="policyline">
+            <span>Redact email addresses and IP addresses</span>
+            <b>{form.redactPii ? "On" : "Off"}</b>
+          </div>
+          <div className="policyline">
+            <span>Require human review before accepting AI conclusions</span>
+            <b>{form.requireHumanReview ? "On" : "Off"}</b>
+          </div>
+          <div className="policyline">
+            <span>Maximum findings per request</span>
+            <b>{form.maxFindings ?? 50}</b>
+          </div>
+          <div className="policyline">
+            <span>Reference characters per document</span>
+            <b>{(form.maxReferenceChars ?? 3000).toLocaleString()}</b>
+          </div>
+          <div className="policyline">
+            <span>Minimum AI confidence</span>
+            <b>{form.minConfidence ?? 0.6}</b>
+          </div>
+          <p className="cellsub">Set by the administrator on the server.</p>
         </section>
       )}
       {tab === "Policy preview" && (
@@ -299,25 +172,35 @@ export function Guardrails({
       {tab === "AI inventory" && (
         <div className="grid2">
           <section className="card">
-            <h3>Approved model inventory</h3>
-            {(governance?.aiInventory?.providers || []).map((p) => (
-              <div className="policyline" key={p.id}>
-                <span>
-                  {p.name}
-                  <small className="cellsub">{p.model}</small>
-                </span>
-                <b>
-                  <span className={"pill " + (p.configured ? "green" : "gray")}>
-                    {p.configured ? "Configured" : "Unavailable"}
+            <h3>AI provider</h3>
+            {(governance?.aiInventory?.providers || []).map((p) => {
+              const inUse = p.id === governance?.aiInventory?.selected;
+              return (
+                <div className="policyline" key={p.id}>
+                  <span>
+                    {p.name}
+                    <small className="cellsub">{p.model}</small>
                   </span>
-                </b>
-              </div>
-            ))}
-            <div className="alert info">
-              Selected provider:{" "}
-              <b>{governance?.aiInventory?.selected || "Not selected"}</b>.
-              Credentials remain server-side.
-            </div>
+                  <b>
+                    <span
+                      className={
+                        "pill " + (inUse || p.configured ? "green" : "gray")
+                      }
+                    >
+                      {inUse
+                        ? "In use"
+                        : p.configured
+                          ? "Configured"
+                          : "Unavailable"}
+                    </span>
+                  </b>
+                </div>
+              );
+            })}
+            <p className="cellsub">
+              Set by the administrator on the server. Credentials remain
+              server-side.
+            </p>
           </section>
           <section className="card">
             <h3>Evidence lineage</h3>

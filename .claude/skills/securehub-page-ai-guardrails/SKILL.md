@@ -1,6 +1,6 @@
 ---
 name: securehub-page-ai-guardrails
-description: Use when changing the SecureHub AI Guardrails page: hosted-AI and redaction controls, human review, token budget, policy preview, test scenarios, or the governance audit log.
+description: Use when changing the SecureHub AI Guardrails page: the read-only guardrail summary (configured in .env), token usage, policy preview, test scenarios, AI provider inventory, or the governance audit log.
 ---
 
 # SecureHub AI Guardrails page
@@ -19,16 +19,17 @@ description: Use when changing the SecureHub AI Guardrails page: hosted-AI and r
 
 ## Data
 
-Resources: `aiGuardrails` and `governance`. Writes: `PUT /v1/projects/:id/ai-guardrails`, then `reload()`.
+Resources: `aiGuardrails` and `governance`. Read-only: there are no writes. The guardrails come from `.env` (`AI_REDACT_SECRETS`, `AI_REDACT_PII`, `AI_REQUIRE_HUMAN_REVIEW`, `AI_MAX_FINDINGS`, `AI_REFERENCE_DOCUMENT_CHARS`, `AI_MIN_CONFIDENCE`, `AI_MONTHLY_TOKEN_BUDGET`).
 
 ## Roles
 
-Controls are disabled unless the API returns `settings.canManage`.
+Every role sees the same read-only view; nobody edits guardrails in the browser.
 
 ## Layout and states
 
 - Heading `AI guardrails`, support line `Evidence boundaries and human oversight.`
 - Audit log: `Recent project actions, newest first.`
+- AI inventory tab: card `AI provider` lists only the providers in `governance.aiInventory.providers`. The API returns the provider named by `AI_PROVIDER` in `.env` (plus a project override, if one exists); the row matching `aiInventory.selected` shows `In use`.
 
 ## Performance budget
 
@@ -37,11 +38,12 @@ Controls are disabled unless the API returns `settings.canManage`.
 
 ## Do not
 
-- Do not allow enabling hosted AI or disabling redaction from the client without `canManage`, and never bypass the API.
+- Do not add switches, inputs or a save action for guardrails; they are configured in `.env` only.
 - Do not show token budgets or usage that the API did not return.
+- Do not hard-code AI provider names or lists in the client; show and send only what the API returns.
 
 ## Verify
 
-- Tests: `npm run test:perf`; add a `GuardrailsPage` unit test when behaviour changes.
+- Tests: `tests/unit/GuardrailsPage.test.tsx` and `npm run test:perf`; extend the unit test when behaviour changes.
 - From `frontend/web`: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run budget`. With the local stack up: `npm run test:perf` and `npm run test:e2e`. Screenshot the page at 1440 px and 390 px, with the OS in dark mode as well (the app must stay light).
 - Update this skill in the same PR when the page's route, data, roles or rules change, then run `apm install`.

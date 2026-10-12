@@ -353,8 +353,8 @@ Set these values in `.env`:
 
 ```env
 AI_PROVIDER=ollama
-OLLAMA_BASE_URL=http://host.docker.internal:11434
-OLLAMA_MODEL=qwen2.5-coder:7b
+AI_BASE_URL=http://host.docker.internal:11434
+AI_MODEL=qwen2.5-coder:7b
 ```
 
 Then run `.\scripts\local_setup\securehub.ps1 local up`. Docker Desktop resolves `host.docker.internal` to the Windows host. If Ollama is blocked, allow its private-network access in Windows Defender Firewall; do not expose port 11434 to public networks.
@@ -543,7 +543,7 @@ The scan configuration tabs are obtained from this registry automatically. Sched
 
 ### AI token budget
 
-Every project has a monthly allowance under **AI Guardrails → Controls**. SecureHub displays used and remaining tokens, caps provider output with `AI_MAX_OUTPUT_TOKENS`, estimates the next request's input and reserved output, and rejects it before the monthly budget could be exceeded. Provider-reported usage is stored for the meter; credentials remain server-side.
+Every project has a monthly allowance (`AI_MONTHLY_TOKEN_BUDGET` in `.env`), shown read-only under **AI Guardrails → Controls**. SecureHub displays used and remaining tokens, caps provider output with `AI_MAX_OUTPUT_TOKENS`, estimates the next request's input and reserved output, and rejects it before the monthly budget could be exceeded. Provider-reported usage is stored for the meter; credentials remain server-side.
 
 ### Interface map
 
@@ -559,7 +559,7 @@ The light enterprise interface follows the supplied reference screens:
 - **Integrations:** live configuration status and working Manage/Setup routes for GitHub, authentication, AI, Telegram, and object storage.
 - **Intelligence → Insights:** project posture, high-priority work, scan failures, and recommended next actions.
 - **Intelligence → Knowledge Base:** filterable global and project security references used by AI analysis.
-- **Governance → AI Guardrails:** owner-managed hosted-AI permission, credential redaction, mandatory human review, and per-request finding limits.
+- **Governance → AI Guardrails:** read-only view of the guardrails set in `.env` (credential and PII redaction, mandatory human review, per-request finding limit, confidence threshold and token budget). They cannot be changed from the browser.
 - **Reports:** scoped security summary, JSON export, and retest guidance.
 - **Settings:** project members, role grants through local invitations, Telegram account linking, notification preferences, and notification history.
 
@@ -806,20 +806,24 @@ This currently generates the file and prints guidance. It is not an interactive 
 | `RABBITMQ_URL` | RabbitMQ endpoint; dispatch currently unused |
 | `S3_ENDPOINT`, `S3_BUCKET` | Evidence-store settings; currently unwired |
 | `AI_PROVIDER` | Default provider for projects without an override: `demo`, `ollama`, `cloudflare`, or `groq` |
-| `AI_PROVIDERS_ALLOWED` | Comma-separated provider allowlist shown to project owners |
 | `AI_FALLBACK_PROVIDER` | Provider used when Cloudflare or Groq is unavailable or over quota; defaults to `ollama` |
 | `AI_MAX_FINDINGS` | Maximum redacted finding records sent in one scan analysis (1–100) |
 | `AI_MAX_OUTPUT_TOKENS` | Maximum output reserved and requested for one AI analysis; defaults to 2,000 |
 | `AI_REFERENCE_DOCUMENT_CHARS` | Maximum characters supplied from each global or project reference; defaults to 3,000 (500–10,000) |
 | `AI_AUTO_ANALYZE` | Automatically analyze successful scans with findings; local defaults to `true`, cloud template to `false` pending data-governance approval |
+| `AI_REDACT_SECRETS` | Redact likely credentials before AI analysis; defaults to `true` |
+| `AI_REDACT_PII` | Redact email addresses and IP addresses before AI analysis; defaults to `true` |
+| `AI_REQUIRE_HUMAN_REVIEW` | Require human review before accepting AI conclusions; defaults to `true` |
+| `AI_MIN_CONFIDENCE` | Confidence below which an AI result is flagged (0–1); defaults to 0.6 |
+| `AI_MONTHLY_TOKEN_BUDGET` | Monthly AI token budget per project (1,000–10,000,000); defaults to 100,000 |
 | `SECURITY_DOCUMENT_MAX_BYTES` | Maximum downloaded size for each project AI reference document; defaults to 2 MiB |
 | `SECURITY_DOCUMENT_MAX_CHARS` | Maximum extracted text retained per reference document; defaults to 50,000 characters |
-| `OLLAMA_BASE_URL` | Ollama API URL; Docker Desktop reaches the macOS service through `host.docker.internal` |
+| `AI_BASE_URL` | AI (Ollama) API URL; Docker Desktop reaches the macOS service through `host.docker.internal` |
 | `SCAN_PROVIDER` | Scan execution backend. This baseline supports `local`, which uses the included Semgrep and ZAP workers. |
 | `SCAN_PROVIDERS_ALLOWED` | Comma-separated permitted scan backends. Set to `local` for the zero-license-cost configuration. |
 | `SCANNER_REGISTRY_JSON` | Optional JSON array describing additional scanner microservices and their repository/URL target kind |
-| `OLLAMA_MODEL` | Local model name; defaults to `qwen2.5-coder:7b` |
-| `OLLAMA_TIMEOUT_SECONDS` | Local generation timeout; defaults to 300 seconds |
+| `AI_MODEL` | AI (Ollama) model name; defaults to `qwen2.5-coder:7b` |
+| `AI_TIMEOUT_SECONDS` | AI (Ollama) generation timeout; defaults to 300 seconds |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID used by Workers AI; never exposed to the browser |
 | `CLOUDFLARE_API_TOKEN` | Server-side token with Workers AI read/run permission |
 | `CLOUDFLARE_MODEL` | Workers AI model; defaults to `@cf/openai/gpt-oss-20b` |
@@ -849,15 +853,15 @@ Ensure `.env` contains:
 
 ```env
 AI_PROVIDER=ollama
-OLLAMA_BASE_URL=http://host.docker.internal:11434
-OLLAMA_MODEL=qwen2.5-coder:7b
-OLLAMA_TIMEOUT_SECONDS=300
+AI_BASE_URL=http://host.docker.internal:11434
+AI_MODEL=qwen2.5-coder:7b
+AI_TIMEOUT_SECONDS=300
 AI_AUTO_ANALYZE=true
 ```
 
 Then run `./scripts/local_setup/securehub local up`. The AI Analysis service calls the host service through `host.docker.internal`. Scan evidence remains on the local machine. Set `AI_AUTO_ANALYZE=false` to analyze only when requested from the finding screen.
 
-Linux users should run `ollama serve` using their preferred service manager and set `OLLAMA_BASE_URL` to an address reachable from the AI Analysis container; `host.docker.internal` may require an explicit Docker host-gateway mapping on Linux.
+Linux users should run `ollama serve` using their preferred service manager and set `AI_BASE_URL` to an address reachable from the AI Analysis container; `host.docker.internal` may require an explicit Docker host-gateway mapping on Linux.
 
 ### Cloudflare Workers AI and Groq
 
@@ -869,7 +873,6 @@ For Cloudflare, copy the account ID from the Cloudflare dashboard and create an 
 
 ```env
 AI_PROVIDER=ollama
-AI_PROVIDERS_ALLOWED=ollama,cloudflare,groq,demo
 AI_FALLBACK_PROVIDER=ollama
 
 CLOUDFLARE_ACCOUNT_ID=replace-with-account-id

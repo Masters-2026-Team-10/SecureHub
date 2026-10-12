@@ -42,7 +42,7 @@ export function IntegrationPage({
       "Google OIDC credentials are administrator-managed in .env. Restart the application after changing them.",
     microsoft:
       "Microsoft OIDC credentials are administrator-managed in .env. Restart the application after changing them.",
-    ai: "Provider selection is not available in this frontend. Review AI Guardrails for project limits.",
+    ai: "The AI provider is set by the administrator in .env (AI_PROVIDER). Review AI Guardrails for the provider in use and project limits.",
     telegram:
       "Link your Telegram account and delivery preferences in Settings, under Notifications.",
     storage:

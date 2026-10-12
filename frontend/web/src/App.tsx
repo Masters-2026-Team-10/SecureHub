@@ -761,11 +761,8 @@ export default function App() {
             )}
             {page === "AI Guardrails" && pageReady && (
               <Guardrails
-                projectId={projectId}
                 settings={data.aiGuardrails}
                 governance={data.governance}
-                api={api}
-                reload={reloadPage}
               />
             )}
             {page === "Not Found" && (

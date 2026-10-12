@@ -67,7 +67,7 @@ doctor() {
     echo "[ok] Ollama $(ollama --version 2>/dev/null | sed 's/^ollama version is //' || true)"
     if curl -fsS http://localhost:11434/api/version >/dev/null 2>&1; then
       echo "[ok] Ollama service http://localhost:11434"
-      model=${OLLAMA_MODEL:-qwen2.5-coder:7b}
+      model=${AI_MODEL:-qwen2.5-coder:7b}
       if ollama list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qx "$model"; then
         echo "[ok] Ollama model $model"
       else
