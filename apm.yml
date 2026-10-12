@@ -14,6 +14,14 @@ targets:
 dependencies:
   apm:
     - Graphify-Labs/graphify/graphify
+    - nextlevelbuilder/ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max#v2.15.0
+    - git: addyosmani/web-quality-skills
+      ref: afa8da942115
+      skills:
+        - accessibility
+        - best-practices
+        - core-web-vitals
+        - performance
   mcp: []
 includes: auto
 scripts: {}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "SecureHub Policies page"
+  short_description: "Rules for changing the SecureHub Policies page"
+  default_prompt: "Apply the SecureHub policies page rules to this change."

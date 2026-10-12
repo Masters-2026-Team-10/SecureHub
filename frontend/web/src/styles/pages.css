@@ -1,0 +1,534 @@
+/* Findings workbench */
+.findings-page {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.findings-page .pagehead {
+  align-items: center;
+}
+.findings-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.findings-toolbar input {
+  flex: 1 1 220px;
+  width: auto;
+  min-width: 0;
+}
+.findings-toolbar select {
+  flex: 0 1 auto;
+  width: auto;
+}
+.findings-toolbar .count {
+  margin-left: auto;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.findings-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+.findings-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 360px;
+}
+.findings-filters {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) repeat(4, minmax(8rem, 10rem));
+  align-items: end;
+  gap: var(--space-2);
+}
+.findings-filters input {
+  grid-column: 1 / -1;
+}
+.findings-filters .count {
+  grid-column: 1 / -1;
+  margin-left: 0;
+}
+.findings-listhead {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) 7rem 6.5rem 1.75rem;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-sunken);
+  color: var(--text-2);
+  font-weight: 600;
+}
+.findings-rows {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.findingrow {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) 7rem 6.5rem 1.75rem;
+  align-items: center;
+  width: 100%;
+  min-height: var(--row-height);
+  gap: var(--space-2);
+  padding: 6px var(--space-3);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  font-weight: 400;
+  text-align: left;
+}
+.findingrow:last-child {
+  border-bottom: 0;
+}
+.findingrow:hover {
+  background: var(--surface-hover);
+}
+.findingrow.active {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.findingrow .title {
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+.findingrow .scanner,
+.findingrow .state {
+  color: var(--text-2);
+}
+.findingrow .chev {
+  color: var(--text-2);
+  justify-self: end;
+}
+.findings-detail {
+  display: none;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+}
+.findings-detail-inner {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+  max-width: 100%;
+  min-height: 100%;
+  padding: var(--space-5);
+  overflow-wrap: anywhere;
+}
+.findings-detail-inner p,
+.findings-detail-inner pre,
+.findings-detail .drawer-facts dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.findings-detail .inline,
+.findings-detail .drawer-facts {
+  min-width: 0;
+  max-width: 100%;
+}
+.findings-detail .inline > select {
+  flex: 1 1 12rem;
+  max-width: 100%;
+}
+.findings-detail .mono-heading {
+  margin-bottom: var(--space-1);
+}
+.findings-detail .evidence,
+.evidence {
+  max-width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-variant-ligatures: none;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  overflow-wrap: anywhere;
+}
+.findings-placeholder {
+  display: grid;
+  place-content: center;
+  gap: var(--space-2);
+  min-height: 360px;
+  padding: var(--space-6);
+  color: var(--text-2);
+  text-align: center;
+}
+.findings-ai {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+}
+.findings-ai pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-sans);
+}
+.capnotice {
+  color: var(--text-2);
+}
+
+/* Dashboard */
+.dashboard-page {
+  display: grid;
+  gap: var(--space-4);
+}
+.nextactions {
+  display: grid;
+  gap: var(--space-2);
+}
+.nextactions .empty {
+  margin: 0;
+}
+
+/* Scans */
+
+/* Assets / Integrations / Settings / Members */
+
+/* Project switcher / workspace */
+
+@media (min-width: 1280px) {
+  .findings-split {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 38%);
+    align-items: stretch;
+    max-height: min(72vh, 52rem);
+  }
+  .findings-list {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .findings-detail {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .findings-detail-inner {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+  .findings-listhead,
+  .findingrow {
+    grid-template-columns: 7rem minmax(0, 1fr) 7.5rem 6.5rem;
+  }
+  .findingrow .chev {
+    display: none;
+  }
+}
+@media (max-width: 1279px) {
+  .findings-filters {
+    grid-template-columns: minmax(12rem, 1fr) repeat(2, minmax(8rem, 1fr));
+  }
+  .findings-listhead {
+    grid-template-columns: 7rem minmax(0, 1fr) 6.5rem 1.75rem;
+  }
+  .findingrow {
+    grid-template-columns: 7rem minmax(0, 1fr) 6.5rem 1.75rem;
+  }
+  .findingrow .scanner {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .findings-listhead {
+    display: none;
+  }
+  .findingrow {
+    grid-template-columns: auto minmax(0, 1fr) 1.75rem;
+    gap: var(--space-2);
+  }
+  .findingrow .state {
+    display: none;
+  }
+  .findingrow .title {
+    white-space: normal;
+  }
+  .findings-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kpis {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.policygrid,
+.integrationcards,
+.aichatlayout {
+  display: grid;
+  gap: var(--space-4);
+}
+.policygrid,
+.integrationcards {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  align-items: start;
+}
+.aichatlayout {
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 480px;
+}
+.invite,
+.schedulegrid,
+.scan-setup,
+.frequency-editor {
+  display: grid;
+  gap: var(--space-3);
+}
+.scan-type-field {
+  max-width: 420px;
+}
+.savedprofiles .cardtitle {
+  align-items: center;
+}
+.savedprofiles-tools {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.savedprofiles-tools select {
+  width: auto;
+  min-width: 8.5rem;
+  margin: 0;
+}
+.modal:has(.scan-setup) {
+  width: min(640px, 100%);
+  max-height: min(90vh, 52rem);
+  overflow: auto;
+}
+.profile-table td {
+  height: auto;
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+  vertical-align: top;
+}
+.profile-table small,
+.scan-target-id {
+  display: block;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.profile-row-current td {
+  background: var(--accent-soft);
+}
+.frequency-context {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.frequency-context div {
+  display: grid;
+  gap: 2px;
+}
+.frequency-context dt {
+  color: var(--text-2);
+}
+.frequency-context dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.policy h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.policyicon {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+.integrationicon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.approved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.approved {
+  justify-content: flex-start;
+}
+.project-table td {
+  height: auto;
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+  vertical-align: top;
+}
+.project-name {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.project-name svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--accent-text);
+}
+.project-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  min-height: var(--control-height);
+  padding: 0;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+}
+.project-open:hover,
+.project-name:hover {
+  background: var(--accent-soft);
+}
+.tablepager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--text-2);
+}
+.tablepager div {
+  display: flex;
+  gap: var(--space-2);
+}
+.project-create,
+.project-followup,
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.project-create {
+  display: grid;
+}
+.field-hint,
+.member-note {
+  margin: 0;
+  color: var(--text-2);
+}
+.field-error {
+  display: block;
+  color: var(--danger-text);
+}
+.member-note {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+}
+.modal-actions {
+  justify-content: flex-end;
+}
+.chatthreads,
+.chatpanel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.chatmessages {
+  display: grid;
+  /* Fixed-height log: loading or adding messages scrolls inside it instead of moving the composer. */
+  flex: none;
+  height: clamp(280px, 50vh, 560px);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  overflow: auto;
+}
+.chatmessage {
+  /* Long paths and rule IDs in AI replies must wrap instead of widening the page. */
+  overflow-wrap: anywhere;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+}
+.chatmessage.user {
+  background: var(--accent-soft);
+}
+.chatcomposer {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.chatcomposer textarea {
+  flex: 1;
+}
+.chatnotice,
+.chatcontext,
+.chatwelcome {
+  color: var(--text-2);
+}
+.notification {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+@media (max-width: 1099px) {
+  .aichatlayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Stacked above the chat: keep one height so loading the list does not push the chat down. */
+  .chatthreads {
+    height: 176px;
+    overflow-y: auto;
+  }
+}

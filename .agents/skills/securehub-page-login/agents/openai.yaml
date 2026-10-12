@@ -1,0 +1,4 @@
+interface:
+  display_name: "SecureHub Login page"
+  short_description: "Rules for changing the SecureHub Login page"
+  default_prompt: "Apply the SecureHub login page rules to this change."

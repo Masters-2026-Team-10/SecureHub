@@ -1,45 +1,48 @@
-import { SecurityIdentifiers } from "./SecurityIdentifiers";
+import { ChevronRight } from "lucide-react";
+import { SeverityBadge } from "../../components/SeverityBadge";
+import { REVIEW_STATE_LABELS, scannerName } from "../../lib/format";
 import type { Finding } from "../../types/domain";
 
 export function FindingList({
   findings,
   selectedId,
+  empty = "No findings match the current project and search.",
   onSelect,
 }: {
   findings: Finding[];
   selectedId?: string;
+  empty?: string;
   onSelect: (finding: Finding) => void;
 }) {
-  if (!findings.length)
-    return (
-      <div className="empty">
-        No findings match the current project and search.
-      </div>
-    );
+  if (!findings.length) return <div className="empty">{empty}</div>;
   return (
-    <>
+    <div className="findings-rows">
+      <div className="findings-listhead" aria-hidden="true">
+        <span>Severity</span>
+        <span>Title</span>
+        <span>Scanner</span>
+        <span>State</span>
+        <span />
+      </div>
       {findings.map((finding) => (
         <button
           key={finding.id}
-          className={selectedId === finding.id ? "finding active" : "finding"}
+          type="button"
+          className={
+            selectedId === finding.id ? "findingrow active" : "findingrow"
+          }
           onClick={() => onSelect(finding)}
+          title={finding.location || finding.title}
         >
-          <span className={`sev ${finding.severity.toLowerCase()}`}>
-            {finding.severity}
+          <SeverityBadge severity={finding.severity} showNative="never" />
+          <b className="title">{finding.title}</b>
+          <span className="scanner">{scannerName(finding.scanner)}</span>
+          <span className="state">
+            {REVIEW_STATE_LABELS[finding.reviewState]}
           </span>
-          <div>
-            <b>{finding.title}</b>
-            <small>
-              {finding.scanner} · Rule {finding.ruleId}
-            </small>
-            <small className="findinglocation">
-              {finding.location || "No location"}
-            </small>
-            <SecurityIdentifiers finding={finding} />
-          </div>
-          <em>{finding.reviewState.replace("_", " ")}</em>
+          <ChevronRight className="chev" size={16} aria-hidden="true" />
         </button>
       ))}
-    </>
+    </div>
   );
 }

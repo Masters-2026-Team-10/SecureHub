@@ -74,12 +74,8 @@ export function Guardrails({
     <>
       <div className="pagehead">
         <div>
-          <span className="overline dark">RESPONSIBLE AI</span>
           <h1>AI guardrails</h1>
-          <p>
-            Control evidence boundaries, model access, and mandatory human
-            oversight.
-          </p>
+          <p>Evidence boundaries and human oversight.</p>
         </div>
         <div className="trustscore">
           <b>{score}/3</b>

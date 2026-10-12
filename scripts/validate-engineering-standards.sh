@@ -29,4 +29,6 @@ if grep -R -n -E '\[TODO|TODO:' .apm/skills/securehub-engineering-standards CONT
   exit 1
 fi
 
+./scripts/validate-skills.sh
+
 echo 'SecureHub engineering standards are present and complete.'

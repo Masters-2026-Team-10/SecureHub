@@ -1,0 +1,4 @@
+interface:
+  display_name: "SecureHub Scans page"
+  short_description: "Rules for changing the SecureHub Scans page"
+  default_prompt: "Apply the SecureHub scans page rules to this change."

@@ -1,6 +1,15 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, type CSSProperties } from "react";
+import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import type { LoginSession } from "../types/domain";
 import { authenticationApi } from "../api/endpoints/authentication";
+import { BrandLogo } from "../components/BrandLogo";
+import iconDast from "../assets/icon-dast.webp";
+import iconFindings from "../assets/icon-findings.webp";
+import iconSast from "../assets/icon-sast.webp";
+import loginStory from "../assets/login-story.webp";
+import nodeFindings from "../assets/node-findings.webp";
+import nodeOverview from "../assets/node-overview.webp";
+import nodeScans from "../assets/node-scans.webp";
 
 export function LoginPage({
   onLogin,
@@ -37,88 +46,80 @@ export function LoginPage({
   };
   return (
     <div className="login">
-      <aside className="login-story">
-        <div className="login-brand">
-          <div className="brandmark">
-            <span />
+      <aside
+        className="login-story"
+        style={
+          {
+            "--login-story-image": `url(${loginStory})`,
+          } as CSSProperties
+        }
+      >
+        <div className="login-hero">
+          <div className="login-copy">
+            <h1 className="login-slogan">Unified Hub For Modern Security</h1>
+            <ul className="login-capabilities">
+              <li>
+                <span className="login-capability-icon" aria-hidden="true">
+                  <img src={iconSast} alt="" width={48} height={48} />
+                </span>
+                <b>Scan code</b>
+              </li>
+              <li>
+                <span
+                  className="login-capability-icon login-capability-icon-bright"
+                  aria-hidden="true"
+                >
+                  <img src={iconDast} alt="" width={48} height={48} />
+                </span>
+                <b>Test web applications</b>
+              </li>
+              <li>
+                <span
+                  className="login-capability-icon login-capability-icon-bright"
+                  aria-hidden="true"
+                >
+                  <img src={iconFindings} alt="" width={48} height={48} />
+                </span>
+                <b>Review findings</b>
+              </li>
+            </ul>
+            <ol className="login-journey" aria-label="Typical SecureHub path">
+              <li>
+                <span className="login-journey-node" aria-hidden="true">
+                  <img src={nodeOverview} alt="" width={44} height={44} />
+                </span>
+                Overview
+              </li>
+              <li>
+                <span className="login-journey-node" aria-hidden="true">
+                  <img src={nodeScans} alt="" width={44} height={44} />
+                </span>
+                Scans
+              </li>
+              <li>
+                <span className="login-journey-node" aria-hidden="true">
+                  <img src={nodeFindings} alt="" width={44} height={44} />
+                </span>
+                Findings
+              </li>
+            </ol>
           </div>
-          <b>
-            Secure<span>Hub</span>
-          </b>
-          <em>APPLICATION SECURITY</em>
         </div>
-        <div className="login-copy">
-          <span className="login-eyebrow">SECURITY OPERATIONS, UNIFIED</span>
-          <h1>
-            Protect every release.
-            <br />
-            <span>Move at enterprise speed.</span>
-          </h1>
-          <p>
-            Bring source and website scanning, governed AI analysis, and
-            remediation workflows into one trusted command center.
-          </p>
-          <div className="login-capabilities">
-            <div>
-              <i>⌁</i>
-              <span>
-                <b>Continuous assurance</b>
-                <small>
-                  Scheduled SAST, DAST, and extensible scanner workers
-                </small>
-              </span>
-            </div>
-            <div>
-              <i>✦</i>
-              <span>
-                <b>Human-governed AI</b>
-                <small>
-                  Bounded context, redaction, budgets, and audit trails
-                </small>
-              </span>
-            </div>
-            <div>
-              <i>✓</i>
-              <span>
-                <b>Evidence you can trust</b>
-                <small>Project RBAC and traceable security decisions</small>
-              </span>
-            </div>
-          </div>
-        </div>
-        <img
-          className="login-visual"
-          src="/securehub-security-hero.png"
-          alt="SecureHub application security shield"
-        />
-        <small className="login-edition">
-          SECUREHUB · LOCAL ENTERPRISE WORKSPACE
-        </small>
+        <p className="login-trust">
+          Workspace-granted accounts · HttpOnly session cookie · Project-scoped
+          scans
+        </p>
       </aside>
-      <main>
+      <main className="login-main">
         <div className="login-card">
-          <div className="login-mobile-brand">
-            <div className="brandmark">
-              <span />
-            </div>
-            <b>
-              Secure<span>Hub</span>
-            </b>
+          <div className="login-brand">
+            <BrandLogo variant="lockup" height={56} />
           </div>
-          <span className="login-kicker">SECURE WORKSPACE ACCESS</span>
-          <h2>Welcome back</h2>
-          <p>
-            Sign in to monitor risk, review findings, and protect your
-            applications.
+          <h2>Sign in</h2>
+          <p className="login-sub">
+            Use the account your workspace owner granted.
           </p>
           <form onSubmit={submit} aria-busy={busy}>
-            <div className="login-form-head">
-              <span className="login-lock">⌾</span>
-              <span>
-                <b>Continue to your organisation</b>
-                <small>Use your authorised company account</small>
-              </span>
-            </div>
             {provider !== "database" && (
               <div className="alert info" role="status">
                 This workspace uses {provider} authentication. Database sign-in
@@ -127,8 +128,12 @@ export function LoginPage({
             )}
             <label>
               Email address
-              <div className="login-input">
-                <span>＠</span>
+              <div className="login-field">
+                <Mail
+                  className="login-field-icon"
+                  size={16}
+                  aria-hidden="true"
+                />
                 <input
                   aria-label="Email address"
                   type="email"
@@ -142,12 +147,13 @@ export function LoginPage({
               </div>
             </label>
             <label>
-              <span className="label-row">
-                <span>Password</span>
-                <small>Protected access</small>
-              </span>
-              <div className="login-input">
-                <span>⌑</span>
+              Password
+              <div className="login-field">
+                <Lock
+                  className="login-field-icon"
+                  size={16}
+                  aria-hidden="true"
+                />
                 <input
                   aria-label="Password"
                   type={showPassword ? "text" : "password"}
@@ -161,11 +167,16 @@ export function LoginPage({
                 />
                 <button
                   type="button"
+                  className="login-field-toggle"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword(!showPassword)}
                   disabled={busy}
                 >
-                  {showPassword ? "Hide" : "Show"}
+                  {showPassword ? (
+                    <EyeOff size={16} aria-hidden="true" />
+                  ) : (
+                    <Eye size={16} aria-hidden="true" />
+                  )}
                 </button>
               </div>
             </label>
@@ -175,18 +186,11 @@ export function LoginPage({
               </div>
             )}
             <button
-              className="primary"
+              className="primary login-submit"
               type="submit"
               disabled={busy || provider !== "database"}
             >
-              {busy ? (
-                <>
-                  <span className="button-loader" aria-hidden="true" />
-                  Signing in…
-                </>
-              ) : (
-                "Sign in →"
-              )}
+              {busy ? "Signing in…" : "Sign in"}
             </button>
             {busy && (
               <div
@@ -195,25 +199,13 @@ export function LoginPage({
                 aria-live="polite"
                 aria-label="Opening your security workspace"
               >
-                <span className="login-progress-track" aria-hidden="true">
-                  <span />
-                </span>
-                <span>Opening your security workspace…</span>
+                Opening your security workspace…
               </div>
             )}
-            <div className="login-trust">
-              <span>✓</span>
-              <p>
-                <b>Enterprise access controls</b>
-                <small>
-                  Authentication via {provider}. Permissions are enforced for
-                  every project request.
-                </small>
-              </p>
-            </div>
           </form>
           <p className="login-help">
-            Need access? Contact your SecureHub workspace owner.
+            Need access? Contact your SecureHub workspace owner. Single sign-on
+            and password reset are not available in this workspace.
           </p>
         </div>
       </main>

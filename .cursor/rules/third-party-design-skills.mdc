@@ -1,0 +1,30 @@
+---
+description: Precedence and usage notes for third-party UI, accessibility and performance skills installed through APM
+globs: frontend/web/**
+alwaysApply: false
+---
+
+# Third-party design skills in SecureHub
+
+APM deploys these skills to `.agents/skills/` (see `apm.yml`, `apm.lock.yaml` and `docs/design-docs/frontend/agent-tooling-setup.md`):
+
+| Skill | Source and pin | License |
+|---|---|---|
+| `ui-ux-pro-max` | `nextlevelbuilder/ui-ux-pro-max-skill` tag `v2.15.0` | MIT |
+| `accessibility`, `performance`, `core-web-vitals`, `best-practices` | `addyosmani/web-quality-skills` commit `afa8da94` | MIT |
+
+They are reference guidance. When they conflict with SecureHub sources, follow this order:
+
+1. The user's current request.
+2. `AGENTS.md`, `frontend/web/AGENTS.md`, `.apm/skills/securehub-engineering-standards/`, `.apm/skills/securehub-visual-design/`, `.apm/skills/securehub-frontend-shared/`, and the `securehub-page-*` skill for the page being changed.
+3. The approved direction in `docs/design-docs/frontend/design-directions.md`, together with its shared ground rules on truthful data, severity that is never shown by colour alone, and advisory AI labels.
+4. The third-party skills.
+
+Specific overrides:
+
+- The brand is the SH shield logo in fixed navy `#1f2d5c` and cobalt `#2563eb`, on one light theme. The navy-tinted SOC photo belongs to the login page only. Do not add a dark theme, recolour the logo, or invent 3D scenes, carousels or new photography on operational screens. See `.apm/skills/securehub-visual-design/SKILL.md`.
+- The rejected redesign used unsolicited glass, glow, 3D depth, decorative imagery and carousels (see `docs/design-docs/frontend/design-revert-2026-10-10.md`). Do not reintroduce those styles because a style catalogue lists them.
+- Use WCAG 2.2 AA contrast ratios as the gate. APCA suggestions are optional.
+- Do not add Tailwind, shadcn/ui, Google Fonts links or GSAP when a skill's stack data assumes them. Self-host assets and extend `tokens.css`.
+- The UI UX Pro Max examples call `${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max/scripts/search.py`. In this repository, run `python3 .agents/skills/ui-ux-pro-max/scripts/search.py "<query>" --domain <domain>` instead. It needs only the Python standard library and works offline.
+- Do not persist the generated design-system files (`--persist`) without the user's approval.

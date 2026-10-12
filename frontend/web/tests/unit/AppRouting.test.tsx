@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { MemoryRouter, useLocation, useNavigate } from "react-router";
@@ -8,6 +8,7 @@ const session = vi.hoisted(() => ({ user: "" }));
 vi.mock("../../src/auth/useAuth", () => ({
   useAuth: () => ({
     email: session.user,
+    displayName: "",
     ready: true,
     acceptLogin: vi.fn(),
     signOut: vi.fn(),
@@ -18,8 +19,27 @@ vi.mock("../../src/auth/LoginPage", () => ({
 }));
 vi.mock("../../src/hooks/usePolling", () => ({ usePolling: vi.fn() }));
 vi.mock("../../src/features/scans/useScans", () => ({ useScans: vi.fn() }));
+const accessibleProject = {
+  id: "project-1",
+  name: "Alpha",
+  role: "OWNER" as const,
+};
+const catalog = vi.hoisted(() => ({
+  projects: [
+    {
+      id: "project-1",
+      name: "Alpha",
+      role: "OWNER" as const,
+    },
+  ],
+}));
+
 vi.mock("../../src/api/endpoints/projects", () => ({
-  projectsApi: { list: () => Promise.resolve([]) },
+  projectsApi: {
+    list: () => Promise.resolve(catalog.projects),
+    create: vi.fn(),
+    members: () => Promise.resolve({ members: [], invitations: [] }),
+  },
 }));
 vi.mock("../../src/api/endpoints/scans", () => ({
   scansApi: { list: () => Promise.resolve([]) },
@@ -56,6 +76,7 @@ function LocationProbe() {
 beforeEach(() => {
   session.user = "";
   localStorage.clear();
+  catalog.projects = [accessibleProject];
 });
 
 it("redirects a protected direct link to login and retains its return address", async () => {
@@ -86,16 +107,131 @@ it("shows a not-found view for an unknown signed-in route", async () => {
 
 it("follows sidebar navigation and browser back and forward history", async () => {
   session.user = "owner@example.test";
+  localStorage.setItem("project", "project-1");
+  render(
+    <MemoryRouter initialEntries={["/projects/project-1/overview"]}>
+      <App />
+      <LocationProbe />
+    </MemoryRouter>,
+  );
+  await screen.findByRole("button", { name: "Overview" });
+  // Pages load lazily and router navigations are transitions, so the location
+  // updates once the next page's chunk is ready: wait for it rather than assert at once.
+  const location = () => screen.getByTestId("location");
+  await userEvent.click(screen.getByRole("button", { name: "Projects" }));
+  await waitFor(() => expect(location()).toHaveTextContent(/^\/projects$/));
+  await userEvent.click(screen.getByRole("button", { name: "Back" }));
+  await waitFor(() =>
+    expect(location()).toHaveTextContent(/^\/projects\/project-1\/overview$/),
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Forward" }));
+  await waitFor(() => expect(location()).toHaveTextContent(/^\/projects$/));
+});
+
+it("redirects legacy Sources and workspace duplicates to canonical pages", async () => {
+  session.user = "owner@example.test";
+  render(
+    <MemoryRouter initialEntries={["/projects/project-1/sources?scan=scan-1"]}>
+      <App />
+      <LocationProbe />
+    </MemoryRouter>,
+  );
+  expect(await screen.findByTestId("location")).toHaveTextContent(
+    "/projects/project-1/scans?scan=scan-1",
+  );
+});
+
+it("sends document-intent Sources bookmarks to Knowledge Base", async () => {
+  session.user = "owner@example.test";
+  render(
+    <MemoryRouter
+      initialEntries={["/projects/project-1/sources?intent=documents"]}
+    >
+      <App />
+      <LocationProbe />
+    </MemoryRouter>,
+  );
+  expect(await screen.findByTestId("location")).toHaveTextContent(
+    "/projects/project-1/views/knowledge-base?intent=documents",
+  );
+});
+
+it("opens the first project when Overview, Scans, or Findings are clicked without a selection", async () => {
+  session.user = "owner@example.test";
+  render(
+    <MemoryRouter initialEntries={["/projects"]}>
+      <App />
+      <LocationProbe />
+    </MemoryRouter>,
+  );
+  await screen.findByRole("button", { name: "Overview" });
+  await screen.findAllByText("Alpha");
+  // Scope to the sidebar: page content (e.g. the scan table's "Findings" column) reuses names.
+  const nav = () => within(screen.getByLabelText("Workspace navigation"));
+  await userEvent.click(nav().getByRole("button", { name: "Overview" }));
+  await waitFor(() =>
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/projects/project-1/overview",
+    ),
+  );
+  await userEvent.click(nav().getByRole("button", { name: "Scans" }));
+  await waitFor(() =>
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/projects/project-1/scans",
+    ),
+  );
+  await userEvent.click(nav().getByRole("button", { name: "Findings" }));
+  await waitFor(() =>
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/projects/project-1/findings",
+    ),
+  );
+});
+
+it("selects the first project from home when none is stored", async () => {
+  session.user = "owner@example.test";
   render(
     <MemoryRouter initialEntries={["/"]}>
       <App />
       <LocationProbe />
     </MemoryRouter>,
   );
-  await userEvent.click(screen.getByRole("button", { name: /Projects/ }));
-  expect(screen.getByTestId("location")).toHaveTextContent("/projects");
-  await userEvent.click(screen.getByRole("button", { name: "Back" }));
-  expect(screen.getByTestId("location")).toHaveTextContent(/^\/$/);
-  await userEvent.click(screen.getByRole("button", { name: "Forward" }));
-  expect(screen.getByTestId("location")).toHaveTextContent("/projects");
+  await waitFor(() =>
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/projects/project-1/overview",
+    ),
+  );
+});
+
+it("routes the former home path to the selected project Overview", async () => {
+  session.user = "owner@example.test";
+  localStorage.setItem("project", "project-1");
+  render(
+    <MemoryRouter initialEntries={["/"]}>
+      <App />
+      <LocationProbe />
+    </MemoryRouter>,
+  );
+  await waitFor(() =>
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/projects/project-1/overview",
+    ),
+  );
+});
+
+it("shows no projects assigned when the account has none", async () => {
+  session.user = "owner@example.test";
+  catalog.projects = [];
+  render(
+    <MemoryRouter initialEntries={["/"]}>
+      <App />
+      <LocationProbe />
+    </MemoryRouter>,
+  );
+  await waitFor(() =>
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/projects?notice=no-projects",
+    ),
+  );
+  expect(screen.getAllByText(/No projects assigned/).length).toBeGreaterThan(0);
 });

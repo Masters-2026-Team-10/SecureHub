@@ -1,20 +1,103 @@
+/*
+ * One light theme. Brand colours come from the SH shield logo:
+ * navy #1f2d5c and cobalt #2563eb (accents use the cobalt 50-700 scale).
+ * Neutral and status values are Radix Colors 3.0.0 steps (MIT, WorkOS).
+ */
 :root {
-  --shell: #071729;
-  --shell-raised: #102943;
-  --accent: #0875ed;
-  --accent-cyan: #42c9e8;
+  color-scheme: light;
+
+  --bg: #f4f6fb;
   --surface: #ffffff;
-  --surface-muted: #f6f9fd;
-  --border: #dae4ef;
-  --text: #19253a;
-  --muted: #61738b;
-  font-family:
-    Inter,
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    sans-serif;
-  color: #19253a;
-  background: #f3f6fb;
-  font-size: 14px;
+  --surface-sunken: #eef2f8;
+  --surface-hover: #e8eef8;
+  --surface-active: #dce6f4;
+  --surface-glass: rgb(255 255 255 / 0.88);
+  --border: #d5dde8;
+  --border-strong: #c4cddb;
+  --border-control: #8b8d98;
+  --text: #1c2024;
+  --text-2: #60646c;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-contrast: #ffffff;
+  --accent-text: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --accent-soft-hover: #dbeafe;
+  --accent-border: #bfdbfe;
+  --accent-strong: #1f2d5c;
+  --focus: #2563eb;
+
+  --sev-critical: #ce2c31;
+  --sev-high: #cc4e00;
+  --sev-medium: #ab6400;
+  --sev-low: #0d74ce;
+  --sev-info: #60646c;
+
+  --danger-soft: #feebec;
+  --danger-border: #fdbdbe;
+  --danger-text: #641723;
+  --danger-icon: #ce2c31;
+  --warning-soft: #fff7c2;
+  --warning-border: #f3d673;
+  --warning-text: #4f3422;
+  --warning-icon: #ab6400;
+  --success-soft: #e6f6eb;
+  --success-border: #adddc0;
+  --success-text: #193b2d;
+  --success-icon: #218358;
+  --info-soft: #e6f4fe;
+  --info-border: #acd8fc;
+  --info-text: #113264;
+  --info-icon: #0d74ce;
+  --neutral-soft: #f0f0f3;
+  --neutral-border: #d9d9e0;
+  --neutral-text: #1c2024;
+  --neutral-icon: #60646c;
+
+  --overlay: rgb(28 32 36 / 0.32);
+  --shadow-1: 0 1px 2px rgb(28 32 36 / 0.06);
+  --shadow-2: 0 18px 48px rgb(28 32 36 / 0.1), 0 2px 8px rgb(28 32 36 / 0.06);
+
+  --font-sans:
+    "Inter Variable", "Inter Fallback", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-mono:
+    "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --text-base: 14px;
+  --text-mono: 13px;
+  --text-h3: 15px;
+  --text-h2: 18px;
+  --text-h1: 24px;
+  --leading: 1.45;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 8px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --duration-fast: 120ms;
+  --duration: 160ms;
+  --duration-slow: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --rail-width: 232px;
+  --rail-collapsed: 60px;
+  --header-height: 64px;
+  --row-height: 40px;
+  --control-height: 40px;
+  --select-chevron: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2360646c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration: 0ms;
+    --duration-slow: 0ms;
+  }
 }

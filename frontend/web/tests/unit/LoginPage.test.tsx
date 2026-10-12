@@ -25,7 +25,7 @@ it("shows an accessible loader while authentication is pending", async () => {
     "owner@demo.local",
   );
   await userEvent.type(screen.getByLabelText("Password"), "test-password");
-  await userEvent.click(screen.getByRole("button", { name: /Sign in →/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
 
   expect(screen.getByRole("button", { name: /Signing in/ })).toBeDisabled();
   expect(
@@ -42,6 +42,23 @@ it("shows an accessible loader while authentication is pending", async () => {
     ),
   );
   await waitFor(() => expect(onLogin).toHaveBeenCalledOnce());
+});
+
+it("states the product purpose without putting evidence in the URL", async () => {
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    new Response(JSON.stringify({ provider: "database" }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    }),
+  );
+  render(<LoginPage onLogin={vi.fn()} />);
+  expect(
+    screen.getByRole("heading", {
+      name: "Unified Hub For Modern Security",
+    }),
+  ).toBeInTheDocument();
+  expect(screen.getByLabelText("Email address")).toBeEnabled();
+  expect(document.body.textContent).not.toMatch(/stay in the URL/i);
 });
 
 it("signs in through the cookie based API without saving a browser token", async () => {
@@ -72,7 +89,7 @@ it("signs in through the cookie based API without saving a browser token", async
     "owner@demo.local",
   );
   await userEvent.type(screen.getByLabelText("Password"), "test-password");
-  await userEvent.click(screen.getByRole("button", { name: /Sign in →/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
   await waitFor(() => expect(onLogin).toHaveBeenCalledOnce());
   expect(requests).toContain("/api/v1/auth/login");
   expect(localStorage.getItem("authToken")).toBeNull();

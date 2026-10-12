@@ -1,3 +1,5 @@
+import { ChevronRight, FolderKanban, History, Settings } from "lucide-react";
+import { IconAction } from "../../components/IconAction";
 import { ScanHistory } from "../scans/ScanHistory";
 import type { Finding, Project, Scan } from "../../types/domain";
 
@@ -9,6 +11,7 @@ export function Dashboard({
   onProjects,
   onScan,
   onManage,
+  onFindings,
   onViewScan,
 }: {
   projects: Project[];
@@ -18,6 +21,7 @@ export function Dashboard({
   onProjects: () => void;
   onScan: () => void;
   onManage: () => void;
+  onFindings: () => void;
   onViewScan: (scan: Scan) => void;
 }) {
   const needsReview = findings.filter(
@@ -31,111 +35,103 @@ export function Dashboard({
   );
   const failures = scans.filter((scan) => scan.status === "FAILED");
   return (
-    <>
-      <section className="enterprisehero">
-        <div>
-          <span className="overline">SECURITY WORKSPACE</span>
-          <p className="hero-title">
-            {needsReview.length
-              ? `${needsReview.length} findings need a decision.`
-              : "Your security work, in focus."}
-          </p>
-          <p>
-            Review current risk, follow scan activity, and move the next
-            security task forward.
-          </p>
-          <div className="herostatus" aria-label="Current workspace activity">
-            <span>
-              {projects.length} accessible{" "}
-              {projects.length === 1 ? "project" : "projects"}
-            </span>
-            <span>
-              {activeScans.length} active{" "}
-              {activeScans.length === 1 ? "scan" : "scans"}
-            </span>
-            <span>
-              {failures.length} failed{" "}
-              {failures.length === 1 ? "scan" : "scans"}
-            </span>
-          </div>
-        </div>
-        <img src="/securehub-security-hero.png" alt="" />
-      </section>
+    <div className="dashboard-page">
       <div className="pagehead">
         <div>
-          <span className="overline dark">OVERVIEW</span>
-          <h1>Team dashboard</h1>
+          <h1>Dashboard</h1>
           <p>
-            Scan and finding counts for the active project; project list shows
-            your accessible workspaces.
+            {needsReview.length
+              ? `${needsReview.length} finding${needsReview.length === 1 ? "" : "s"} need a review decision.`
+              : "No findings are waiting for a review decision."}
           </p>
         </div>
         <button className="primary" onClick={onScan}>
-          Configure a scan →
+          Configure a scan
         </button>
       </div>
       <div className="kpis">
-        <Kpi label="Needs review" value={needsReview.length} tone="orange" />
-        <Kpi label="Critical or high" value={highRisk.length} tone="red" />
-        <Kpi label="Scans in progress" value={activeScans.length} tone="blue" />
-        <Kpi label="Failed scans" value={failures.length} tone="red" />
+        <Kpi
+          label="Needs review"
+          value={needsReview.length}
+          hint="Open the review queue"
+          onClick={onFindings}
+        />
+        <Kpi
+          label="Critical or high"
+          value={highRisk.length}
+          hint="Highest severity in this project"
+          onClick={onFindings}
+        />
+        <Kpi
+          label="Scans in progress"
+          value={activeScans.length}
+          hint="Queued or running"
+          onClick={onScan}
+        />
+        <Kpi
+          label="Failed scans"
+          value={failures.length}
+          hint="Read the failure reason"
+          onClick={onScan}
+        />
       </div>
       <div className="grid2">
-        <section className="card next-actions">
+        <section className="card">
           <div className="cardtitle">
             <div>
               <h2>Next actions</h2>
-              <p>Start with the work that can change your security posture.</p>
+              <p>Start with the work that unblocks a scan or a review.</p>
             </div>
           </div>
-          {projects.length === 0 ? (
-            <>
-              <p>
-                No projects are available yet. Create a project, register an
-                approved source, then configure your first scan.
-              </p>
-              <button onClick={onProjects}>
-                <b>Go to projects</b>
+          <div className="nextactions">
+            {projects.length === 0 ? (
+              <button className="actionrow" onClick={onProjects}>
+                <FolderKanban size={18} />
                 <span>
-                  Create a workspace <strong>→</strong>
+                  <b>Create a project</b>
+                  <small>You need a workspace before you can scan.</small>
                 </span>
+                <ChevronRight size={16} />
               </button>
-            </>
-          ) : (
-            <>
-              <button onClick={() => onProject(projects[0].id)}>
-                <b>Open your project</b>
-                <span>
-                  Review sources and current risk <strong>→</strong>
-                </span>
-              </button>
-              <button onClick={onScan}>
-                <b>Configure a scan</b>
-                <span>
-                  Choose a repository or authorized website <strong>→</strong>
-                </span>
-              </button>
-              <button onClick={onManage}>
-                <b>Manage workspace</b>
-                <span>
-                  Review access and settings <strong>→</strong>
-                </span>
-              </button>
-            </>
-          )}
+            ) : (
+              <>
+                <button
+                  className="actionrow"
+                  onClick={() => onProject(projects[0].id)}
+                >
+                  <FolderKanban size={18} />
+                  <span>
+                    <b>Open {projects[0].name}</b>
+                    <small>Review sources and current findings.</small>
+                  </span>
+                  <ChevronRight size={16} />
+                </button>
+                <button className="actionrow" onClick={onManage}>
+                  <Settings size={18} />
+                  <span>
+                    <b>Manage workspace</b>
+                    <small>Members, notifications, and AI provider.</small>
+                  </span>
+                  <ChevronRight size={16} />
+                </button>
+              </>
+            )}
+          </div>
         </section>
         <section className="card">
           <div className="cardtitle">
             <div>
               <h2>Recent scans</h2>
-              <p>Open an activity record for status and diagnostics.</p>
+              <p>Status and age for the latest activity.</p>
             </div>
-            <button onClick={onScan}>All scans →</button>
+            <IconAction label="All scans" onClick={onScan}>
+              <History size={18} />
+            </IconAction>
           </div>
-          <ScanHistory scans={scans.slice(0, 5)} onView={onViewScan} />
+          <ScanHistory scans={scans.slice(0, 5)} onView={onViewScan} compact />
         </section>
       </div>
-      <section className="card projects-card">
+      <section className="card">
         <div className="cardtitle">
           <h2>Projects ({projects.length})</h2>
         </div>
@@ -146,12 +142,12 @@ export function Dashboard({
               key={project.id}
               onClick={() => onProject(project.id)}
             >
-              <div className="projecticon">▣</div>
-              <div>
+              <FolderKanban size={18} />
+              <span>
                 <b>{project.name}</b>
                 <small>{project.role.toLowerCase()} access</small>
-              </div>
-              <strong>Open workspace →</strong>
+              </span>
+              <ChevronRight size={16} />
             </button>
           ))
         ) : (
@@ -160,27 +156,37 @@ export function Dashboard({
           </div>
         )}
       </section>
-    </>
+    </div>
   );
 }
 
 export const Kpi = ({
   label,
   value,
-  tone,
+  hint,
+  onClick,
 }: {
   label: string;
   value: number | string;
-  tone: string;
-}) => (
-  <section className="card kpi">
-    <span>{label}</span>
-    <div>
-      <b>{value}</b>
-      <i className={tone} aria-hidden="true">
-        ◇
-      </i>
-    </div>
-    <small>{value ? "Current records" : "No current records"}</small>
-  </section>
-);
+  hint?: string;
+  tone?: string;
+  onClick?: () => void;
+}) => {
+  const body = (
+    <>
+      <span className="kpi-label">{label}</span>
+      <span className="kpi-value">{value}</span>
+      <small>
+        {hint ?? (value ? "Current records" : "No current records")}
+      </small>
+      {onClick && <ChevronRight className="kpi-arrow" size={16} />}
+    </>
+  );
+  return onClick ? (
+    <button type="button" className="card kpi" onClick={onClick}>
+      {body}
+    </button>
+  ) : (
+    <section className="card kpi">{body}</section>
+  );
+};
