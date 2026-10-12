@@ -14,7 +14,11 @@ jobs:
     steps:
       - name: Install dependencies
         working-directory: frontend/web
-        run: npm ci --ignore-scripts
+        run: |
+          node --version
+          npm --version
+          npm ci --ignore-scripts --verbose
+
 
       - name: Audit production dependencies
         working-directory: frontend/web
