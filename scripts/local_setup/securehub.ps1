@@ -13,7 +13,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 if ($PSVersionTable.PSVersion.Major -ge 7) { $PSNativeCommandUseErrorActionPreference = $false }
-$Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+$Root = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
 $ComposeFile = Join-Path $Root "infrastructure/local/compose.yml"
 $EnvFile = Join-Path $Root ".env"
 
@@ -198,7 +198,7 @@ switch ("$Command`:$Action") {
     }
     "local:restore" {
         Assert-Docker
-        if (-not $File -or -not (Test-Path $File)) { throw "Usage: .\securehub.ps1 local restore PATH_TO_SQL" }
+        if (-not $File -or -not (Test-Path $File)) { throw "Usage: .\scripts\local_setup\securehub.ps1 local restore PATH_TO_SQL" }
         Confirm-Destructive "Restore this SQL file into the local database?"
         $restorePath = (Resolve-Path $File).Path
         Invoke-Compose -ComposeCommand @("cp", $restorePath, "postgres:/tmp/securehub-restore.sql")
@@ -216,9 +216,9 @@ switch ("$Command`:$Action") {
     }
     default {
         Write-Host "Usage:"
-        Write-Host "  .\securehub.ps1 setup"
-        Write-Host "  .\securehub.ps1 doctor"
-        Write-Host "  .\securehub.ps1 configure integrations"
-        Write-Host "  .\securehub.ps1 local {up|down|status|logs|test|backup|restore|reset}"
+        Write-Host "  .\scripts\local_setup\securehub.ps1 setup"
+        Write-Host "  .\scripts\local_setup\securehub.ps1 doctor"
+        Write-Host "  .\scripts\local_setup\securehub.ps1 configure integrations"
+        Write-Host "  .\scripts\local_setup\securehub.ps1 local {up|down|status|logs|test|backup|restore|reset}"
     }
 }

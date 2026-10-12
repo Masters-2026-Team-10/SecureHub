@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-$launcher = Join-Path $PSScriptRoot "securehub.ps1"
+$launcher = Join-Path $PSScriptRoot "local_setup/securehub.ps1"
 $tokens = $null
 $parseErrors = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile($launcher, [ref]$tokens, [ref]$parseErrors)
@@ -38,13 +38,13 @@ $fixtureRoot = Join-Path ([IO.Path]::GetTempPath()) ("securehub-launcher-test-" 
 try {
     New-Item -ItemType Directory -Path (Join-Path $fixtureRoot "infrastructure/local") -Force | Out-Null
     New-Item -ItemType Directory -Path (Join-Path $fixtureRoot "backend/database/migrations") -Force | Out-Null
-    New-Item -ItemType Directory -Path (Join-Path $fixtureRoot "scripts") -Force | Out-Null
-    Copy-Item $launcher (Join-Path $fixtureRoot "scripts/securehub.ps1")
+    New-Item -ItemType Directory -Path (Join-Path $fixtureRoot "scripts/local_setup") -Force | Out-Null
+    Copy-Item $launcher (Join-Path $fixtureRoot "scripts/local_setup/securehub.ps1")
     [IO.File]::WriteAllText((Join-Path $fixtureRoot ".env"), "POSTGRES_PASSWORD=test`n")
     [IO.File]::WriteAllText((Join-Path $fixtureRoot "backend/database/migrations/001.sql"), "SELECT 1;`n")
     $global:dockerCalls.Clear()
 
-    & (Join-Path $fixtureRoot "scripts/securehub.ps1") local up
+    & (Join-Path $fixtureRoot "scripts/local_setup/securehub.ps1") local up
 
     if (-not ($global:dockerCalls | Where-Object { $_ -match '\|up\|-d\|postgres$' })) {
         throw "local up did not start PostgreSQL in detached mode."

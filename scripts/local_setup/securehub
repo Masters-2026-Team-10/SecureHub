@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
-ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+ROOT=$(CDPATH='' cd -- "$SCRIPT_DIR/../.." && pwd)
 DOCKER=docker
 if [ -x /Applications/Docker.app/Contents/Resources/bin/docker ]; then
   DOCKER_DESKTOP_RESOURCES=/Applications/Docker.app/Contents/Resources
@@ -91,12 +92,12 @@ case "$cmd:$sub" in
   local:logs) need_docker; $COMPOSE logs -f --tail=200 ;;
   local:test) need_docker; $COMPOSE run --rm acceptance ;;
   local:backup) need_docker; mkdir -p "$ROOT/backups"; stamp=$(date -u +%Y%m%dT%H%M%SZ); $COMPOSE exec -T postgres pg_dump -U securehub securehub | gzip > "$ROOT/backups/db-$stamp.sql.gz"; echo "Created backups/db-$stamp.sql.gz" ;;
-  local:restore) need_docker; [ -n "${3:-}" ] || { echo "usage: ./securehub local restore FILE"; exit 2; }; confirm "Overwrite the local database?"; gunzip -c "$3" | $COMPOSE exec -T postgres psql -U securehub securehub ;;
+  local:restore) need_docker; [ -n "${3:-}" ] || { echo "usage: ./scripts/local_setup/securehub local restore FILE"; exit 2; }; confirm "Overwrite the local database?"; gunzip -c "$3" | $COMPOSE exec -T postgres psql -U securehub securehub ;;
   local:reset) need_docker; confirm "Delete all SecureHub local volumes?"; $COMPOSE down -v ;;
   configure:integrations) generate_env; echo "Edit $ROOT/.env. Required live values: OIDC client credentials, GitHub App credentials, AI provider key, Telegram token, DigitalOcean token/domain. Secrets are never printed." ;;
   cloud:plan) terraform -chdir="$ROOT/infrastructure/digitalocean" init -backend=false; terraform -chdir="$ROOT/infrastructure/digitalocean" validate; terraform -chdir="$ROOT/infrastructure/digitalocean" plan ;;
   cloud:deploy) echo "Cloud deployment is not implemented. Review cloud plan and infrastructure/digitalocean/README.md; do not apply billable changes without explicit authorization."; exit 2 ;;
   cloud:status) terraform -chdir="$ROOT/infrastructure/digitalocean" output ;;
   cloud:*) echo "Cloud operation '$sub' requires an existing deployment; see docs/operations.md"; exit 2 ;;
-  *) echo "usage: ./securehub {setup|doctor|configure integrations|local {up|down|status|logs|test|backup|restore|reset}|cloud {plan|deploy|status|logs|backup|restore|upgrade|rollback}}" ;;
+  *) echo "usage: ./scripts/local_setup/securehub {setup|doctor|configure integrations|local {up|down|status|logs|test|backup|restore|reset}|cloud {plan|deploy|status|logs|backup|restore|upgrade|rollback}}" ;;
 esac
