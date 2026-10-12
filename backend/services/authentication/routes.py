@@ -1,0 +1,44 @@
+"""HTTP routes owned by the authentication service."""
+
+from fastapi import APIRouter, Header, Response
+from securehub.models import LoginIn
+
+from auth_service import (
+    authentication_config,
+    authenticate_user,
+    auth_provider,
+    current_user,
+    initialize_local_passwords,
+    revoke_session,
+    session_cookie_options,
+)
+
+SERVICE = 'authentication'
+router = APIRouter()
+
+
+@router.get("/api/v1/auth/config")
+def auth_config(): return authentication_config()
+
+@router.post("/api/v1/auth/login")
+def login(payload:LoginIn,response:Response):
+    token, expires, row = authenticate_user(payload)
+    secure, max_age = session_cookie_options()
+    response.set_cookie("securehub_session",token,httponly=True,secure=secure,samesite="lax",max_age=max_age,path="/")
+    return {"token":token,"expiresAt":expires,"user":{"id":row[0],"email":row[1],"displayName":row[2]}}
+
+@router.post("/api/v1/auth/logout",status_code=204)
+def logout(response:Response,x_demo_user:str|None=Header(None)):
+    revoke_session(x_demo_user)
+    response.delete_cookie("securehub_session",path="/")
+    response.status_code=204
+    return response
+
+@router.get("/api/v1/auth/me")
+def me(x_demo_user:str|None=Header(None)):
+    u=current_user(x_demo_user); return {"id":u[0],"email":u[1],"displayName":u[2],"provider":auth_provider()}
+
+def register_routes(app):
+    """Register this domain's routes on the service application."""
+    app.include_router(router)
+    app.add_event_handler("startup", initialize_local_passwords)
