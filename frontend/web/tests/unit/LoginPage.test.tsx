@@ -1,4 +1,3 @@
-
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -56,16 +55,11 @@ it("shows an accessible loader while authentication is pending", async () => {
 
   render(<LoginPage onLogin={onLogin} />);
 
-  await user.type(
-    screen.getByLabelText("Email address"),
-    "owner@demo.local",
-  );
+  await user.type(screen.getByLabelText("Email address"), "owner@demo.local");
   await user.type(screen.getByLabelText("Password"), "test-password");
   await user.click(screen.getByRole("button", { name: /Sign in/ }));
 
-  expect(
-    screen.getByRole("button", { name: /Signing in/ }),
-  ).toBeDisabled();
+  expect(screen.getByRole("button", { name: /Signing in/ })).toBeDisabled();
 
   expect(
     screen.getByRole("status", {
@@ -94,10 +88,7 @@ it("passes the Cognito login result to onLogin without storing a custom browser 
 
   render(<LoginPage onLogin={onLogin} />);
 
-  await user.type(
-    screen.getByLabelText("Email address"),
-    "owner@demo.local",
-  );
+  await user.type(screen.getByLabelText("Email address"), "owner@demo.local");
   await user.type(screen.getByLabelText("Password"), "test-password");
   await user.click(screen.getByRole("button", { name: /Sign in/ }));
 
