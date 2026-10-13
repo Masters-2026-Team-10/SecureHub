@@ -20,9 +20,9 @@ Read the main skill before changing code and then read only the references relev
 4. Update contracts and documentation when behavior, configuration, commands, or service ownership changes.
 5. Run the applicable local checks before opening a pull request.
 6. Complete the pull-request checklist honestly. Document checks that could not be run and why.
-7. Obtain review before merging. Security-sensitive changes require a reviewer other than the author.
+7. Obtain review before merging. Security-sensitive changes require a reviewer other than the author. The automated AI PR comment is advisory context for reviewers; it is not an approval and does not replace this checklist.
 
-Use the PR template for the initial description. After pushing substantial follow-up changes to an existing PR, add a top-level Conversation comment covering the new changes, checks rerun, risks, and reviewer focus. Reply to inline review questions in their own threads. A push alone does not post either kind of comment; verify the posted link before reporting that the handoff is complete. See the [PR handoff standard](.apm/skills/securehub-engineering-standards/references/pull-request-handoff.md).
+Use the PR template for the initial description. After pushing substantial follow-up changes to an existing PR, add a top-level Conversation comment covering the new changes, checks rerun, risks, and reviewer focus. Reply to inline review questions in their own threads. A push updates the automated AI review comment; it does not post the author handoff comment. Verify the posted link before reporting that the handoff is complete. See the [PR handoff standard](.apm/skills/securehub-engineering-standards/references/pull-request-handoff.md).
 
 ## Local quality checks
 
@@ -75,3 +75,5 @@ Reviewers verify behavior as well as style. In particular, confirm:
 - UI changes are accessible, responsive, and usable with realistic data.
 
 Do not merge secrets, `.env` files, generated dependencies, local databases, scanner artifacts, or intentionally vulnerable fixture code outside `fixtures/`.
+
+Non-draft pull requests from this repository receive one sticky AI review comment covering Summary, Changes and dependencies, Verification, Risks and rollback, and Authors. Configure `GROQ_API_TOKEN` (or `GROQ_API_KEY` / `OPENAI_API_KEY`) as a repository secret so the `SecureHub 7 - AI pull request review` workflow can call a model. The comment is updated in place on later pushes; it is not a required status check.
