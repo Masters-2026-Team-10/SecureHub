@@ -16,7 +16,7 @@ run-name: AI PR review - ${{ github.event.pull_request.number || inputs.pr_numbe
 #   OPENAI_MODEL       Default gpt-4o-mini
 #   GROQ_BASE_URL      Default https://api.groq.com/openai/v1
 #   GROQ_MODEL         Default qwen/qwen3.8-27b
-#   GEMINI_MODEL       Default gemini-2.5-flash
+#   GEMINI_MODEL       Default gemini-3.5-flash-lite (free, lower token use)
 #   PR_REVIEW_MODEL    Overrides the provider default
 #
 # Fork PRs and drafts are skipped so untrusted code cannot spend model credits

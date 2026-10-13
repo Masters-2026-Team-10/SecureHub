@@ -124,7 +124,7 @@ def select_provider(env: dict[str, str]) -> tuple[str, str, str]:
     gemini_key = (env.get("GEMINI_API_KEY") or "").strip()
     openai_key = (env.get("OPENAI_API_KEY") or "").strip()
     groq_key = groq_api_key(env)
-    gemini_model = env.get("PR_REVIEW_MODEL") or env.get("GEMINI_MODEL") or "gemini-2.5-flash"
+    gemini_model = env.get("PR_REVIEW_MODEL") or env.get("GEMINI_MODEL") or "gemini-3.5-flash-lite"
     openai_url = (env.get("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
     groq_url = (env.get("GROQ_BASE_URL") or "https://api.groq.com/openai/v1").rstrip("/")
     openai_model = env.get("PR_REVIEW_MODEL") or env.get("OPENAI_MODEL") or "gpt-4o-mini"
@@ -390,7 +390,7 @@ def gemini_completion(url: str, key: str, model: str, prompt: str) -> str:
             "parts": [{"text": "You review software pull requests. Follow the user's heading contract exactly."}]
         },
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 2048},
+        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1024},
     }
     body = http_json(
         f"{url.rstrip('/')}/models/{model_id}:generateContent",
