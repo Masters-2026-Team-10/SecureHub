@@ -18,6 +18,10 @@ import urllib.request
 from typing import Any
 
 COMMENT_MARKER = "<!-- securehub-ai-pr-review -->"
+MODEL_USER_AGENT = (
+    "Mozilla/5.0 (compatible; SecureHub-PR-Review/1.0; "
+    "+https://github.com/Masters-2026-Team-10/SecureHub)"
+)
 MAX_DIFF_CHARS = 80_000
 MAX_PROMPT_CHARS = 100_000
 MAX_COMMENT_CHARS = 65_000
@@ -246,7 +250,11 @@ def http_json(
     timeout: int = 90,
 ) -> Any:
     data = None if payload is None else json.dumps(payload).encode()
-    request = urllib.request.Request(url, data=data, method=method, headers=headers or {})
+    request_headers = dict(headers or {})
+    if not any(name.lower() == "user-agent" for name in request_headers):
+        # Cloudflare in front of Groq rejects Python-urllib's default signature (error 1010).
+        request_headers["User-Agent"] = MODEL_USER_AGENT
+    request = urllib.request.Request(url, data=data, method=method, headers=request_headers)
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             body = response.read().decode()

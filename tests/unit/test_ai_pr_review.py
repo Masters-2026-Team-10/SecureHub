@@ -52,6 +52,28 @@ class AiPrReviewTests(unittest.TestCase):
         provider, _, url = review.select_provider({"GROQ_API_TOKEN": "gsk-token"})
         self.assertEqual(provider, "groq")
 
+    def test_http_json_avoids_python_urllib_user_agent(self):
+        captured = {}
+
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return b'{"ok": true}'
+
+        def urlopen(request, timeout=0):
+            captured["ua"] = request.get_header("User-agent")
+            return Response()
+
+        with patch.object(review.urllib.request, "urlopen", urlopen):
+            review.http_json("https://api.groq.com/openai/v1/chat/completions", method="POST", payload={"model": "x"})
+        self.assertIn("SecureHub-PR-Review", captured["ua"])
+        self.assertNotIn("Python-urllib", captured["ua"])
+
     def test_select_provider_skips_when_unconfigured(self):
         with self.assertRaises(review.ReviewSkip):
             review.select_provider({})
