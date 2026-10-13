@@ -9,7 +9,7 @@ Read with [`securehub-visual-design`](../securehub-visual-design/SKILL.md) (bran
 
 ## Finding a page's code
 
-Do not rely on a file list here. `frontend/web/src/routes.ts` maps each path to a page, and `PAGE_LOADERS` names its lazy module. For related files, tests and callers, run `graphify query "<page or component>"` (or `graphify explain "<Component>"`) before searching by hand.
+Do not rely on a file list here. `frontend/web/src/routes.ts` maps each path to a page, and `PAGE_LOADERS` names its lazy module. For related files, tests and callers, run `~/.local/bin/graphify query "<page or component>"` (or `~/.local/bin/graphify explain "<Component>"`) before searching by hand.
 
 ## Shell and routing
 

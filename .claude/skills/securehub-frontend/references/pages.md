@@ -1,6 +1,6 @@
 # Page rules
 
-Only what the code does not make obvious. Routes, files, resources and tests: `routes.ts`, `projectData.ts` and `graphify query "<page>"`. The shared rules in [`../SKILL.md`](../SKILL.md) apply to every page.
+Only what the code does not make obvious. Routes, files, resources and tests: `routes.ts`, `projectData.ts` and `~/.local/bin/graphify query "<page>"`. The shared rules in [`../SKILL.md`](../SKILL.md) apply to every page.
 
 ## Login (`/login`)
 
