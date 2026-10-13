@@ -7,6 +7,7 @@ on:
       - '**'
   pull_request:
     branches: [master]
+  workflow_dispatch: # Enables manual "Run workflow" button in GitHub Actions UI
 
 permissions:
   contents: read
@@ -39,3 +40,11 @@ jobs:
     name: 3 - Local acceptance
     needs: frontend-build
     uses: ./.github/workflows/03-local-acceptance.yml
+
+  deploy-single-droplet:
+    name: 4 - Deploy to single Droplet
+    needs: local-acceptance
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+    uses: ./.github/workflows/05-deploy-single-droplet.yml
+    secrets: inherit
