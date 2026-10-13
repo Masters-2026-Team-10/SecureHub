@@ -536,6 +536,8 @@ Also proposed:
 >
 > Every path, link and quoted UI string was checked against the code.
 >
+> **Superseded after PR review (2026-10-13):** the 12 skills were merged into one `securehub-frontend` skill. The page skills repeated the shared budgets and checks and listed files graphify already finds, so only page rules the code cannot show were kept, in `references/pages.md`.
+>
 > **Deviation:** there is no `securehub-page-insights`. `/views/insights` and `/views/reports` redirect to Overview, so the Overview skill covers that data. Follow-up done (cleanup pass): the unrendered `Insights` component and `InsightsPage.tsx` were removed, `InsightMetrics` moved to `src/types/domain.ts`, and 38 CSS classes no page used were removed (built CSS 45.7 KB to 42.2 KB).
 >
 > **Drift fixed:**

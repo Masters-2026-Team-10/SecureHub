@@ -8,7 +8,7 @@ Read the main skill before changing code and then read only the references relev
 - [Python and FastAPI](.apm/skills/securehub-engineering-standards/references/python-backend.md)
 - [TypeScript and React](.apm/skills/securehub-engineering-standards/references/typescript-react.md)
 - [Visual design (login is the source of truth for later pages)](.apm/skills/securehub-visual-design/SKILL.md)
-- [Shared frontend rules](.apm/skills/securehub-frontend-shared/SKILL.md) and one `securehub-page-*` skill per page (table in [AGENTS.md](AGENTS.md))
+- [Frontend rules](.apm/skills/securehub-frontend/SKILL.md), with page-specific rules in its [`references/pages.md`](.apm/skills/securehub-frontend/references/pages.md)
 - [Services, security, observability, and testing](.apm/skills/securehub-engineering-standards/references/services-security-testing.md)
 - [Pull-request handoff and review updates](.apm/skills/securehub-engineering-standards/references/pull-request-handoff.md)
 

@@ -4,23 +4,9 @@ For implementation, refactoring, architecture, code review, security, testing, c
 
 For login, brand, or any later frontend page, also read and apply [`.apm/skills/securehub-visual-design/SKILL.md`](.apm/skills/securehub-visual-design/SKILL.md). The login page is the visual source of truth; later screens inherit it.
 
-### Frontend skills (one shared, one per page)
+### Frontend skill
 
-For any change under `frontend/web`, read [`securehub-frontend-shared`](.apm/skills/securehub-frontend-shared/SKILL.md), then the skill for the page you change:
-
-| Page | Route | Skill |
-|---|---|---|
-| Login | `/login` | [`securehub-page-login`](.apm/skills/securehub-page-login/SKILL.md) |
-| Projects | `/projects` | [`securehub-page-projects`](.apm/skills/securehub-page-projects/SKILL.md) |
-| Overview (and the Insights/Reports redirects) | `/projects/:id/overview` | [`securehub-page-overview`](.apm/skills/securehub-page-overview/SKILL.md) |
-| Scans | `/projects/:id/scans` | [`securehub-page-scans`](.apm/skills/securehub-page-scans/SKILL.md) |
-| Findings | `/projects/:id/findings` | [`securehub-page-findings`](.apm/skills/securehub-page-findings/SKILL.md) |
-| Project settings | `/projects/:id/settings` | [`securehub-page-project-settings`](.apm/skills/securehub-page-project-settings/SKILL.md) |
-| Policies | `/policies` | [`securehub-page-policies`](.apm/skills/securehub-page-policies/SKILL.md) |
-| Integrations | `/projects/:id/views/integrations` | [`securehub-page-integrations`](.apm/skills/securehub-page-integrations/SKILL.md) |
-| Knowledge Base | `/projects/:id/views/knowledge-base` | [`securehub-page-knowledge-base`](.apm/skills/securehub-page-knowledge-base/SKILL.md) |
-| AI Assistant | `/projects/:id/views/ai-assistant` | [`securehub-page-ai-assistant`](.apm/skills/securehub-page-ai-assistant/SKILL.md) |
-| AI Guardrails | `/projects/:id/views/ai-guardrails` | [`securehub-page-ai-guardrails`](.apm/skills/securehub-page-ai-guardrails/SKILL.md) |
+For any change under `frontend/web`, read [`securehub-frontend`](.apm/skills/securehub-frontend/SKILL.md). Page-specific rules are in its [`references/pages.md`](.apm/skills/securehub-frontend/references/pages.md); use graphify to find a page's files, callers and tests.
 
 ### Editing skills
 

@@ -38,7 +38,7 @@ Development tooling only. Nothing here is imported by `frontend/web/src` or ship
 Open Cursor Settings → Rules, Skills, Subagents. These should appear as project skills:
 - `securehub-engineering-standards`
 - `securehub-visual-design` (handwritten; one light theme, fixed SH shield logo)
-- `securehub-frontend-shared` and 11 `securehub-page-*` skills (login, projects, overview, scans, findings, project-settings, policies, integrations, knowledge-base, ai-assistant, ai-guardrails)
+- `securehub-frontend` (shared rules, with page-specific rules in `references/pages.md`; graphify handles navigation)
 - `graphify`
 - `ui-ux-pro-max`
 - `accessibility`

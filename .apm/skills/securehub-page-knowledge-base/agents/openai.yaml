@@ -1,4 +1,0 @@
-interface:
-  display_name: "SecureHub Knowledge Base page"
-  short_description: "Rules for changing the SecureHub Knowledge Base page"
-  default_prompt: "Apply the SecureHub knowledge base page rules to this change."

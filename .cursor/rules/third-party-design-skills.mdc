@@ -16,7 +16,7 @@ APM deploys these skills to `.agents/skills/` (see `apm.yml`, `apm.lock.yaml` an
 They are reference guidance. When they conflict with SecureHub sources, follow this order:
 
 1. The user's current request.
-2. `AGENTS.md`, `frontend/web/AGENTS.md`, `.apm/skills/securehub-engineering-standards/`, `.apm/skills/securehub-visual-design/`, `.apm/skills/securehub-frontend-shared/`, and the `securehub-page-*` skill for the page being changed.
+2. `AGENTS.md`, `frontend/web/AGENTS.md`, `.apm/skills/securehub-engineering-standards/`, `.apm/skills/securehub-visual-design/`, and `.apm/skills/securehub-frontend/` (including its `references/pages.md` section for the page being changed).
 3. The approved direction in `docs/design-docs/frontend/design-directions.md`, together with its shared ground rules on truthful data, severity that is never shown by colour alone, and advisory AI labels.
 4. The third-party skills.
 

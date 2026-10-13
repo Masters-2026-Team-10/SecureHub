@@ -1,0 +1,4 @@
+interface:
+  display_name: "SecureHub Frontend"
+  short_description: "Shell, data, brand, performance, accessibility and page rules for SecureHub web pages"
+  default_prompt: "Apply the SecureHub frontend rules to this change."

@@ -19,7 +19,7 @@ List the behavior or files that need focused review and any known gaps left for 
 ## Engineering standards checklist
 
 - [ ] I read `.apm/skills/securehub-engineering-standards/SKILL.md` and the relevant routed references.
-- [ ] Frontend: I read `securehub-frontend-shared` and the affected `securehub-page-*` skill, and updated that skill (then ran `apm install`) if the page's route, data, roles or rules changed.
+- [ ] Frontend: I read `securehub-frontend` and the affected page section in its `references/pages.md`, and updated it (then ran `apm install`) if a page rule changed.
 - [ ] The change has a focused responsibility and uses the simplest maintainable design.
 - [ ] New abstractions represent stable boundaries; composition is preferred over unnecessary inheritance.
 - [ ] Authentication, authorization, validation, secret handling, and project isolation were considered.

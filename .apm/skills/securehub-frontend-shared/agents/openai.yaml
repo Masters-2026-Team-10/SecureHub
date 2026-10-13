@@ -1,4 +1,0 @@
-interface:
-  display_name: "SecureHub Frontend Shared Rules"
-  short_description: "Shared shell, data, brand, performance and accessibility rules for SecureHub pages"
-  default_prompt: "Apply the SecureHub frontend shared rules rules to this change."
