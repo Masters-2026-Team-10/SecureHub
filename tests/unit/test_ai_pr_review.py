@@ -81,14 +81,16 @@ class AiPrReviewTests(unittest.TestCase):
                 "files": [f"M path/file-{index}.py" for index in range(200)],
                 "authors": ["bhaarathan"],
                 "body": "body " * 5000,
-                "diff": "diff line\n" * 20000,
+                "diff": "\n".join(f"line {index}" for index in range(500)),
                 "pr_author": "bhaarathan",
                 "base_sha": "aaa",
                 "head_sha": "bbb",
             }
         )
         self.assertLessEqual(len(prompt), review.MAX_PROMPT_CHARS)
-        self.assertIn("truncated", prompt)
+        self.assertIn("truncated to 100 lines", prompt)
+        self.assertIn("line 99", prompt)
+        self.assertNotIn("line 100", prompt)
 
     def test_select_provider_skips_when_unconfigured(self):
         with self.assertRaises(review.ReviewSkip):
