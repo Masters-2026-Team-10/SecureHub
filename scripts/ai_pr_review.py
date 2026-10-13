@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -36,6 +37,8 @@ GEMINI_DIFF_CHARS = 200_000
 GEMINI_PROMPT_CHARS = 240_000
 GEMINI_API_ROOT = "https://generativelanguage.googleapis.com/v1beta"
 MAX_COMMENT_CHARS = 65_000
+MODEL_RETRY_DELAYS = (5, 15)
+TRANSIENT_MODEL_HTTP_CODES = {429, 500, 502, 503, 504}
 SKIP_PATH_RE = re.compile(
     r"(?:^|/)\.env(?:\.|$)|(?:^|/)apm\.lock\.yaml$|(?:^|/)package-lock\.json$"
     r"|(?:^|/)graphify-out/|\.(?:png|jpe?g|gif|webp|ico|pdf|zip|woff2?|lock)$",
@@ -304,7 +307,8 @@ def http_json(
         with urllib.request.urlopen(request, timeout=timeout) as response:
             body = response.read().decode()
     except urllib.error.HTTPError as exc:
-        detail = exc.read().decode()[:500]
+        with exc:
+            detail = exc.read().decode()[:500]
         raise ReviewError(f"{method} {url} failed with HTTP {exc.code}: {detail}") from exc
     except urllib.error.URLError as exc:
         raise ReviewError(f"{method} {url} failed: {exc.reason}") from exc
@@ -483,9 +487,28 @@ def provider_key(env: dict[str, str], provider: str) -> str:
 
 
 def complete_review(provider: str, endpoint: str, key: str, model: str, prompt: str) -> str:
-    if provider == "gemini":
-        return gemini_completion(endpoint, key, model, prompt)
-    return chat_completion(endpoint, key, model, prompt)
+    """Retry temporary model failures without retrying GitHub comment writes."""
+
+    completion = gemini_completion if provider == "gemini" else chat_completion
+    for attempt in range(len(MODEL_RETRY_DELAYS) + 1):
+        try:
+            return completion(endpoint, key, model, prompt)
+        except ReviewError as exc:
+            cause = exc.__cause__
+            if (
+                not isinstance(cause, urllib.error.HTTPError)
+                or cause.code not in TRANSIENT_MODEL_HTTP_CODES
+                or attempt == len(MODEL_RETRY_DELAYS)
+            ):
+                raise
+            delay = MODEL_RETRY_DELAYS[attempt]
+            print(
+                f"::notice::{provider} returned HTTP {cause.code}; "
+                f"retrying model request in {delay}s "
+                f"(attempt {attempt + 2}/{len(MODEL_RETRY_DELAYS) + 1})."
+            )
+            time.sleep(delay)
+    raise AssertionError("Model retry loop ended without a result")
 
 
 def review_pull_request(env: dict[str, str]) -> str:

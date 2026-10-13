@@ -100,6 +100,56 @@ class AiPrReviewTests(unittest.TestCase):
         self.assertIn("line 99", prompt)
         self.assertNotIn("line 100", prompt)
 
+    def test_model_recovers_from_temporary_http_failure(self):
+        for provider in ("gemini", "groq"):
+            for status in (429, 500, 502, 503, 504):
+                with self.subTest(provider=provider, status=status):
+                    failure = review.urllib.error.HTTPError(
+                        "https://model.example", status, "Unavailable", {}, io.BytesIO(b"busy")
+                    )
+                    body = (
+                        {"candidates": [{"content": {"parts": [{"text": "Review"}]}}]}
+                        if provider == "gemini"
+                        else {"choices": [{"message": {"content": "Review"}}]}
+                    )
+                    response = unittest.mock.MagicMock()
+                    response.__enter__.return_value.read.return_value = review.json.dumps(body).encode()
+                    with patch.object(review.urllib.request, "urlopen", side_effect=[failure, response]) as request, patch.object(
+                        review.time, "sleep"
+                    ) as sleep:
+                        result = review.complete_review(provider, "https://model.example", "test", "model", "prompt")
+                    self.assertEqual(result, "Review")
+                    self.assertEqual(request.call_count, 2)
+                    sleep.assert_called_once_with(5)
+
+    def test_model_retry_exhaustion_preserves_failure(self):
+        def unavailable(*args, **kwargs):
+            raise review.urllib.error.HTTPError(
+                "https://model.example", 503, "Unavailable", {}, io.BytesIO(b"busy")
+            )
+
+        with patch.object(review.urllib.request, "urlopen", side_effect=unavailable) as request, patch.object(
+            review.time, "sleep"
+        ) as sleep:
+            with self.assertRaisesRegex(review.ReviewError, "HTTP 503"):
+                review.complete_review("gemini", "https://model.example", "test", "model", "prompt")
+        self.assertEqual(request.call_count, 3)
+        self.assertEqual(sleep.call_args_list, [unittest.mock.call(5), unittest.mock.call(15)])
+
+    def test_model_does_not_retry_permanent_http_errors(self):
+        for status in (400, 401, 403, 404, 413):
+            with self.subTest(status=status):
+                failure = review.urllib.error.HTTPError(
+                    "https://model.example", status, "Rejected", {}, io.BytesIO(b"rejected")
+                )
+                with patch.object(review.urllib.request, "urlopen", side_effect=failure) as request, patch.object(
+                    review.time, "sleep"
+                ) as sleep:
+                    with self.assertRaises(review.ReviewError):
+                        review.complete_review("gemini", "https://model.example", "test", "model", "prompt")
+                self.assertEqual(request.call_count, 1)
+                sleep.assert_not_called()
+
     def test_select_provider_skips_when_unconfigured(self):
         with self.assertRaises(review.ReviewSkip):
             review.select_provider({})
