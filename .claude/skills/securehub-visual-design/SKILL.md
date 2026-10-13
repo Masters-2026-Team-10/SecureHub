@@ -30,7 +30,7 @@ Read this skill before changing UI. Implementation lives in `frontend/web`. Engi
 
 - UI: Inter Variable. Code and IDs: JetBrains Mono Variable. Do not add a display family.
 - Slogan (login only), verbatim: `Unified Hub For Modern Security`
-- Slogan type: italic Inter, single row, centered, weight ~650, tracking about `-0.03em`, white→cobalt-100 gradient, on the navy photo panel.
+- Slogan type: italic Inter, left-aligned, two lines (`Unified Hub` white / `For Modern Security` cobalt-200→400 gradient), 36–60px, weight 700, tracking about `-0.035em`, on the navy photo panel.
 - Use the real italic `@font-face` in `fonts.css`. Do not fake slant.
 - Product headings: 22–24px / 600–700 / tight tracking. Body 14px. Meta and help 13px.
 
@@ -56,8 +56,8 @@ Read this skill before changing UI. Implementation lives in `frontend/web`. Engi
 ## Login-only — do not copy onto console pages
 
 - Photoreal SOC photograph on the left (`login-story.jpg`) under a brand-navy `#1f2d5c` overlay, with white slogan and capability rows. No logo on the photo.
-- Title-only capability rows with photoreal PNGs (`icon-sast`, `icon-dast`, `icon-findings`).
-- Overview → Scans → Findings node path, no caption.
+- Title-only capability rows with Lucide icons in small cobalt tiles (`CodeXml`, `Globe`, `FileSearch`); no photoreal or 3D icons.
+- Overview → Scans → Findings as three linked pills with Lucide icons, no caption.
 - Below 1024px: hide the photo panel (story, journey, trust line). Lockup + form only.
 
 ## How later pages inherit

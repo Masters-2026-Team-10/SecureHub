@@ -11,6 +11,7 @@ Read with [`securehub-visual-design`](../../../.apm/skills/securehub-visual-desi
 
 - `frontend/web/src/App.tsx` owns session, project selection, data and polling; `frontend/web/src/routes.ts` maps paths to pages. Do not add a second router, HTTP client or global store.
 - Every console page is lazy: `PAGE_LOADERS` + `lazyPage()` (`frontend/web/src/lib/lazyPage.ts`) inside one `PageErrorBoundary` + `Suspense`. `pageLoader()` starts the current route's chunk in parallel with the session check and data.
+- The top bar's key icon opens `ChangePasswordDialog` (`src/auth/`), loaded on demand through `PAGE_LOADERS.changePassword`. Keep `Modal`'s `onClose` stable (`useCallback`): a new function on each render refocuses the first field.
 - A missing chunk after a deploy reloads once (sessionStorage guard), then shows `This page could not be loaded`.
 - Router navigations are transitions: tests must `waitFor` location changes, not assert immediately.
 

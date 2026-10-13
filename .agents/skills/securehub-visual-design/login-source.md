@@ -10,7 +10,7 @@ Read only when implementing or matching login chrome. The skill body is the rule
 | Sidebar logo | `BrandLogo variant="lockup" height={32}`; collapsed: `variant="mark"` |
 | Logo colours | navy `#1f2d5c` + cobalt `#2563eb`, fixed |
 | Slogan | `Unified Hub For Modern Security` |
-| Slogan type | italic Inter, 20–26px, weight 650, tracking `-0.03em`, `white-space: nowrap`, `text-align: center` |
+| Slogan type | italic Inter, `clamp(36px, 3.6vw, 60px)`, weight 700, tracking `-0.035em`, left-aligned; second line `For Modern Security` nowrap with `#bfdbfe`→`#60a5fa` gradient |
 
 ## Surfaces
 
@@ -18,8 +18,9 @@ Read only when implementing or matching login chrome. The skill body is the rule
 |---|---|
 | Login form panel | `var(--surface)` white; heading `var(--accent-strong)`; help text `var(--text-2)` |
 | Photo overlay | navy `rgb(31 45 92 / 0.3–0.72)` gradients over `login-story.jpg` |
-| Glass panel (on photo) | `rgb(31 45 92 / 0.6)`, blur 20px, radius 16px, border `rgb(255 255 255 / 0.16)` |
-| Capability row | `rgb(255 255 255 / 0.1)`, radius 12px, 10×12 padding |
+| Hero | no glass panel; left-aligned, max 640px, 32px gaps |
+| Capability row | `rgb(31 45 92 / 0.55)`, blur 12px, radius 12px, 10×12 padding; 36px icon tile `rgb(37 99 235 / 0.28)` |
+| Journey pill | `rgb(31 45 92 / 0.45)`, radius 999px, 1px cobalt-300 connectors |
 | Fields | default light field, focus `var(--focus)` |
 | Primary | `var(--accent)` `#2563eb` → hover `var(--accent-hover)` `#1d4ed8` |
 
@@ -27,10 +28,9 @@ Read only when implementing or matching login chrome. The skill body is the rule
 
 All under `frontend/web/src/assets/`:
 
-- `login-story.jpg` — left panel only
+- `login-story.webp` — left panel only
 - `brand/securehub-lockup.svg`, `brand/securehub-mark.svg` — the supplied SH shield artwork, unchanged
-- `icon-sast.png`, `icon-dast.png`, `icon-findings.png`
-- `node-overview.png`, `node-scans.png`, `node-findings.png`
+- Capability and journey icons are Lucide components, not image files
 
 Do not reintroduce deleted studio-floor JPGs or cartoon orbit SVGs.
 

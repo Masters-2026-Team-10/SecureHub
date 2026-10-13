@@ -28,6 +28,7 @@ function renderTopBar(projects: Project[]) {
       onToggleNotifications={vi.fn()}
       onReadAllNotifications={vi.fn()}
       onNotificationSelect={vi.fn()}
+      onChangePassword={vi.fn()}
       onSignOut={vi.fn()}
     />,
   );

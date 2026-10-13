@@ -65,6 +65,11 @@ class LoginIn(BaseModel):
     password: str = Field(min_length=8, max_length=200)
 
 
+class PasswordChangeIn(BaseModel):
+    current_password: str = Field(alias="currentPassword", min_length=8, max_length=200)
+    new_password: str = Field(alias="newPassword", min_length=8, max_length=200)
+
+
 class SecurityDocumentIn(BaseModel):
     title: str = Field(min_length=2, max_length=200)
     url: str = Field(min_length=12, max_length=1000)

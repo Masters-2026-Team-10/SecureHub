@@ -1,4 +1,4 @@
-import { Bell, LogOut, Menu } from "lucide-react";
+import { Bell, KeyRound, LogOut, Menu } from "lucide-react";
 import { IconAction } from "../components/IconAction";
 import { accountInitial } from "../lib/format";
 import type { Project } from "../types/domain";
@@ -29,6 +29,7 @@ interface Props {
   onToggleNotifications: () => void;
   onReadAllNotifications: () => void;
   onNotificationSelect: (notification: NotificationItem) => void;
+  onChangePassword: () => void;
   onSignOut: () => void;
   signingOut?: boolean;
 }
@@ -62,6 +63,7 @@ export function TopBar({
   onToggleNotifications,
   onReadAllNotifications,
   onNotificationSelect,
+  onChangePassword,
   onSignOut,
   signingOut,
 }: Props) {
@@ -161,6 +163,9 @@ export function TopBar({
             </small>
           </div>
         </div>
+        <IconAction label="Change password" onClick={onChangePassword}>
+          <KeyRound size={18} />
+        </IconAction>
         <IconAction
           className="signout"
           label={signingOut ? "Signing out" : "Sign out"}

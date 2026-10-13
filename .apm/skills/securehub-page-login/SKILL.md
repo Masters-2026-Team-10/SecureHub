@@ -14,15 +14,15 @@ description: Use when changing the SecureHub sign-in page: layout, logo lockup, 
 ## Route and files
 
 - Route: `/login` (signed-out users are redirected here and returned to their original address after sign-in).
-- `frontend/web/src/auth/LoginPage.tsx`
+- `frontend/web/src/auth/LoginPage.tsx` (step state), `LoginStory.tsx` (photo panel), `SignInForm.tsx`, `ChallengeForm.tsx`, `PasswordResetForm.tsx`, `LoginFields.tsx`, `StepHeading.tsx`
 - `frontend/web/src/auth/AuthProvider.tsx`
 - `frontend/web/src/api/endpoints/authentication.ts`
 - `.login*` rules in `src/styles/shell.css`
-- `frontend/web/src/assets/*.webp (login-only images)`
+- `frontend/web/src/assets/login-story.webp` (login-only photo)
 
 ## Data
 
-`GET /v1/auth/config` (provider) and `POST /v1/auth/login`. Session is an HttpOnly cookie; nothing goes to browser storage. Sign-in prefetches the workspace chunk (`PAGE_LOADERS.workspace`).
+`GET /v1/auth/config` (provider, optional `passwordReset`) and `POST /v1/auth/login`. The target provider is AWS Cognito with email and password; the planned `POST /v1/auth/challenge`, `/v1/auth/password/forgot` and `/v1/auth/password/reset` are not in the backend yet (see `docs/design-docs/frontend/screen-action-api-map.md`). Session is an HttpOnly cookie; nothing goes to browser storage. Sign-in prefetches the workspace chunk (`PAGE_LOADERS.workspace`).
 
 ## Roles
 
@@ -30,10 +30,15 @@ Public page. No project data.
 
 ## Layout and states
 
-- Desktop: navy-tinted photo panel (slogan, three capability rows, Overview -> Scans -> Findings path, trust line) beside a white form panel.
+- Desktop: navy-tinted photo panel (large left-aligned two-line slogan, three capability rows with Lucide icons, Overview -> Scans -> Findings pills, trust row of three checked items that wrap whole, never mid-phrase) beside a white form panel.
 - Logo: `<BrandLogo variant="lockup" height={56} />` at the top of the white form panel, 32 px gap below. Never on the photo.
 - Below 1024 px the photo panel is hidden; logo + form only.
 - Errors: `Authentication service is unavailable.` or the server message; the form stays usable.
+- Email/password sign-in is enabled for providers `database` and `cognito`; any other provider shows a notice and disables the form.
+- Steps: sign-in -> optional challenge (`SOFTWARE_TOKEN_MFA`, `SMS_MFA`, `EMAIL_OTP` code; `NEW_PASSWORD_REQUIRED` new password) -> session. `MFA_SETUP` says enrolment is not available here and offers Back. Unknown challenges are rejected by `parseSignInResult`.
+- "Forgot password?" appears only when config `passwordReset` is true; reset is email -> code + new password -> sign-in with a success notice.
+- Signed-in users change their password from the top bar (`ChangePasswordDialog`, `POST /v1/auth/password/change`); forgotten passwords use the reset flow above.
+- Each later step focuses its heading. The Cognito challenge session stays server-side in an HttpOnly cookie; the browser keeps only the step name.
 
 ## Performance budget
 
@@ -42,9 +47,11 @@ Public page. No project data.
 
 ## Do not
 
-- No fake SSO, SAML, forgot-password, remember-me or sign-up controls; the help text states what is missing.
+- No fake SSO, SAML, remember-me or sign-up controls. Forgot-password only when the provider reports `passwordReset`. The help text states what is missing.
+- No MFA enrolment (QR code) on this page until the backend supports `MFA_SETUP`.
 - Do not recolour the logo, place it on the photo, or add a dark variant.
 - Do not add a static `<link rel=preload>` for the photo: `index.html` is shared by every route (measured: no LCP gain).
+- Do not bring back the 3D capability or journey images; use Lucide.
 - Login images stay WebP at 2x display size with explicit `width`/`height`; originals live in `docs/design-docs/frontend/login-brand/source-originals/`.
 
 ## Verify

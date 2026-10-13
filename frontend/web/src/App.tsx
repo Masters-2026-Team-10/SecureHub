@@ -91,6 +91,10 @@ const PAGE_LOADERS = {
     ),
   aiChat: () =>
     import("./features/ai/AIAssistantPage").then((module) => module.AIChat),
+  changePassword: () =>
+    import("./auth/ChangePasswordDialog").then(
+      (module) => module.ChangePasswordDialog,
+    ),
 };
 const ProjectWorkspace = lazyPage(PAGE_LOADERS.workspace);
 const ProjectsPage = lazyPage(PAGE_LOADERS.projects);
@@ -100,6 +104,7 @@ const KnowledgeBase = lazyPage(PAGE_LOADERS.knowledgeBase);
 const Guardrails = lazyPage(PAGE_LOADERS.guardrails);
 const Settings = lazyPage(PAGE_LOADERS.settings);
 const AIChat = lazyPage(PAGE_LOADERS.aiChat);
+const ChangePasswordDialog = lazyPage(PAGE_LOADERS.changePassword);
 
 /** The code chunk a route renders, so it can download alongside the route's data. */
 function pageLoader(page: Page | "Not Found", tab: ProjectTab) {
@@ -133,6 +138,8 @@ function destinationPath(destination: string, projectId: string, search = "") {
 
 export default function App() {
   const [signingOut, setSigningOut] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
+  const closePasswordDialog = useCallback(() => setChangingPassword(false), []);
   const {
     email: user,
     displayName,
@@ -648,6 +655,7 @@ export default function App() {
         }}
         onReadAllNotifications={readAllNotifications}
         onNotificationSelect={openNotification}
+        onChangePassword={() => setChangingPassword(true)}
         signingOut={signingOut}
         onSignOut={() => {
           if (signingOut) return;
@@ -657,6 +665,11 @@ export default function App() {
             .finally(() => setSigningOut(false));
         }}
       />
+      {changingPassword && (
+        <Suspense fallback={null}>
+          <ChangePasswordDialog open onClose={closePasswordDialog} />
+        </Suspense>
+      )}
       <main id="main-content" tabIndex={-1}>
         <ConnectivityBanner />
         <ErrorAlert message={error} />

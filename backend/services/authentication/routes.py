@@ -1,11 +1,12 @@
 """HTTP routes owned by the authentication service."""
 
 from fastapi import APIRouter, Header, Response
-from securehub.models import LoginIn
+from securehub.models import LoginIn, PasswordChangeIn
 
 from auth_service import (
     authentication_config,
     authenticate_user,
+    change_password,
     auth_provider,
     current_user,
     initialize_local_passwords,
@@ -33,6 +34,11 @@ def logout(response:Response,x_demo_user:str|None=Header(None)):
     response.delete_cookie("securehub_session",path="/")
     response.status_code=204
     return response
+
+@router.post("/api/v1/auth/password/change",status_code=204)
+def password_change(payload:PasswordChangeIn,x_demo_user:str|None=Header(None)):
+    change_password(x_demo_user,payload)
+    return Response(status_code=204)
 
 @router.get("/api/v1/auth/me")
 def me(x_demo_user:str|None=Header(None)):
