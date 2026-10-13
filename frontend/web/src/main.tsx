@@ -14,16 +14,16 @@ import "./styles/components.css";
 import "./styles/responsive.css";
 import "./styles/workspace.css";
 
-if (cognitoConfig.userPoolId && cognitoConfig.userPoolClientId) {
-  Amplify.configure({
-    Auth: {
-      Cognito: {
-        userPoolId: cognitoConfig.userPoolId,
-        userPoolClientId: cognitoConfig.userPoolClientId,
-      },
+const hasCognitoConfig = Boolean(cognitoConfig.userPoolId && cognitoConfig.userPoolClientId);
+
+Amplify.configure(hasCognitoConfig ? {
+  Auth: {
+    Cognito: {
+      userPoolId: cognitoConfig.userPoolId,
+      userPoolClientId: cognitoConfig.userPoolClientId,
     },
-  });
-}
+  },
+} : {});
 
 const root = document.getElementById("root");
 
