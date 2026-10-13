@@ -15,7 +15,7 @@ import "./styles/responsive.css";
 import "./styles/workspace.css";
 
 const hasCognitoConfig = Boolean(
-  cognitoConfig.userPoolId && cognitoConfig.userPoolClientId
+  cognitoConfig.userPoolId && cognitoConfig.userPoolClientId,
 );
 
 Amplify.configure(
@@ -28,7 +28,7 @@ Amplify.configure(
           },
         },
       }
-    : {}
+    : {},
 );
 
 const root = document.getElementById("root");
@@ -44,5 +44,5 @@ createRoot(root).render(
         <App />
       </AuthProvider>
     </BrowserRouter>
-  </React.StrictMode>
+  </React.StrictMode>,
 );
