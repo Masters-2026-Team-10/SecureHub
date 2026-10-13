@@ -20,14 +20,10 @@ const GROUPS = [
     label: "Selected project",
     items: [
       ["Overview", LayoutDashboard],
+      ["Projects", FolderKanban],
       ["Scans", Shield],
       ["Findings", ShieldAlert],
     ] as const,
-  },
-  {
-    id: "workspace",
-    label: "Workspace",
-    items: [["Projects", FolderKanban]] as const,
   },
   {
     id: "governance",
