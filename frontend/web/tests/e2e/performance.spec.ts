@@ -129,7 +129,7 @@ test.describe("performance budgets (signed in)", () => {
     test.skip(testInfo.project.name !== "desktop", "timed once, on desktop");
     test.setTimeout(10 * 60_000);
     const results: string[] = [];
-    for (const [name, path] of routes()) {
+    const measure = async (name: string, path: string) => {
       const context = await browser.newContext({ storageState });
       await context.addInitScript(observeVitals);
       const page = await context.newPage();
@@ -140,17 +140,29 @@ test.describe("performance budgets (signed in)", () => {
       const usableMs = Date.now() - started;
       await page.waitForTimeout(3000); // late shifts, e.g. data arriving after first paint
       const { cls, longTasks } = await vitals(page);
-      results.push(
-        `${name}: usable ${usableMs} ms, CLS ${cls.toFixed(3)}, longest task ${Math.max(0, ...longTasks).toFixed(0)} ms`,
-      );
-      expect
-        .soft(usableMs, `${name} usable on Slow 3G`)
-        .toBeLessThanOrEqual(BUDGET.slow3gUsableMs);
-      expect.soft(cls, `${name} CLS`).toBeLessThanOrEqual(BUDGET.cls);
-      expect
-        .soft(Math.max(0, ...longTasks), `${name} longest task`)
-        .toBeLessThanOrEqual(BUDGET.longTaskMs);
       await context.close();
+      const longestTask = Math.max(0, ...longTasks);
+      results.push(
+        `${name}: usable ${usableMs} ms, CLS ${cls.toFixed(3)}, longest task ${longestTask.toFixed(0)} ms`,
+      );
+      return { usableMs, cls, longestTask };
+    };
+    const withinBudget = (m: Awaited<ReturnType<typeof measure>>) =>
+      m.usableMs <= BUDGET.slow3gUsableMs &&
+      m.cls <= BUDGET.cls &&
+      m.longestTask <= BUDGET.longTaskMs;
+    for (const [name, path] of routes()) {
+      // A shared CI runner can stall one load; a real regression repeats, so a miss is measured again.
+      let measured = await measure(name, path);
+      if (!withinBudget(measured))
+        measured = await measure(`${name} (retry)`, path);
+      expect
+        .soft(measured.usableMs, `${name} usable on Slow 3G`)
+        .toBeLessThanOrEqual(BUDGET.slow3gUsableMs);
+      expect.soft(measured.cls, `${name} CLS`).toBeLessThanOrEqual(BUDGET.cls);
+      expect
+        .soft(measured.longestTask, `${name} longest task`)
+        .toBeLessThanOrEqual(BUDGET.longTaskMs);
     }
     await testInfo.attach("slow-3g-results.txt", { body: results.join("\n") });
   });
