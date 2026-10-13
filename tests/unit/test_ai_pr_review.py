@@ -39,6 +39,14 @@ class AiPrReviewTests(unittest.TestCase):
             ["bhaarathan", "Bhaarathan", "Reviewer"],
         )
 
+    def test_select_provider_prefers_gemini_when_configured(self):
+        provider, model, url = review.select_provider(
+            {"GEMINI_API_KEY": "AIza-test", "GROQ_API_TOKEN": "gsk-test"}
+        )
+        self.assertEqual(provider, "gemini")
+        self.assertEqual(model, "gemini-2.5-flash")
+        self.assertIn("generativelanguage.googleapis.com", url)
+
     def test_select_provider_prefers_openai_then_groq(self):
         provider, model, url = review.select_provider(
             {"OPENAI_API_KEY": "sk-test", "OPENAI_MODEL": "gpt-4o-mini"}

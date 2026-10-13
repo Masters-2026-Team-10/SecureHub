@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Any
 
@@ -23,13 +24,17 @@ MODEL_USER_AGENT = (
     "+https://github.com/Masters-2026-Team-10/SecureHub)"
 )
 # Groq's free tier rejects a single request above about 7,000 input tokens.
-# Send at most 100 diff lines, with a character cap so long lines still fit.
 MAX_DIFF_LINES = 100
 MAX_DIFF_CHARS = 4_000
 MAX_PROMPT_CHARS = 8_000
 RETRY_DIFF_LINES = 40
 RETRY_DIFF_CHARS = 1_500
 RETRY_PROMPT_CHARS = 4_000
+# Gemini's free tier accepts a 1M-token context, so a normal PR diff can be sent whole.
+GEMINI_DIFF_LINES = 4_000
+GEMINI_DIFF_CHARS = 200_000
+GEMINI_PROMPT_CHARS = 240_000
+GEMINI_API_ROOT = "https://generativelanguage.googleapis.com/v1beta"
 MAX_COMMENT_CHARS = 65_000
 SKIP_PATH_RE = re.compile(
     r"(?:^|/)\.env(?:\.|$)|(?:^|/)apm\.lock\.yaml$|(?:^|/)package-lock\.json$"
@@ -116,13 +121,19 @@ def select_provider(env: dict[str, str]) -> tuple[str, str, str]:
     """Return (provider, model, endpoint) from environment values."""
 
     forced = (env.get("PR_REVIEW_PROVIDER") or "").strip().lower()
+    gemini_key = (env.get("GEMINI_API_KEY") or "").strip()
     openai_key = (env.get("OPENAI_API_KEY") or "").strip()
     groq_key = groq_api_key(env)
+    gemini_model = env.get("PR_REVIEW_MODEL") or env.get("GEMINI_MODEL") or "gemini-2.5-flash"
     openai_url = (env.get("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
     groq_url = (env.get("GROQ_BASE_URL") or "https://api.groq.com/openai/v1").rstrip("/")
     openai_model = env.get("PR_REVIEW_MODEL") or env.get("OPENAI_MODEL") or "gpt-4o-mini"
     groq_model = env.get("PR_REVIEW_MODEL") or env.get("GROQ_MODEL") or "qwen/qwen3.8-27b"
 
+    if forced == "gemini" or (not forced and gemini_key):
+        if not gemini_key:
+            raise ReviewError("GEMINI_API_KEY is required for the gemini provider")
+        return "gemini", gemini_model, GEMINI_API_ROOT
     if forced == "openai" or (not forced and openai_key):
         if not openai_key:
             raise ReviewError("OPENAI_API_KEY is required for the openai provider")
@@ -132,7 +143,7 @@ def select_provider(env: dict[str, str]) -> tuple[str, str, str]:
             raise ReviewError("GROQ_API_TOKEN or GROQ_API_KEY is required for the groq provider")
         return "groq", groq_model, groq_url
     raise ReviewSkip(
-        "AI pull-request review skipped: add repository secret GROQ_API_TOKEN or OPENAI_API_KEY."
+        "AI pull-request review skipped: add repository secret GEMINI_API_KEY, GROQ_API_TOKEN, or OPENAI_API_KEY."
     )
 
 
@@ -354,7 +365,7 @@ def collect_context(env: dict[str, str]) -> dict[str, Any]:
             included.append(path)
     diff = ""
     if included:
-        diff = run_git(["diff", f"{base_sha}...{head_sha}", "--", *included[:80]])
+        diff = run_git(["diff", f"{base_sha}...{head_sha}", "--", *included[:200]])
     pr_author = (pull.get("user") or {}).get("login") or ""
     authors = parse_authors(pr_author, commits)
     return {
@@ -370,6 +381,32 @@ def collect_context(env: dict[str, str]) -> dict[str, Any]:
         "diff": diff,
         "html_url": pull.get("html_url") or "",
     }
+
+
+def gemini_completion(url: str, key: str, model: str, prompt: str) -> str:
+    model_id = urllib.parse.quote(model, safe="")
+    payload = {
+        "systemInstruction": {
+            "parts": [{"text": "You review software pull requests. Follow the user's heading contract exactly."}]
+        },
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 2048},
+    }
+    body = http_json(
+        f"{url.rstrip('/')}/models/{model_id}:generateContent",
+        method="POST",
+        headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+        payload=payload,
+        timeout=180,
+    )
+    try:
+        parts = body["candidates"][0]["content"]["parts"]
+        content = "".join(part.get("text", "") for part in parts)
+    except (KeyError, IndexError, TypeError) as exc:
+        raise ReviewError("Gemini returned no review text") from exc
+    if not content.strip():
+        raise ReviewError("Gemini returned no review text")
+    return content
 
 
 def chat_completion(url: str, key: str, model: str, prompt: str) -> str:
@@ -437,19 +474,46 @@ def request_too_large(exc: ReviewError) -> bool:
     return "413" in message or "rate_limit_exceeded" in message or "Request too large" in message
 
 
+def provider_key(env: dict[str, str], provider: str) -> str:
+    if provider == "gemini":
+        return (env.get("GEMINI_API_KEY") or "").strip()
+    if provider == "openai":
+        return (env.get("OPENAI_API_KEY") or "").strip()
+    return groq_api_key(env)
+
+
+def complete_review(provider: str, endpoint: str, key: str, model: str, prompt: str) -> str:
+    if provider == "gemini":
+        return gemini_completion(endpoint, key, model, prompt)
+    return chat_completion(endpoint, key, model, prompt)
+
+
 def review_pull_request(env: dict[str, str]) -> str:
     provider, model, endpoint = select_provider(env)
     context = collect_context(env)
-    key = env.get("OPENAI_API_KEY") if provider == "openai" else groq_api_key(env)
+    key = provider_key(env, provider)
+    if provider == "gemini":
+        budget = {
+            "diff_lines": GEMINI_DIFF_LINES,
+            "diff_limit": GEMINI_DIFF_CHARS,
+            "prompt_limit": GEMINI_PROMPT_CHARS,
+        }
+    else:
+        budget = {
+            "diff_lines": MAX_DIFF_LINES,
+            "diff_limit": MAX_DIFF_CHARS,
+            "prompt_limit": MAX_PROMPT_CHARS,
+        }
     try:
-        raw = chat_completion(endpoint, key or "", model, build_prompt(context))
+        raw = complete_review(provider, endpoint, key, model, build_prompt(context, **budget))
     except ReviewError as exc:
         if not request_too_large(exc):
             raise
         print("::notice::Review prompt exceeded the model input limit; retrying with a shorter diff.")
-        raw = chat_completion(
+        raw = complete_review(
+            provider,
             endpoint,
-            key or "",
+            key,
             model,
             build_prompt(
                 context,
