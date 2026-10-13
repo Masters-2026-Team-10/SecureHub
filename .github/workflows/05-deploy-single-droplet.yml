@@ -25,6 +25,7 @@ name: SecureHub - Deploy to Single Droplet
 #   PUBLIC_URL               Hosted HTTPS origin (e.g. https://129.212.216.25.nip.io)
 
 on:
+  workflow_call:
   workflow_dispatch:
 
 permissions:
