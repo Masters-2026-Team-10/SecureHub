@@ -74,6 +74,22 @@ class AiPrReviewTests(unittest.TestCase):
         self.assertIn("SecureHub-PR-Review", captured["ua"])
         self.assertNotIn("Python-urllib", captured["ua"])
 
+    def test_build_prompt_stays_within_groq_input_budget(self):
+        prompt = review.build_prompt(
+            {
+                "title": "Large change",
+                "files": [f"M path/file-{index}.py" for index in range(200)],
+                "authors": ["bhaarathan"],
+                "body": "body " * 5000,
+                "diff": "diff line\n" * 20000,
+                "pr_author": "bhaarathan",
+                "base_sha": "aaa",
+                "head_sha": "bbb",
+            }
+        )
+        self.assertLessEqual(len(prompt), review.MAX_PROMPT_CHARS)
+        self.assertIn("truncated", prompt)
+
     def test_select_provider_skips_when_unconfigured(self):
         with self.assertRaises(review.ReviewSkip):
             review.select_provider({})
