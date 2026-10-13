@@ -90,7 +90,13 @@ jobs:
             docker build -t "$image" -f "$dockerfile" "$context"
             docker push "$image"
           }
-          build_and_push web frontend/web frontend/web/Dockerfile
+
+          echo "==> build web"
+          docker build \
+            --build-arg "VITE_COGNITO_USER_POOL_ID=${{ secrets.VITE_COGNITO_USER_POOL_ID }}" \
+            --build-arg "VITE_COGNITO_USER_POOL_CLIENT_ID=${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}" \
+            -t "$registry/web:$IMAGE_VERSION" -f frontend/web/Dockerfile frontend/web
+          docker push "$registry/web:$IMAGE_VERSION"
           build_and_push api-gateway backend backend/services/api-gateway/Dockerfile
           build_and_push authentication backend backend/services/authentication/Dockerfile
           build_and_push projects backend backend/services/projects/Dockerfile

@@ -14,6 +14,8 @@ name: SecureHub - Deploy to Single Droplet
 #   POSTGRES_PASSWORD        Postgres superuser password (URL-safe: a-z A-Z 0-9 - _)
 #   RABBITMQ_PASSWORD        RabbitMQ default-user password (URL-safe: a-z A-Z 0-9 - _)
 #   LOCAL_DEMO_PASSWORD      Password used to seed demo database accounts
+#   VITE_COGNITO_USER_POOL_ID        Cognito User Pool ID baked into the web build
+#   VITE_COGNITO_USER_POOL_CLIENT_ID Cognito User Pool Client ID baked into the web build
 #   (optional provider keys: OPENAI_API_KEY, GROQ_API_KEY, CLOUDFLARE_API_TOKEN,
 #    TELEGRAM_BOT_TOKEN, etc.)
 #
@@ -103,6 +105,8 @@ jobs:
           TELEGRAM_MODE=webhook
           TELEGRAM_WEBHOOK_SECRET=${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
           PUBLIC_URL=${{ vars.PUBLIC_URL }}
+          VITE_COGNITO_USER_POOL_ID=${{ secrets.VITE_COGNITO_USER_POOL_ID }}
+          VITE_COGNITO_USER_POOL_CLIENT_ID=${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}
           EOF
           chmod 600 .env.cloud
 

@@ -12,13 +12,21 @@ cd "$(dirname "$0")/.."
 export SECUREHUB_REGISTRY="${SECUREHUB_REGISTRY:-securehub-local}"
 export IMAGE_VERSION="${IMAGE_VERSION:-latest}"
 
+if [ -f "${SECUREHUB_ENV_FILE:-.env.cloud}" ]; then
+  . "${SECUREHUB_ENV_FILE:-.env.cloud}"
+fi
+
 build() {
   name="$1"; context="$2"; dockerfile="$3"
   echo "==> build ${name}"
   docker build -t "${SECUREHUB_REGISTRY}/${name}:${IMAGE_VERSION}" -f "$dockerfile" "$context"
 }
 
-build web frontend/web frontend/web/Dockerfile
+echo "==> build web"
+docker build \
+  --build-arg "VITE_COGNITO_USER_POOL_ID=${VITE_COGNITO_USER_POOL_ID:-}" \
+  --build-arg "VITE_COGNITO_USER_POOL_CLIENT_ID=${VITE_COGNITO_USER_POOL_CLIENT_ID:-}" \
+  -t "${SECUREHUB_REGISTRY}/web:${IMAGE_VERSION}" -f frontend/web/Dockerfile frontend/web
 build api-gateway backend backend/services/api-gateway/Dockerfile
 build authentication backend backend/services/authentication/Dockerfile
 build projects backend backend/services/projects/Dockerfile

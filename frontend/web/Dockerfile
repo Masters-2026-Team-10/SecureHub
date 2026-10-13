@@ -1,5 +1,9 @@
 FROM node:22.13.0-alpine AS build
 WORKDIR /app
+ARG VITE_COGNITO_USER_POOL_ID
+ARG VITE_COGNITO_USER_POOL_CLIENT_ID
+ENV VITE_COGNITO_USER_POOL_ID=$VITE_COGNITO_USER_POOL_ID \
+    VITE_COGNITO_USER_POOL_CLIENT_ID=$VITE_COGNITO_USER_POOL_CLIENT_ID
 COPY package.json package-lock.json tsconfig.json vite.config.ts eslint.config.js index.html ./
 COPY src ./src
 COPY public ./public
