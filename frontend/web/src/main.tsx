@@ -14,16 +14,22 @@ import "./styles/components.css";
 import "./styles/responsive.css";
 import "./styles/workspace.css";
 
-const hasCognitoConfig = Boolean(cognitoConfig.userPoolId && cognitoConfig.userPoolClientId);
+const hasCognitoConfig = Boolean(
+  cognitoConfig.userPoolId && cognitoConfig.userPoolClientId
+);
 
-Amplify.configure(hasCognitoConfig ? {
-  Auth: {
-    Cognito: {
-      userPoolId: cognitoConfig.userPoolId,
-      userPoolClientId: cognitoConfig.userPoolClientId,
-    },
-  },
-} : {});
+Amplify.configure(
+  hasCognitoConfig
+    ? {
+        Auth: {
+          Cognito: {
+            userPoolId: cognitoConfig.userPoolId,
+            userPoolClientId: cognitoConfig.userPoolClientId,
+          },
+        },
+      }
+    : {}
+);
 
 const root = document.getElementById("root");
 
@@ -38,5 +44,5 @@ createRoot(root).render(
         <App />
       </AuthProvider>
     </BrowserRouter>
-  </React.StrictMode>,
+  </React.StrictMode>
 );
