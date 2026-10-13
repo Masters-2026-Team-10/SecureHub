@@ -83,8 +83,6 @@ const PAGE_LOADERS = {
     import("./features/intelligence/KnowledgeBasePage").then(
       (module) => module.KnowledgeBase,
     ),
-  guardrails: () =>
-    import("./features/ai/GuardrailsPage").then((module) => module.Guardrails),
   settings: () =>
     import("./features/settings/SettingsPage").then(
       (module) => module.Settings,
@@ -101,7 +99,6 @@ const ProjectsPage = lazyPage(PAGE_LOADERS.projects);
 const Policies = lazyPage(PAGE_LOADERS.policies);
 const IntegrationPage = lazyPage(PAGE_LOADERS.integrations);
 const KnowledgeBase = lazyPage(PAGE_LOADERS.knowledgeBase);
-const Guardrails = lazyPage(PAGE_LOADERS.guardrails);
 const Settings = lazyPage(PAGE_LOADERS.settings);
 const AIChat = lazyPage(PAGE_LOADERS.aiChat);
 const ChangePasswordDialog = lazyPage(PAGE_LOADERS.changePassword);
@@ -115,7 +112,6 @@ function pageLoader(page: Page | "Not Found", tab: ProjectTab) {
     Policies: PAGE_LOADERS.policies,
     Integrations: PAGE_LOADERS.integrations,
     "Knowledge Base": PAGE_LOADERS.knowledgeBase,
-    "AI Guardrails": PAGE_LOADERS.guardrails,
     "AI Assistant": PAGE_LOADERS.aiChat,
   };
   return page === "Not Found" ? undefined : byPage[page];
@@ -742,9 +738,7 @@ export default function App() {
                     navigate(
                       `${projectPath(projectId, "Settings")}?section=notifications`,
                     );
-                    return;
                   }
-                  navigate(pagePath("AI Guardrails", projectId));
                 }}
               />
             )}
@@ -770,12 +764,6 @@ export default function App() {
                 project={project}
                 findings={findings}
                 api={api}
-              />
-            )}
-            {page === "AI Guardrails" && pageReady && (
-              <Guardrails
-                settings={data.aiGuardrails}
-                governance={data.governance}
               />
             )}
             {page === "Not Found" && (

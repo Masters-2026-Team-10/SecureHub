@@ -15,7 +15,6 @@ import type {
   SecurityDocument,
   TelegramStatus,
 } from "../../types/domain";
-import type { AiGovernance, AiGuardrailSettings } from "../ai/ai.types";
 import type { Integration } from "../settings/IntegrationsPage";
 import type { ScanProfile, ScanTypeDefinition } from "../scans/scan.types";
 
@@ -31,10 +30,8 @@ export type ProjectData = {
   integrations: Integration[];
   notifications: ProjectNotifications;
   telegram: TelegramStatus;
-  aiGuardrails: AiGuardrailSettings;
   scanProfiles: ScanProfile[];
   insights: InsightMetrics;
-  governance: AiGovernance;
   scanTypes: ScanTypeDefinition[];
 };
 
@@ -51,10 +48,8 @@ export const EMPTY_PROJECT_DATA: ProjectData = {
   integrations: [],
   notifications: { preferences: {}, notifications: [] },
   telegram: { configured: false, connected: false },
-  aiGuardrails: {},
   scanProfiles: [],
   insights: {},
-  governance: { auditLogs: [] },
   scanTypes: [],
 };
 
@@ -77,7 +72,6 @@ const PAGE_RESOURCES: Partial<Record<Page, readonly ResourceKey[]>> = {
   Integrations: ["integrations"],
   "Knowledge Base": ["documents", "globalDocuments"],
   "AI Assistant": ["findings"],
-  "AI Guardrails": ["aiGuardrails", "governance"],
 };
 
 /** Data a page must have before it renders (on top of SHELL_RESOURCES). */
@@ -139,10 +133,8 @@ export async function fetchResource<K extends ResourceKey>(
     integrations: () => get(`${project}/integrations`),
     notifications: () => notificationsApi.list(projectId, signal),
     telegram: () => get(`${project}/telegram`),
-    aiGuardrails: () => get(`${project}/ai-guardrails`),
     scanProfiles: () => get(`${project}/scan-profiles`),
     insights: () => get(`${project}/insights`),
-    governance: () => get(`${project}/governance`),
     scanTypes: () => get(`${project}/scan-types`),
   };
   return loaders[key]();

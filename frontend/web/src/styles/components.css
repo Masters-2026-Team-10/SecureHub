@@ -533,8 +533,7 @@ button.kpi:hover .kpi-arrow {
   align-items: center;
   justify-content: space-between;
 }
-.policyline,
-.scenario {
+.policyline {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -543,8 +542,7 @@ button.kpi:hover .kpi-arrow {
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--border);
 }
-.policyline:last-of-type,
-.scenario:last-of-type {
+.policyline:last-of-type {
   border-bottom: 0;
 }
 .policyline > b {

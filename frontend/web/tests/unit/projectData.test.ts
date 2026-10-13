@@ -23,10 +23,6 @@ describe("resourcesFor", () => {
       "documents",
       "globalDocuments",
     ]);
-    expect(resourcesFor("AI Guardrails", "Overview")).toEqual([
-      "aiGuardrails",
-      "governance",
-    ]);
   });
 
   it("needs no project data on workspace-wide pages", () => {

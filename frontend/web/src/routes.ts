@@ -16,7 +16,6 @@ const workspacePages = {
   Insights: "insights",
   "Knowledge Base": "knowledge-base",
   "AI Assistant": "ai-assistant",
-  "AI Guardrails": "ai-guardrails",
   Settings: "settings",
 } as const;
 

@@ -42,7 +42,7 @@ export function IntegrationPage({
       "Google OIDC credentials are administrator-managed in .env. Restart the application after changing them.",
     microsoft:
       "Microsoft OIDC credentials are administrator-managed in .env. Restart the application after changing them.",
-    ai: "The AI provider is set by the administrator in .env (AI_PROVIDER). Review AI Guardrails for the provider in use and project limits.",
+    ai: "The AI provider and its guardrails are set by the administrator in .env (AI_PROVIDER and the AI_* limits).",
     telegram:
       "Link your Telegram account and delivery preferences in Settings, under Notifications.",
     storage:
@@ -103,7 +103,7 @@ export function IntegrationPage({
               ? `Connected in ${selected.mode} mode.`
               : "Credentials are not configured. Add the documented server-side environment variables and restart SecureHub."}
           </div>
-          {["github", "ai", "telegram"].includes(selected.id) && (
+          {["github", "telegram"].includes(selected.id) && (
             <button className="primary" onClick={() => onManage(selected)}>
               Open management page
             </button>

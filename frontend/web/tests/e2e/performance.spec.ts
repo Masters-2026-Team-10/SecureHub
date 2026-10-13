@@ -121,7 +121,6 @@ test.describe("performance budgets (signed in)", () => {
     ["Knowledge Base", `${projectPath}/views/knowledge-base`],
     ["Integrations", `${projectPath}/views/integrations`],
     ["AI Assistant", `${projectPath}/views/ai-assistant`],
-    ["AI Guardrails", `${projectPath}/views/ai-guardrails`],
   ];
 
   test("every console page is usable on Slow 3G without layout shift or long tasks", async ({

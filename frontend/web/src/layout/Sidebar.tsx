@@ -9,7 +9,6 @@ import {
   Settings,
   Shield,
   ShieldAlert,
-  ShieldCheck,
   Sparkles,
   X,
 } from "lucide-react";
@@ -44,7 +43,6 @@ const GROUPS = [
     items: [
       ["Knowledge Base", BookOpen],
       ["AI Assistant", Sparkles],
-      ["AI Guardrails", ShieldCheck],
     ] as const,
   },
   {
