@@ -5,18 +5,19 @@ run-name: AI PR review - ${{ github.event.pull_request.number || inputs.pr_numbe
 # Summary, Changes and dependencies, Verification, Risks and rollback, and
 # Authors. The job is advisory: it is not part of the required CI orchestrator.
 #
-# Required repository secrets (first match wins):
-#   GEMINI_API_KEY     Gemini API key; used first and can review a full PR diff
+# Repository secrets (the selected provider's key is required):
+#   GEMINI_API_KEY     Gemini API key; can review a full PR diff
 #   GROQ_API_TOKEN     Groq API key; free tier is limited to about 100 diff lines
 #   GROQ_API_KEY       Alternate Groq secret name
 #   OPENAI_API_KEY     OpenAI or OpenAI-compatible API key
 #
 # Optional repository variables:
+#   PR_REVIEW_PROVIDER Default gemini; accepts groq, gemini, or openai
 #   OPENAI_BASE_URL    Default https://api.openai.com/v1
 #   OPENAI_MODEL       Default gpt-4o-mini
 #   GROQ_BASE_URL      Default https://api.groq.com/openai/v1
 #   GROQ_MODEL         Default qwen/qwen3.8-27b
-#   GEMINI_MODEL       Default gemini-3.5-flash-lite (free, lower token use)
+#   GEMINI_MODEL       Default gemini-3.1-flash-lite (free, lower token use)
 #   PR_REVIEW_MODEL    Overrides the provider default
 #
 # Fork PRs and drafts are skipped so untrusted code cannot spend model credits
@@ -109,5 +110,6 @@ jobs:
           GROQ_BASE_URL: ${{ vars.GROQ_BASE_URL }}
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          PR_REVIEW_PROVIDER: ${{ vars.PR_REVIEW_PROVIDER || 'gemini' }}
           PR_REVIEW_MODEL: ${{ vars.PR_REVIEW_MODEL }}
         run: python3 scripts/ai_pr_review.py
