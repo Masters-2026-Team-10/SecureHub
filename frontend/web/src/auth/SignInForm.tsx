@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Mail } from "lucide-react";
 import { authenticationApi } from "../api/endpoints/authentication";
 import type { SignInResult } from "../api/schemas";
+import type { LoginResult } from "../api/endpoints/cognitoAuthentication";
+import { cognitoEnabled, loadCognitoApi } from "../config/cognito";
 import { PasswordInput, errorMessage } from "./LoginFields";
 import { StepHeading } from "./StepHeading";
 
@@ -13,6 +15,7 @@ export function SignInForm({
   notice,
   focusOnMount,
   onResult,
+  onCognitoResult,
   onForgotPassword,
 }: {
   initialEmail: string;
@@ -22,6 +25,7 @@ export function SignInForm({
   notice: string;
   focusOnMount: boolean;
   onResult: (result: SignInResult, email: string) => void;
+  onCognitoResult?: (result: LoginResult) => void;
   onForgotPassword: (email: string) => void;
 }) {
   const [email, setEmail] = useState(initialEmail),
@@ -33,7 +37,9 @@ export function SignInForm({
     setBusy(true);
     setError("");
     try {
-      onResult(await authenticationApi.login(email, password), email);
+      if (cognitoEnabled && onCognitoResult)
+        onCognitoResult(await (await loadCognitoApi()).login(email, password));
+      else onResult(await authenticationApi.login(email, password), email);
     } catch (problem: unknown) {
       setError(errorMessage(problem, "Sign in failed. Please try again."));
       setBusy(false);

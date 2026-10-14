@@ -15,6 +15,9 @@ const BUDGET = {
   initialJs: 80 * KB, // entry + modulepreloaded vendor chunk: what every visit downloads
   css: 12 * KB,
   pageChunk: 25 * KB, // any single lazily loaded page
+  // Amplify for Cognito sign-in (PR #13). Not a page: only Cognito builds load it,
+  // on the sign-in screen; baseline 38.6 KB at 2026-10-15.
+  cognitoAuth: 40 * KB,
   image: 50 * KB, // any single image file (raw)
 };
 
@@ -58,13 +61,18 @@ report(
   BUDGET.css,
   css,
 );
+const isCognitoAuth = (f) => /^assets\/cognitoAuthentication-/.test(f);
 const lazy = assets
-  .filter((f) => f.endsWith(".js") && !initial.includes(f))
+  .filter((f) => f.endsWith(".js") && !initial.includes(f) && !isCognitoAuth(f))
   .map((file) => [file, gzip(file)])
   .sort((a, b) => b[1] - a[1]);
 if (lazy.length)
   report(`largest page chunk [${lazy[0][0]}]`, lazy[0][1], BUDGET.pageChunk, [
     lazy[0][0],
+  ]);
+for (const file of assets.filter(isCognitoAuth))
+  report(`Cognito auth chunk [${file}]`, gzip(file), BUDGET.cognitoAuth, [
+    file,
   ]);
 const images = assets
   .filter((f) => /\.(webp|avif|png|jpe?g|gif|svg)$/.test(f))

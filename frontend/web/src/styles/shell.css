@@ -797,6 +797,18 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.3em;
 }
+/* Cognito authenticator setup: fixed box so the QR code never shifts the card. */
+.mfa-qr {
+  display: grid;
+  place-items: center;
+  width: 224px;
+  height: 224px;
+  margin: 0 auto var(--space-3, 12px);
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 8px);
+}
 
 .login-submit {
   width: 100%;

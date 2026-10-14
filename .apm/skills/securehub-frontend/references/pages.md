@@ -8,7 +8,9 @@ Only what the code does not make obvious. Routes, files, resources and tests: `r
 - Logo: `<BrandLogo variant="lockup" height={56} />` on the white form panel, never on the photo. Below 1024 px the photo panel is hidden.
 - Email/password works for providers `database` and `cognito`; any other provider shows a notice and disables the form. Target provider is AWS Cognito; `/v1/auth/challenge`, `/password/forgot` and `/password/reset` are planned, not in the backend yet (`docs/design-docs/frontend/screen-action-api-map.md`).
 - Challenges: `SOFTWARE_TOKEN_MFA`, `SMS_MFA`, `EMAIL_OTP`, `NEW_PASSWORD_REQUIRED`. `MFA_SETUP` says enrolment is not available here; unknown challenges are rejected by `parseSignInResult`. The challenge session stays in an HttpOnly cookie.
-- "Forgot password?" only when config `passwordReset` is true. No fake SSO, SAML, remember-me, sign-up or MFA enrolment.
+- "Forgot password?" only when config `passwordReset` is true. No fake SSO, SAML or remember-me.
+- Browser Cognito mode (PR #13): on only when `VITE_COGNITO_USER_POOL_ID` and `VITE_COGNITO_USER_POOL_CLIENT_ID` are set at build (`cognitoEnabled` in `src/config/cognito.ts`). Sign-in, session restore, sign-out and password change then go through Amplify, and `/register`, `/confirm-email`, `/setup-mfa`, `/mfa` exist. Otherwise those routes are off and sign-up/MFA enrolment are not offered. Load Amplify only through `loadCognitoApi()` or the lazy auth pages; it has its own 40 KB budget and must never reach initial JS. The backend does not accept Cognito tokens yet, so API calls fail in this mode until it does.
+- Cognito pages use `AuthShell` (the login layout), `StepHeading` and the `LoginFields` inputs.
 - No static `<link rel=preload>` for the photo (`index.html` is shared by every route; measured no LCP gain). No 3D capability or journey images. Originals: `docs/design-docs/frontend/login-brand/source-originals/`.
 
 ## Projects (`/projects`)

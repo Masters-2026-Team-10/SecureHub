@@ -11,6 +11,7 @@ import { apiRequest } from "./api/client";
 import { projectsApi } from "./api/endpoints/projects";
 import { scansApi } from "./api/endpoints/scans";
 import { LoginPage } from "./auth/LoginPage";
+import { cognitoEnabled } from "./config/cognito";
 import { useAuth } from "./auth/useAuth";
 import { ErrorAlert } from "./components/ErrorAlert";
 import { LoadingState } from "./components/LoadingState";
@@ -24,7 +25,7 @@ import { ConnectivityBanner } from "./components/ConnectivityBanner";
 import { TopBar } from "./layout/TopBar";
 import type { SearchResult } from "./layout/Search";
 import type { NotificationItem } from "./layout/NotificationPanel";
-import type { Project, Scan } from "./types/domain";
+import type { LoginSession, Project, Scan } from "./types/domain";
 import type { ScanProfile } from "./features/scans/scan.types";
 import { isActiveScan } from "./features/scans/scanStatus";
 import {
@@ -94,6 +95,17 @@ const PAGE_LOADERS = {
     import("./auth/ChangePasswordDialog").then(
       (module) => module.ChangePasswordDialog,
     ),
+  // Cognito-only pages (PR #13); they pull in Amplify, so they load on demand.
+  register: () =>
+    import("./auth/RegisterPage").then((module) => module.RegisterPage),
+  confirmEmail: () =>
+    import("./auth/ConfirmRegistrationPage").then(
+      (module) => module.ConfirmRegistrationPage,
+    ),
+  setupMfa: () =>
+    import("./auth/SetupMfaPage").then((module) => module.SetupMfaPage),
+  mfa: () =>
+    import("./auth/MfaChallengePage").then((module) => module.MfaChallengePage),
 };
 const ProjectWorkspace = lazyPage(PAGE_LOADERS.workspace);
 const ProjectsPage = lazyPage(PAGE_LOADERS.projects);
@@ -103,6 +115,10 @@ const KnowledgeBase = lazyPage(PAGE_LOADERS.knowledgeBase);
 const Settings = lazyPage(PAGE_LOADERS.settings);
 const AIChat = lazyPage(PAGE_LOADERS.aiChat);
 const ChangePasswordDialog = lazyPage(PAGE_LOADERS.changePassword);
+const RegisterPage = lazyPage(PAGE_LOADERS.register);
+const ConfirmRegistrationPage = lazyPage(PAGE_LOADERS.confirmEmail);
+const SetupMfaPage = lazyPage(PAGE_LOADERS.setupMfa);
+const MfaChallengePage = lazyPage(PAGE_LOADERS.mfa);
 
 /** The code chunk a route renders, so it can download alongside the route's data. */
 function pageLoader(page: Page | "Not Found", tab: ProjectTab) {
@@ -136,6 +152,9 @@ function destinationPath(destination: string, projectId: string, search = "") {
 export default function App() {
   const [signingOut, setSigningOut] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
+  const [registrationEmail, setRegistrationEmail] = useState("");
+  const [requiresTotpCode, setRequiresTotpCode] = useState(false);
+  const [totpSetupUri, setTotpSetupUri] = useState("");
   const closePasswordDialog = useCallback(() => setChangingPassword(false), []);
   const {
     email: user,
@@ -530,6 +549,65 @@ export default function App() {
     void loadResources(SHELL_RESOURCES);
   };
   if (!sessionReady) return <LoadingState />;
+  const enterWorkspace = (session: LoginSession) => {
+    acceptLogin(session);
+    void PAGE_LOADERS.workspace().catch(() => undefined);
+    const target = (location.state as { from?: unknown } | null)?.from;
+    navigate(
+      typeof target === "string" &&
+        target.startsWith("/") &&
+        !target.startsWith("//") &&
+        target !== "/login"
+        ? target
+        : "/",
+      { replace: true },
+    );
+  };
+  // Cognito-only routes (PR #13): MFA setup/code, registration, email confirmation.
+  const cognitoPage = (page: React.ReactNode) => (
+    <Suspense fallback={<LoadingState />}>{page}</Suspense>
+  );
+  if (cognitoEnabled && !user && location.pathname === "/setup-mfa") {
+    if (!totpSetupUri) return <Navigate to="/login" replace />;
+    return cognitoPage(
+      <SetupMfaPage
+        setupUri={totpSetupUri}
+        onComplete={(session: LoginSession) => {
+          setTotpSetupUri("");
+          enterWorkspace(session);
+        }}
+      />,
+    );
+  }
+  if (cognitoEnabled && !user && location.pathname === "/mfa") {
+    if (!requiresTotpCode) return <Navigate to="/login" replace />;
+    return cognitoPage(
+      <MfaChallengePage
+        onComplete={(session: LoginSession) => {
+          setRequiresTotpCode(false);
+          enterWorkspace(session);
+        }}
+      />,
+    );
+  }
+  if (cognitoEnabled && !user && location.pathname === "/register")
+    return cognitoPage(
+      <RegisterPage
+        onRegistered={(email: string) => {
+          setRegistrationEmail(email);
+          navigate("/confirm-email");
+        }}
+      />,
+    );
+  if (cognitoEnabled && !user && location.pathname === "/confirm-email") {
+    if (!registrationEmail) return <Navigate to="/register" replace />;
+    return cognitoPage(
+      <ConfirmRegistrationPage
+        email={registrationEmail}
+        onConfirmed={() => navigate("/login", { replace: true })}
+      />,
+    );
+  }
   if (!user && location.pathname !== "/login")
     return (
       <Navigate
@@ -541,19 +619,15 @@ export default function App() {
   if (!user)
     return (
       <LoginPage
-        onLogin={(session) => {
-          acceptLogin(session);
-          void PAGE_LOADERS.workspace().catch(() => undefined);
-          const target = (location.state as { from?: unknown } | null)?.from;
-          navigate(
-            typeof target === "string" &&
-              target.startsWith("/") &&
-              !target.startsWith("//") &&
-              target !== "/login"
-              ? target
-              : "/",
-            { replace: true },
-          );
+        onLogin={enterWorkspace}
+        onCognitoStep={(result) => {
+          if (result.status === "totpSetup") {
+            setTotpSetupUri(result.setupUri);
+            navigate("/setup-mfa", { state: location.state });
+          } else {
+            setRequiresTotpCode(true);
+            navigate("/mfa", { replace: true, state: location.state });
+          }
         }}
       />
     );
