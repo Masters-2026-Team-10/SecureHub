@@ -724,7 +724,9 @@ export default function App() {
         }}
         onReadAllNotifications={readAllNotifications}
         onNotificationSelect={openNotification}
-        onChangePassword={() => setChangingPassword(true)}
+        onChangePassword={
+          cognitoEnabled ? undefined : () => setChangingPassword(true)
+        }
         signingOut={signingOut}
         onSignOut={() => {
           if (signingOut) return;

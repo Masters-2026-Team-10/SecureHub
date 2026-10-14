@@ -40,7 +40,8 @@ def actor(credential: str | None, db_factory: DatabaseFactory, auth_provider: st
 
     if not credential:
         raise HTTPException(401, "authentication required")
-    if auth_provider == "database":
+    # Cognito sign-in exchanges a verified ID token for the same database session.
+    if auth_provider in {"database", "cognito"}:
         token_hash = hashlib.sha256(credential.encode()).hexdigest()
         with db_factory() as connection:
             row = connection.execute(

@@ -1,6 +1,5 @@
 import { createContext, useEffect, useState, type ReactNode } from "react";
 import { authenticationApi } from "../api/endpoints/authentication";
-import { cognitoEnabled, loadCognitoApi } from "../config/cognito";
 import type { LoginSession } from "../types/domain";
 
 export interface AuthState {
@@ -20,10 +19,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    (cognitoEnabled
-      ? loadCognitoApi().then((api) => api.currentUser())
-      : authenticationApi.currentUser()
-    )
+    authenticationApi
+      .currentUser()
       .then((user) => {
         if (!active) return;
         setEmail(user.email);
@@ -43,8 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = async () => {
-    if (cognitoEnabled) await (await loadCognitoApi()).logout();
-    else await authenticationApi.logout();
+    await authenticationApi.logout();
     localStorage.removeItem("user");
     localStorage.removeItem("project");
     setEmail("");

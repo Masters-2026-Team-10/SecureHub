@@ -55,6 +55,7 @@ def test_authentication_config_uses_configured_provider():
             "databaseLogin": False,
             "passwordChange": False,
             "oktaLogin": True,
+            "cognitoLogin": False,
         }
 
 

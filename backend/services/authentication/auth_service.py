@@ -8,11 +8,12 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+import jwt
 from fastapi import HTTPException
 
 from securehub.config import get_settings
 from securehub.database import connect
-from securehub.models import LoginIn, PasswordChangeIn
+from securehub.models import CognitoSessionIn, LoginIn, PasswordChangeIn
 from securehub.security import actor as resolve_actor
 from securehub.security import password_hash, password_valid
 
@@ -32,6 +33,7 @@ def authentication_config() -> dict[str, object]:
         "databaseLogin": provider == "database",
         "passwordChange": provider == "database",
         "oktaLogin": provider == "okta",
+        "cognitoLogin": provider == "cognito",
     }
 
 
@@ -81,6 +83,12 @@ def authenticate_user(payload: LoginIn) -> tuple[str, datetime, Any]:
         ).fetchone()
     if not row or not row[3] or not password_valid(payload.password, row[3]):
         raise HTTPException(401, "invalid email or password")
+    token, expires = create_session(row[0])
+    return token, expires, row
+
+
+def create_session(user_id: Any) -> tuple[str, datetime]:
+    """Store a hashed database session for a user and return the raw token."""
 
     token = secrets.token_urlsafe(48)
     token_hash = hashlib.sha256(token.encode()).hexdigest()
@@ -90,9 +98,90 @@ def authenticate_user(payload: LoginIn) -> tuple[str, datetime, Any]:
         connection.execute("delete from auth_sessions where expires_at<=now()")
         connection.execute(
             "insert into auth_sessions(user_id,token_hash,expires_at) values(%s,%s,%s)",
-            (row[0], token_hash, expires),
+            (user_id, token_hash, expires),
         )
-    return token, expires, row
+    return token, expires
+
+
+_jwks_clients: dict[str, jwt.PyJWKClient] = {}
+
+
+def cognito_settings() -> tuple[str, str, str]:
+    """Return the Cognito issuer, app client ID and JWKS URL, or refuse."""
+
+    pool = os.getenv("COGNITO_USER_POOL_ID", "").strip()
+    client = os.getenv("COGNITO_APP_CLIENT_ID", "").strip()
+    if not pool or not client or "_" not in pool:
+        raise HTTPException(503, "Cognito sign-in is not configured")
+    region = pool.split("_", 1)[0]
+    issuer = f"https://cognito-idp.{region}.amazonaws.com/{pool}"
+    return issuer, client, f"{issuer}/.well-known/jwks.json"
+
+
+def verify_cognito_id_token(id_token: str) -> dict[str, Any]:
+    """Verify a Cognito ID token's signature, issuer, audience and expiry."""
+
+    issuer, client, jwks_url = cognito_settings()
+    keys = _jwks_clients.setdefault(jwks_url, jwt.PyJWKClient(jwks_url, cache_keys=True))
+    try:
+        key = keys.get_signing_key_from_jwt(id_token).key
+        claims = jwt.decode(
+            id_token,
+            key,
+            algorithms=["RS256"],
+            audience=client,
+            issuer=issuer,
+            options={"require": ["exp", "iat", "sub", "aud", "iss"]},
+        )
+    except (jwt.PyJWTError, jwt.PyJWKClientError) as error:
+        raise HTTPException(401, "invalid Cognito token") from error
+    if claims.get("token_use") != "id":
+        raise HTTPException(401, "invalid Cognito token")
+    if str(claims.get("email_verified", "")).lower() != "true" or not claims.get("email"):
+        raise HTTPException(403, "Cognito account email is not verified")
+    return claims
+
+
+def cognito_user(claims: dict[str, Any]) -> Any:
+    """Find the user for a verified Cognito identity, linking or creating it once."""
+
+    sub, email = str(claims["sub"]), str(claims["email"]).strip().lower()
+    name = str(claims.get("name") or email.split("@", 1)[0]).strip()[:200]
+    with connect() as connection:
+        row = connection.execute(
+            "select id,email,display_name,cognito_sub from users where cognito_sub=%s",
+            (sub,),
+        ).fetchone()
+        if row:
+            return row
+        row = connection.execute(
+            "select id,email,display_name,cognito_sub from users where lower(email)=%s",
+            (email,),
+        ).fetchone()
+        if row and row[3] and row[3] != sub:
+            raise HTTPException(409, "this email is linked to a different Cognito account")
+        if row:
+            connection.execute("update users set cognito_sub=%s where id=%s", (sub, row[0]))
+            return row
+        # A new Cognito user starts with no project access; owners grant it.
+        return connection.execute(
+            "insert into users(email,display_name,cognito_sub) values(%s,%s,%s) "
+            "returning id,email,display_name,cognito_sub",
+            (email, name, sub),
+        ).fetchone()
+
+
+def cognito_session(payload: CognitoSessionIn) -> tuple[str, datetime, Any]:
+    """Exchange a verified Cognito ID token for a SecureHub database session."""
+
+    if auth_provider() != "cognito":
+        raise HTTPException(
+            409,
+            f"Cognito sign-in is disabled; configured provider is {auth_provider()}",
+        )
+    user = cognito_user(verify_cognito_id_token(payload.id_token))
+    token, expires = create_session(user[0])
+    return token, expires, user
 
 
 def change_password(credential: str | None, payload: PasswordChangeIn) -> None:

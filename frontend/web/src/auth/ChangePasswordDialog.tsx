@@ -1,6 +1,5 @@
 import React, { useCallback, useRef, useState } from "react";
 import { authenticationApi } from "../api/endpoints/authentication";
-import { cognitoEnabled, loadCognitoApi } from "../config/cognito";
 import { Modal } from "../components/Modal";
 import { PasswordInput, errorMessage } from "./LoginFields";
 
@@ -43,11 +42,7 @@ export function ChangePasswordDialog({
     setBusy(true);
     setError("");
     try {
-      if (cognitoEnabled)
-        await (
-          await loadCognitoApi()
-        ).changePassword(currentPassword, newPassword);
-      else await authenticationApi.changePassword(currentPassword, newPassword);
+      await authenticationApi.changePassword(currentPassword, newPassword);
       setChanged(true);
     } catch (problem: unknown) {
       setError(

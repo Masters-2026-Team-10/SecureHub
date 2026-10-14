@@ -1,12 +1,13 @@
 """HTTP routes owned by the authentication service."""
 
 from fastapi import APIRouter, Header, Response
-from securehub.models import LoginIn, PasswordChangeIn
+from securehub.models import CognitoSessionIn, LoginIn, PasswordChangeIn
 
 from auth_service import (
     authentication_config,
     authenticate_user,
     change_password,
+    cognito_session,
     auth_provider,
     current_user,
     initialize_local_passwords,
@@ -24,6 +25,13 @@ def auth_config(): return authentication_config()
 @router.post("/api/v1/auth/login")
 def login(payload:LoginIn,response:Response):
     token, expires, row = authenticate_user(payload)
+    secure, max_age = session_cookie_options()
+    response.set_cookie("securehub_session",token,httponly=True,secure=secure,samesite="lax",max_age=max_age,path="/")
+    return {"token":token,"expiresAt":expires,"user":{"id":row[0],"email":row[1],"displayName":row[2]}}
+
+@router.post("/api/v1/auth/cognito/session")
+def cognito_login(payload:CognitoSessionIn,response:Response):
+    token, expires, row = cognito_session(payload)
     secure, max_age = session_cookie_options()
     response.set_cookie("securehub_session",token,httponly=True,secure=secure,samesite="lax",max_age=max_age,path="/")
     return {"token":token,"expiresAt":expires,"user":{"id":row[0],"email":row[1],"displayName":row[2]}}

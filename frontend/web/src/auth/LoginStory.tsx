@@ -9,6 +9,7 @@ import {
   ScanLine,
 } from "lucide-react";
 import loginStory from "../assets/login-story.webp";
+import { cognitoEnabled } from "../config/cognito";
 
 /** Navy photo panel beside the sign-in form; hidden below 1024 px. */
 export function LoginStory() {
@@ -63,7 +64,9 @@ export function LoginStory() {
       <ul className="login-trust" aria-label="Access safeguards">
         <li>
           <Check size={14} aria-hidden="true" />
-          Workspace-granted accounts
+          {cognitoEnabled
+            ? "Verified-email accounts with MFA"
+            : "Workspace-granted accounts"}
         </li>
         <li>
           <Check size={14} aria-hidden="true" />

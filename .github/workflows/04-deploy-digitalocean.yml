@@ -15,6 +15,10 @@ name: SecureHub 4 - Deploy to DigitalOcean
 #   SSH_USER                   SSH user (default: root)
 #   ENV_CLOUD                  Full contents of the production .env.cloud file
 #
+# Optional repository variables (Cognito sign-in, PR #13; leave unset for database sign-in):
+#   VITE_COGNITO_USER_POOL_ID         Baked into the web image; must match COGNITO_USER_POOL_ID in ENV_CLOUD
+#   VITE_COGNITO_USER_POOL_CLIENT_ID  Baked into the web image; must match COGNITO_APP_CLIENT_ID in ENV_CLOUD
+#
 # Required repository variables:
 #   TF_VAR_domain              Base domain managed in DigitalOcean DNS
 #   TF_VAR_ssh_fingerprint     Fingerprint of the registered SSH key
@@ -81,16 +85,21 @@ jobs:
       - name: Log in to DigitalOcean Container Registry
         run: doctl registry login --expiry-seconds 1200
       - name: Build and push service images
+        env:
+          VITE_COGNITO_USER_POOL_ID: ${{ vars.VITE_COGNITO_USER_POOL_ID }}
+          VITE_COGNITO_USER_POOL_CLIENT_ID: ${{ vars.VITE_COGNITO_USER_POOL_CLIENT_ID }}
         run: |
           set -eu
           registry="$REGISTRY/$REGISTRY_NAME"
           build_and_push() {
-            name="$1"; context="$2"; dockerfile="$3"
+            name="$1"; context="$2"; dockerfile="$3"; shift 3
             image="$registry/$name:$IMAGE_VERSION"
-            docker build -t "$image" -f "$dockerfile" "$context"
+            docker build "$@" -t "$image" -f "$dockerfile" "$context"
             docker push "$image"
           }
-          build_and_push web frontend/web frontend/web/Dockerfile
+          build_and_push web frontend/web frontend/web/Dockerfile \
+            --build-arg VITE_COGNITO_USER_POOL_ID="$VITE_COGNITO_USER_POOL_ID" \
+            --build-arg VITE_COGNITO_USER_POOL_CLIENT_ID="$VITE_COGNITO_USER_POOL_CLIENT_ID"
           build_and_push api-gateway backend backend/services/api-gateway/Dockerfile
           build_and_push authentication backend backend/services/authentication/Dockerfile
           build_and_push projects backend backend/services/projects/Dockerfile

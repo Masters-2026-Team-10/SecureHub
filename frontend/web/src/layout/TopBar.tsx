@@ -29,7 +29,8 @@ interface Props {
   onToggleNotifications: () => void;
   onReadAllNotifications: () => void;
   onNotificationSelect: (notification: NotificationItem) => void;
-  onChangePassword: () => void;
+  /** Omitted when passwords are managed outside SecureHub (Cognito). */
+  onChangePassword?: () => void;
   onSignOut: () => void;
   signingOut?: boolean;
 }
@@ -163,9 +164,11 @@ export function TopBar({
             </small>
           </div>
         </div>
-        <IconAction label="Change password" onClick={onChangePassword}>
-          <KeyRound size={18} />
-        </IconAction>
+        {onChangePassword && (
+          <IconAction label="Change password" onClick={onChangePassword}>
+            <KeyRound size={18} />
+          </IconAction>
+        )}
         <IconAction
           className="signout"
           label={signingOut ? "Signing out" : "Sign out"}

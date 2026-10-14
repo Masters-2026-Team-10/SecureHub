@@ -49,7 +49,11 @@ export function SignInForm({
     <>
       <StepHeading
         title="Sign in"
-        description="Use the account your workspace owner granted."
+        description={
+          cognitoEnabled
+            ? "Use your SecureHub account email and password."
+            : "Use the account your workspace owner granted."
+        }
         focusOnMount={focusOnMount}
       />
       <form onSubmit={submit} aria-busy={busy}>

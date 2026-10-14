@@ -5,7 +5,7 @@ SecureHub is an application-security orchestration capstone for coordinating sta
 
 This repository currently contains a **working local-development baseline**, not a production-ready hosted platform. It includes database authentication, a React interface, independently deployable backend processes, PostgreSQL persistence, public GitHub source registration, Semgrep and OWASP ZAP workers, Ollama/Cloudflare Workers AI/Groq-assisted review, security-reference documents, project membership controls, in-app notifications, and a Telegram bot adapter. Initial DigitalOcean definitions are included, but automated deployment is not complete.
 
-Scanner requests now use PostgreSQL-backed jobs and transactional outbox events to reach durable RabbitMQ queues. Workers claim attempts with fencing tokens, renew leases, submit raw JSON evidence and normalized findings, and acknowledge queue messages only after result submission. A recovery role expires abandoned leases and schedules bounded retries; a Findings consumer ingests accepted results idempotently. Raw report JSON is stored in PostgreSQL for now and is not exposed by a public API. MinIO/S3 remains unused pending a team decision. External identity providers, private GitHub integration, and production deployment automation also remain incomplete. Telegram requires administrator-supplied BotFather credentials. Review [Current implementation status](#current-implementation-status) and [docs/acceptance.md](docs/acceptance.md).
+Scanner requests now use PostgreSQL-backed jobs and transactional outbox events to reach durable RabbitMQ queues. Workers claim attempts with fencing tokens, renew leases, submit raw JSON evidence and normalized findings, and acknowledge queue messages only after result submission. A recovery role expires abandoned leases and schedules bounded retries; a Findings consumer ingests accepted results idempotently. Raw report JSON is stored in PostgreSQL for now and is not exposed by a public API. MinIO/S3 remains unused pending a team decision. AWS Cognito sign-in is available as an opt-in provider (see [Authentication providers](#authentication-providers)); Okta, private GitHub integration, and production deployment automation remain incomplete. Telegram requires administrator-supplied BotFather credentials. Review [Current implementation status](#current-implementation-status) and [docs/acceptance.md](docs/acceptance.md).
 
 ## Contents
 
@@ -480,6 +480,14 @@ Successful login creates a random server-side session whose SHA-256 digest, expi
 
 Set `AUTH_PROVIDER=database` for the working local database login. `AUTH_PROVIDER=okta` reserves the external OIDC mode, but the Okta redirect/callback adapter is not implemented yet and must not be selected for a deployment until completed. Legacy `AUTH_PROVIDER=demo` is retained only for isolated development and is rejected by the production profile.
 
+#### Authentication providers
+
+`AUTH_PROVIDER=cognito` signs users in with AWS Cognito (self-registration, email verification and TOTP MFA). The browser runs the Cognito sign-in with Amplify, keeping its tokens in memory only, then sends the Cognito ID token once to `POST /api/v1/auth/cognito/session`. The authentication service verifies its signature against the pool's public keys, its issuer, app client, expiry, `token_use=id` and a verified email, and then issues the normal SecureHub HttpOnly session cookie. Every other service keeps using that session.
+
+- A first Cognito sign-in links to an existing SecureHub user with the same email, or creates a user with **no project access**; a project owner must add them.
+- Set `COGNITO_USER_POOL_ID`, `COGNITO_APP_CLIENT_ID` and the matching `VITE_COGNITO_USER_POOL_ID`, `VITE_COGNITO_USER_POOL_CLIENT_ID`, then rebuild the web image. The app client must be a public client without a secret, with MFA set to TOTP.
+- In Cognito mode, password reset and password change are not offered in SecureHub yet; the demo accounts and `LOCAL_DEMO_PASSWORD` do not apply.
+
 ### Project permission matrix
 
 Permissions are evaluated from the current PostgreSQL `project_members` record on every API request. UI visibility is not treated as an authorization control.
@@ -802,7 +810,9 @@ S3-compatible evidence storage is not configured in the environment templates or
 | Variable | Purpose |
 |---|---|
 | `SECUREHUB_ENV` | Runtime profile, normally `local` |
-| `AUTH_PROVIDER` | `database` for the working local login; `okta` is reserved until its OIDC adapter is implemented |
+| `AUTH_PROVIDER` | `database` for the working local login; `cognito` for AWS Cognito sign-in; `okta` is reserved until its OIDC adapter is implemented |
+| `COGNITO_USER_POOL_ID`, `COGNITO_APP_CLIENT_ID` | Cognito pool and app client the authentication service trusts (`AUTH_PROVIDER=cognito`) |
+| `VITE_COGNITO_USER_POOL_ID`, `VITE_COGNITO_USER_POOL_CLIENT_ID` | Same values, compiled into the web image to turn on the Cognito sign-in screens |
 | `DEMO_AUTH_ENABLED` | Enables header-based demo identities |
 | `LOCAL_DEMO_PASSWORD` | Initial password assigned to seeded local database users; generated during a new setup |
 | `SESSION_HOURS` | Database-session lifetime in hours |

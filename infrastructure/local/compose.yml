@@ -146,7 +146,11 @@ services:
     build: ../../fixtures/vulnerable-web
     networks: [scanner-targets]
   web:
-    build: ../../frontend/web
+    build:
+      context: ../../frontend/web
+      args:
+        VITE_COGNITO_USER_POOL_ID: ${VITE_COGNITO_USER_POOL_ID:-}
+        VITE_COGNITO_USER_POOL_CLIENT_ID: ${VITE_COGNITO_USER_POOL_CLIENT_ID:-}
     ports: [8080:80]
     depends_on: {api-gateway: {condition: service_healthy}}
     networks: [control]
