@@ -16,7 +16,8 @@
 | GET | `/projects/{project_id}` | Get project | VIEWER |
 | POST | `/projects/{project_id}/scans` | Start a scan (SAST or DAST) | EDITOR |
 | GET | `/scans/{scan_id}` | Get scan status and metadata | VIEWER |
-| POST | `/scans/{scan_id}/cancel` | Request cancellation | EDITOR |
+| POST | `/api/v1/projects/{project_id}/scans/{scan_id}/cancel` | Request cancellation | EDITOR |
+| GET | `/api/v1/projects/{project_id}/scans/{scan_id}/attempts` | Read attempt status and report digest/size (never raw report content) | VIEWER |
 | GET | `/scans/{scan_id}/findings` | List findings for a scan | VIEWER |
 | GET | `/findings/{finding_id}` | Get a finding | VIEWER |
 | POST | `/scans/{scan_id}/ai-summary` | AI summary of a completed scan | VIEWER |
@@ -33,13 +34,15 @@ POST /projects/{id}/scans
 Idempotency-Key: abc123
 ```
 
-- The server persists the key with the resulting response for a defined retention window.
+- The server persists the key and canonical request hash with the resulting scan.
 - A repeated request with the same key and same body returns the original result and creates no second scan.
 - A repeated key with a different body is rejected (conflict).
 
 ## 4. Cancellation Semantics
 
-`POST /scans/{scan_id}/cancel` moves state to `CANCELLATION_REQUESTED` and returns immediately. Final `CANCELLED` is reached asynchronously after the worker stops or is forcibly terminated. Clients must poll the scan resource or listen for events.
+`POST /api/v1/projects/{project_id}/scans/{scan_id}/cancel` requires EDITOR or OWNER membership. A queued or retry-wait scan moves directly to `CANCELLED`. A running scan moves to `CANCELLATION_REQUESTED`; the worker observes that flag through lease heartbeats, stops its scanner process, and submits the attempt result. The recovery role finalizes `CANCELLED` if the lease expires first. Repeated requests are idempotent; terminal scans return their existing status.
+
+Raw scanner JSON is internal evidence. It is stored in `scan_attempt_results.raw_report_json` with its SHA-256 digest and byte size. The public API exposes attempt metadata only and does not return raw report contents.
 
 ## 5. AI Endpoints
 

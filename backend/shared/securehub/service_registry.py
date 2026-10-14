@@ -15,7 +15,10 @@ SERVICE_MODULES = {
 DOMAIN_TABLES = {
     "authentication": frozenset({"users", "external_identities", "auth_sessions"}),
     "projects": frozenset({"projects", "project_members", "invitations", "repositories", "security_documents"}),
-    "scans": frozenset({"scan_requests", "scan_profiles"}),
+    "scans": frozenset({
+        "scan_requests", "scan_profiles", "scan_jobs", "scan_attempts",
+        "scan_attempt_results", "outbox_events", "inbox_events",
+    }),
     "findings": frozenset({"findings", "finding_events", "comments", "audit_logs"}),
     "ai-analysis": frozenset({"project_ai_settings", "project_ai_guardrails", "ai_analyses", "ai_conversations", "ai_chat_messages"}),
     "notifications": frozenset({"notifications", "notification_preferences"}),

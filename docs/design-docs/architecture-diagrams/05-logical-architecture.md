@@ -1,7 +1,7 @@
 ```plantuml
-@startuml SecureHub_Compact
+@startuml SecureHub_Logical_Architecture
 
-title SecureHub Architecture
+title SecureHub Scanner Architecture
 
 skinparam shadowing false
 skinparam componentStyle rectangle
@@ -16,108 +16,90 @@ rectangle "Public Edge" as edge {
 }
 
 rectangle "Trusted Control Plane" as trusted {
-
-    component "Identity / RBAC Service" as identity
-    component "Scan Service\nSource of Truth\nState | Lease | Reaper" as scan
-    component "Findings Service\nIdempotent Ingest" as findings
-    component "Notification Service" as notification
-    component "AI Service\nScan / Finding Summary" as ai
-    component "Projects Service" as projects
-
-    database "identity_db" as identitydb
-    database "scan_db + outbox" as scandb
-    database "findings_db" as findingsdb
-    database "notification_db" as notificationdb
-    database "projects_db" as projectsdb
+    component "Scan API\nCreate | Cancel | Status" as scan
+    component "Recovery Role\nLease Expiry | Retry Scheduling" as recovery
+    component "Findings API + Consumer\nIdempotent Ingest" as findings
+    component "Scan Event Consumer\nFinalize Scan | AI Follow-up" as scan_events
+    component "AI Analysis Service" as ai
+    component "Identity / RBAC" as identity
+    component "Notifications" as notifications
+    database "Shared PostgreSQL\nscan_requests | scan_jobs | scan_attempts\nscan_attempt_results | outbox/inbox | findings" as db
 }
 
 rectangle "Messaging" as messaging {
-
-    component "Outbox Relay" as relay
-    queue "RabbitMQ\nJob Queues | DLQ" as rabbit
-    component "Domain Events" as events
+    component "Transactional Outbox Relay\nPublisher Confirms" as relay
+    queue "RabbitMQ Durable Queues\nSAST | DAST | Findings Events | DLQs" as rabbit
 }
 
 rectangle "Restricted Execution Zone" as execution {
-
-    component "SAST Workers × N\nSemgrep" as sast
-    component "DAST Workers × N\nOWASP ZAP" as dast
+    component "SAST Workers × N\nSemgrep | Prefetch 1" as sast
+    component "DAST Workers × N\nOWASP ZAP | Prefetch 1" as dast
 }
 
-cloud "Git Provider" as git
-cloud "Authorized Targets" as targets
-cloud "Telegram" as telegram
-cloud "LLM" as llm
+cloud "Approved GitHub Repositories" as git
+cloud "Authorized HTTPS Targets" as targets
+cloud "LLM Provider" as llm
 
 user --> spa
 spa --> gateway
-
 gateway --> identity
 gateway --> scan
 gateway --> findings
-gateway --> ai
-gateway --> projects
 
-scandb --> relay
-relay --> rabbit
-relay --> events
-events --> notification
+scan --> db : transactional request/job/outbox
+recovery --> db : expire leases and schedule retries
+db --> relay : committed outbox rows
+relay --> rabbit : persistent publish + confirm
+rabbit --> sast : SAST work
+rabbit --> dast : DAST work
+rabbit --> findings : FindingsIngestRequested
+rabbit --> scan_events : FindingsIngested
 
-identity --> identitydb
-scan --> scandb
-findings --> findingsdb
-notification --> notificationdb
-projects --> projectsdb
-ai --> findings
+sast --> scan : internal claim / heartbeat / result
+dast --> scan : internal claim / heartbeat / result
+scan --> db : verify fence/lease; save raw + normalized JSONB
 
-rabbit --> sast
-rabbit --> dast
-
-sast --> scan : claim / heartbeat /\ncomplete
-dast --> scan : claim / heartbeat /\ncomplete
-
-sast --> findings : results
-dast --> findings : results
-
-sast --> git : read-only | pinned commit
-dast --> targets : allow-listed only
-notification --> telegram
+findings --> db : read accepted result; write findings + outbox
+scan_events --> db : finalize after ingestion
+scan_events --> ai : optional AI follow-up
 ai --> llm
+notifications --> db
 
+sast --> git : read-only clone of approved source
+dast --> targets : allow-listed targets only
 
-rectangle "Observability" as observability {
-    component "Metrics" as metrics
-    component "Centralized Logs" as logs
-    component "Distributed Tracing" as tracing
-}
+note top of db
+    One shared PostgreSQL schema is used today.
+    It is the source of truth for scan state,
+    attempts, leases, results, and inbox/outbox.
+    Raw scanner JSON is stored in raw_report_json (jsonb).
+    It is not returned by a public API.
+    MinIO/S3 is deferred for team discussion.
+end note
 
+note right of scan
+    Scan lifecycle:
+    QUEUED → RUNNING → PROCESSING_RESULTS
+    RUNNING → RETRY_WAIT → QUEUED
+    terminal: SUCCEEDED | INCOMPLETE | FAILED | CANCELLED
+    cancellation: CANCELLATION_REQUESTED → CANCELLED
 
-
-note top of scan
-    QUEUED → CLAIMED → RUNNING
-              ↓
-    COMPLETED | FAILED | CANCELLED | TIMED_OUT
-
-    CAS (Compare-and-set) claim + fencing token
-    Lease + heartbeat
-    Reaper recovers expired jobs
+    Each attempt has its own lease and fencing token.
+    Only the current, unexpired attempt can be accepted.
 end note
 
 note right of execution
-    Potentially compromised workers:
-
-    • No DB credentials
-    • Restricted egress
-    • Ephemeral workspace
-    • Resource / time limits
-    • Scoped credentials
-    • DAST SSRF / redirect controls
+    Workers have no database credentials.
+    They use the internal Scan API and RabbitMQ.
+    They run one scan at a time per container,
+    in an ephemeral workspace with time limits.
 end note
 
 note right of rabbit
-    At-least-once delivery
-    Idempotent consumers
-    Prefetch = 1 initially
+    At-least-once delivery; duplicate deliveries are expected.
+    RabbitMQ does not own scan state or decide result authority.
+    Recovery detects expired DB leases, creates retries,
+    and redrives Findings events without inbox markers.
 end note
 
 @enduml

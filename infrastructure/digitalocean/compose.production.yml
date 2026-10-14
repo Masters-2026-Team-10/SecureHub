@@ -39,14 +39,39 @@ services:
   scans:
     <<: *backend
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/scans:${IMAGE_VERSION:-latest}
-    environment: {SERVICE_NAME: scans, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false", SEMGREP_WORKER_URL: "http://semgrep-worker:8000", ZAP_WORKER_URL: "http://zap-worker:8000", AI_SERVICE_URL: "http://ai-analysis:8000"}
-    depends_on: {migrate: {condition: service_completed_successfully}, semgrep-worker: {condition: service_healthy}, zap-worker: {condition: service_healthy}, ai-analysis: {condition: service_healthy}}
+    environment: {SERVICE_NAME: scans, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false", AI_SERVICE_URL: "http://ai-analysis:8000"}
+    networks: [control, scanner-control]
+    depends_on: {migrate: {condition: service_completed_successfully}, rabbitmq: {condition: service_healthy}, ai-analysis: {condition: service_healthy}}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+  scans-outbox-relay:
+    <<: *backend
+    image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/scans:${IMAGE_VERSION:-latest}
+    command: [python, -m, workers.outbox_relay]
+    environment: {SERVICE_NAME: scans-outbox-relay, SECUREHUB_ENV: production}
+    depends_on: {migrate: {condition: service_completed_successfully}, rabbitmq: {condition: service_healthy}}
+  scans-recovery:
+    <<: *backend
+    image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/scans:${IMAGE_VERSION:-latest}
+    command: [python, -m, workers.recovery]
+    environment: {SERVICE_NAME: scans-recovery, SECUREHUB_ENV: production}
+    depends_on: {migrate: {condition: service_completed_successfully}}
+  scans-events:
+    <<: *backend
+    image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/scans:${IMAGE_VERSION:-latest}
+    command: [python, -m, workers.findings_ingested]
+    environment: {SERVICE_NAME: scans-events, SECUREHUB_ENV: production}
+    depends_on: {migrate: {condition: service_completed_successfully}, rabbitmq: {condition: service_healthy}}
   findings:
     <<: *backend
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/findings:${IMAGE_VERSION:-latest}
     environment: {SERVICE_NAME: findings, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false"}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+  findings-consumer:
+    <<: *backend
+    image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/findings:${IMAGE_VERSION:-latest}
+    command: [python, findings_consumer.py]
+    environment: {SERVICE_NAME: findings-consumer, SECUREHUB_ENV: production}
+    depends_on: {migrate: {condition: service_completed_successfully}, rabbitmq: {condition: service_healthy}}
   ai-analysis:
     <<: *backend
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/ai-analysis:${IMAGE_VERSION:-latest}
@@ -101,22 +126,26 @@ services:
     networks: [control]
   rabbitmq:
     image: rabbitmq:3.13.7-management-alpine
-    profiles: [future-infrastructure]
     restart: unless-stopped
     environment: {RABBITMQ_DEFAULT_USER: securehub, RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD}"}
     volumes: [rabbitdata:/var/lib/rabbitmq]
-    networks: [control]
+    networks: [control, scanner-control]
+    healthcheck: {test: [CMD, rabbitmq-diagnostics, -q, ping], <<: *health}
   semgrep-worker:
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/semgrep-worker:${IMAGE_VERSION:-latest}
     restart: unless-stopped
-    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}"}
+    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", SCANNER_TYPE: SAST, RABBITMQ_URL: "${RABBITMQ_URL}", SCAN_SERVICE_URL: "http://scans:8000"}
+    depends_on: {rabbitmq: {condition: service_healthy}, scans: {condition: service_healthy}}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
-    networks: [control]
+    networks: [scanner-control]
   zap-worker:
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/zap-worker:${IMAGE_VERSION:-latest}
     restart: unless-stopped
-    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}"}
+    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", SCANNER_TYPE: DAST, RABBITMQ_URL: "${RABBITMQ_URL}", SCAN_SERVICE_URL: "http://scans:8000"}
+    depends_on: {rabbitmq: {condition: service_healthy}, scans: {condition: service_healthy}}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
-    networks: [control]
+    networks: [scanner-control]
 volumes: {pgdata: {}, redisdata: {}, rabbitdata: {}, caddy_data: {}, caddy_config: {}}
-networks: {control: {}}
+networks:
+  control: {}
+  scanner-control: {}

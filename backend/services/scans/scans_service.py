@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import json
 import os
 import re
 import threading
-import time
 import uuid
 from typing import Any
 
@@ -22,26 +20,19 @@ from securehub.security import membership as require_membership
 from securehub.validation import is_local_dast_fixture as allow_local_dast_fixture
 from securehub.validation import next_schedule as calculate_next_schedule
 from securehub.validation import validate_scan_target_url
+from orchestration import enqueue_scan
 
 
 db = connect
 
 
 class ScanRuntime:
-    """Own the Scans service scheduler and in-process scan jobs."""
+    """Own the profile scheduler; scan execution is delegated to RabbitMQ workers."""
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._stop_event = threading.Event()
         self._scheduler_thread: threading.Thread | None = None
-        self._jobs: set[threading.Thread] = set()
-        self._stopping = False
-
-    @property
-    def stop_event(self) -> threading.Event:
-        """Return the event shared by the scheduler and owned jobs."""
-
-        return self._stop_event
 
     def start(self) -> None:
         """Start the scheduler once for the lifetime of this service process."""
@@ -49,7 +40,6 @@ class ScanRuntime:
         with self._lock:
             if self._scheduler_thread and self._scheduler_thread.is_alive():
                 return
-            self._stopping = False
             self._stop_event.clear()
             self._scheduler_thread = threading.Thread(
                 target=scan_scheduler,
@@ -59,41 +49,14 @@ class ScanRuntime:
             )
             self._scheduler_thread.start()
 
-    def submit(self, target: Any, *args: Any) -> None:
-        """Track and start one scan job unless shutdown has begun."""
-
-        with self._lock:
-            if self._stopping:
-                raise RuntimeError("Scans service is shutting down")
-            job: threading.Thread
-
-            def run() -> None:
-                try:
-                    target(*args)
-                finally:
-                    with self._lock:
-                        self._jobs.discard(job)
-
-            job = threading.Thread(
-                target=run,
-                name="securehub-scan-job",
-                daemon=True,
-            )
-            self._jobs.add(job)
-            job.start()
-
     def stop(self) -> None:
-        """Stop new work and join the scheduler and all active scan jobs."""
+        """Stop the profile scheduler during service shutdown."""
 
         with self._lock:
-            self._stopping = True
             self._stop_event.set()
             scheduler = self._scheduler_thread
-            jobs = list(self._jobs)
         if scheduler:
             scheduler.join()
-        for job in jobs:
-            job.join()
 
 
 scan_runtime = ScanRuntime()
@@ -163,8 +126,10 @@ def validate_scan_profile(
     scanner = scanner_registry().get(payload.scan_type)
     if not scanner:
         raise HTTPException(400, "scan type is not registered by the administrator")
-    if not os.getenv(scanner["workerUrlEnv"]):
-        raise HTTPException(503, f"{payload.scan_type} worker is not configured")
+    if payload.scan_type not in {"SAST", "DAST"}:
+        raise HTTPException(400, "no RabbitMQ worker queue is configured for this scan type")
+    if not os.getenv("RABBITMQ_URL"):
+        raise HTTPException(503, "scanner queue is not configured")
     if scanner["targetKind"] == "repository":
         if not payload.repository_id:
             raise HTTPException(400, "select a connected Git repository")
@@ -200,7 +165,7 @@ def profile_next(payload: ScanProfileIn) -> Any:
 
 
 def queue_profile_scan(project: str, profile_id: str) -> uuid.UUID:
-    """Create and dispatch a scan request from a saved profile."""
+    """Atomically enqueue a scan request from a saved profile."""
 
     with db() as connection:
         profile = connection.execute(
@@ -214,27 +179,16 @@ def queue_profile_scan(project: str, profile_id: str) -> uuid.UUID:
 
     scan_type, repository_id, target_url, clone_url, branch = profile
     scanner = scanner_registry().get(scan_type)
-    if not scanner:
+    if not scanner or scan_type not in {"SAST", "DAST"}:
         raise HTTPException(400, "scan type is no longer registered")
     target = str(repository_id) if scanner["targetKind"] == "repository" else target_url
-    scan_id = uuid.uuid4()
     with db() as connection:
-        connection.execute(
-            "insert into scan_requests(id,project_id,target_type,target,status) "
-            "values(%s,%s,%s,%s,'QUEUED')",
-            (scan_id, project, scan_type, target),
+        snapshot = (
+            {"targetKind": "repository", "repoUrl": clone_url, "branch": branch or "main", "path": "/fixtures/source"}
+            if scanner["targetKind"] == "repository"
+            else {"targetKind": "url", "target": target}
         )
-    scan_runtime.submit(
-        execute_scan,
-        scan_id,
-        project,
-        scan_type,
-        target,
-        clone_url,
-        branch or "main",
-        scan_runtime.stop_event,
-    )
-    return scan_id
+        return enqueue_scan(connection, project, scan_type, target, snapshot)
 
 
 def queue_telegram_repository_scan(project: str, payload: TelegramScanIn) -> dict[str, Any]:
@@ -275,22 +229,13 @@ def queue_telegram_repository_scan(project: str, payload: TelegramScanIn) -> dic
                     user_id,
                 ),
             )
-        scan_id = uuid.uuid4()
-        connection.execute(
-            "insert into scan_requests(id,project_id,target_type,target,status) "
-            "values(%s,%s,'SAST',%s,'QUEUED')",
-            (scan_id, project, repository_id),
+        scan_id = enqueue_scan(
+            connection,
+            project,
+            "SAST",
+            str(repository_id),
+            {"targetKind": "repository", "repoUrl": payload.repository_url, "branch": branch, "path": "/fixtures/source"},
         )
-    scan_runtime.submit(
-        execute_scan,
-        scan_id,
-        project,
-        "SAST",
-        str(repository_id),
-        payload.repository_url,
-        branch,
-        scan_runtime.stop_event,
-    )
     return {"requestId": scan_id, "status": "QUEUED"}
 
 
@@ -325,146 +270,42 @@ def _trigger_ai_analysis(project: str, scan_id: uuid.UUID, findings_present: boo
             )
 
 
-def execute_scan(
-    scan_id: uuid.UUID,
-    project: str,
-    target_type: str,
-    target: str,
-    repo_url: str | None = None,
-    branch: str = "main",
-    stop_event: threading.Event | None = None,
-) -> None:
-    """Dispatch one bounded scanner job and persist its normalized result."""
-
-    scanner = scanner_registry().get(target_type)
-    worker = os.getenv(scanner.get("workerUrlEnv", "")) if scanner else None
-    if not worker:
-        with db() as connection:
-            connection.execute(
-                "update scan_requests set status='FAILED',completed_at=now() where id=%s",
-                (scan_id,),
-            )
-        return
-
-    payload = (
-        {"repoUrl": repo_url, "branch": branch}
-        if repo_url
-        else {"path": "/fixtures/source"}
-    ) if scanner["targetKind"] == "repository" else {"target": target}
-    try:
-        with db() as connection:
-            connection.execute(
-                "update scan_requests set status='RUNNING' where id=%s",
-                (scan_id,),
-            )
-        response = None
-        for attempt in range(5):
-            if stop_event and stop_event.is_set():
-                raise RuntimeError("Scans service is shutting down")
-            try:
-                response = httpx.post(
-                    worker,
-                    json=payload,
-                    headers={"Authorization": "Bearer " + os.environ["INTERNAL_TOKEN"]},
-                    timeout=360,
-                )
-                break
-            except (httpx.ConnectError, httpx.ConnectTimeout):
-                if attempt == 4 or (stop_event and stop_event.is_set()):
-                    raise
-                time.sleep(2 * (attempt + 1))
-        if response is None:
-            raise RuntimeError("scanner request did not return a response")
-        response.raise_for_status()
-        result = response.json()
-        outcome = result.get("outcome", "FAILED")
-        status = "SUCCEEDED" if outcome == "SUCCEEDED" else (
-            "INCOMPLETE" if outcome == "INCOMPLETE" else "FAILED"
-        )
-        failure_reason = (
-            None if status != "FAILED" else str(result.get("error") or "scanner reported a failed outcome")[:1000]
-        )
-        findings = result.get("findings", [])
-        with db() as connection:
-            for finding in findings[:10000]:
-                connection.execute(
-                    "insert into findings(project_id,scan_id,scanner,rule_id,title,severity,location,evidence) "
-                    "values(%s,%s,%s,%s,%s,%s,%s,%s) "
-                    "on conflict(scan_id,scanner,rule_id,location) do nothing",
-                    (
-                        project,
-                        scan_id,
-                        result.get("scanner", target_type.lower()),
-                        str(finding.get("ruleId", "unknown")),
-                        str(finding.get("title", "Untitled"))[:500],
-                        str(finding.get("severity", "INFO")).upper(),
-                        str(finding.get("location", ""))[:1000],
-                        json.dumps(finding.get("evidence", {})),
-                    ),
-                )
-            connection.execute(
-                "update scan_requests set status=%s,completed_at=now(),failure_reason=%s where id=%s",
-                (status, failure_reason, scan_id),
-            )
-            connection.execute(
-                "insert into notifications(project_id,user_id,kind,title,body,link) "
-                "select m.project_id,m.user_id,'SCAN_COMPLETED',%s,%s,%s from project_members m "
-                "left join notification_preferences p on p.project_id=m.project_id and p.user_id=m.user_id "
-                "where m.project_id=%s and coalesce(p.in_app,true)=true",
-                (
-                    f"{target_type} scan {status.lower()}",
-                    f"Scanner returned {len(findings)} finding(s).",
-                    f"/scans/{scan_id}",
-                    project,
-                ),
-            )
-        _trigger_ai_analysis(project, scan_id, bool(findings) and status == "SUCCEEDED")
-    except Exception as exc:
-        detail = str(exc)
-        if isinstance(exc, httpx.HTTPStatusError):
-            try:
-                detail = f"worker returned HTTP {exc.response.status_code}: {exc.response.text[:500]}"
-            except Exception:
-                pass
-        with db() as connection:
-            connection.execute(
-                "update scan_requests set status='FAILED',completed_at=now(),failure_reason=%s where id=%s",
-                (detail[:1000], scan_id),
-            )
-            connection.execute(
-                "insert into notifications(project_id,user_id,kind,title,body,link) "
-                "select project_id,user_id,'SCAN_FAILED','Scan failed',%s,%s "
-                "from project_members where project_id=%s",
-                (str(exc)[:500], f"/scans/{scan_id}", project),
-            )
-
-
 def scan_scheduler(stop_event: threading.Event) -> None:
-    """Dispatch due scheduled profiles until the Scans service stops."""
+    """Durably enqueue due profiles and advance their schedule in one transaction."""
 
     while not stop_event.is_set():
         try:
             with db() as connection:
                 rows = connection.execute(
-                    "select id,project_id,frequency,schedule_hour,schedule_day "
-                    "from scan_profiles where enabled=true and frequency<>'MANUAL' "
-                    "and next_run_at<=now() order by next_run_at "
-                    "for update skip locked limit 10"
+                    "select p.id,p.project_id,p.frequency,p.schedule_hour,p.schedule_day,p.scan_type,"
+                    "p.repository_id,p.target_url,r.clone_url,r.default_branch "
+                    "from scan_profiles p left join repositories r on r.id=p.repository_id "
+                    "where p.enabled=true and p.frequency<>'MANUAL' and p.next_run_at<=now() "
+                    "order by p.next_run_at limit 10 for update of p skip locked"
                 ).fetchall()
-                for profile_id, project, frequency, hour, day in rows:
+                for (profile_id, project, frequency, hour, day, scan_type, repository_id,
+                     target_url, clone_url, branch) in rows:
+                    scanner = scanner_registry().get(scan_type)
+                    if not scanner or scan_type not in {"SAST", "DAST"}:
+                        connection.execute(
+                            "update scan_profiles set next_run_at=%s,updated_at=now() where id=%s",
+                            (calculate_next_schedule(frequency, hour, day), profile_id),
+                        )
+                        print(f"scan profile {profile_id} has no configured worker; skipped this schedule", flush=True)
+                        continue
+                    target = str(repository_id) if scanner["targetKind"] == "repository" else target_url
+                    snapshot = (
+                        {"targetKind": "repository", "repoUrl": clone_url, "branch": branch or "main", "path": "/fixtures/source"}
+                        if scanner["targetKind"] == "repository"
+                        else {"targetKind": "url", "target": target_url}
+                    )
+                    enqueue_scan(connection, project, scan_type, target, snapshot)
                     connection.execute(
                         "update scan_profiles set next_run_at=%s,updated_at=now() where id=%s",
                         (calculate_next_schedule(frequency, hour, day), profile_id),
                     )
-            for profile_id, project, _, _, _ in rows:
-                if stop_event.is_set():
-                    break
-                try:
-                    queue_profile_scan(project, profile_id)
-                except Exception:
-                    pass
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"scan profile scheduler error ({type(exc).__name__})", flush=True)
         stop_event.wait(30)
 
 
