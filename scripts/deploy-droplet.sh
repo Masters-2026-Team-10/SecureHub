@@ -13,6 +13,7 @@ export SECUREHUB_REGISTRY="${SECUREHUB_REGISTRY:-securehub-local}"
 export IMAGE_VERSION="${IMAGE_VERSION:-latest}"
 
 if [ -f "${SECUREHUB_ENV_FILE:-.env.cloud}" ]; then
+  # shellcheck source=.env.cloud
   . "${SECUREHUB_ENV_FILE:-.env.cloud}"
 fi
 
