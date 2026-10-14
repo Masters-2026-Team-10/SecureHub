@@ -114,6 +114,27 @@ function Initialize-Environment {
     }
 }
 
+function Get-GitAutoCrlf {
+    $ErrorActionPreference = "Continue"
+    if (-not (Get-Command git -ErrorAction SilentlyContinue)) { return $null }
+    $value = & git config --get core.autocrlf 2>$null
+    if ($null -eq $value) { return "" }
+    return "$value".Trim().ToLowerInvariant()
+}
+
+function Set-GitLineEndings {
+    # Git for Windows defaults to core.autocrlf=true, which rewrites LF to CRLF
+    # in every clone, including the ones `apm install` makes. The rewritten
+    # files no longer match the content hashes in apm.lock.yaml, so APM aborts
+    # with "Content hash mismatch". `input` keeps LF on checkout and still
+    # converts CRLF to LF on commit.
+    $ErrorActionPreference = "Continue"
+    if ((Get-GitAutoCrlf) -ne "true") { return }
+    & git config --global core.autocrlf input
+    if ($LASTEXITCODE -ne 0) { throw "Could not set git core.autocrlf to input." }
+    Write-Host "Set git core.autocrlf=input globally so apm install matches apm.lock.yaml."
+}
+
 function Invoke-Migrations {
     $ErrorActionPreference = "Continue"
     $ready = $false
@@ -159,6 +180,10 @@ function Show-Doctor {
             Write-Host "[ok] Ollama service http://localhost:11434"
         } catch { Write-Warning "Ollama is installed but is not responding." }
     } else { Write-Host "[optional] Ollama is required only when AI_PROVIDER=ollama." }
+    $autoCrlf = Get-GitAutoCrlf
+    if ($null -eq $autoCrlf) { Write-Warning "Git is missing." }
+    elseif ($autoCrlf -eq "true") { Write-Warning "git core.autocrlf=true makes apm install fail with a content hash mismatch. Run setup, or: git config --global core.autocrlf input" }
+    else { Write-Host "[ok] git core.autocrlf=$(if ($autoCrlf) { $autoCrlf } else { 'unset' })" }
     $drive = Get-PSDrive -Name ([IO.Path]::GetPathRoot($Root).TrimEnd('\').TrimEnd(':'))
     Write-Host ("Free disk: {0:N1} GB" -f ($drive.Free / 1GB))
 }
@@ -169,7 +194,7 @@ function Confirm-Destructive([string]$Prompt) {
 
 switch ("$Command`:$Action") {
     "setup:" {
-        Assert-Docker; Initialize-Environment
+        Assert-Docker; Set-GitLineEndings; Initialize-Environment
         Invoke-Compose -ComposeCommand @("up", "-d", "postgres")
         Invoke-Migrations
         Invoke-Compose -ComposeCommand @("up", "-d", "--build", "--remove-orphans")

@@ -64,3 +64,36 @@ try {
 }
 
 Write-Host "Windows launcher Compose argument regression: PASS"
+
+foreach ($name in @("Get-GitAutoCrlf", "Set-GitLineEndings")) {
+    $definition = $ast.Find({
+        param($node)
+        $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name
+    }, $true)
+    if (-not $definition) { throw "$name was not found." }
+    . ([scriptblock]::Create($definition.Extent.Text))
+}
+
+$global:gitAutoCrlf = "true"
+$global:gitCalls = [Collections.Generic.List[string]]::new()
+function git {
+    $global:gitCalls.Add(($args -join "|"))
+    $global:LASTEXITCODE = 0
+    if ($args[0] -eq "config" -and $args[1] -eq "--get") { return $global:gitAutoCrlf }
+}
+
+Set-GitLineEndings | Out-Null
+if (-not ($global:gitCalls -contains "config|--global|core.autocrlf|input")) {
+    throw "setup did not switch core.autocrlf=true to input."
+}
+
+foreach ($value in @("input", "false", $null)) {
+    $global:gitAutoCrlf = $value
+    $global:gitCalls.Clear()
+    Set-GitLineEndings | Out-Null
+    if ($global:gitCalls | Where-Object { $_ -match '^config\|--global' }) {
+        throw "setup changed core.autocrlf when it was '$value'."
+    }
+}
+
+Write-Host "Windows launcher git line-ending regression: PASS"

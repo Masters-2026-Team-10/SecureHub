@@ -320,7 +320,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\local_setup\securehub.ps1 setup
 ```
 
-Setup creates the Git-ignored `.env`, prints the generated local Owner password once, applies migrations, builds the Linux containers, starts the application, and runs acceptance checks. Open <http://localhost:8080> after the services are healthy.
+Setup sets `git config --global core.autocrlf input` when Git is still on the Git for Windows default of `true` (see the `apm install` entry under Windows troubleshooting). It then creates the Git-ignored `.env`, prints the generated local Owner password once, applies migrations, builds the Linux containers, starts the application, and runs acceptance checks. Open <http://localhost:8080> after the services are healthy.
 
 ### 3. Daily Windows commands
 
@@ -368,6 +368,7 @@ Then run `.\scripts\local_setup\securehub.ps1 local up`. Docker Desktop resolves
 - **Docker command exists but the engine is unavailable:** start Docker Desktop, confirm it is using Linux containers, and wait for the engine before rerunning `.\scripts\local_setup\securehub.ps1 doctor`.
 - **PowerShell says scripts are disabled:** use the process-scoped execution-policy command shown above; administrator access is not required for normal SecureHub commands.
 - **`run.sh` contains `^M` or acceptance fails immediately:** run `git add --renormalize .` only in a clean, reviewed worktree, or clone again after this repository's `.gitattributes` is present. Do not blindly commit unrelated normalization changes.
+- **`apm install` fails with `Content hash mismatch for addyosmani/web-quality-skills` (or another package):** this is not a supply-chain attack. Git for Windows defaults to `core.autocrlf=true`, so the clone APM makes is converted to CRLF and its hash no longer matches `apm.lock.yaml`. Run `.\scripts\local_setup\securehub.ps1 setup`, or set it directly with `git config --global core.autocrlf input`, then rerun `apm install`. If it still fails, delete APM's cache so it downloads a clean LF copy. Do not run `apm install --update`: it writes CRLF hashes into the lockfile and breaks installs on macOS, Linux and CI. `.\scripts\local_setup\securehub.ps1 doctor` reports the current setting.
 - **Port 8080 is already allocated:** find the owner with `Get-NetTCPConnection -LocalPort 8080`, stop the conflicting program, or intentionally change the web port mapping in `infrastructure/local/compose.yml`.
 - **Files cannot be shared with Docker:** move the repository outside protected/OneDrive folders or permit the path in Docker Desktop and Windows ransomware-protection settings.
 - **A scan runs out of memory:** increase Docker Desktop/WSL memory, run `wsl --shutdown`, restart Docker Desktop, and retry.
