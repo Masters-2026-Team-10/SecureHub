@@ -41,15 +41,24 @@ vi.mock("../../src/api/endpoints/projects", () => ({
     members: () => Promise.resolve({ members: [], invitations: [] }),
   },
 }));
+const requestedProjects = vi.hoisted(() => [] as unknown[]);
 vi.mock("../../src/api/endpoints/scans", () => ({
-  scansApi: { list: () => Promise.resolve([]) },
+  scansApi: {
+    list: (project: unknown) => {
+      requestedProjects.push(project);
+      return Promise.resolve([]);
+    },
+  },
 }));
 vi.mock("../../src/api/endpoints/findings", () => ({
   findingsApi: { list: () => Promise.resolve([]) },
 }));
 vi.mock("../../src/api/endpoints/notifications", () => ({
   notificationsApi: {
-    list: () => Promise.resolve({ preferences: {}, notifications: [] }),
+    list: (project: unknown) => {
+      requestedProjects.push(project);
+      return Promise.resolve({ preferences: {}, notifications: [] });
+    },
   },
 }));
 vi.mock("../../src/api/client", () => ({
@@ -76,6 +85,7 @@ function LocationProbe() {
 beforeEach(() => {
   session.user = "";
   localStorage.clear();
+  requestedProjects.length = 0;
   catalog.projects = [accessibleProject];
 });
 
@@ -234,4 +244,24 @@ it("shows no projects assigned when the account has none", async () => {
     ),
   );
   expect(screen.getAllByText(/No projects assigned/).length).toBeGreaterThan(0);
+});
+
+it("never requests a remembered project the signed-in account cannot access", async () => {
+  session.user = "new-cognito-user@example.test";
+  catalog.projects = [];
+  localStorage.setItem("project", "project-from-another-account");
+  render(
+    <MemoryRouter initialEntries={["/projects?notice=no-projects"]}>
+      <App />
+      <LocationProbe />
+    </MemoryRouter>,
+  );
+  await waitFor(() =>
+    expect(screen.getAllByText(/No projects assigned/).length).toBeGreaterThan(
+      0,
+    ),
+  );
+  await waitFor(() => expect(localStorage.getItem("project")).toBeNull());
+  expect(requestedProjects).not.toContain("project-from-another-account");
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });

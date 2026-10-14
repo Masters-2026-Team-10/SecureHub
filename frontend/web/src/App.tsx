@@ -166,7 +166,6 @@ export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const route = resolveRoute(location.pathname);
-  const projectId = route?.projectId || localStorage.getItem("project") || "";
   const page = route?.page || "Not Found";
   const projectTab = route?.tab || "Overview";
   useEffect(() => {
@@ -187,6 +186,18 @@ export default function App() {
     [search, setSearch] = useState(""),
     [searchOpen, setSearchOpen] = useState(false),
     [notificationsOpen, setNotificationsOpen] = useState(false);
+  // The remembered project is used only once the signed-in user's projects
+  // confirm access, so a project from another account is never requested.
+  const storedProject = localStorage.getItem("project") || "";
+  const storedProjectAccessible =
+    projectsStatus === "ready" &&
+    projects.some((item) => String(item.id) === storedProject);
+  const projectId =
+    route?.projectId || (storedProjectAccessible ? storedProject : "");
+  useEffect(() => {
+    if (projectsStatus === "ready" && storedProject && !storedProjectAccessible)
+      localStorage.removeItem("project");
+  }, [projectsStatus, storedProject, storedProjectAccessible]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const closeMobileNav = useCallback(() => setMobileNavOpen(false), []);
