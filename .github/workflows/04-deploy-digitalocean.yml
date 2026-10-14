@@ -205,6 +205,12 @@ jobs:
       - name: Write production environment file
         run: |
           printf '%s\n' "${{ secrets.ENV_CLOUD }}" > .env.cloud
+          if [ -n "${{ secrets.VITE_COGNITO_USER_POOL_ID }}" ] && ! grep -q '^VITE_COGNITO_USER_POOL_ID=' .env.cloud; then
+            printf 'VITE_COGNITO_USER_POOL_ID=%s\n' "${{ secrets.VITE_COGNITO_USER_POOL_ID }}" >> .env.cloud
+          fi
+          if [ -n "${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}" ] && ! grep -q '^VITE_COGNITO_USER_POOL_CLIENT_ID=' .env.cloud; then
+            printf 'VITE_COGNITO_USER_POOL_CLIENT_ID=%s\n' "${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}" >> .env.cloud
+          fi
           chmod 600 .env.cloud
       - name: Upload deployment files
         env:

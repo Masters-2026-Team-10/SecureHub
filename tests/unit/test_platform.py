@@ -122,6 +122,8 @@ def test_gateway_domain_routing():
 def test_gateway_uses_cookie_session_without_overriding_cli_header():
     assert gateway.add_session_header({},"cookie-token")["x-demo-user"]=="cookie-token"
     assert gateway.add_session_header({"x-demo-user":"cli-token"},"cookie-token")["x-demo-user"]=="cli-token"
+    assert gateway.add_session_header({"Authorization":"Bearer cognito-jwt"},None)["x-demo-user"]=="cognito-jwt"
+    assert gateway.add_session_header({"Authorization":"Bearer cognito-jwt"},"cookie-token")["x-demo-user"]=="cookie-token"
 
 def test_shared_route_ownership_matches_gateway():
     paths=["/api/v1/auth/login","/api/v1/projects/p/scans","/api/v1/projects/p/findings","/api/v1/projects/p/ai-guardrails","/api/v1/projects/p/ai/conversations","/api/v1/projects/p/telegram"]

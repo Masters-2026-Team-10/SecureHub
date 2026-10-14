@@ -203,3 +203,63 @@ def test_change_password_rejects_non_database_provider():
 def test_password_change_payload_uses_api_field_names():
     with pytest.raises(ValueError):
         PasswordChangeIn(currentPassword="short", newPassword="new-password")
+
+
+def test_cognito_jwt_verification_and_actor_provisioning():
+    import base64
+    import json
+    import time
+    from securehub import security
+
+    # Exact Mersenne primes M521 and M607 for a fast, deterministic RSA keypair
+    p = (1 << 521) - 1
+    q = (1 << 607) - 1
+    n = p * q
+    e = 65537
+    d = pow(e, -1, (p - 1) * (q - 1))
+    k = (n.bit_length() + 7) // 8
+
+    def b64u(data: bytes) -> str:
+        return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+    header_b64 = b64u(json.dumps({"alg": "RS256", "kid": "test-kid"}).encode())
+    payload_b64 = b64u(
+        json.dumps(
+            {
+                "iss": "https://cognito-idp.ap-southeast-2.amazonaws.com/ap-southeast-2_Pool123",
+                "aud": "client-123",
+                "token_use": "id",
+                "email": "cognito.user@example.com",
+                "name": "Cognito User",
+                "exp": int(time.time()) + 3600,
+            }
+        ).encode()
+    )
+    signing_input = f"{header_b64}.{payload_b64}".encode("ascii")
+    digest_info = security._SHA256_DER_PREFIX + hashlib.sha256(signing_input).digest()
+    em = b"\x00\x01" + (b"\xff" * (k - len(digest_info) - 3)) + b"\x00" + digest_info
+    sig_int = pow(int.from_bytes(em, "big"), d, n)
+    token = f"{header_b64}.{payload_b64}.{b64u(sig_int.to_bytes(k, 'big'))}"
+
+    jwk = {
+        "kty": "RSA",
+        "kid": "test-kid",
+        "alg": "RS256",
+        "n": b64u(n.to_bytes(k, "big")),
+        "e": b64u(e.to_bytes(3, "big")),
+    }
+    provisioned_user = ("uid-cognito", "cognito.user@example.com", "Cognito User")
+    conn = FakeConnection(provisioned_user)
+
+    with patch.dict(
+        os.environ,
+        {
+            "VITE_COGNITO_USER_POOL_ID": "ap-southeast-2_Pool123",
+            "VITE_COGNITO_USER_POOL_CLIENT_ID": "client-123",
+        },
+        clear=False,
+    ), patch.object(security, "_fetch_cognito_jwks", return_value=[jwk]):
+        resolved = security.actor(token, lambda: conn, "database", False)
+
+    assert resolved == provisioned_user
+

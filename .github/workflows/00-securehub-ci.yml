@@ -35,6 +35,7 @@ jobs:
     name: 2 - Frontend build
     needs: [backend-validation, security-scan]
     uses: ./.github/workflows/02-frontend-build.yml
+    secrets: inherit
 
   local-acceptance:
     name: 3 - Local acceptance

@@ -21,7 +21,10 @@ def owner(path):
 
 def add_session_header(headers,session):
     result=dict(headers)
-    if session and "x-demo-user" not in result: result["x-demo-user"]=session
+    if not session:
+        auth=next((v for k,v in result.items() if k.lower()=="authorization"),"")
+        if auth.lower().startswith("bearer "): session=auth[7:].strip()
+    if session and "x-demo-user" not in {k.lower() for k in result}: result["x-demo-user"]=session
     return result
 
 @app.get("/health")
