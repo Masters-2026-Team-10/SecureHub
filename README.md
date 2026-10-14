@@ -40,7 +40,7 @@ Run all commands from the project root:
 cd /Users/<user>/git_repos/Master_Project_2026/SecureHub
 ```
 
-Do not use `/Users/<user>/git_repos/ASS_PM`. Inside this repository, `securehub` is an executable file, not a directory.
+Do not use `/Users/<user>/git_repos/ASS_PM`. The local operator CLI lives at `scripts/local_setup/securehub` (and `scripts/local_setup/securehub.ps1` on Windows).
 
 ## Repository layout
 
@@ -62,16 +62,16 @@ SecureHub/
 ├── docs/design-docs/                 Architecture, operations, and structure documentation
 ├── docs/exec-plans/                  Execution plans and gap work items
 ├── CONTRIBUTING.md                  Mandatory contributor workflow and review policy
-└── securehub                        Local command-line entry point
+└── scripts/local_setup/             Local operator CLI (POSIX + PowerShell)
 ```
 
 Only independently deployable processes have Dockerfiles. See the [repository structure and ownership guide](docs/design-docs/repository-structure.md).
 
 ## Contributing and engineering standards
 
-Every contributor and coding agent must follow [CONTRIBUTING.md](CONTRIBUTING.md) and the [SecureHub engineering standards skill](skills/securehub-engineering-standards/SKILL.md). The standards cover pragmatic SOLID and object-oriented design, Python/FastAPI, TypeScript/React, microservice contracts, secure coding, observability, testing, and [PR handoff](skills/securehub-engineering-standards/references/pull-request-handoff.md).
+Every contributor and coding agent must follow [CONTRIBUTING.md](CONTRIBUTING.md) and the [SecureHub engineering standards skill](.apm/skills/securehub-engineering-standards/SKILL.md). The standards cover pragmatic SOLID and object-oriented design, Python/FastAPI, TypeScript/React, microservice contracts, secure coding, observability, testing, and [PR handoff](.apm/skills/securehub-engineering-standards/references/pull-request-handoff.md).
 
-Pull requests receive the repository checklist automatically. CI validates that the standards package remains present and complete before continuing to frontend and acceptance stages. Configure the `SecureHub Build, Test and Acceptance` workflow as a required branch-protection check on `master` so changes cannot merge when CI fails.
+Pull requests receive the repository checklist automatically. An advisory AI review comment is posted on non-draft pull requests from this repository; it does not replace human review or the author checklist. CI validates that the standards package remains present and complete before continuing to frontend and acceptance stages. Configure the `SecureHub Build, Test and Acceptance` workflow as a required branch-protection check on `master` so changes cannot merge when CI fails. Do not make `SecureHub 7 - AI pull request review` a required check.
 
 Run the standards check locally with:
 
@@ -106,7 +106,7 @@ This section is the starting point for developers deciding where a change belong
 | `frontend/web/nginx.conf` | Serves the compiled single-page application and proxies `/api/` requests to the API Gateway. Browser routes fall back to `index.html`. |
 | `frontend/web/Dockerfile` | Multi-stage frontend build followed by the small Nginx runtime image. |
 
-Frontend contributors use `npm ci --ignore-scripts`, `npm run format`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` from `frontend/web/`. CI runs the non-mutating checks before building. For hot reload, first start the local stack with `./securehub local up`, then run `npm run dev` from `frontend/web/` and open <http://127.0.0.1:5173>; Vite proxies `/api` to the stack on port 8080. The Docker-served site remains <http://localhost:8080>.
+Frontend contributors use `npm ci --ignore-scripts`, `npm run format`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` from `frontend/web/`. CI runs the non-mutating checks before building. For hot reload, first start the local stack with `./scripts/local_setup/securehub local up`, then run `npm run dev` from `frontend/web/` and open <http://127.0.0.1:5173>; Vite proxies `/api` to the stack on port 8080. The Docker-served site remains <http://localhost:8080>.
 
 React Router provides direct project/page links and browser back/forward navigation. The active project is taken from `/projects/:projectId/...`; `?scan=<scan-id>` selects one scan's findings. `/login` is used for unauthenticated requests, and unknown addresses show a not-found message. The browser authenticates using an HttpOnly session cookie; application or provider credentials must never be stored in `localStorage`. The API client sends that cookie with each request. Initial project data loads once; live refresh requests scans, findings, notifications, and dashboard counts. Requests from a project left behind are aborted or ignored before updating the screen.
 
@@ -164,13 +164,14 @@ The split provides separate images, health checks, scaling boundaries, and route
 | `.github/workflows/01-backend-validation.yml` | Reusable backend compilation, unit-test, and launcher-validation stage. |
 | `.github/workflows/02-frontend-build.yml` | Reusable frontend dependency audit and production-build stage. |
 | `.github/workflows/03-local-acceptance.yml` | Reusable Docker build, integration, acceptance, failure-log, and cleanup stage. |
+| `.github/workflows/07-ai-pr-review.yml` | Advisory AI review on non-draft pull requests. It upserts one sticky comment with Summary, Changes and dependencies, Verification, Risks and rollback, and Authors. |
 | `scripts/validate-deployment.sh` | Static validation of Compose and DigitalOcean deployment files. |
 | `docs/design-docs/architecture-diagrams/README.md` | Current local, current DigitalOcean, and future target architecture diagrams (Mermaid sources with rendered SVG/PNG exports). |
 | `docs/design-docs/operations.md` | Startup, monitoring, backup, recovery, and incident-oriented operations. |
 | `docs/design-docs/repository-structure.md` | Directory ownership rules and guidance for adding services. |
 | `.env.example` | Safe configuration template. Copy to the Git-ignored `.env`; never place real tokens in the template or commit them. |
-| `securehub` | macOS/Linux operator CLI for setup, local lifecycle, tests, backup/restore, integration hints, and cloud planning. |
-| `scripts/securehub.ps1` | Native Windows PowerShell operator CLI for setup, lifecycle, tests, SQL backup/restore, and integration hints. It generates secrets without requiring OpenSSL. |
+| `scripts/local_setup/securehub` | macOS/Linux operator CLI for setup, local lifecycle, tests, backup/restore, integration hints, and cloud planning. |
+| `scripts/local_setup/securehub.ps1` | Native Windows PowerShell operator CLI for setup, lifecycle, tests, SQL backup/restore, and integration hints. It generates secrets without requiring OpenSSL. |
 | `.gitattributes` | Preserves Linux line endings for scripts mounted into containers while retaining native PowerShell line endings on Windows. |
 
 ## How SecureHub works
@@ -274,7 +275,7 @@ The Linux bootstrap path has not yet been verified on a clean host.
 
 ## Windows local setup
 
-Windows is supported through Docker Desktop with the WSL 2 backend and the repository's native `scripts/securehub.ps1` launcher. The application containers remain Linux containers; team members do not need Python, Node.js, PostgreSQL, Semgrep, or ZAP installed on Windows.
+Windows is supported through Docker Desktop with the WSL 2 backend and the repository's native `scripts/local_setup/securehub.ps1` launcher. The application containers remain Linux containers; team members do not need Python, Node.js, PostgreSQL, Semgrep, or ZAP installed on Windows.
 
 ### 1. Install prerequisites
 
@@ -309,36 +310,36 @@ Keep the repository in a short local path such as `C:\src\SecureHub`. Docker bin
 git clone YOUR_REPOSITORY_URL C:\src\SecureHub
 Set-Location C:\src\SecureHub
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\scripts\securehub.ps1 doctor
-.\scripts\securehub.ps1 setup
+.\scripts\local_setup\securehub.ps1 doctor
+.\scripts\local_setup\securehub.ps1 setup
 ```
 
 `-Scope Process` changes policy only for the current PowerShell window. It does not weaken the machine-wide policy. Alternatively, invoke an individual command without changing the current process policy:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\securehub.ps1 setup
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\local_setup\securehub.ps1 setup
 ```
 
-Setup creates the Git-ignored `.env`, prints the generated local Owner password once, applies migrations, builds the Linux containers, starts the application, and runs acceptance checks. Open <http://localhost:8080> after the services are healthy.
+Setup sets `git config --global core.autocrlf input` when Git is still on the Git for Windows default of `true` (see the `apm install` entry under Windows troubleshooting). It then creates the Git-ignored `.env`, prints the generated local Owner password once, applies migrations, builds the Linux containers, starts the application, and runs acceptance checks. Open <http://localhost:8080> after the services are healthy.
 
 ### 3. Daily Windows commands
 
 ```powershell
 # Start or rebuild while preserving data
-.\scripts\securehub.ps1 local up
+.\scripts\local_setup\securehub.ps1 local up
 
 # Inspect status or follow logs
-.\scripts\securehub.ps1 local status
-.\scripts\securehub.ps1 local logs
+.\scripts\local_setup\securehub.ps1 local status
+.\scripts\local_setup\securehub.ps1 local logs
 
 # Run acceptance checks
-.\scripts\securehub.ps1 local test
+.\scripts\local_setup\securehub.ps1 local test
 
 # Stop containers while preserving the database volume
-.\scripts\securehub.ps1 local down
+.\scripts\local_setup\securehub.ps1 local down
 ```
 
-Press `Ctrl+C` to stop following logs; this does not stop the application. Use `.\scripts\securehub.ps1 local reset` only when all local database data can be permanently deleted.
+Press `Ctrl+C` to stop following logs; this does not stop the application. Use `.\scripts\local_setup\securehub.ps1 local reset` only when all local database data can be permanently deleted.
 
 ### 4. Optional Ollama on Windows
 
@@ -353,20 +354,21 @@ Set these values in `.env`:
 
 ```env
 AI_PROVIDER=ollama
-OLLAMA_BASE_URL=http://host.docker.internal:11434
-OLLAMA_MODEL=qwen2.5-coder:7b
+AI_BASE_URL=http://host.docker.internal:11434
+AI_MODEL=qwen2.5-coder:7b
 ```
 
-Then run `.\scripts\securehub.ps1 local up`. Docker Desktop resolves `host.docker.internal` to the Windows host. If Ollama is blocked, allow its private-network access in Windows Defender Firewall; do not expose port 11434 to public networks.
+Then run `.\scripts\local_setup\securehub.ps1 local up`. Docker Desktop resolves `host.docker.internal` to the Windows host. If Ollama is blocked, allow its private-network access in Windows Defender Firewall; do not expose port 11434 to public networks.
 
 ### Windows troubleshooting
 
-- **`/proc/1/comm` or `pg_isready` reports `syntax error: unexpected end of file`:** update `scripts/securehub.ps1` to the current version and rerun `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\securehub.ps1 local up`. The launcher now invokes `pg_isready` directly in the PostgreSQL container and does not pass nested shell quoting through Windows PowerShell. The already-created database volume and `.env` are preserved.
-- **`local up` attaches to PostgreSQL instead of returning to the prompt:** update to the fixed `scripts/securehub.ps1` and rerun `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\securehub.ps1 local up`. The launcher passes `-d` to Docker Compose, so startup should return to the prompt after the containers start. If an earlier foreground run was interrupted with Ctrl+C, rerunning `local up` restarts PostgreSQL without deleting its database volume.
-- **`docker compose ps` says `no configuration file provided`:** the Compose file is under `infrastructure/local/`, not the repository root. Use `.\scripts\securehub.ps1 local status`, or `docker compose -f .\infrastructure\local\compose.yml --env-file .env ps` from the repository root.
-- **Docker command exists but the engine is unavailable:** start Docker Desktop, confirm it is using Linux containers, and wait for the engine before rerunning `.\scripts\securehub.ps1 doctor`.
+- **`/proc/1/comm` or `pg_isready` reports `syntax error: unexpected end of file`:** update `scripts/local_setup/securehub.ps1` to the current version and rerun `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\local_setup\securehub.ps1 local up`. The launcher now invokes `pg_isready` directly in the PostgreSQL container and does not pass nested shell quoting through Windows PowerShell. The already-created database volume and `.env` are preserved.
+- **`local up` attaches to PostgreSQL instead of returning to the prompt:** update to the fixed `scripts/local_setup/securehub.ps1` and rerun `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\local_setup\securehub.ps1 local up`. The launcher passes `-d` to Docker Compose, so startup should return to the prompt after the containers start. If an earlier foreground run was interrupted with Ctrl+C, rerunning `local up` restarts PostgreSQL without deleting its database volume.
+- **`docker compose ps` says `no configuration file provided`:** the Compose file is under `infrastructure/local/`, not the repository root. Use `.\scripts\local_setup\securehub.ps1 local status`, or `docker compose -f .\infrastructure\local\compose.yml --env-file .env ps` from the repository root.
+- **Docker command exists but the engine is unavailable:** start Docker Desktop, confirm it is using Linux containers, and wait for the engine before rerunning `.\scripts\local_setup\securehub.ps1 doctor`.
 - **PowerShell says scripts are disabled:** use the process-scoped execution-policy command shown above; administrator access is not required for normal SecureHub commands.
 - **`run.sh` contains `^M` or acceptance fails immediately:** run `git add --renormalize .` only in a clean, reviewed worktree, or clone again after this repository's `.gitattributes` is present. Do not blindly commit unrelated normalization changes.
+- **`apm install` fails with `Content hash mismatch for addyosmani/web-quality-skills` (or another package):** this is not a supply-chain attack. Git for Windows defaults to `core.autocrlf=true`, so the clone APM makes is converted to CRLF and its hash no longer matches `apm.lock.yaml`. Run `.\scripts\local_setup\securehub.ps1 setup`, or set it directly with `git config --global core.autocrlf input`, then rerun `apm install`. If it still fails, delete APM's cache so it downloads a clean LF copy. Do not run `apm install --update`: it writes CRLF hashes into the lockfile and breaks installs on macOS, Linux and CI. `.\scripts\local_setup\securehub.ps1 doctor` reports the current setting.
 - **Port 8080 is already allocated:** find the owner with `Get-NetTCPConnection -LocalPort 8080`, stop the conflicting program, or intentionally change the web port mapping in `infrastructure/local/compose.yml`.
 - **Files cannot be shared with Docker:** move the repository outside protected/OneDrive folders or permit the path in Docker Desktop and Windows ransomware-protection settings.
 - **A scan runs out of memory:** increase Docker Desktop/WSL memory, run `wsl --shutdown`, restart Docker Desktop, and retry.
@@ -375,7 +377,7 @@ Then run `.\scripts\securehub.ps1 local up`. Docker Desktop resolves `host.docke
 ## Preflight check
 
 ```bash
-./securehub doctor
+./scripts/local_setup/securehub doctor
 ```
 
 This reports the operating system and CPU architecture, OpenSSL availability, Docker client/daemon availability, Ollama service/model status, and project-filesystem disk usage. It diagnoses missing prerequisites but does not install them automatically.
@@ -394,22 +396,22 @@ Confirm Docker, Ollama, and the model are ready:
 
 ```bash
 cd /Users/<user>/git_repos/Master_Project_2026/SecureHub
-./securehub doctor
+./scripts/local_setup/securehub doctor
 ```
 
 Then start SecureHub:
 
 ```bash
 cd /Users/<user>/git_repos/Master_Project_2026/SecureHub
-./securehub setup
+./scripts/local_setup/securehub setup
 ```
 
 On Windows, use the equivalent PowerShell commands:
 
 ```powershell
 Set-Location C:\src\SecureHub
-.\scripts\securehub.ps1 doctor
-.\scripts\securehub.ps1 setup
+.\scripts\local_setup\securehub.ps1 doctor
+.\scripts\local_setup\securehub.ps1 setup
 ```
 
 The command:
@@ -429,9 +431,9 @@ Existing `.env` credentials are preserved. Ordinary startup does not regenerate 
 After setup, verify the environment:
 
 ```bash
-./securehub local status
+./scripts/local_setup/securehub local status
 curl -fsS http://localhost:8080/api/v1/auth/config
-./securehub local test
+./scripts/local_setup/securehub local test
 ```
 
 Open <http://localhost:8080> only after API Gateway and domain services report healthy. If the browser was already open during a rebuild, perform a hard refresh so it loads the latest JavaScript bundle.
@@ -537,13 +539,13 @@ SAST and DAST use the same registry-driven scan pipeline. To add SCA, secret, co
 2. Add it as a private service in `infrastructure/local/compose.yml`.
 3. Put its service URL in `.env`, such as `SCA_WORKER_URL=http://sca-worker:8000`.
 4. Add its metadata to `SCANNER_REGISTRY_JSON`, with `targetKind` set to `repository` or `url`.
-5. Run `./securehub local up`.
+5. Run `./scripts/local_setup/securehub local up`.
 
 The scan configuration tabs are obtained from this registry automatically. Scheduling, RBAC, approved-target validation, live status, finding normalization, notifications, and AI analysis are shared by every registered scanner.
 
 ### AI token budget
 
-Every project has a monthly allowance under **AI Guardrails → Controls**. SecureHub displays used and remaining tokens, caps provider output with `AI_MAX_OUTPUT_TOKENS`, estimates the next request's input and reserved output, and rejects it before the monthly budget could be exceeded. Provider-reported usage is stored for the meter; credentials remain server-side.
+Every project has a monthly allowance (`AI_MONTHLY_TOKEN_BUDGET` in `.env`), shown read-only under **AI Guardrails → Controls**. SecureHub displays used and remaining tokens, caps provider output with `AI_MAX_OUTPUT_TOKENS`, estimates the next request's input and reserved output, and rejects it before the monthly budget could be exceeded. Provider-reported usage is stored for the meter; credentials remain server-side.
 
 ### Interface map
 
@@ -559,7 +561,7 @@ The light enterprise interface follows the supplied reference screens:
 - **Integrations:** live configuration status and working Manage/Setup routes for GitHub, authentication, AI, Telegram, and object storage.
 - **Intelligence → Insights:** project posture, high-priority work, scan failures, and recommended next actions.
 - **Intelligence → Knowledge Base:** filterable global and project security references used by AI analysis.
-- **Governance → AI Guardrails:** owner-managed hosted-AI permission, credential redaction, mandatory human review, and per-request finding limits.
+- **Governance → AI Guardrails:** read-only view of the guardrails set in `.env` (credential and PII redaction, mandatory human review, per-request finding limit, confidence threshold and token budget). They cannot be changed from the browser.
 - **Reports:** scoped security summary, JSON export, and retest guidance.
 - **Settings:** project members, role grants through local invitations, Telegram account linking, notification preferences, and notification history.
 
@@ -632,7 +634,7 @@ The model is advisory. It cannot change finding state, modify code, start scans,
 
 PostgreSQL is the current system of record for users, session digests, projects, memberships, invitations, repositories, scan requests, findings, comments, AI analyses, security-document snapshots, notification preferences, Telegram links, and Telegram delivery attempts. The database runs locally in Docker and is not an external hosted database.
 
-Docker named volumes preserve PostgreSQL state across `./securehub local down`. RabbitMQ and MinIO volumes are also preserved when the optional `future-infrastructure` profile is used. `./securehub local reset` removes project volumes after explicit confirmation. Browser session tokens remain in browser storage until sign-out or expiry; only their SHA-256 digests are stored by the server.
+Docker named volumes preserve PostgreSQL state across `./scripts/local_setup/securehub local down`. RabbitMQ and MinIO volumes are also preserved when the optional `future-infrastructure` profile is used. `./scripts/local_setup/securehub local reset` removes project volumes after explicit confirmation. Browser session tokens remain in browser storage until sign-out or expiry; only their SHA-256 digests are stored by the server.
 
 Security-document contents are downloaded once and stored as bounded snapshots. Repository source is cloned into a disposable worker directory for each scan. Scanner evidence is currently stored in normalized PostgreSQL finding records; MinIO artifact persistence is not connected yet.
 
@@ -644,41 +646,41 @@ Run project commands from the repository root:
 cd /Users/<user>/git_repos/Master_Project_2026/SecureHub
 ```
 
-`./securehub` on macOS/Linux and `.\scripts\securehub.ps1` on Windows are the supported wrappers around Docker Compose. Both select the same Compose file and `.env`, apply database migrations during startup, and expose matching local lifecycle operations.
+`./scripts/local_setup/securehub` on macOS/Linux and `.\scripts\local_setup\securehub.ps1` on Windows are the supported wrappers around Docker Compose. Both select the same Compose file and `.env`, apply database migrations during startup, and expose matching local lifecycle operations.
 
-For the `doctor`, `setup`, `configure integrations`, and `local` commands below, Windows users replace `./securehub` with `.\scripts\securehub.ps1`. Windows database backups use `.sql` files; macOS/Linux backups use `.sql.gz` files. The `cloud` command group currently exists only in the POSIX launcher and remains a planning/placeholder workflow rather than a supported Windows deployment path.
+For the `doctor`, `setup`, `configure integrations`, and `local` commands below, Windows users replace `./scripts/local_setup/securehub` with `.\scripts\local_setup\securehub.ps1`. Windows database backups use `.sql` files; macOS/Linux backups use `.sql.gz` files. The `cloud` command group currently exists only in the POSIX launcher and remains a planning/placeholder workflow rather than a supported Windows deployment path.
 
 ### SecureHub command catalog
 
 | Command | What it does | Data impact |
 |---|---|---|
-| `./securehub doctor` | Performs read-only prerequisite checks for the operating system, OpenSSL, Docker client/daemon, Compose, Ollama service/model, and disk space. | None |
-| `./securehub setup` | First-time workflow: creates `.env` when absent, generates local secrets, starts PostgreSQL, applies every SQL migration, builds/starts all containers, and runs acceptance tests. Existing `.env` is preserved. | Creates containers, networks, volumes, and initial database data |
-| `./securehub local up` | Normal start/rebuild workflow: creates `.env` only if absent, starts PostgreSQL, reapplies idempotent migrations, builds changed images, and starts the full application. It does not run acceptance tests. | Preserves existing data |
-| `./securehub local down` | Stops and removes SecureHub containers and its Compose network. PostgreSQL and any enabled optional-infrastructure named volumes remain. Ollama continues because it is a host service. | Preserves application data |
-| `./securehub local status` | Displays current container state and health, including gateway, domain-service, Semgrep, and ZAP health checks. | None |
-| `./securehub local logs` | Follows the latest 200 log lines from all Compose services. Press `Ctrl+C` to stop following logs; services continue running. | None |
-| `./securehub local test` | Runs the containerized HTTP acceptance script against the active stack. It checks authentication, authorization, SSRF rejection, APIs, AI persistence, notifications, Telegram configuration, webhook rejection, and logout. | Creates and revokes a temporary session and may add AI-analysis records |
-| `./securehub local backup` | Creates a timestamped compressed PostgreSQL dump under `backups/`. | Read-only against PostgreSQL; creates a local backup file |
-| `./securehub local restore FILE` | Streams a gzip-compressed SQL backup into the existing PostgreSQL database after requiring the user to type `yes`. | Potentially overwrites/conflicts with existing database records |
-| `./securehub local reset` | Requires typing `yes`, then stops the stack and deletes its named Docker volumes. Source code and `.env` remain. | **Destructive:** permanently deletes the local database and volume data |
-| `./securehub configure integrations` | Creates `.env` if absent and prints which external credentials can be configured. It is not an interactive integration wizard and does not validate credentials. | May create `.env`; otherwise none |
-| `./securehub cloud plan` | Runs Terraform initialization without a backend, validates the DigitalOcean configuration, and generates a plan. A provider token and variables are required. | Read-only planning, but may contact DigitalOcean APIs |
-| `./securehub cloud status` | Prints outputs from an existing Terraform state. | None |
-| `./securehub cloud deploy` | Intentionally exits with an explanation because deployment automation is not implemented. | None |
-| `./securehub cloud logs` | Placeholder; exits and directs the operator to the operations documentation. | None |
-| `./securehub cloud backup` | Placeholder; coordinated hosted backup is not implemented. | None |
-| `./securehub cloud restore FILE` | Placeholder; hosted restore automation is not implemented. | None |
-| `./securehub cloud upgrade` | Placeholder; hosted upgrade automation is not implemented. | None |
-| `./securehub cloud rollback` | Placeholder; hosted rollback automation is not implemented. | None |
+| `./scripts/local_setup/securehub doctor` | Performs read-only prerequisite checks for the operating system, OpenSSL, Docker client/daemon, Compose, Ollama service/model, and disk space. | None |
+| `./scripts/local_setup/securehub setup` | First-time workflow: creates `.env` when absent, generates local secrets, starts PostgreSQL, applies every SQL migration, builds/starts all containers, and runs acceptance tests. Existing `.env` is preserved. | Creates containers, networks, volumes, and initial database data |
+| `./scripts/local_setup/securehub local up` | Normal start/rebuild workflow: creates `.env` only if absent, starts PostgreSQL, reapplies idempotent migrations, builds changed images, and starts the full application. It does not run acceptance tests. | Preserves existing data |
+| `./scripts/local_setup/securehub local down` | Stops and removes SecureHub containers and its Compose network. PostgreSQL and any enabled optional-infrastructure named volumes remain. Ollama continues because it is a host service. | Preserves application data |
+| `./scripts/local_setup/securehub local status` | Displays current container state and health, including gateway, domain-service, Semgrep, and ZAP health checks. | None |
+| `./scripts/local_setup/securehub local logs` | Follows the latest 200 log lines from all Compose services. Press `Ctrl+C` to stop following logs; services continue running. | None |
+| `./scripts/local_setup/securehub local test` | Runs the containerized HTTP acceptance script against the active stack. It checks authentication, authorization, SSRF rejection, APIs, AI persistence, notifications, Telegram configuration, webhook rejection, and logout. | Creates and revokes a temporary session and may add AI-analysis records |
+| `./scripts/local_setup/securehub local backup` | Creates a timestamped compressed PostgreSQL dump under `backups/`. | Read-only against PostgreSQL; creates a local backup file |
+| `./scripts/local_setup/securehub local restore FILE` | Streams a gzip-compressed SQL backup into the existing PostgreSQL database after requiring the user to type `yes`. | Potentially overwrites/conflicts with existing database records |
+| `./scripts/local_setup/securehub local reset` | Requires typing `yes`, then stops the stack and deletes its named Docker volumes. Source code and `.env` remain. | **Destructive:** permanently deletes the local database and volume data |
+| `./scripts/local_setup/securehub configure integrations` | Creates `.env` if absent and prints which external credentials can be configured. It is not an interactive integration wizard and does not validate credentials. | May create `.env`; otherwise none |
+| `./scripts/local_setup/securehub cloud plan` | Runs Terraform initialization without a backend, validates the DigitalOcean configuration, and generates a plan. A provider token and variables are required. | Read-only planning, but may contact DigitalOcean APIs |
+| `./scripts/local_setup/securehub cloud status` | Prints outputs from an existing Terraform state. | None |
+| `./scripts/local_setup/securehub cloud deploy` | Intentionally exits with an explanation because deployment automation is not implemented. | None |
+| `./scripts/local_setup/securehub cloud logs` | Placeholder; exits and directs the operator to the operations documentation. | None |
+| `./scripts/local_setup/securehub cloud backup` | Placeholder; coordinated hosted backup is not implemented. | None |
+| `./scripts/local_setup/securehub cloud restore FILE` | Placeholder; hosted restore automation is not implemented. | None |
+| `./scripts/local_setup/securehub cloud upgrade` | Placeholder; hosted upgrade automation is not implemented. | None |
+| `./scripts/local_setup/securehub cloud rollback` | Placeholder; hosted rollback automation is not implemented. | None |
 
 ### Common lifecycle sequences
 
 First installation:
 
 ```bash
-./securehub doctor
-./securehub setup
+./scripts/local_setup/securehub doctor
+./scripts/local_setup/securehub setup
 ```
 
 `doctor` identifies missing prerequisites. `setup` initializes, starts, and tests SecureHub.
@@ -686,8 +688,8 @@ First installation:
 Normal daily start:
 
 ```bash
-./securehub local up
-./securehub local status
+./scripts/local_setup/securehub local up
+./scripts/local_setup/securehub local status
 ```
 
 `local up` brings the application online; `local status` confirms container health.
@@ -695,29 +697,29 @@ Normal daily start:
 Stop SecureHub while keeping data:
 
 ```bash
-./securehub local down
+./scripts/local_setup/securehub local down
 ```
 
 Stop both SecureHub and the optional Ollama host service:
 
 ```bash
-./securehub local down
+./scripts/local_setup/securehub local down
 brew services stop ollama
 ```
 
-Restart later with `./securehub local up` and `brew services start ollama` when `AI_PROVIDER=ollama`.
+Restart later with `./scripts/local_setup/securehub local up` and `brew services start ollama` when `AI_PROVIDER=ollama`.
 
 Inspect a problem:
 
 ```bash
-./securehub local status
-./securehub local logs
+./scripts/local_setup/securehub local status
+./scripts/local_setup/securehub local logs
 ```
 
 Back up before a risky local change:
 
 ```bash
-./securehub local backup
+./scripts/local_setup/securehub local backup
 ```
 
 This backs up PostgreSQL only. MinIO and RabbitMQ state are not included, so it is not a coordinated full-platform backup.
@@ -725,7 +727,7 @@ This backs up PostgreSQL only. MinIO and RabbitMQ state are not included, so it 
 Restore a specific PostgreSQL backup:
 
 ```bash
-./securehub local restore backups/db-20260927T071500Z.sql.gz
+./scripts/local_setup/securehub local restore backups/db-20260927T071500Z.sql.gz
 ```
 
 Replace the sample filename with an existing backup. The command requires explicit confirmation and imports into the current database.
@@ -733,8 +735,8 @@ Replace the sample filename with an existing backup. The command requires explic
 Completely discard local application data and rebuild:
 
 ```bash
-./securehub local reset
-./securehub setup
+./scripts/local_setup/securehub local reset
+./scripts/local_setup/securehub setup
 ```
 
 Use this only when permanent deletion of local Docker volume data is intended.
@@ -758,7 +760,7 @@ Use this only when permanent deletion of local Docker volume data is intended.
 
 ### Direct Docker Compose diagnostics
 
-Use direct Compose commands only for targeted debugging; prefer `./securehub` for normal lifecycle operations.
+Use direct Compose commands only for targeted debugging; prefer `./scripts/local_setup/securehub` for normal lifecycle operations.
 
 ```bash
 docker compose --env-file .env \
@@ -786,7 +788,7 @@ Displays services from the local Compose project using the same environment file
 Local configuration is stored in the Git-ignored `.env` file. Generate it without starting containers using:
 
 ```bash
-./securehub configure integrations
+./scripts/local_setup/securehub configure integrations
 ```
 
 This currently generates the file and prints guidance. It is not an interactive integration wizard and does not validate external accounts.
@@ -806,20 +808,24 @@ This currently generates the file and prints guidance. It is not an interactive 
 | `RABBITMQ_URL` | RabbitMQ endpoint; dispatch currently unused |
 | `S3_ENDPOINT`, `S3_BUCKET` | Evidence-store settings; currently unwired |
 | `AI_PROVIDER` | Default provider for projects without an override: `demo`, `ollama`, `cloudflare`, or `groq` |
-| `AI_PROVIDERS_ALLOWED` | Comma-separated provider allowlist shown to project owners |
 | `AI_FALLBACK_PROVIDER` | Provider used when Cloudflare or Groq is unavailable or over quota; defaults to `ollama` |
 | `AI_MAX_FINDINGS` | Maximum redacted finding records sent in one scan analysis (1–100) |
 | `AI_MAX_OUTPUT_TOKENS` | Maximum output reserved and requested for one AI analysis; defaults to 2,000 |
 | `AI_REFERENCE_DOCUMENT_CHARS` | Maximum characters supplied from each global or project reference; defaults to 3,000 (500–10,000) |
 | `AI_AUTO_ANALYZE` | Automatically analyze successful scans with findings; local defaults to `true`, cloud template to `false` pending data-governance approval |
+| `AI_REDACT_SECRETS` | Redact likely credentials before AI analysis; defaults to `true` |
+| `AI_REDACT_PII` | Redact email addresses and IP addresses before AI analysis; defaults to `true` |
+| `AI_REQUIRE_HUMAN_REVIEW` | Require human review before accepting AI conclusions; defaults to `true` |
+| `AI_MIN_CONFIDENCE` | Confidence below which an AI result is flagged (0–1); defaults to 0.6 |
+| `AI_MONTHLY_TOKEN_BUDGET` | Monthly AI token budget per project (1,000–10,000,000); defaults to 100,000 |
 | `SECURITY_DOCUMENT_MAX_BYTES` | Maximum downloaded size for each project AI reference document; defaults to 2 MiB |
 | `SECURITY_DOCUMENT_MAX_CHARS` | Maximum extracted text retained per reference document; defaults to 50,000 characters |
-| `OLLAMA_BASE_URL` | Ollama API URL; Docker Desktop reaches the macOS service through `host.docker.internal` |
+| `AI_BASE_URL` | AI (Ollama) API URL; Docker Desktop reaches the macOS service through `host.docker.internal` |
 | `SCAN_PROVIDER` | Scan execution backend. This baseline supports `local`, which uses the included Semgrep and ZAP workers. |
 | `SCAN_PROVIDERS_ALLOWED` | Comma-separated permitted scan backends. Set to `local` for the zero-license-cost configuration. |
 | `SCANNER_REGISTRY_JSON` | Optional JSON array describing additional scanner microservices and their repository/URL target kind |
-| `OLLAMA_MODEL` | Local model name; defaults to `qwen2.5-coder:7b` |
-| `OLLAMA_TIMEOUT_SECONDS` | Local generation timeout; defaults to 300 seconds |
+| `AI_MODEL` | AI (Ollama) model name; defaults to `qwen2.5-coder:7b` |
+| `AI_TIMEOUT_SECONDS` | AI (Ollama) generation timeout; defaults to 300 seconds |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID used by Workers AI; never exposed to the browser |
 | `CLOUDFLARE_API_TOKEN` | Server-side token with Workers AI read/run permission |
 | `CLOUDFLARE_MODEL` | Workers AI model; defaults to `@cf/openai/gpt-oss-20b` |
@@ -842,22 +848,22 @@ On macOS, install Ollama, start it as a background service, and pull the default
 brew install ollama
 brew services start ollama
 ollama pull qwen2.5-coder:7b
-./securehub doctor
+./scripts/local_setup/securehub doctor
 ```
 
 Ensure `.env` contains:
 
 ```env
 AI_PROVIDER=ollama
-OLLAMA_BASE_URL=http://host.docker.internal:11434
-OLLAMA_MODEL=qwen2.5-coder:7b
-OLLAMA_TIMEOUT_SECONDS=300
+AI_BASE_URL=http://host.docker.internal:11434
+AI_MODEL=qwen2.5-coder:7b
+AI_TIMEOUT_SECONDS=300
 AI_AUTO_ANALYZE=true
 ```
 
-Then run `./securehub local up`. The AI Analysis service calls the host service through `host.docker.internal`. Scan evidence remains on the local machine. Set `AI_AUTO_ANALYZE=false` to analyze only when requested from the finding screen.
+Then run `./scripts/local_setup/securehub local up`. The AI Analysis service calls the host service through `host.docker.internal`. Scan evidence remains on the local machine. Set `AI_AUTO_ANALYZE=false` to analyze only when requested from the finding screen.
 
-Linux users should run `ollama serve` using their preferred service manager and set `OLLAMA_BASE_URL` to an address reachable from the AI Analysis container; `host.docker.internal` may require an explicit Docker host-gateway mapping on Linux.
+Linux users should run `ollama serve` using their preferred service manager and set `AI_BASE_URL` to an address reachable from the AI Analysis container; `host.docker.internal` may require an explicit Docker host-gateway mapping on Linux.
 
 ### Cloudflare Workers AI and Groq
 
@@ -869,7 +875,6 @@ For Cloudflare, copy the account ID from the Cloudflare dashboard and create an 
 
 ```env
 AI_PROVIDER=ollama
-AI_PROVIDERS_ALLOWED=ollama,cloudflare,groq,demo
 AI_FALLBACK_PROVIDER=ollama
 
 CLOUDFLARE_ACCOUNT_ID=replace-with-account-id
@@ -884,8 +889,8 @@ GROQ_BASE_URL=https://api.groq.com/openai/v1
 Restart the services after changing `.env`:
 
 ```bash
-./securehub local down
-./securehub local up
+./scripts/local_setup/securehub local down
+./scripts/local_setup/securehub local up
 ```
 
 Sign in as a project owner, open **Project → Settings → AI security analysis**, select a configured provider, and save. Editors and viewers can see the selection but cannot change it. Hosted providers receive only the bounded scan evidence and security-reference excerpts used for the analysis; keys never reach the browser. If Cloudflare or Groq is unavailable or its quota is exhausted, SecureHub records the fallback and uses `AI_FALLBACK_PROVIDER`.
@@ -907,7 +912,7 @@ TELEGRAM_MODE=polling
 `TELEGRAM_BOT_USERNAME` is the username without `@`. It may be left empty because SecureHub can discover it with Telegram's `getMe` endpoint. Restart with:
 
 ```bash
-./securehub local up
+./scripts/local_setup/securehub local up
 docker compose --env-file .env \
   -f infrastructure/local/compose.yml logs --tail=100 api-gateway ai-analysis
 ```
@@ -984,7 +989,7 @@ Prefer supplying the token through the environment:
 
 ```bash
 export TF_VAR_do_token='your-token'
-./securehub cloud plan
+./scripts/local_setup/securehub cloud plan
 ```
 
 `export` places the DigitalOcean token in the current shell process environment without writing it into the repository. `cloud plan` initializes Terraform without a remote backend, validates the files, refreshes provider information, and calculates proposed infrastructure changes. It does not apply the plan.
@@ -994,12 +999,12 @@ Review the plan carefully because it can describe billable resources and DNS cha
 Only `cloud plan` and `cloud status` currently invoke Terraform. These commands are not implemented as operational workflows:
 
 ```text
-./securehub cloud deploy
-./securehub cloud logs
-./securehub cloud backup
-./securehub cloud restore
-./securehub cloud upgrade
-./securehub cloud rollback
+./scripts/local_setup/securehub cloud deploy
+./scripts/local_setup/securehub cloud logs
+./scripts/local_setup/securehub cloud backup
+./scripts/local_setup/securehub cloud restore
+./scripts/local_setup/securehub cloud upgrade
+./scripts/local_setup/securehub cloud rollback
 ```
 
 Do not run `terraform apply` until image publication, secure `.env.cloud` delivery, remote deployment, migrations, backup coordination, and smoke testing have been implemented and reviewed. The hosted profile disables demo authentication, but real OIDC login is not implemented yet; this is a blocker for a usable public deployment.
@@ -1008,12 +1013,12 @@ Do not run `terraform apply` until image publication, secure `.env.cloud` delive
 
 The following source-level checks passed:
 
-- POSIX shell syntax validation for `securehub` and the acceptance script.
-- PowerShell parser/runtime validation for `scripts/securehub.ps1`; CI also executes its help path with `pwsh`.
+- POSIX shell syntax validation for `scripts/local_setup/securehub` and the acceptance script.
+- PowerShell parser/runtime validation for `scripts/local_setup/securehub.ps1`; CI also executes its help path with `pwsh`.
 - Python byte-code compilation for shared backend code, gateway/domain entry points, and scanner workers.
 - JSON parsing for contract files.
 - Terraform formatting validation.
-- `./securehub doctor` on macOS Apple Silicon.
+- `./scripts/local_setup/securehub doctor` on macOS Apple Silicon.
 
 Docker Desktop 4.92.0 was started on macOS Apple Silicon. Images built, the Compose environment started, the UI and API responded through `http://localhost:8080`, the expanded HTTP acceptance script passed, and real Semgrep and ZAP fixture scans reached `SUCCEEDED`. Semgrep produced and imported a normalized command-injection finding. The broader acceptance matrix remains incomplete; see [docs/acceptance.md](docs/acceptance.md).
 
@@ -1030,7 +1035,7 @@ Install and start Docker, then run:
 ```bash
 docker version
 docker compose version
-./securehub doctor
+./scripts/local_setup/securehub doctor
 ```
 
 If Homebrew says `/Applications/Docker.app` already exists while `docker` is not found, do not reinstall it. Open the existing application:
@@ -1039,9 +1044,9 @@ If Homebrew says `/Applications/Docker.app` already exists while `docker` is not
 open -a Docker
 ```
 
-Wait until Docker Desktop reports that its engine is running, then use `./securehub doctor`. The SecureHub launcher automatically adds Docker Desktop's bundled CLI and credential helpers from `/Applications/Docker.app/Contents/Resources/bin` to its environment, even when Homebrew could not create the `/usr/local/bin` links.
+Wait until Docker Desktop reports that its engine is running, then use `./scripts/local_setup/securehub doctor`. The SecureHub launcher automatically adds Docker Desktop's bundled CLI and credential helpers from `/Applications/Docker.app/Contents/Resources/bin` to its environment, even when Homebrew could not create the `/usr/local/bin` links.
 
-If a previous setup attempt failed with `docker-credential-desktop: executable file not found`, pull or build again with `./securehub setup` after updating the launcher. Partially downloaded Docker layers are reused safely.
+If a previous setup attempt failed with `docker-credential-desktop: executable file not found`, pull or build again with `./scripts/local_setup/securehub setup` after updating the launcher. Partially downloaded Docker layers are reused safely.
 
 ### Port 8080 is already in use
 
@@ -1050,8 +1055,8 @@ Stop the conflicting process if appropriate, or change `8080:80` in `infrastruct
 ### A container restarts or fails health checks
 
 ```bash
-./securehub local status
-./securehub local logs
+./scripts/local_setup/securehub local status
+./scripts/local_setup/securehub local logs
 ```
 
 Common causes include an invalid `.env`, unavailable container registry, insufficient Docker memory, or database initialization failure.
@@ -1061,8 +1066,8 @@ Common causes include an invalid `.env`, unavailable container registry, insuffi
 Confirm `.env` contains a non-empty `TELEGRAM_BOT_TOKEN`, then rebuild/restart so the environment reaches the Telegram service:
 
 ```bash
-./securehub local up
-./securehub local status
+./scripts/local_setup/securehub local up
+./scripts/local_setup/securehub local status
 ```
 
 Do not print the token while troubleshooting. The Integrations page should show Telegram as connected to the service; each person must still link their own account under Settings.
@@ -1107,8 +1112,8 @@ A failed scan may contain no normalized findings, so there is no result detail t
 Only when existing local data can be permanently deleted:
 
 ```bash
-./securehub local reset
-./securehub setup
+./scripts/local_setup/securehub local reset
+./scripts/local_setup/securehub setup
 ```
 
 ## Current implementation status

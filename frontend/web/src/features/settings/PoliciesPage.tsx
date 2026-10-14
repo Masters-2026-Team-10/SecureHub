@@ -1,3 +1,5 @@
+import { ShieldCheck } from "lucide-react";
+
 export function Policies() {
   return (
     <>
@@ -55,7 +57,10 @@ const Policy = ({
     <span className={state === "Enforced" ? "pill green" : "pill amber"}>
       {state}
     </span>
-    <h3>▣ {title}</h3>
+    <h3>
+      <ShieldCheck size={16} aria-hidden="true" className="policyicon" />
+      {title}
+    </h3>
     <p>{text}</p>
   </section>
 );

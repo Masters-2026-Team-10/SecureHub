@@ -1,23 +1,26 @@
-import { useState, type Dispatch, type SetStateAction } from "react";
+import {
+  useEffect,
+  useRef,
+  type Dispatch,
+  type Ref,
+  type SetStateAction,
+} from "react";
+import { useLocation, useNavigate } from "react-router";
 import type { apiRequest } from "../../api/client";
 import type {
-  AiSettings,
   Finding,
-  GlobalDocuments,
+  InsightMetrics,
   Project,
   ProjectDashboard,
   ProjectMembers,
-  ProjectNotifications,
   Repository,
   Scan,
-  SecurityDocument,
-  TelegramStatus,
 } from "../../types/domain";
 import type { ScanProfile, ScanTypeDefinition } from "../scans/scan.types";
 import { Kpi } from "./DashboardPage";
 import { ProjectScans } from "../scans/ScansPage";
+import { ScanHistory } from "../scans/ScanHistory";
 import { Findings } from "../findings/FindingsPage";
-import { Settings } from "../settings/SettingsPage";
 
 interface WorkspaceProps {
   projectId: string;
@@ -26,21 +29,20 @@ interface WorkspaceProps {
   setTab: (tab: string) => void;
   dashboard: ProjectDashboard;
   repos: Repository[];
-  documents: SecurityDocument[];
-  globalDocuments: GlobalDocuments;
   scans: Scan[];
   scanProfiles: ScanProfile[];
   scanTypes: ScanTypeDefinition[];
   findings: Finding[];
   members: ProjectMembers;
-  notifications: ProjectNotifications;
-  telegram: TelegramStatus;
-  aiSettings: AiSettings;
   selectedScan: Scan | null;
   setSelectedScan: Dispatch<SetStateAction<Scan | null>>;
   onViewScan: (scan: Scan) => void;
+  findingsCapped?: boolean;
+  insights?: InsightMetrics;
   api: typeof apiRequest;
   reload: () => Promise<unknown>;
+  reloadProfiles?: () => Promise<ScanProfile[]>;
+  onProfileUpdated?: (profile: ScanProfile) => void;
 }
 
 export function ProjectWorkspace({
@@ -50,85 +52,79 @@ export function ProjectWorkspace({
   setTab,
   dashboard,
   repos,
-  documents,
-  globalDocuments,
   scans,
   scanProfiles,
   scanTypes,
   findings,
   members,
-  notifications,
-  telegram,
-  aiSettings,
   selectedScan,
   setSelectedScan,
   onViewScan,
+  findingsCapped = false,
+  insights = {},
   api,
   reload,
+  reloadProfiles,
+  onProfileUpdated,
 }: WorkspaceProps) {
-  const tabs = ["Overview", "Sources", "Scans", "Findings", "Settings"];
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    const state = location.state as { created?: boolean } | null;
+    if (!state?.created) return;
+    headingRef.current?.focus();
+    navigate(location.pathname + location.search, { replace: true, state: {} });
+  }, [location.pathname, location.search, location.state, navigate]);
   return (
     <>
-      <section className="projecthero">
-        <div className="projecticon large">▣</div>
-        <div>
-          <div className="eyebrow">Projects › {project.name}</div>
-          <h1>{project.name}</h1>
-          <p>Local Engineering</p>
-        </div>
-        <span className="pill green">● Active</span>
-        <small>Only authorized sources can be scanned</small>
-      </section>
-      <div className="subtabs">
-        {tabs.map((t) => (
-          <button
-            className={tab === t ? "active" : ""}
-            onClick={() => setTab(t)}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
       {tab === "Overview" && (
         <ProjectOverview
+          project={project}
+          headingRef={headingRef}
           dashboard={dashboard}
           repos={repos}
           scans={scans}
           findings={findings}
           members={members}
+          insights={insights}
+          onConfigureScan={() => setTab("Scans")}
+          onViewFindings={() => setTab("Findings")}
+          onViewScans={() => setTab("Scans")}
         />
-      )}{" "}
-      {tab === "Sources" && (
-        <Sources
-          projectId={projectId}
-          repos={repos}
-          documents={documents}
-          globalDocuments={globalDocuments}
-          role={project.role}
-          api={api}
-          reload={reload}
-          setTab={setTab}
-        />
-      )}{" "}
+      )}
       {tab === "Scans" && (
-        <ProjectScans
-          projectId={projectId}
-          repos={repos}
-          scans={scans}
-          profiles={scanProfiles}
-          scanTypes={scanTypes}
-          role={project.role}
-          api={api}
-          reload={reload}
-          onView={(scan) => {
-            onViewScan(scan);
-          }}
-        />
-      )}{" "}
+        <>
+          <ProjectScans
+            projectId={projectId}
+            repos={repos}
+            profiles={scanProfiles}
+            scanTypes={scanTypes}
+            role={project.role}
+            reload={reload}
+            reloadProfiles={reloadProfiles}
+            onProfileUpdated={onProfileUpdated}
+          />
+          <section className="card" id="scan-history">
+            <div className="cardtitle">
+              <div>
+                <h2 className="card-heading">Scan history</h2>
+                <p>Recent SAST and DAST executions for this project.</p>
+              </div>
+            </div>
+            <ScanHistory
+              scans={scans}
+              repositories={repos}
+              onView={onViewScan}
+            />
+          </section>
+        </>
+      )}
       {tab === "Findings" && (
         <Findings
           projectId={projectId}
           findings={findings}
+          scans={scans}
           scan={selectedScan}
           clearScan={() => {
             setSelectedScan(null);
@@ -136,18 +132,7 @@ export function ProjectWorkspace({
           }}
           projectRole={project.role}
           members={members.members}
-          api={api}
-          reload={reload}
-        />
-      )}{" "}
-      {tab === "Settings" && (
-        <Settings
-          projectId={projectId}
-          project={project}
-          members={members}
-          notifications={notifications}
-          telegram={telegram}
-          aiSettings={aiSettings}
+          findingsCapped={findingsCapped}
           api={api}
           reload={reload}
         />
@@ -155,331 +140,170 @@ export function ProjectWorkspace({
     </>
   );
 }
+
 function ProjectOverview({
+  project,
+  headingRef,
   dashboard,
   repos,
   scans,
   findings,
   members,
+  insights,
+  onConfigureScan,
+  onViewFindings,
+  onViewScans,
 }: {
+  project: Project;
+  headingRef: Ref<HTMLHeadingElement>;
   dashboard: ProjectDashboard;
   repos: Repository[];
   scans: Scan[];
   findings: Finding[];
   members: ProjectMembers;
+  insights: InsightMetrics;
+  onConfigureScan: () => void;
+  onViewFindings: () => void;
+  onViewScans: () => void;
 }) {
+  const needsReview = findings.filter(
+    (finding) => finding.reviewState === "NEEDS_REVIEW",
+  ).length;
+  const highRisk = findings.filter((finding) =>
+    ["CRITICAL", "HIGH", "ERROR"].includes(finding.severity),
+  ).length;
+  const activeScans = scans.filter((scan) =>
+    ["QUEUED", "RUNNING"].includes(scan.status),
+  ).length;
+  const failures = scans.filter((scan) => scan.status === "FAILED").length;
   return (
     <>
+      <div className="pagehead">
+        <div>
+          <h1 ref={headingRef} tabIndex={-1}>
+            {project.name}
+          </h1>
+          <p>Summary and recent scan activity.</p>
+        </div>
+        <button className="primary" type="button" onClick={onConfigureScan}>
+          Configure a scan
+        </button>
+      </div>
       <div className="kpis">
-        <Kpi label="Sources" value={repos.length} tone="blue" />
-        <Kpi label="Scans" value={scans.length} tone="cyan" />
-        <Kpi label="Findings" value={findings.length} tone="orange" />
-        <Kpi label="Members" value={members.members.length} tone="blue" />
+        <Kpi
+          label="Needs review"
+          value={needsReview}
+          hint="Open the review queue"
+          onClick={onViewFindings}
+        />
+        <Kpi
+          label="Critical or high"
+          value={highRisk}
+          hint="Highest severity in this project"
+          onClick={onViewFindings}
+        />
+        <Kpi
+          label="Scans in progress"
+          value={activeScans}
+          hint="Queued or running"
+          onClick={onViewScans}
+        />
+        <Kpi
+          label="Failed scans"
+          value={failures}
+          hint="Read the failure reason"
+          onClick={onViewScans}
+        />
+      </div>
+      <div className="kpis">
+        <Kpi
+          label="Repositories"
+          value={repos.length}
+          hint="Connected GitHub repositories"
+        />
+        <Kpi
+          label="Recorded scans"
+          value={scans.length}
+          hint="Latest 100 returned"
+        />
+        <Kpi
+          label="Loaded findings"
+          value={findings.length}
+          hint="Current findings page"
+        />
+        <Kpi
+          label="Members"
+          value={members.members?.length || 0}
+          hint="People with project access"
+        />
+      </div>
+      <section className="card">
+        <h2 className="card-heading">Coverage limitations</h2>
+        <ul className="coveragelist">
+          {dashboard.limitations?.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+          <li>Public GitHub SAST and authorized fixture DAST only.</li>
+        </ul>
+      </section>
+      <div className="grid2">
+        <section className="card">
+          <h2 className="card-heading">Attention required</h2>
+          {highRisk ? (
+            <div className="alert warn">
+              {highRisk} high-priority finding(s) need validation and ownership.
+            </div>
+          ) : (
+            <div className="alert success">
+              No high-priority findings are currently recorded.
+            </div>
+          )}
+          {failures > 0 && (
+            <div className="alert danger">
+              {failures} scan(s) failed. Review their diagnostic details before
+              rerunning.
+            </div>
+          )}
+        </section>
+        <section className="card">
+          <h2 className="card-heading">Recommended next actions</h2>
+          <ol>
+            <li>Review unassigned and high-severity findings.</li>
+            <li>Validate AI assessments against scanner evidence.</li>
+            <li>Rerun scans after fixes using the same source and scope.</li>
+          </ol>
+        </section>
       </div>
       <div className="grid2">
         <section className="card">
-          <h3>Security posture</h3>
-          <div className="posture">
-            <div className="score">
-              {findings.length ? Math.max(20, 100 - findings.length * 8) : 100}
-              <small>/100</small>
+          <h2 className="card-heading">Recurring rules</h2>
+          {(insights.recurring || []).map((item) => (
+            <div className="policyline" key={item.ruleId}>
+              <span>
+                {item.title}
+                <small className="cellsub">{item.ruleId}</small>
+              </span>
+              <b>{item.scanCount} scans</b>
             </div>
-            <div>
-              <b>{findings.length ? "Review required" : "Healthy baseline"}</b>
-              <p>Score reflects imported local findings only.</p>
-            </div>
-          </div>
+          ))}
+          {!(insights.recurring || []).length && (
+            <div className="empty">No recurring rules detected.</div>
+          )}
         </section>
         <section className="card">
-          <h3>Coverage limitations</h3>
-          {dashboard.limitations?.map((x: string) => (
-            <div className="coverage">⚠ {x}</div>
+          <h2 className="card-heading">Risk by source</h2>
+          {(insights.sourceRisk || []).map((item) => (
+            <div className="policyline" key={item.source}>
+              <span>{item.source}</span>
+              <b>
+                {item.highPriority} high · {item.findings} total
+              </b>
+            </div>
           ))}
-          <div className="coverage">
-            ⓘ Public GitHub SAST and authorized fixture DAST only.
-          </div>
-        </section>
-      </div>
-    </>
-  );
-}
-function Sources({
-  projectId,
-  repos,
-  documents,
-  globalDocuments,
-  role,
-  api,
-  reload,
-  setTab,
-}: {
-  projectId: string;
-  repos: Repository[];
-  documents: SecurityDocument[];
-  globalDocuments: GlobalDocuments;
-  role: Project["role"];
-  api: typeof apiRequest;
-  reload: () => Promise<unknown>;
-  setTab: (tab: string) => void;
-}) {
-  const [name, setName] = useState(""),
-    [url, setUrl] = useState(""),
-    [branch, setBranch] = useState("main"),
-    [documentTitle, setDocumentTitle] = useState(""),
-    [documentUrl, setDocumentUrl] = useState(""),
-    [documentScope, setDocumentScope] = useState("project"),
-    [msg, setMsg] = useState("");
-  const add = async () => {
-    try {
-      await api(`/v1/projects/${projectId}/repositories`, {
-        method: "POST",
-        body: JSON.stringify({ name, clone_url: url, default_branch: branch }),
-      });
-      setName("");
-      setUrl("");
-      setMsg("Repository connected and approved for this project.");
-      reload();
-    } catch (e: unknown) {
-      setMsg(
-        e instanceof Error ? e.message : "Could not connect the repository.",
-      );
-    }
-  };
-  const addDocument = async () => {
-    try {
-      await api(
-        documentScope === "global"
-          ? `/v1/security-documents`
-          : `/v1/projects/${projectId}/security-documents`,
-        {
-          method: "POST",
-          body: JSON.stringify({ title: documentTitle, url: documentUrl }),
-        },
-      );
-      setDocumentTitle("");
-      setDocumentUrl("");
-      setMsg(
-        documentScope === "global"
-          ? "Security document added to the global AI context for every project."
-          : "Security document fetched and added to this project's AI context.",
-      );
-      reload();
-    } catch (e: unknown) {
-      setMsg(e instanceof Error ? e.message : "Could not add the document.");
-    }
-  };
-  const removeGlobalDocument = async (id: string) => {
-    try {
-      await api(`/v1/security-documents/${id}`, { method: "DELETE" });
-      setMsg("Global security document removed from future AI analyses.");
-      reload();
-    } catch (e: unknown) {
-      setMsg(e instanceof Error ? e.message : "Could not remove the document.");
-    }
-  };
-  const removeDocument = async (id: string) => {
-    try {
-      await api(`/v1/projects/${projectId}/security-documents/${id}`, {
-        method: "DELETE",
-      });
-      setMsg("Security document removed from future AI analyses.");
-      reload();
-    } catch (e: unknown) {
-      setMsg(e instanceof Error ? e.message : "Could not remove the document.");
-    }
-  };
-  return (
-    <>
-      <div className="sectionhead">
-        <div>
-          <h2>Project sources</h2>
-          <p>Connect or choose an authorized source for this project.</p>
-        </div>
-        <div className="approved">
-          ▣ <b>Approved sources only</b>
-          <small>Scans run only on sources authorized for this project.</small>
-        </div>
-      </div>
-      <div className="sourcegrid">
-        <section className="card source">
-          <div className="sourcehead">
-            <div className="sourceicon git">◆</div>
-            <div>
-              <h3>Git repository</h3>
-              <p>Connect a public GitHub repository.</p>
-            </div>
-          </div>
-          {role !== "VIEWER" && (
-            <div className="sourceform">
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Display name"
-              />
-              <input
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://github.com/owner/repo.git"
-              />
-              <div className="inline">
-                <input
-                  value={branch}
-                  onChange={(e) => setBranch(e.target.value)}
-                  placeholder="main"
-                />
-                <button
-                  className="primary"
-                  onClick={add}
-                  disabled={!name || !url}
-                >
-                  Connect Git repository
-                </button>
-              </div>
-            </div>
+          {!(insights.sourceRisk || []).length && (
+            <div className="empty">No source-risk rows in this snapshot.</div>
           )}
-          <h4>Authorized repositories ({repos.length})</h4>
-          {repos.map((r) => (
-            <div className="sourceitem" key={r.id}>
-              <div>◆</div>
-              <span>
-                <b>{r.name}</b>
-                <small>
-                  {r.defaultBranch} · {r.cloneUrl}
-                </small>
-              </span>
-              <em>✓ Approved</em>
-            </div>
-          ))}
         </section>
-        <section className="card source disabled-source">
-          <div className="sourcehead">
-            <div className="sourceicon ecr">⬡</div>
-            <div>
-              <h3>AWS ECR image</h3>
-              <p>Connect your container image registry.</p>
-            </div>
-            <button className="primary" disabled>
-              Connect ECR
-            </button>
-          </div>
-          <div className="empty-source">
-            <b>Credentials required</b>
-            <p>Container-image scanning is not implemented in this build.</p>
-          </div>
-        </section>
-      </div>
-      <section className="card source" style={{ marginTop: 16 }}>
-        <div className="sourcehead">
-          <div className="sourceicon git">▤</div>
-          <div>
-            <h3>Security reference documents</h3>
-            <p>
-              Public guidance used as bounded reference context during AI
-              false-positive review.
-            </p>
-          </div>
-        </div>
-        {role !== "VIEWER" && (
-          <div className="sourceform">
-            <select
-              value={documentScope}
-              onChange={(e) => setDocumentScope(e.target.value)}
-            >
-              <option value="project">This project only</option>
-              {globalDocuments.canManage && (
-                <option value="global">All projects and scans</option>
-              )}
-            </select>
-            <input
-              value={documentTitle}
-              onChange={(e) => setDocumentTitle(e.target.value)}
-              placeholder="Document title, for example OWASP SQL Injection Prevention"
-            />
-            <div className="inline">
-              <input
-                type="url"
-                value={documentUrl}
-                onChange={(e) => setDocumentUrl(e.target.value)}
-                placeholder="https://example.org/security-guidance.pdf"
-              />
-              <button
-                className="primary"
-                onClick={addDocument}
-                disabled={!documentTitle || !documentUrl}
-              >
-                Fetch document
-              </button>
-            </div>
-          </div>
-        )}
-        <div className="alert info">
-          Only public HTTPS HTML, text, Markdown, and PDF documents are
-          accepted. Private addresses, credentials in URLs, non-standard ports,
-          oversized responses, and unsafe content types are blocked. Global
-          references are automatically supplied to AI analysis in every project.
-        </div>
-        <h4>
-          Global AI reference documents ({globalDocuments.documents.length})
-        </h4>
-        {globalDocuments.documents.length ? (
-          globalDocuments.documents.map((document) => (
-            <div className="sourceitem" key={document.id}>
-              <div>◎</div>
-              <span>
-                <b>{document.title}</b>
-                <small>
-                  Global · {document.url} · fetched{" "}
-                  {new Date(document.fetchedAt).toLocaleString()}
-                </small>
-              </span>
-              {globalDocuments.canManage && (
-                <button
-                  className="secondary"
-                  onClick={() => removeGlobalDocument(document.id)}
-                >
-                  Remove globally
-                </button>
-              )}
-            </div>
-          ))
-        ) : (
-          <div className="empty">No global references have been added.</div>
-        )}
-        <h4>Project AI reference documents ({documents.length})</h4>
-        {documents.length ? (
-          documents.map((document) => (
-            <div className="sourceitem" key={document.id}>
-              <div>▤</div>
-              <span>
-                <b>{document.title}</b>
-                <small>
-                  {document.url} · fetched{" "}
-                  {new Date(document.fetchedAt).toLocaleString()}
-                </small>
-              </span>
-              {role !== "VIEWER" && (
-                <button
-                  className="secondary"
-                  onClick={() => removeDocument(document.id)}
-                >
-                  Remove
-                </button>
-              )}
-            </div>
-          ))
-        ) : (
-          <div className="empty">
-            No security reference documents have been added.
-          </div>
-        )}
-      </section>
-      <div className="nextbar">
-        <span>
-          {msg || "Repository scripts are never executed during SAST."}
-        </span>
-        <button className="primary" onClick={() => setTab("Scans")}>
-          Next: configure a scan →
-        </button>
       </div>
     </>
   );

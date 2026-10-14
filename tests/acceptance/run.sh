@@ -3,6 +3,19 @@ set -eu
 base=http://api-gateway:8000
 email=owner@demo.local
 password=${LOCAL_DEMO_PASSWORD:-SecureHubLocal2026!}
+web=${WEB_BASE:-http://web}
+
+# Frontend delivery: gzip-compressed, immutable hashed assets; revalidated app shell.
+curl -fsS -D /tmp/web-index -o /tmp/web-index.html -H 'Accept-Encoding: gzip' "$web/"
+grep -qi '^cache-control: no-cache' /tmp/web-index
+asset=$(grep -o '/assets/index-[^"]*\.js' /tmp/web-index.html | head -n 1)
+test -n "$asset"
+curl -fsS -D /tmp/web-asset -o /dev/null -H 'Accept-Encoding: gzip' "$web$asset"
+grep -qi '^content-encoding: gzip' /tmp/web-asset
+grep -qi '^cache-control: public, max-age=31536000, immutable' /tmp/web-asset
+curl -sS -o /dev/null -w '%{http_code}' "$web/assets/missing.js" | grep -q 404
+curl -fsS -D /tmp/web-spa -o /dev/null "$web/projects"
+grep -qi '^cache-control: no-cache' /tmp/web-spa
 curl -fsS "$base/health" | grep -q '"status":"ok"'
 curl -fsS -c /tmp/securehub-cookies -H 'Content-Type: application/json' -d "{\"email\":\"$email\",\"password\":\"$password\"}" "$base/api/v1/auth/login" > /tmp/login
 user=$(sed -n 's/.*"token":"\([^"]*\)".*/\1/p' /tmp/login)

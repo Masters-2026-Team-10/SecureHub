@@ -1,8 +1,26 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FilterX } from "lucide-react";
 import { useSearchParams } from "react-router";
+import { FINDINGS_LIMIT } from "../../api/limits";
 import { DetailDrawer } from "../../components/DetailDrawer";
+import { ExportMenu } from "../../components/ExportMenu";
+import { IconAction } from "../../components/IconAction";
+import {
+  SEVERITY_LABELS,
+  SEVERITY_LEVELS,
+  severityLevel,
+} from "../../components/SeverityBadge";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { REVIEW_STATE_LABELS } from "../../lib/format";
 import { FindingList } from "./FindingList";
 import { FindingDetail } from "./FindingDetail";
+import {
+  downloadFindingExport,
+  findingExportRow,
+  type FindingAnalysis,
+} from "./exportFindings";
+import { findingScanType } from "./findingScope";
+import type { ExportFormat } from "../../lib/exportReport";
 import type {
   Finding,
   ProjectMember,
@@ -11,14 +29,24 @@ import type {
 } from "../../types/domain";
 import type { apiRequest } from "../../api/client";
 
+const LEVEL_RANK = [...SEVERITY_LEVELS, "unmapped"] as const;
+
+function severityRank(severity: string) {
+  const rank = LEVEL_RANK.indexOf(severityLevel(severity));
+  return rank < 0 ? LEVEL_RANK.length : rank;
+}
+
+type SortKey = "severity" | "title" | "reviewState" | "assignee";
+
 interface FindingsProps {
   projectId: string;
   findings: Finding[];
-  search?: string;
+  scans?: Scan[];
   scan?: Scan | null;
   clearScan?: () => void;
   projectRole: ProjectRole;
   members?: ProjectMember[];
+  findingsCapped?: boolean;
   api: typeof apiRequest;
   reload: () => Promise<unknown>;
 }
@@ -26,95 +54,228 @@ interface FindingsProps {
 export function Findings({
   projectId,
   findings,
-  search = "",
+  scans = [],
   scan = null,
   clearScan,
   projectRole,
   members = [],
+  findingsCapped = false,
   api,
   reload,
 }: FindingsProps) {
-  const [filter, setFilter] = useState("ALL"),
-    [localQuery, setLocalQuery] = useState(""),
-    [searchParams, setSearchParams] = useSearchParams(),
-    [findingSort, setFindingSort] = useState<
-      "severity" | "title" | "reviewState" | "assignee"
-    >("severity");
-  const scanFindings = scan
-      ? findings.filter((f) => String(f.scanId) === String(scan.id))
-      : findings,
-    selectedId = searchParams.get("finding"),
-    searched = scanFindings.filter((f) =>
-      (f.title + f.ruleId + f.location + (f.assignee || ""))
-        .toLowerCase()
-        .includes((localQuery || search).toLowerCase()),
-    ),
-    filtered = searched
-      .filter((f) => filter === "ALL" || f.reviewState === filter)
-      .sort((a, b) =>
-        String(a[findingSort] || "").localeCompare(
-          String(b[findingSort] || ""),
-        ),
+  const [searchParams, setSearchParams] = useSearchParams();
+  const split = useMediaQuery("(min-width: 1280px)");
+  const listRef = useRef<HTMLDivElement>(null);
+  const [cursor, setCursor] = useState(0);
+  const [exportFormat, setExportFormat] = useState<ExportFormat>("json");
+  const [exporting, setExporting] = useState(false);
+  const filter = searchParams.get("state") || "ALL";
+  const severityFilter = searchParams.get("sev") || "ALL";
+  const typeFilter = searchParams.get("type") || "ALL";
+  const localQuery = searchParams.get("q") || "";
+  const findingSort = (searchParams.get("sort") as SortKey) || "severity";
+  const selectedId = searchParams.get("finding");
+  const replaceParams = useCallback(
+    (mutate: (next: URLSearchParams) => void, replace = true) => {
+      setSearchParams(
+        (current) => {
+          const next = new URLSearchParams(current);
+          mutate(next);
+          return next;
+        },
+        { replace },
       );
+    },
+    [setSearchParams],
+  );
+  const scanFindings = scan
+    ? findings.filter((finding) => String(finding.scanId) === String(scan.id))
+    : findings;
+  const query = localQuery.toLowerCase();
+  const searched = scanFindings.filter((finding) =>
+    (
+      finding.title +
+      finding.ruleId +
+      finding.location +
+      (finding.assignee || "")
+    )
+      .toLowerCase()
+      .includes(query),
+  );
+  const filtered = useMemo(
+    () =>
+      searched
+        .filter((finding) => filter === "ALL" || finding.reviewState === filter)
+        .filter(
+          (finding) =>
+            severityFilter === "ALL" ||
+            severityLevel(finding.severity) === severityFilter,
+        )
+        .filter((finding) => {
+          if (typeFilter === "ALL") return true;
+          return findingScanType(finding, scans) === typeFilter;
+        })
+        .sort((a, b) =>
+          findingSort === "severity"
+            ? severityRank(a.severity) - severityRank(b.severity)
+            : String(a[findingSort] || "").localeCompare(
+                String(b[findingSort] || ""),
+              ),
+        ),
+    [searched, filter, severityFilter, typeFilter, findingSort, scans],
+  );
   const selected = findings.find((finding) => finding.id === selectedId);
   const closeDetail = useCallback(() => {
-    setSearchParams((current) => {
-      const next = new URLSearchParams(current);
-      next.delete("finding");
-      return next;
-    });
-  }, [setSearchParams]);
-  const openDetail = (finding: Finding) => {
-    setSearchParams((current) => {
-      const next = new URLSearchParams(current);
-      next.set("finding", finding.id);
-      return next;
-    });
-  };
-  const exportFindings = () => {
-    const payload = {
-      exportedAt: new Date().toISOString(),
-      projectId,
-      scanId: scan?.id || null,
-      reviewState: filter,
-      count: filtered.length,
-      findings: filtered,
+    replaceParams((next) => next.delete("finding"), false);
+  }, [replaceParams]);
+  const openDetail = useCallback(
+    (finding: Finding) => {
+      replaceParams((next) => next.set("finding", finding.id), false);
+    },
+    [replaceParams],
+  );
+  useEffect(() => {
+    const index = filtered.findIndex((finding) => finding.id === selectedId);
+    if (index >= 0) setCursor(index);
+  }, [filtered, selectedId]);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "SELECT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      )
+        return;
+      if (event.key === "j" || event.key === "k") {
+        event.preventDefault();
+        setCursor((current) => {
+          const next =
+            event.key === "j"
+              ? Math.min(filtered.length - 1, current + 1)
+              : Math.max(0, current - 1);
+          const button =
+            listRef.current?.querySelectorAll<HTMLButtonElement>(".findingrow")[
+              next
+            ];
+          button?.focus();
+          return next;
+        });
+      }
+      if (event.key === "Enter" && filtered[cursor]) {
+        event.preventDefault();
+        openDetail(filtered[cursor]);
+      }
     };
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(payload, null, 2)], {
-        type: "application/json",
-      }),
-    );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `securehub-findings-${new Date().toISOString().slice(0, 10)}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [filtered, cursor, openDetail]);
+  const exportFindings = async () => {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const analyses = await Promise.all(
+        filtered.map((finding) =>
+          api<FindingAnalysis[]>(
+            `/v1/projects/${projectId}/analyses?finding_id=${encodeURIComponent(finding.id)}`,
+          )
+            .then(
+              (items) =>
+                items.find((item) => item.status === "COMPLETED") || null,
+            )
+            .catch(() => null),
+        ),
+      );
+      const rows = filtered.map((finding, index) =>
+        findingExportRow(
+          finding,
+          scans.find((item) => String(item.id) === String(finding.scanId)),
+          analyses[index],
+        ),
+      );
+      const exportedAt = new Date().toISOString();
+      downloadFindingExport(
+        exportFormat,
+        `securehub-findings-${exportedAt.slice(0, 10)}`,
+        {
+          title: "SecureHub filtered findings",
+          exportedAt,
+          scope: {
+            projectId,
+            scanId: scan?.id || null,
+            reviewState: filter,
+            scanType: typeFilter,
+            severity: severityFilter,
+            query: localQuery,
+            count: rows.length,
+            includes: [
+              "table row",
+              "scanner details",
+              "evidence",
+              "stored AI advisory",
+            ],
+          },
+          rows,
+        },
+      );
+    } finally {
+      setExporting(false);
+    }
   };
-  const filters = [
-    ["ALL", "All"],
-    ["NEEDS_REVIEW", "Needs review"],
-    ["TO_FIX", "To fix"],
-    ["ACCEPTED", "Accepted"],
-  ];
+  const activeFilters = [
+    typeFilter !== "ALL" && `Type: ${typeFilter}`,
+    severityFilter !== "ALL" &&
+      `Severity: ${SEVERITY_LABELS[severityFilter as keyof typeof SEVERITY_LABELS] || severityFilter}`,
+    filter !== "ALL" &&
+      `State: ${REVIEW_STATE_LABELS[filter as keyof typeof REVIEW_STATE_LABELS]}`,
+    localQuery && `Search: ${localQuery}`,
+  ].filter(Boolean);
+  const empty = !scanFindings.length
+    ? scan
+      ? "This scan produced no normalized findings."
+      : "No findings for this project yet. Run a scan to populate the queue."
+    : "No findings match the current filters.";
+  const detail = selected ? (
+    <FindingDetail
+      projectId={projectId}
+      finding={selected}
+      role={projectRole}
+      members={members}
+      api={api}
+      reload={reload}
+    />
+  ) : (
+    <div className="findings-placeholder">
+      <b>Select a finding</b>
+      <p>Open a row to inspect scanner evidence and review state.</p>
+    </div>
+  );
   return (
-    <>
+    <div className="findings-page">
       <div className="pagehead">
         <div>
           <h1>Findings</h1>
-          <p>Review normalized scanner evidence and remediation status.</p>
+          <p>
+            Review normalized scanner evidence and decide what to fix. Export
+            downloads the filtered table plus scanner details, evidence, and any
+            stored AI advisory.
+          </p>
         </div>
-        <button className="secondary" onClick={exportFindings}>
-          Export ({filtered.length})
-        </button>
+        <ExportMenu
+          format={exportFormat}
+          exporting={exporting}
+          onFormat={setExportFormat}
+          onExport={() => void exportFindings()}
+        />
       </div>
       {scan && (
         <div
           className={"alert " + (scan.status === "FAILED" ? "danger" : "info")}
         >
           <b>
-            {scan.targetType} scan {scan.status.toLowerCase()} ·{" "}
-            {scan.findingCount || 0} finding(s)
+            {scan.targetType} scan · {scan.findingCount || 0} finding(s)
           </b>
           <p>
             {scan.failureReason ||
@@ -124,66 +285,156 @@ export function Findings({
                   ? "Select a finding below to inspect the scanner evidence."
                   : "The scanner completed without producing normalized findings.")}
           </p>
-          <button className="secondary" onClick={clearScan}>
-            Show all project findings
-          </button>
+          {clearScan && (
+            <button className="secondary" onClick={clearScan}>
+              Show all project findings
+            </button>
+          )}
         </div>
       )}
-      <div className="findinglayout">
-        <section className="card findinglist">
-          <div className="tabletools">
-            <input
-              value={localQuery}
-              onChange={(e) => setLocalQuery(e.target.value)}
-              placeholder="Filter findings…"
-            />
-            <select
-              value={findingSort}
-              onChange={(e) =>
-                setFindingSort(e.target.value as typeof findingSort)
-              }
-            >
-              <option value="severity">Sort by severity</option>
-              <option value="title">Sort by title</option>
-              <option value="reviewState">Sort by review state</option>
-              <option value="assignee">Sort by assignee</option>
-            </select>
-          </div>
-          <div className="filters">
-            {filters.map(([value, label]) => (
-              <button
-                key={value}
-                className={filter === value ? "active" : ""}
-                onClick={() => setFilter(value)}
-              >
-                {label}{" "}
-                {
-                  searched.filter(
-                    (f) => value === "ALL" || f.reviewState === value,
-                  ).length
-                }
-              </button>
+      {findingsCapped && (
+        <p className="capnotice">
+          Showing the first {FINDINGS_LIMIT} findings returned by the API.
+          Narrow filters or open a specific scan to review the rest.
+        </p>
+      )}
+      <div className="findings-toolbar findings-filters">
+        <input
+          aria-label="Search findings"
+          value={localQuery}
+          onChange={(event) =>
+            replaceParams((next) => {
+              if (event.target.value) next.set("q", event.target.value);
+              else next.delete("q");
+            })
+          }
+          placeholder="Search title, rule, location…"
+        />
+        <label>
+          Scan type
+          <select
+            aria-label="Scan type"
+            value={typeFilter}
+            onChange={(event) =>
+              replaceParams((next) => {
+                if (event.target.value === "ALL") next.delete("type");
+                else next.set("type", event.target.value);
+              })
+            }
+          >
+            <option value="ALL">All types</option>
+            <option value="SAST">SAST</option>
+            <option value="DAST">DAST</option>
+            <option value="OTHER">Other / unknown</option>
+          </select>
+        </label>
+        <label>
+          Severity
+          <select
+            aria-label="Severity"
+            value={severityFilter}
+            onChange={(event) =>
+              replaceParams((next) => {
+                if (event.target.value === "ALL") next.delete("sev");
+                else next.set("sev", event.target.value);
+              })
+            }
+          >
+            <option value="ALL">All severities</option>
+            {SEVERITY_LEVELS.filter((level) => level !== "unmapped").map(
+              (level) => (
+                <option key={level} value={level}>
+                  {SEVERITY_LABELS[level]}
+                </option>
+              ),
+            )}
+            <option value="unmapped">Unmapped</option>
+          </select>
+        </label>
+        <label>
+          Review state
+          <select
+            aria-label="Review state"
+            value={filter}
+            onChange={(event) =>
+              replaceParams((next) => {
+                if (event.target.value === "ALL") next.delete("state");
+                else next.set("state", event.target.value);
+              })
+            }
+          >
+            <option value="ALL">All states</option>
+            {Object.entries(REVIEW_STATE_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
             ))}
-          </div>
+          </select>
+        </label>
+        <label>
+          Sort
+          <select
+            aria-label="Sort findings"
+            value={findingSort}
+            onChange={(event) =>
+              replaceParams((next) => {
+                const value = event.target.value;
+                if (value === "severity") next.delete("sort");
+                else next.set("sort", value);
+              })
+            }
+          >
+            <option value="severity">Severity</option>
+            <option value="title">Title</option>
+            <option value="reviewState">Review state</option>
+            <option value="assignee">Assignee</option>
+          </select>
+        </label>
+        <span className="count">
+          {filtered.length} of {scanFindings.length} loaded
+          {activeFilters.length ? ` · ${activeFilters.join(" × ")}` : ""}
+        </span>
+        {Boolean(activeFilters.length) && (
+          <IconAction
+            label="Reset filters"
+            onClick={() =>
+              replaceParams((next) => {
+                next.delete("state");
+                next.delete("sev");
+                next.delete("type");
+                next.delete("q");
+              })
+            }
+          >
+            <FilterX size={18} />
+          </IconAction>
+        )}
+      </div>
+      <p className="field-hint">
+        Filters apply to the loaded findings (at most {FINDINGS_LIMIT} per
+        request). Scan type uses the matching scan when it is in the latest 100
+        history rows, otherwise Semgrep maps to SAST and ZAP to DAST. Other
+        scanners stay unclassified.
+      </p>
+      <p className="sr-only">
+        Optional shortcuts: j and k move the list, Enter opens, Escape closes.
+      </p>
+      <div className="findings-split" ref={listRef}>
+        <div className="findings-list">
           <FindingList
             findings={filtered}
             selectedId={selected?.id}
+            empty={empty}
             onSelect={openDetail}
           />
-        </section>
+        </div>
+        {split && <aside className="findings-detail">{detail}</aside>}
       </div>
-      {selected && (
+      {!split && selected && (
         <DetailDrawer title={`Finding ${selected.title}`} onClose={closeDetail}>
-          <FindingDetail
-            projectId={projectId}
-            finding={selected}
-            role={projectRole}
-            members={members}
-            api={api}
-            reload={reload}
-          />
+          {detail}
         </DetailDrawer>
       )}
-    </>
+    </div>
   );
 }

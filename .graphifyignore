@@ -1,0 +1,7 @@
+# Generated copies of the agent skills. The source is .apm/skills/, which
+# stays indexed; indexing the deployed copies triples every skill and pushes
+# real code out of `graphify query` results.
+.agents/
+.claude/
+.kiro/
+apm_modules/

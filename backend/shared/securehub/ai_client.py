@@ -130,14 +130,13 @@ def ai_settings(project: str, *, user_id: str, payload: Any = None, write: bool 
     return result if isinstance(result, dict) else {}
 
 
-def ai_guardrails(project: str, *, user_id: str, payload: Any = None, write: bool = False) -> dict[str, Any]:
-    """Read or update project AI guardrails through the AI-owned contract."""
+def ai_guardrails(project: str, *, user_id: str) -> dict[str, Any]:
+    """Read the AI guardrails (configured in the environment) through the AI-owned contract."""
 
     result = _request(
-        "PUT" if write else "GET",
+        "GET",
         f"/api/internal/ai/compat/projects/{project}/ai-guardrails",
         user_id=user_id,
-        payload=payload if write else None,
     )
     return result if isinstance(result, dict) else {}
 

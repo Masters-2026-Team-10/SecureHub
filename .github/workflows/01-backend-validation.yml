@@ -29,9 +29,9 @@ jobs:
       - name: Validate contributor engineering standards
         run: ./scripts/validate-engineering-standards.sh
       - name: Validate POSIX launcher syntax
-        run: sh -n securehub
+        run: sh -n scripts/local_setup/securehub
       - name: Validate Windows PowerShell launcher
         shell: pwsh
         run: |
-          ./scripts/securehub.ps1 help
+          ./scripts/local_setup/securehub.ps1 help
           ./scripts/test-windows-launcher.ps1

@@ -2,6 +2,9 @@ name: SecureHub Build, Test and Acceptance
 run-name: SecureHub CI - ${{ github.ref_name }}
 
 on:
+  push:
+    branches:
+      - [master]
   pull_request:
     branches: [master]
 

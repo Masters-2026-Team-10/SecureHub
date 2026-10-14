@@ -37,4 +37,8 @@ it("closes mobile navigation with Escape and restores focus", async () => {
     "aria-current",
     "page",
   );
+  expect(
+    screen.queryByRole("button", { name: "Sources" }),
+  ).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Settings" })).toBeInTheDocument();
 });

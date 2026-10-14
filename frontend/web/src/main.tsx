@@ -4,12 +4,19 @@ import { BrowserRouter } from "react-router";
 
 import App from "./App";
 import { AuthProvider } from "./auth/AuthProvider";
+import "./styles/fonts.css";
 import "./styles/tokens.css";
-import "./styles/global.css";
-import "./styles/layout.css";
+import "./styles/base.css";
+import "./styles/shell.css";
 import "./styles/components.css";
-import "./styles/responsive.css";
-import "./styles/workspace.css";
+import "./styles/pages.css";
+
+// SecureHub ships one light theme; clear the retired theme preference.
+try {
+  localStorage.removeItem("theme");
+} catch {
+  // Storage can be unavailable (private mode); nothing to clear then.
+}
 
 const root = document.getElementById("root");
 

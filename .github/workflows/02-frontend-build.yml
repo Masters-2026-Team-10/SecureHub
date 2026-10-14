@@ -10,7 +10,7 @@ jobs:
   frontend-build:
     name: Install, audit and build frontend
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out SecureHub
         uses: actions/checkout@v7
@@ -30,3 +30,16 @@ jobs:
           npm run typecheck
           npm test
           npm run build
+      - name: Bundle budget (initial JS, CSS, page chunks, image formats)
+        working-directory: frontend/web
+        run: npm run budget
+      - name: Lighthouse CI on the sign-in page (performance, accessibility, LCP, CLS, images)
+        working-directory: frontend/web
+        run: npm run lighthouse
+      - name: Keep Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: frontend/web/lighthouse-report
+          if-no-files-found: ignore

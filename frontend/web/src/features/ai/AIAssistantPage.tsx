@@ -1,11 +1,38 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Plus, Send } from "lucide-react";
+import { Link } from "react-router";
+import { IconAction } from "../../components/IconAction";
+import { projectPath } from "../../routes";
 import type { apiRequest } from "../../api/client";
 import type { Finding, Project } from "../../types/domain";
 import type { AiChatMessage, AiChatReply, AiConversation } from "./ai.types";
 
+// Only backend citations that resolve to authorized, loaded evidence become links.
+function findingCitations(
+  citations: unknown[] | undefined,
+  findings: Finding[],
+) {
+  const ids = new Set(
+    (citations || []).flatMap((item) =>
+      typeof item === "object" &&
+      item !== null &&
+      "findingId" in item &&
+      typeof item.findingId === "string"
+        ? [item.findingId]
+        : [],
+    ),
+  );
+  return findings.filter((finding) => ids.has(finding.id));
+}
+
+function findingHref(projectId: string, finding: Finding) {
+  const path = projectPath(projectId, "Findings", finding.scanId);
+  const separator = path.includes("?") ? "&" : "?";
+  return `${path}${separator}finding=${encodeURIComponent(finding.id)}`;
+}
+
 export function AIChat({
   projectId,
-  project,
   findings,
   api,
 }: {
@@ -20,69 +47,94 @@ export function AIChat({
     [question, setQuestion] = useState(""),
     [findingId, setFindingId] = useState(""),
     [busy, setBusy] = useState(false),
+    [loading, setLoading] = useState(true),
     [problem, setProblem] = useState("");
-  const activeProject = useRef(projectId);
-  activeProject.current = projectId;
+  const requestVersion = useRef(0);
+  const readController = useRef<AbortController | null>(null);
   const loadMessages = useCallback(
     async (id: string) => {
+      readController.current?.abort();
+      const controller = new AbortController();
+      readController.current = controller;
+      const version = ++requestVersion.current;
       setConversationId(id);
+      setMessages([]);
+      setLoading(true);
       setProblem("");
       try {
         const items = await api<AiChatMessage[]>(
           `/v1/projects/${projectId}/ai/conversations/${id}/messages`,
+          { signal: controller.signal },
         );
-        if (activeProject.current === projectId) setMessages(items);
-      } catch (e: unknown) {
-        if (activeProject.current === projectId)
+        if (version === requestVersion.current) setMessages(items);
+      } catch (error) {
+        if (!controller.signal.aborted && version === requestVersion.current)
           setProblem(
-            e instanceof Error ? e.message : "Could not load messages.",
+            error instanceof Error ? error.message : "Could not load messages.",
           );
+      } finally {
+        if (version === requestVersion.current) setLoading(false);
       }
     },
     [api, projectId],
   );
-  const loadConversations = useCallback(
-    async (selectLatest = true) => {
-      try {
-        const items = await api<AiConversation[]>(
-          `/v1/projects/${projectId}/ai/conversations`,
-        );
-        if (activeProject.current !== projectId) return;
-        setConversations(items);
-        if (selectLatest && items[0]) await loadMessages(items[0].id);
-      } catch (e: unknown) {
-        if (activeProject.current === projectId)
-          setProblem(
-            e instanceof Error ? e.message : "Could not load conversations.",
-          );
-      }
-    },
-    [api, loadMessages, projectId],
-  );
   useEffect(() => {
+    const controller = new AbortController();
+    const version = ++requestVersion.current;
     setConversationId(null);
     setMessages([]);
     setConversations([]);
+    setFindingId("");
+    setQuestion("");
     setBusy(false);
+    setLoading(true);
     setProblem("");
-    void loadConversations();
-  }, [projectId, loadConversations]);
+    void api<AiConversation[]>(`/v1/projects/${projectId}/ai/conversations`, {
+      signal: controller.signal,
+    })
+      .then(async (items) => {
+        if (version !== requestVersion.current) return;
+        setConversations(items);
+        if (items[0]) await loadMessages(items[0].id);
+        else setLoading(false);
+      })
+      .catch((error) => {
+        if (controller.signal.aborted || version !== requestVersion.current)
+          return;
+        setProblem(
+          error instanceof Error
+            ? error.message
+            : "Could not load conversations.",
+        );
+        setLoading(false);
+      });
+    return () => {
+      requestVersion.current += 1;
+      controller.abort();
+      readController.current?.abort();
+    };
+  }, [projectId, api, loadMessages]);
   const newConversation = () => {
+    readController.current?.abort();
+    requestVersion.current += 1;
     setConversationId(null);
     setMessages([]);
     setQuestion("");
     setProblem("");
+    setLoading(false);
   };
   const send = async () => {
     const text = question.trim();
-    if (!text || busy) return;
+    if (text.length < 2 || busy || loading) return;
+    const version = ++requestVersion.current;
+    const pendingId = `pending-user-${version}`;
     setBusy(true);
     setProblem("");
     setQuestion("");
     setMessages((current) => [
       ...current,
       {
-        id: `pending-user-${Date.now()}`,
+        id: pendingId,
         role: "user",
         content: text,
         createdAt: new Date().toISOString(),
@@ -96,16 +148,16 @@ export function AIChat({
           body: JSON.stringify({
             question: text,
             finding_id: findingId || null,
-            conversation_id: conversationId || null,
+            conversation_id: conversationId,
           }),
         },
       );
-      if (activeProject.current !== projectId) return;
+      if (version !== requestVersion.current) return;
       setConversationId(String(result.conversationId));
       setMessages((current) => [
         ...current,
         {
-          id: `assistant-${Date.now()}`,
+          id: `assistant-${version}`,
           role: "assistant",
           content: result.answer,
           provider: result.provider,
@@ -114,44 +166,56 @@ export function AIChat({
           createdAt: new Date().toISOString(),
         },
       ]);
-      const items = await api<AiConversation[]>(
-        `/v1/projects/${projectId}/ai/conversations`,
+      // A failed list refresh must not reclassify a saved answer as a failed send.
+      void api<AiConversation[]>(`/v1/projects/${projectId}/ai/conversations`)
+        .then((items) => {
+          if (version === requestVersion.current) setConversations(items);
+        })
+        .catch(() => undefined);
+    } catch (error) {
+      if (version !== requestVersion.current) return;
+      setMessages((current) =>
+        current.filter((message) => message.id !== pendingId),
       );
-      if (activeProject.current === projectId) setConversations(items);
-    } catch (e: unknown) {
-      if (activeProject.current === projectId)
-        setProblem(
-          e instanceof Error ? e.message : "Could not send the question.",
-        );
+      setQuestion(text);
+      setProblem(
+        error instanceof Error
+          ? error.message
+          : "Could not send the question. Your draft has been restored.",
+      );
     } finally {
-      if (activeProject.current === projectId) setBusy(false);
+      if (version === requestVersion.current) setBusy(false);
     }
   };
   return (
     <>
       <div className="pagehead">
         <div>
-          <span className="overline dark">SECURITY COPILOT</span>
           <h1>AI Assistant</h1>
-          <p>
-            Ask questions about scans, findings, risk, remediation, and
-            verification in {project?.name || "this project"}.
-          </p>
+          <p>Ask about this project's scans and findings.</p>
         </div>
-        <button className="secondary" onClick={newConversation}>
-          + New conversation
-        </button>
+        <IconAction
+          label="New conversation"
+          disabled={busy}
+          onClick={newConversation}
+        >
+          <Plus size={18} />
+        </IconAction>
       </div>
       <div className="aichatlayout">
         <aside className="card chatthreads">
-          <h3>Conversations</h3>
+          <h2 className="card-heading">Conversations</h2>
           {conversations.map((item) => (
             <button
               key={item.id}
               className={
                 String(item.id) === String(conversationId) ? "active" : ""
               }
-              onClick={() => loadMessages(item.id)}
+              aria-current={
+                String(item.id) === String(conversationId) ? "true" : undefined
+              }
+              disabled={busy}
+              onClick={() => void loadMessages(item.id)}
             >
               <b>{item.title}</b>
               <small>{new Date(item.updatedAt).toLocaleString()}</small>
@@ -163,29 +227,56 @@ export function AIChat({
             </div>
           )}
         </aside>
-        <section className="card chatpanel">
+        <section className="card chatpanel" aria-busy={busy || loading}>
           <div className="chatnotice">
             AI can explain authorized project evidence but cannot change
             findings, run scans, or replace human review.
           </div>
-          <div className="chatmessages">
-            {messages.map((message) => (
-              <article
-                key={message.id}
-                className={"chatmessage " + message.role}
-              >
-                <div>{message.content}</div>
-                {message.role === "assistant" && (
-                  <small>
-                    {message.provider} · {message.model}
-                    {message.citations?.length
-                      ? ` · ${message.citations.length} finding citation(s)`
-                      : ""}
-                  </small>
-                )}
-              </article>
-            ))}
-            {!messages.length && (
+          <div
+            className="chatmessages"
+            role="log"
+            aria-label="Conversation messages"
+            aria-live="polite"
+          >
+            {loading && (
+              <p role="status" className="empty">
+                Loading conversation…
+              </p>
+            )}
+            {messages.map((message) => {
+              const cited =
+                message.role === "assistant"
+                  ? findingCitations(message.citations, findings)
+                  : [];
+              return (
+                <article
+                  key={message.id}
+                  className={"chatmessage " + message.role}
+                >
+                  <div>{message.content}</div>
+                  {message.role === "assistant" && (
+                    <small>
+                      {message.provider} · {message.model}
+                      {message.citations?.length
+                        ? ` · ${message.citations.length} finding citation(s)`
+                        : ""}
+                    </small>
+                  )}
+                  {cited.length > 0 && (
+                    <ul aria-label="Cited findings">
+                      {cited.map((finding) => (
+                        <li key={finding.id}>
+                          <Link to={findingHref(projectId, finding)}>
+                            {finding.severity} · {finding.title}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              );
+            })}
+            {!messages.length && !loading && (
               <div className="chatwelcome">
                 <b>How can I help with this project's security?</b>
                 <span>
@@ -195,12 +286,18 @@ export function AIChat({
                 </span>
               </div>
             )}
+            {busy && <p role="status">Waiting for the provider’s response…</p>}
           </div>
-          {problem && <div className="alert danger">{problem}</div>}
+          {problem && (
+            <div className="alert danger" role="alert">
+              {problem}
+            </div>
+          )}
           <div className="chatcontext">
             <label>
               Optional finding context
               <select
+                disabled={busy}
                 value={findingId}
                 onChange={(e) => setFindingId(e.target.value)}
               >
@@ -213,27 +310,39 @@ export function AIChat({
               </select>
             </label>
           </div>
-          <div className="chatcomposer">
+          <form
+            className="chatcomposer"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void send();
+            }}
+          >
             <textarea
+              aria-label="Ask SecureHub AI"
+              disabled={busy || loading}
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
+                if (
+                  e.key === "Enter" &&
+                  !e.shiftKey &&
+                  !e.nativeEvent.isComposing
+                ) {
                   e.preventDefault();
-                  send();
+                  void send();
                 }
               }}
               placeholder="Ask about scan results, risk, false positives, remediation…"
               rows={3}
             />
-            <button
-              className="primary"
-              disabled={busy || question.trim().length < 2}
-              onClick={send}
+            <IconAction
+              label={busy ? "Thinking" : "Send"}
+              type="submit"
+              disabled={busy || loading || question.trim().length < 2}
             >
-              {busy ? "Thinking…" : "Send →"}
-            </button>
-          </div>
+              <Send size={18} />
+            </IconAction>
+          </form>
         </section>
       </div>
     </>
