@@ -1,6 +1,7 @@
 import { ChevronRight, FolderKanban, History, Settings } from "lucide-react";
 import { IconAction } from "../../components/IconAction";
 import { ScanHistory } from "../scans/ScanHistory";
+import { isActiveScan } from "../scans/scanStatus";
 import type { Finding, Project, Scan } from "../../types/domain";
 
 export function Dashboard({
@@ -30,9 +31,7 @@ export function Dashboard({
   const highRisk = findings.filter((finding) =>
     ["CRITICAL", "HIGH", "ERROR"].includes(finding.severity),
   );
-  const activeScans = scans.filter((scan) =>
-    ["QUEUED", "RUNNING"].includes(scan.status),
-  );
+  const activeScans = scans.filter((scan) => isActiveScan(scan.status));
   const failures = scans.filter((scan) => scan.status === "FAILED");
   return (
     <div className="dashboard-page">
@@ -65,7 +64,7 @@ export function Dashboard({
         <Kpi
           label="Scans in progress"
           value={activeScans.length}
-          hint="Queued or running"
+          hint="Still in progress"
           onClick={onScan}
         />
         <Kpi

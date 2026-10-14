@@ -281,9 +281,11 @@ export function Findings({
             {scan.failureReason ||
               (scan.status === "FAILED"
                 ? "No diagnostic was recorded for this older failed scan. Start a new scan to capture the failure reason."
-                : scan.findingCount
-                  ? "Select a finding below to inspect the scanner evidence."
-                  : "The scanner completed without producing normalized findings.")}
+                : scan.status === "CANCELLED"
+                  ? "This scan was cancelled before its results were imported."
+                  : scan.findingCount
+                    ? "Select a finding below to inspect the scanner evidence."
+                    : "The scanner completed without producing normalized findings.")}
           </p>
           {clearScan && (
             <button className="secondary" onClick={clearScan}>

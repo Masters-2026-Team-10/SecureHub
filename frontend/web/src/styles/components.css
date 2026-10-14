@@ -184,7 +184,8 @@
 .status.tone-neutral svg {
   color: var(--neutral-icon);
 }
-.status-running svg {
+.status-running svg,
+.status-processing_results svg {
   animation: spin 1.4s linear infinite;
 }
 .identifierrow {

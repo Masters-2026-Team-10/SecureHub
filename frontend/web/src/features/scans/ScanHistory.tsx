@@ -11,6 +11,7 @@ import { DetailDrawer } from "../../components/DetailDrawer";
 import { IconAction } from "../../components/IconAction";
 import { StatusBadge } from "../../components/StatusBadge";
 import type { Repository, Scan } from "../../types/domain";
+import { ACTIVE_SCAN_MESSAGES, isActiveScan } from "./scanStatus";
 
 /** Shows the current sort direction; the column's aria-sort carries it for screen readers. */
 function SortIcon({
@@ -260,11 +261,9 @@ export function ScanHistory({
               <p>{selected.failureReason}</p>
             </div>
           )}
-          {["QUEUED", "RUNNING"].includes(selected.status) && (
+          {isActiveScan(selected.status) && (
             <div className="alert info" role="status">
-              {selected.status === "QUEUED"
-                ? "Waiting for a scanner worker."
-                : "Scanner is running. Status updates automatically."}
+              {ACTIVE_SCAN_MESSAGES[selected.status]}
             </div>
           )}
           {canOpenFindings(selected) && onView && (

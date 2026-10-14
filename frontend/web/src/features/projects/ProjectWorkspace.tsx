@@ -20,6 +20,7 @@ import type { ScanProfile, ScanTypeDefinition } from "../scans/scan.types";
 import { Kpi } from "./DashboardPage";
 import { ProjectScans } from "../scans/ScansPage";
 import { ScanHistory } from "../scans/ScanHistory";
+import { isActiveScan } from "../scans/scanStatus";
 import { Findings } from "../findings/FindingsPage";
 
 interface WorkspaceProps {
@@ -172,9 +173,7 @@ function ProjectOverview({
   const highRisk = findings.filter((finding) =>
     ["CRITICAL", "HIGH", "ERROR"].includes(finding.severity),
   ).length;
-  const activeScans = scans.filter((scan) =>
-    ["QUEUED", "RUNNING"].includes(scan.status),
-  ).length;
+  const activeScans = scans.filter((scan) => isActiveScan(scan.status)).length;
   const failures = scans.filter((scan) => scan.status === "FAILED").length;
   return (
     <>
@@ -205,7 +204,7 @@ function ProjectOverview({
         <Kpi
           label="Scans in progress"
           value={activeScans}
-          hint="Queued or running"
+          hint="Still in progress"
           onClick={onViewScans}
         />
         <Kpi

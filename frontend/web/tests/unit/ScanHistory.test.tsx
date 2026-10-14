@@ -129,3 +129,44 @@ it("shows failed scan diagnostics in a keyboard-closeable detail sheet", async (
     screen.getByRole("button", { name: "https://example.test, inspect scan" }),
   ).toHaveFocus();
 });
+
+it("labels durable-orchestration statuses and explains a retry in the detail sheet", async () => {
+  const scans: Scan[] = [
+    {
+      id: "scan-retry",
+      targetType: "SAST",
+      target: "repo/retry",
+      status: "RETRY_WAIT",
+      createdAt: "2026-10-02T00:00:00Z",
+      findingCount: 0,
+    },
+    {
+      id: "scan-processing",
+      targetType: "SAST",
+      target: "repo/processing",
+      status: "PROCESSING_RESULTS",
+      createdAt: "2026-10-02T01:00:00Z",
+      findingCount: 0,
+    },
+    {
+      id: "scan-cancelled",
+      targetType: "DAST",
+      target: "https://example.test",
+      status: "CANCELLED",
+      createdAt: "2026-10-02T02:00:00Z",
+      findingCount: 0,
+    },
+  ];
+  render(
+    <MemoryRouter>
+      <ScanHistory scans={scans} onView={vi.fn()} />
+    </MemoryRouter>,
+  );
+  expect(screen.getAllByText("Retrying").length).toBeGreaterThan(0);
+  expect(screen.getAllByText("Processing results").length).toBeGreaterThan(0);
+  expect(screen.getAllByText("Cancelled").length).toBeGreaterThan(0);
+  await userEvent.click(
+    screen.getByRole("button", { name: "repo/retry, inspect scan" }),
+  );
+  expect(screen.getByRole("status")).toHaveTextContent("A retry is scheduled");
+});

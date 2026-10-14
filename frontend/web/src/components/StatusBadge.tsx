@@ -1,20 +1,27 @@
 import {
+  Ban,
   CircleAlert,
   CircleCheck,
   CircleDot,
   CircleX,
   Clock,
   LoaderCircle,
+  RotateCw,
   type LucideIcon,
 } from "lucide-react";
+import { isActiveScan } from "../features/scans/scanStatus";
 import { elapsed, titleCase } from "../lib/format";
 
 const STATUS: Record<string, [string, string, LucideIcon]> = {
   QUEUED: ["Queued", "neutral", Clock],
   RUNNING: ["Running", "info", LoaderCircle],
+  RETRY_WAIT: ["Retrying", "warning", RotateCw],
+  PROCESSING_RESULTS: ["Processing results", "info", LoaderCircle],
   SUCCEEDED: ["Completed", "success", CircleCheck],
   INCOMPLETE: ["Incomplete", "warning", CircleAlert],
   FAILED: ["Failed", "danger", CircleX],
+  CANCELLATION_REQUESTED: ["Cancelling", "neutral", Ban],
+  CANCELLED: ["Cancelled", "neutral", Ban],
 };
 
 export function StatusBadge({
@@ -29,10 +36,7 @@ export function StatusBadge({
     "neutral",
     CircleDot,
   ];
-  const age =
-    since && (status === "QUEUED" || status === "RUNNING")
-      ? elapsed(since)
-      : "";
+  const age = since && isActiveScan(status) ? elapsed(since) : "";
   return (
     <span className={`status tone-${tone} status-${status.toLowerCase()}`}>
       <Icon size={14} aria-hidden="true" />

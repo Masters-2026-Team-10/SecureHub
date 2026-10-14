@@ -27,6 +27,7 @@ Only what the code does not make obvious. Routes, files, resources and tests: `r
 - SAST takes approved public HTTPS GitHub repositories only; DAST needs an exact authorized HTTPS target. Never relax these in the UI.
 - `VIEWER` is read-only. After a run, `reload()` page resources and let scan polling take over; do not refetch everything.
 - Scan target links are named `<visible target>, inspect scan`.
+- A scan is active (fast polling, elapsed time, detail-sheet progress message) while its status is `QUEUED`, `RUNNING`, `RETRY_WAIT`, `PROCESSING_RESULTS` or `CANCELLATION_REQUESTED`. Use `isActiveScan()` from `features/scans/scanStatus.ts`; never repeat the list. There is no cancel action in the console yet.
 
 ## Findings (`/projects/:id/findings`)
 

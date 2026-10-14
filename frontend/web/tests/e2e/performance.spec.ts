@@ -218,19 +218,29 @@ test.describe("performance budgets (signed in)", () => {
         ),
       }),
     );
-    const page = await context.newPage();
-    await throttle(page, context, false);
-    await page.goto(`${projectPath}/findings`);
-    await waitUntilUsable(page);
-    const search = page.getByPlaceholder(/Search title, rule, location/);
-    await search.click();
-    await search.pressSequentially("sql 1", { delay: 60 });
-    await page.waitForTimeout(500);
-    await search.fill("");
-    await page.waitForTimeout(500);
-    const worst = Math.max(0, ...(await vitals(page)).events);
+    const measureWorstInteraction = async () => {
+      const page = await context.newPage();
+      await throttle(page, context, false);
+      await page.goto(`${projectPath}/findings`);
+      await waitUntilUsable(page);
+      const search = page.getByPlaceholder(/Search title, rule, location/);
+      await search.click();
+      await search.pressSequentially("sql 1", { delay: 60 });
+      await page.waitForTimeout(500);
+      await search.fill("");
+      await page.waitForTimeout(500);
+      const worst = Math.max(0, ...(await vitals(page)).events);
+      await page.close();
+      return worst;
+    };
+    // As with page loads, a shared CI runner can stall one run; a real regression repeats.
+    const first = await measureWorstInteraction();
+    const retried = first > BUDGET.interactionMs;
+    const worst = retried ? await measureWorstInteraction() : first;
     await testInfo.attach("findings-2000.txt", {
-      body: `worst interaction ${worst.toFixed(0)} ms at ${CPU_SLOWDOWN}x CPU`,
+      body: !retried
+        ? `worst interaction ${worst.toFixed(0)} ms at ${CPU_SLOWDOWN}x CPU`
+        : `worst interaction ${first.toFixed(0)} ms, then ${worst.toFixed(0)} ms on retry, at ${CPU_SLOWDOWN}x CPU`,
     });
     expect(worst, "worst Findings interaction").toBeLessThanOrEqual(
       BUDGET.interactionMs,

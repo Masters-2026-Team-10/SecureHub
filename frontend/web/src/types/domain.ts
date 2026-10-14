@@ -1,6 +1,14 @@
 export type ProjectRole = "OWNER" | "EDITOR" | "VIEWER";
 export type ScanStatus =
-  "QUEUED" | "RUNNING" | "SUCCEEDED" | "INCOMPLETE" | "FAILED";
+  | "QUEUED"
+  | "RUNNING"
+  | "RETRY_WAIT"
+  | "PROCESSING_RESULTS"
+  | "SUCCEEDED"
+  | "INCOMPLETE"
+  | "FAILED"
+  | "CANCELLATION_REQUESTED"
+  | "CANCELLED";
 export type FindingReviewState = "NEEDS_REVIEW" | "TO_FIX" | "ACCEPTED";
 
 export interface SessionUser {

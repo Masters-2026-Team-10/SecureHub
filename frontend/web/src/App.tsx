@@ -26,6 +26,7 @@ import type { SearchResult } from "./layout/Search";
 import type { NotificationItem } from "./layout/NotificationPanel";
 import type { Project, Scan } from "./types/domain";
 import type { ScanProfile } from "./features/scans/scan.types";
+import { isActiveScan } from "./features/scans/scanStatus";
 import {
   EMPTY_PROJECT_DATA,
   LIKELY_NEXT_RESOURCES,
@@ -370,9 +371,7 @@ export default function App() {
       window.clearTimeout(handle);
     };
   }, [user, pageReady, loaded, loadResources]);
-  const hasActiveScan = scans.some((scan) =>
-    ["QUEUED", "RUNNING"].includes(scan.status),
-  );
+  const hasActiveScan = scans.some((scan) => isActiveScan(scan.status));
   // Poll only what the visible page shows; back off while nothing changes.
   const intervalMs = pollInterval(hasActiveScan, quietPolls);
   const recordPoll = useCallback(
