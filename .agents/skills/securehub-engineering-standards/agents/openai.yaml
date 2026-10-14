@@ -1,0 +1,4 @@
+interface:
+  display_name: "SecureHub Engineering Standards"
+  short_description: "Apply SecureHub code and design standards"
+  default_prompt: "Review or implement this SecureHub change using the repository engineering standards."

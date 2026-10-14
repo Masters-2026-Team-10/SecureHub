@@ -76,19 +76,6 @@ export interface TelegramStatus {
   connected: boolean;
   username?: string;
 }
-export interface AiProviderOption {
-  id: string;
-  name: string;
-  model: string;
-  configured: boolean;
-  hosted?: boolean;
-}
-export interface AiSettings {
-  canManage?: boolean;
-  providers: AiProviderOption[];
-  selected?: string;
-  fallback?: string;
-}
 export interface Repository {
   id: string;
   name: string;
@@ -98,4 +85,12 @@ export interface Repository {
 export interface ProjectDashboard {
   role?: ProjectRole;
   limitations?: string[];
+}
+export interface InsightMetrics {
+  needsReview?: number;
+  highPriority?: number;
+  reopened?: number;
+  meanTimeToRemediateHours?: number;
+  recurring?: { ruleId: string; title: string; scanCount: number }[];
+  sourceRisk?: { source: string; highPriority: number; findings: number }[];
 }

@@ -1,7 +1,7 @@
 * text=auto
 
 # Files executed inside Linux containers must retain Unix line endings on Windows.
-securehub text eol=lf
+scripts/local_setup/securehub text eol=lf
 *.sh text eol=lf
 *.sql text eol=lf
 *.yml text eol=lf

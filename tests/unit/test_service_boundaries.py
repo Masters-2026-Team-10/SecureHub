@@ -31,6 +31,7 @@ EXPECTED_DOMAIN_ROUTES = {
         ("GET", "/api/v1/auth/config"),
         ("POST", "/api/v1/auth/login"),
         ("POST", "/api/v1/auth/logout"),
+        ("POST", "/api/v1/auth/password/change"),
         ("GET", "/api/v1/auth/me"),
     },
     "projects": {
@@ -80,7 +81,6 @@ EXPECTED_DOMAIN_ROUTES = {
         ("GET", "/api/v1/projects/{project}/ai-settings"),
         ("PUT", "/api/v1/projects/{project}/ai-settings"),
         ("GET", "/api/v1/projects/{project}/ai-guardrails"),
-        ("PUT", "/api/v1/projects/{project}/ai-guardrails"),
         ("POST", "/api/v1/projects/{project}/scans/{scan_id}/analysis"),
         ("POST", "/api/v1/projects/{project}/findings/{finding}/analysis"),
         ("GET", "/api/v1/projects/{project}/analyses"),
@@ -91,7 +91,6 @@ EXPECTED_DOMAIN_ROUTES = {
         ("GET", "/api/internal/ai/compat/projects/{project}/ai-settings"),
         ("PUT", "/api/internal/ai/compat/projects/{project}/ai-settings"),
         ("GET", "/api/internal/ai/compat/projects/{project}/ai-guardrails"),
-        ("PUT", "/api/internal/ai/compat/projects/{project}/ai-guardrails"),
         ("POST", "/api/internal/ai/compat/projects/{project}/scans/{scan_id}/analysis"),
         ("POST", "/api/internal/ai/compat/projects/{project}/findings/{finding}/analysis"),
         ("GET", "/api/internal/ai/compat/projects/{project}/analyses"),
@@ -207,6 +206,7 @@ def test_route_status_codes_match_contract():
     }
     expected_no_content = {
         ("POST", "/api/v1/auth/logout"),
+        ("POST", "/api/v1/auth/password/change"),
         ("DELETE", "/api/v1/projects/{project}/members/{user_id}"),
         ("DELETE", "/api/v1/security-documents/{document_id}"),
         ("DELETE", "/api/v1/projects/{project}/security-documents/{document_id}"),

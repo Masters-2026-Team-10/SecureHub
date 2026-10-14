@@ -24,7 +24,7 @@ SecureHub/
 │   └── acceptance/             Running-stack HTTP tests
 ├── docs/                       Architecture, operations, and acceptance docs
 ├── .github/workflows/          CI/CD definitions
-└── securehub                   Supported operator command
+└── scripts/local_setup/        Supported operator CLI (POSIX + PowerShell)
 ```
 
 ## Ownership boundaries

@@ -1,35 +1,22 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
-import { Amplify } from "aws-amplify";
 
 import App from "./App";
 import { AuthProvider } from "./auth/AuthProvider";
-import { cognitoConfig } from "./config/cognito";
-
+import "./styles/fonts.css";
 import "./styles/tokens.css";
-import "./styles/global.css";
-import "./styles/layout.css";
+import "./styles/base.css";
+import "./styles/shell.css";
 import "./styles/components.css";
-import "./styles/responsive.css";
-import "./styles/workspace.css";
+import "./styles/pages.css";
 
-const hasCognitoConfig = Boolean(
-  cognitoConfig.userPoolId && cognitoConfig.userPoolClientId,
-);
-
-Amplify.configure(
-  hasCognitoConfig
-    ? {
-        Auth: {
-          Cognito: {
-            userPoolId: cognitoConfig.userPoolId,
-            userPoolClientId: cognitoConfig.userPoolClientId,
-          },
-        },
-      }
-    : {},
-);
+// SecureHub ships one light theme; clear the retired theme preference.
+try {
+  localStorage.removeItem("theme");
+} catch {
+  // Storage can be unavailable (private mode); nothing to clear then.
+}
 
 const root = document.getElementById("root");
 

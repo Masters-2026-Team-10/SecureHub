@@ -14,6 +14,9 @@ export function AppShell({
 }) {
   return (
     <div className={`shell ${collapsed ? "navcollapsed" : ""}`}>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
       {mobileOpen && (
         <button
           className="mobile-nav-backdrop"

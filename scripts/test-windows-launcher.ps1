@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-$launcher = Join-Path $PSScriptRoot "securehub.ps1"
+$launcher = Join-Path $PSScriptRoot "local_setup/securehub.ps1"
 $tokens = $null
 $parseErrors = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile($launcher, [ref]$tokens, [ref]$parseErrors)
@@ -38,13 +38,13 @@ $fixtureRoot = Join-Path ([IO.Path]::GetTempPath()) ("securehub-launcher-test-" 
 try {
     New-Item -ItemType Directory -Path (Join-Path $fixtureRoot "infrastructure/local") -Force | Out-Null
     New-Item -ItemType Directory -Path (Join-Path $fixtureRoot "backend/database/migrations") -Force | Out-Null
-    New-Item -ItemType Directory -Path (Join-Path $fixtureRoot "scripts") -Force | Out-Null
-    Copy-Item $launcher (Join-Path $fixtureRoot "scripts/securehub.ps1")
+    New-Item -ItemType Directory -Path (Join-Path $fixtureRoot "scripts/local_setup") -Force | Out-Null
+    Copy-Item $launcher (Join-Path $fixtureRoot "scripts/local_setup/securehub.ps1")
     [IO.File]::WriteAllText((Join-Path $fixtureRoot ".env"), "POSTGRES_PASSWORD=test`n")
     [IO.File]::WriteAllText((Join-Path $fixtureRoot "backend/database/migrations/001.sql"), "SELECT 1;`n")
     $global:dockerCalls.Clear()
 
-    & (Join-Path $fixtureRoot "scripts/securehub.ps1") local up
+    & (Join-Path $fixtureRoot "scripts/local_setup/securehub.ps1") local up
 
     if (-not ($global:dockerCalls | Where-Object { $_ -match '\|up\|-d\|postgres$' })) {
         throw "local up did not start PostgreSQL in detached mode."
@@ -64,3 +64,36 @@ try {
 }
 
 Write-Host "Windows launcher Compose argument regression: PASS"
+
+foreach ($name in @("Get-GitAutoCrlf", "Set-GitLineEndings")) {
+    $definition = $ast.Find({
+        param($node)
+        $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name
+    }, $true)
+    if (-not $definition) { throw "$name was not found." }
+    . ([scriptblock]::Create($definition.Extent.Text))
+}
+
+$global:gitAutoCrlf = "true"
+$global:gitCalls = [Collections.Generic.List[string]]::new()
+function git {
+    $global:gitCalls.Add(($args -join "|"))
+    $global:LASTEXITCODE = 0
+    if ($args[0] -eq "config" -and $args[1] -eq "--get") { return $global:gitAutoCrlf }
+}
+
+Set-GitLineEndings | Out-Null
+if (-not ($global:gitCalls -contains "config|--global|core.autocrlf|input")) {
+    throw "setup did not switch core.autocrlf=true to input."
+}
+
+foreach ($value in @("input", "false", $null)) {
+    $global:gitAutoCrlf = $value
+    $global:gitCalls.Clear()
+    Set-GitLineEndings | Out-Null
+    if ($global:gitCalls | Where-Object { $_ -match '^config\|--global' }) {
+        throw "setup changed core.autocrlf when it was '$value'."
+    }
+}
+
+Write-Host "Windows launcher git line-ending regression: PASS"

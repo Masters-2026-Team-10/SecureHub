@@ -1,153 +1,59 @@
+import { apiRequest } from "../client";
+import type { SessionUser } from "../../types/domain";
 import {
-  confirmSignIn,
-  confirmSignUp,
-  fetchAuthSession,
-  getCurrentUser,
-  signIn,
-  signOut,
-  signUp,
-} from "aws-amplify/auth";
-
-import type { LoginSession, SessionUser } from "../../types/domain";
+  parseCurrentUser,
+  parseSignInResult,
+  type AuthChallengeName,
+  type SignInResult,
+} from "../schemas";
 
 export interface AuthenticationConfig {
   provider: string;
+  /** True only when the provider can email a reset code (Cognito). */
+  passwordReset?: boolean;
 }
 
-export type LoginResult =
+export type ChallengeAnswer =
   | {
-      status: "signedIn";
-      session: LoginSession;
+      challenge: Exclude<AuthChallengeName, "NEW_PASSWORD_REQUIRED">;
+      code: string;
     }
-  | {
-      status: "totpSetup";
-      setupUri: string;
-    }
-  | {
-      status: "totpCode";
-    };
+  | { challenge: "NEW_PASSWORD_REQUIRED"; newPassword: string };
+
+const post = (body: unknown): RequestInit => ({
+  method: "POST",
+  body: JSON.stringify(body),
+});
 
 export const authenticationApi = {
-  configuration: async (): Promise<AuthenticationConfig> => ({
-    provider: "cognito",
-  }),
-
-  currentUser: async (): Promise<SessionUser> => {
-    const user = await getCurrentUser();
-
-    return {
-      id: user.userId,
-      email: user.signInDetails?.loginId ?? "",
-      displayName: user.username,
-      provider: "cognito",
-    };
-  },
-
-  login: async (email: string, password: string): Promise<LoginResult> => {
-    const result = await signIn({
-      username: email,
-      password,
-    });
-
-    if (result.isSignedIn) {
-      const user = await getCurrentUser();
-      const session = await fetchAuthSession();
-      const expiresAt = session.tokens?.accessToken?.payload.exp;
-
-      return {
-        status: "signedIn",
-        session: {
-          user: {
-            id: user.userId,
-            email: user.signInDetails?.loginId ?? email,
-            displayName: user.username,
-            provider: "cognito",
-          },
-          expiresAt: expiresAt
-            ? new Date(expiresAt * 1000).toISOString()
-            : new Date().toISOString(),
-        },
-      };
-    }
-
-    if (result.nextStep.signInStep === "CONTINUE_SIGN_IN_WITH_TOTP_SETUP") {
-      const setupUri = result.nextStep.totpSetupDetails
-        .getSetupUri("SecureHub", email)
-        .toString();
-
-      return {
-        status: "totpSetup",
-        setupUri,
-      };
-    }
-
-    if (result.nextStep.signInStep === "CONFIRM_SIGN_IN_WITH_TOTP_CODE") {
-      return {
-        status: "totpCode",
-      };
-    }
-
-    throw new Error(
-      `Unsupported authentication step: ${result.nextStep.signInStep}`,
-    );
-  },
-
-  confirmTOTP: async (code: string): Promise<LoginResult> => {
-    const result = await confirmSignIn({
-      challengeResponse: code,
-    });
-
-    if (!result.isSignedIn) {
-      throw new Error(
-        `Authentication is not complete: ${result.nextStep.signInStep}`,
-      );
-    }
-
-    const user = await getCurrentUser();
-    const session = await fetchAuthSession();
-    const expiresAt = session.tokens?.accessToken?.payload.exp;
-
-    return {
-      status: "signedIn",
-      session: {
-        user: {
-          id: user.userId,
-          email: user.signInDetails?.loginId ?? "",
-          displayName: user.username,
-          provider: "cognito",
-        },
-        expiresAt: expiresAt
-          ? new Date(expiresAt * 1000).toISOString()
-          : new Date().toISOString(),
-      },
-    };
-  },
-
-  register: async (
-    email: string,
-    password: string,
-    name: string,
-  ): Promise<void> => {
-    await signUp({
-      username: email,
-      password,
-      options: {
-        userAttributes: {
-          email,
-          name,
-        },
-      },
-    });
-  },
-
-  confirmRegistration: async (email: string, code: string): Promise<void> => {
-    await confirmSignUp({
-      username: email,
-      confirmationCode: code,
-    });
-  },
-
-  logout: async (): Promise<void> => {
-    await signOut();
-  },
+  configuration: () => apiRequest<AuthenticationConfig>("/v1/auth/config"),
+  currentUser: () =>
+    apiRequest<SessionUser>("/v1/auth/me", {}, undefined, parseCurrentUser),
+  login: (email: string, password: string) =>
+    apiRequest<SignInResult>(
+      "/v1/auth/login",
+      post({ email, password }),
+      undefined,
+      parseSignInResult,
+    ),
+  respondToChallenge: (answer: ChallengeAnswer) =>
+    apiRequest<SignInResult>(
+      "/v1/auth/challenge",
+      post(answer),
+      undefined,
+      parseSignInResult,
+    ),
+  requestPasswordReset: (email: string) =>
+    apiRequest<void>("/v1/auth/password/forgot", post({ email })),
+  confirmPasswordReset: (email: string, code: string, newPassword: string) =>
+    apiRequest<void>(
+      "/v1/auth/password/reset",
+      post({ email, code, newPassword }),
+    ),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    apiRequest<void>(
+      "/v1/auth/password/change",
+      post({ currentPassword, newPassword }),
+    ),
+  logout: () => apiRequest<void>("/v1/auth/logout", { method: "POST" }),
 };

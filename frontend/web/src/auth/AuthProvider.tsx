@@ -4,6 +4,7 @@ import type { LoginSession } from "../types/domain";
 
 export interface AuthState {
   email: string;
+  displayName: string;
   ready: boolean;
   acceptLogin: (session: LoginSession) => void;
   signOut: () => Promise<void>;
@@ -13,6 +14,7 @@ export const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [email, setEmail] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -20,10 +22,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     authenticationApi
       .currentUser()
       .then((user) => {
-        if (active) setEmail(user.email);
+        if (!active) return;
+        setEmail(user.email);
+        setDisplayName(user.displayName);
       })
       .catch(() => {
-        if (active) setEmail("");
+        if (!active) return;
+        setEmail("");
+        setDisplayName("");
       })
       .finally(() => {
         if (active) setReady(true);
@@ -38,14 +44,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem("user");
     localStorage.removeItem("project");
     setEmail("");
+    setDisplayName("");
   };
 
   return (
     <AuthContext.Provider
       value={{
         email,
+        displayName,
         ready,
-        acceptLogin: (session) => setEmail(session.user.email),
+        acceptLogin: (session) => {
+          setEmail(session.user.email);
+          setDisplayName(session.user.displayName);
+        },
         signOut,
       }}
     >

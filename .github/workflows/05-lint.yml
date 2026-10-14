@@ -22,6 +22,6 @@ jobs:
       - name: Lint shell scripts with shellcheck
         run: |
           shellcheck --version
-          shellcheck --severity=warning securehub scripts/*.sh tests/acceptance/run.sh
+          shellcheck --severity=warning scripts/local_setup/securehub scripts/*.sh tests/acceptance/run.sh
       - name: Lint GitHub Actions workflows with actionlint
         uses: raven-actions/actionlint@v2
