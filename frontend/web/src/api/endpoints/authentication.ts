@@ -1,6 +1,16 @@
 import { apiRequest } from "../client";
 import type { SessionUser } from "../../types/domain";
 import {
+  cognitoChangePassword,
+  cognitoConfirmPasswordReset,
+  cognitoCurrentUser,
+  cognitoRequestPasswordReset,
+  cognitoRespondToChallenge,
+  cognitoSignIn,
+  cognitoSignOut,
+  isCognitoEnabled,
+} from "../../auth/cognito";
+import {
   parseCurrentUser,
   parseSignInResult,
   type AuthChallengeName,
@@ -26,34 +36,55 @@ const post = (body: unknown): RequestInit => ({
 });
 
 export const authenticationApi = {
-  configuration: () => apiRequest<AuthenticationConfig>("/v1/auth/config"),
+  configuration: async (): Promise<AuthenticationConfig> => {
+    const config = await apiRequest<AuthenticationConfig>("/v1/auth/config");
+    if (isCognitoEnabled()) {
+      return { ...config, provider: "cognito", passwordReset: true };
+    }
+    return config;
+  },
   currentUser: () =>
-    apiRequest<SessionUser>("/v1/auth/me", {}, undefined, parseCurrentUser),
+    isCognitoEnabled()
+      ? cognitoCurrentUser()
+      : apiRequest<SessionUser>("/v1/auth/me", {}, undefined, parseCurrentUser),
   login: (email: string, password: string) =>
-    apiRequest<SignInResult>(
-      "/v1/auth/login",
-      post({ email, password }),
-      undefined,
-      parseSignInResult,
-    ),
+    isCognitoEnabled()
+      ? cognitoSignIn(email, password)
+      : apiRequest<SignInResult>(
+          "/v1/auth/login",
+          post({ email, password }),
+          undefined,
+          parseSignInResult,
+        ),
   respondToChallenge: (answer: ChallengeAnswer) =>
-    apiRequest<SignInResult>(
-      "/v1/auth/challenge",
-      post(answer),
-      undefined,
-      parseSignInResult,
-    ),
+    isCognitoEnabled()
+      ? cognitoRespondToChallenge(answer)
+      : apiRequest<SignInResult>(
+          "/v1/auth/challenge",
+          post(answer),
+          undefined,
+          parseSignInResult,
+        ),
   requestPasswordReset: (email: string) =>
-    apiRequest<void>("/v1/auth/password/forgot", post({ email })),
+    isCognitoEnabled()
+      ? cognitoRequestPasswordReset(email)
+      : apiRequest<void>("/v1/auth/password/forgot", post({ email })),
   confirmPasswordReset: (email: string, code: string, newPassword: string) =>
-    apiRequest<void>(
-      "/v1/auth/password/reset",
-      post({ email, code, newPassword }),
-    ),
+    isCognitoEnabled()
+      ? cognitoConfirmPasswordReset(email, code, newPassword)
+      : apiRequest<void>(
+          "/v1/auth/password/reset",
+          post({ email, code, newPassword }),
+        ),
   changePassword: (currentPassword: string, newPassword: string) =>
-    apiRequest<void>(
-      "/v1/auth/password/change",
-      post({ currentPassword, newPassword }),
-    ),
-  logout: () => apiRequest<void>("/v1/auth/logout", { method: "POST" }),
+    isCognitoEnabled()
+      ? cognitoChangePassword(currentPassword, newPassword)
+      : apiRequest<void>(
+          "/v1/auth/password/change",
+          post({ currentPassword, newPassword }),
+        ),
+  logout: () =>
+    isCognitoEnabled()
+      ? cognitoSignOut()
+      : apiRequest<void>("/v1/auth/logout", { method: "POST" }),
 };

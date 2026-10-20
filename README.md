@@ -5,7 +5,7 @@ SecureHub is an application-security orchestration capstone for coordinating sta
 
 This repository currently contains a **working local-development baseline**, not a production-ready hosted platform. It includes database authentication, a React interface, independently deployable backend processes, PostgreSQL persistence, public GitHub source registration, Semgrep and OWASP ZAP workers, Ollama/Cloudflare Workers AI/Groq-assisted review, security-reference documents, project membership controls, in-app notifications, and a Telegram bot adapter. Initial DigitalOcean definitions are included, but automated deployment is not complete.
 
-Important: local Semgrep and ZAP requests are dispatched by the Scans service as background tasks and normalized findings are imported into PostgreSQL. Durable RabbitMQ scan orchestration, leases, retries, artifact storage, and immutable finding occurrences are not implemented. External identity providers, private GitHub integration, and production deployment automation also remain incomplete. Telegram requires administrator-supplied BotFather credentials. Review [Current implementation status](#current-implementation-status) and [docs/acceptance.md](docs/acceptance.md).
+Scanner requests now use PostgreSQL-backed jobs and transactional outbox events to reach durable RabbitMQ queues. Workers claim attempts with fencing tokens, renew leases, submit raw JSON evidence and normalized findings, and acknowledge queue messages only after result submission. A recovery role expires abandoned leases and schedules bounded retries; a Findings consumer ingests accepted results idempotently. Raw report JSON is stored in PostgreSQL for now and is not exposed by a public API. MinIO/S3 remains unused pending a team decision. External identity providers, private GitHub integration, and production deployment automation also remain incomplete. Telegram requires administrator-supplied BotFather credentials. Review [Current implementation status](#current-implementation-status) and [docs/acceptance.md](docs/acceptance.md).
 
 ## Contents
 
@@ -134,16 +134,17 @@ The split provides separate images, health checks, scaling boundaries, and route
 | `backend/shared/securehub/` | Shared HTTP boundary models, authentication/RBAC policy, database access, validation, service clients, redaction, scanner metadata, application composition, and route ownership. Domain route modules remain in their owning services. |
 | `backend/shared/requirements.txt` | Runtime Python dependencies shared by domain services. |
 | `backend/shared/requirements-dev.txt` | Test and development dependencies. |
-| `backend/database/migrations/` | Ordered, idempotent PostgreSQL migrations. They cover the core schema (`001`), workflows (`002`), projects/repositories (`003`), AI results (`004`), database sessions (`005`), knowledge documents (`006`, `009`, `013`), Telegram (`007`, `010`), scan diagnostics (`008`), provider settings/guardrails (`011`, `012`), scan profiles (`014`), governance/metrics (`015`), the extensible scanner registry (`016`), and user-owned AI conversations (`017`). Never edit an already-deployed migration; add the next numbered file. |
+| `backend/database/migrations/` | Ordered, idempotent PostgreSQL migrations. Migration `018` adds scan jobs, attempts, raw result evidence, outbox/inbox events, idempotency, and finding-attempt lineage. Never edit an already-deployed migration; add the next numbered file. |
 | `backend/README.md` | Backend-specific ownership and development notes. |
 
 ### Scanner services and test fixtures
 
 | Path | Responsibility |
 |---|---|
-| `services/scanners/semgrep/worker.py` | Authenticated HTTP adapter that shallow-clones an approved public GitHub branch into a temporary directory, invokes Semgrep, and converts output to SecureHub's normalized result contract. |
+| `services/scanners/semgrep/worker.py` | RabbitMQ worker that shallow-clones an approved public GitHub branch into a temporary directory, invokes Semgrep, and returns raw plus normalized JSON. |
 | `services/scanners/semgrep/rules.yml` | Local Semgrep rules used by the controlled baseline. Extend or replace these with reviewed rulesets appropriate to the languages being scanned. |
-| `services/scanners/zap/worker.py` | Authenticated adapter for OWASP ZAP baseline website scans, including target and network safety checks and result normalization. |
+| `services/scanners/zap/worker.py` | RabbitMQ worker for isolated OWASP ZAP baseline scans, including target and network safety checks and result normalization. |
+| `services/scanners/runtime.py` | Shared worker queue loop, lease heartbeat, cancellation polling, and process-group termination. |
 | `services/scanners/*/Dockerfile` | Isolated scanner runtime images. Scanner tools do not execute inside the API containers. |
 | `fixtures/source/vulnerable.js` | Intentionally vulnerable source used to prove that the SAST path produces a finding. Never copy it into production code. |
 | `fixtures/vulnerable-web/` | Isolated intentionally vulnerable web service used by DAST acceptance tests. It is reachable only on the scanner fixture network. |
@@ -152,11 +153,12 @@ The split provides separate images, health checks, scaling boundaries, and route
 
 | Path | Responsibility |
 |---|---|
-| `contracts/scanners/v1.schema.json` | Scanner registration/capability contract. |
+| `contracts/scanners/v1.schema.json` | Versioned `ScannerJobRequested` RabbitMQ event. |
 | `contracts/scanners/result-v1.schema.json` | Normalized scanner result and finding envelope. New scanner microservices must return this shape. |
-| `contracts/events/scan-completed-v1.json` | Versioned scan-completion event contract reserved for durable event orchestration. |
+| `contracts/scanners/attempt-result-v1.schema.json` | Internal attempt submission, including raw and normalized JSON. |
+| `contracts/events/` | Versioned findings-ingestion request and acknowledgement events. |
 | `contracts/ai-tools/v1.schema.json` | Bounded AI tool/request contract. |
-| `infrastructure/local/compose.yml` | Canonical local topology, networks, volumes, health checks, service limits, environment wiring, and optional future-infrastructure profile. |
+| `infrastructure/local/compose.yml` | Canonical local topology, including RabbitMQ, outbox relay, recovery role, event consumers, and isolated scanner workers. MinIO remains optional and unused. |
 | `infrastructure/digitalocean/` | Terraform, cloud-init, Caddy, and production-Compose starting point. Planning is supported; push-button deployment is not. |
 | `tests/unit/test_platform.py` | Fast unit/contract/security regression suite used by CI. |
 | `tests/acceptance/run.sh` | End-to-end HTTP acceptance checks against a running local stack. |
@@ -200,10 +202,10 @@ The browser never connects directly to a domain service, scanner, database, or A
 
 1. An Editor or Owner registers an approved public HTTPS GitHub repository and branch in a project.
 2. The user creates a code-scan profile or runs it immediately. The Scans service validates membership, source approval, scanner type, and schedule.
-3. The Semgrep worker creates a disposable directory, performs a shallow single-branch clone, and scans files without running repository hooks, package installation, build scripts, or tests.
-4. The worker returns the versioned normalized result. The Scans service persists terminal status, diagnostics, and deduplicated findings in PostgreSQL.
-5. The Findings page can open results for that exact scan. If automatic AI analysis is enabled, the Scans service calls the AI service through its authenticated internal endpoint.
-6. Notifications are recorded and optionally delivered to linked Telegram accounts. Temporary repository files are removed after the worker request.
+3. The Scans service commits a scan request, job snapshot, and outbox event in one PostgreSQL transaction. The outbox relay publishes a persistent RabbitMQ job event.
+4. One available Semgrep worker claims the job through an authenticated Scans endpoint. PostgreSQL records the attempt and fencing token; the worker renews its lease while scanning and can observe cancellation requests.
+5. The worker submits raw Semgrep JSON and normalized findings. The Scans service stores the attempt evidence, accepts only the current live fencing token, and emits a findings-ingestion event.
+6. The Findings consumer inserts findings and an inbox marker atomically, then emits `FindingsIngested`. The Scans event consumer finalizes the scan, records notifications, and can trigger configured AI analysis. Temporary repository files are removed after each attempt.
 
 Private repositories are not yet supported because SecureHub deliberately does not collect personal access tokens in the UI or Telegram. A future GitHub App integration should use short-lived installation tokens and repository-level authorization.
 
@@ -211,8 +213,8 @@ Private repositories are not yet supported because SecureHub deliberately does n
 
 1. An Editor or Owner creates a separate website profile with the exact HTTPS target and explicitly confirms authorization to test it.
 2. SecureHub rejects credentials in URLs and private, loopback, link-local, reserved, or non-HTTPS Internet targets. The controlled local fixture is the only local HTTP exception.
-3. The ZAP worker revalidates the destination and runs a baseline scan from its isolated scanner network.
-4. Alerts are normalized into the same finding model as SAST, so filtering, reports, AI review, and notifications work consistently.
+3. The DAST worker claims the RabbitMQ job, revalidates the destination, and runs a baseline scan from its isolated scanner network with a private per-attempt report directory.
+4. Raw ZAP JSON is saved with the attempt; normalized findings pass through the same idempotent Findings ingestion event as SAST.
 5. Manual, daily, weekly, and monthly profiles can be edited, paused, resumed, or run immediately. Scheduling uses UTC.
 
 ### Finding, knowledge, and AI flow
@@ -223,13 +225,13 @@ The selectable providers are deterministic demo mode, local Ollama, Cloudflare W
 
 ### State, refresh, and failure handling
 
-PostgreSQL is the source of truth. The frontend polls active scan data so queued/running jobs move to their terminal state without a manual full-page reload. Background scan execution is currently process-local: a Scans service restart can interrupt a job, and RabbitMQ leases/retries are not connected. Failure reasons are persisted for new scans and shown by **View results**, even when a scan produced zero findings.
+PostgreSQL is the source of truth for scan requests, jobs, attempts, leases, fencing tokens, retry state, raw JSON evidence, and event processing. RabbitMQ delivers work but does not decide which result is authoritative. A worker result is accepted only when its attempt and fencing token are still current; recovery detects expired leases and schedules bounded retries. Cancellation is available through the API; the frontend is unchanged. Scan states include `QUEUED`, `RUNNING`, `RETRY_WAIT`, `PROCESSING_RESULTS`, `SUCCEEDED`, `INCOMPLETE`, `FAILED`, `CANCELLATION_REQUESTED`, and `CANCELLED`. See the [scanner orchestration reference](docs/design-docs/scanner-orchestration.md) for exact meanings, table responsibilities, retries, and event recovery.
 
 ## Architecture diagrams
 
-SecureHub's architecture documentation is maintained in [`docs/design-docs/architecture-diagrams/README.md`](docs/design-docs/architecture-diagrams/README.md), the entrypoint for the current local, current DigitalOcean, and future target architecture diagrams.
+SecureHub's architecture documentation is maintained in [`docs/design-docs/architecture-diagrams/README.md`](docs/design-docs/architecture-diagrams/README.md), the entrypoint for current and target diagrams. The current database tables, status meanings, recovery workflow, event flow, and DB-only raw report choice are explained in [`docs/design-docs/scanner-orchestration.md`](docs/design-docs/scanner-orchestration.md).
 
-> Those diagrams express the intended target architecture. Review [Current implementation status](#current-implementation-status) for what is implemented and verified today.
+> The diagrams describe the intended architecture. Review [Current implementation status](#current-implementation-status) for implementation scope; this change has not been acceptance-tested here.
 
 ## Prerequisites
 
@@ -454,13 +456,13 @@ The Compose build, startup, browser endpoint, API endpoint, baseline HTTP accept
 | Notifications | Notification preferences and inbox | Internal only |
 | Telegram | Account linking, authorized conversations, and delivery | Outbound HTTPS to Telegram |
 | PostgreSQL | Durable baseline records | Internal only |
-| Semgrep worker | Real Semgrep scan and normalized result adapter | Internal only |
-| ZAP worker | Real ZAP baseline scan and normalized result adapter | Internal scanner network |
+| Semgrep worker | Real Semgrep scan and normalized result adapter | Worker network; public egress to approved GitHub repositories |
+| ZAP worker | Real ZAP baseline scan and normalized result adapter | Worker network plus isolated local fixture network; public egress to authorized HTTPS targets |
 | Vulnerable fixture | Controlled DAST target | Isolated scanner network only |
 | Ollama | Free local LLM for false-positive assessment, summaries, remediation, and verification guidance | `http://localhost:11434`; called from Docker through `host.docker.internal` |
-Each backend process exposes only its owned API routes and has an independent Dockerfile and health check. Common authentication, validation, provider adapters, and database primitives are shared as a backend library. The services currently share one PostgreSQL schema; this is documented as a transitional limitation rather than separate database ownership. Optional Redis, RabbitMQ, and MinIO definitions use the `future-infrastructure` profile. See [repository structure](docs/design-docs/repository-structure.md) and the [logical architecture diagram](docs/design-docs/architecture-diagrams/05-logical-architecture.md).
+Each backend process exposes only its owned API routes and has an independent Dockerfile and health check. The Scans image also runs separate outbox relay, lease recovery, and scan-event roles; the Findings image runs a findings-event consumer. These roles share the transitional PostgreSQL schema. RabbitMQ is part of the default stack; Redis and MinIO remain optional and unused. See [repository structure](docs/design-docs/repository-structure.md) and the [logical architecture diagram](docs/design-docs/architecture-diagrams/05-logical-architecture.md).
 
-The local environment currently uses the archived `bitnamilegacy/minio` image because anonymous Quay manifest resolution returned `401` on the verified Docker Desktop setup. This image is no longer maintained and is acceptable only for the isolated local baseline. A maintained, approved S3-compatible image or hosted object store must replace it before deployment.
+An optional `future-infrastructure` profile retains the archived `bitnamilegacy/minio` image, but the default local workflow does not start or connect to it. The image is no longer maintained. Scanner reports remain in PostgreSQL while the team decides whether to adopt S3-compatible storage.
 
 ## Local database login
 
@@ -610,9 +612,9 @@ Open **Scans** and use the separate **Code scanning** or **Website scanning** ta
 - **Edit** changes the target-independent settings and schedule.
 - **Stop future scans** pauses recurring execution without deleting the configuration or past results. **Resume** calculates a new next-run time.
 
-Both actions return immediately with status `QUEUED`, then the Scans service invokes the corresponding worker in a background task. Refresh the screen to observe `RUNNING`, `SUCCEEDED`, `INCOMPLETE`, or `FAILED`. Successful results are normalized into the findings table. This is suitable for controlled local testing but is not durable orchestration: a Scans service restart can interrupt work, and RabbitMQ leasing/retry is not connected.
+Both actions return immediately with status `QUEUED`. A database outbox publishes the job to RabbitMQ; workers claim with a fencing token and report lease heartbeats. Refresh the screen to observe `RUNNING`, `RETRY_WAIT`, `PROCESSING_RESULTS`, or a terminal state. Raw tool JSON is stored privately in PostgreSQL per attempt; normalized findings are ingested by the Findings service. The API also exposes `POST /api/v1/projects/{project}/scans/{scan_id}/cancel` and `GET /api/v1/projects/{project}/scans/{scan_id}/attempts`; the frontend does not yet use cancellation.
 
-The Scans service waits for both workers to become healthy at startup and retries transient worker connection failures during dispatch. **View results** becomes active for terminal scans and opens a scan-filtered Findings view. It shows the normalized finding count, an explicit zero-findings result, or the persisted failure reason. Failed scans created before migration `008_scan_diagnostics.sql` have no historical reason and are labelled accordingly.
+Workers use one-message prefetch and manually acknowledge only after the result API accepts the submission. The recovery role polls expired leases, republishes due retries, and redrives Findings events that lack a committed inbox marker; job claims and event processing remain idempotent if RabbitMQ redelivers. **View results** opens a scan-filtered Findings view. It shows normalized findings or a persisted failure reason.
 
 Website targets must use HTTPS on port 443. SecureHub blocks URLs containing credentials or fragments and rejects private, loopback, link-local, and reserved IP addresses at registration and again in the ZAP worker. This is a baseline SSRF control, not proof of ownership: organizations should add DNS/HTTP challenge verification and isolated scanner egress before public multi-tenant deployment. Never scan a website without explicit authorization.
 
@@ -636,7 +638,9 @@ PostgreSQL is the current system of record for users, session digests, projects,
 
 Docker named volumes preserve PostgreSQL state across `./scripts/local_setup/securehub local down`. RabbitMQ and MinIO volumes are also preserved when the optional `future-infrastructure` profile is used. `./scripts/local_setup/securehub local reset` removes project volumes after explicit confirmation. Browser session tokens remain in browser storage until sign-out or expiry; only their SHA-256 digests are stored by the server.
 
-Security-document contents are downloaded once and stored as bounded snapshots. Repository source is cloned into a disposable worker directory for each scan. Scanner evidence is currently stored in normalized PostgreSQL finding records; MinIO artifact persistence is not connected yet.
+Security-document contents are downloaded once and stored as bounded snapshots. Repository source is cloned into a disposable worker directory for each scan attempt. Raw tool JSON is stored in `scan_attempt_results.raw_report_json`, with a canonical JSON SHA-256 digest and byte size; the public API does not return this raw evidence. Normalized finding evidence remains in the findings table. MinIO/S3 storage is intentionally deferred for team discussion.
+
+Scanner workers do not receive `DATABASE_URL` or the general backend environment file. Compose connects them to a separate network with Scans, RabbitMQ, and the other scanner workers, away from the general control-plane and database network. Public outbound access is required for GitHub clones and authorized DAST targets; production still needs deployment-level egress filtering to block private, reserved, and metadata addresses, including redirect and DNS-rebinding paths.
 
 ## Local command reference
 
@@ -722,7 +726,7 @@ Back up before a risky local change:
 ./scripts/local_setup/securehub local backup
 ```
 
-This backs up PostgreSQL only. MinIO and RabbitMQ state are not included, so it is not a coordinated full-platform backup.
+This backs up PostgreSQL, including raw scanner JSON stored in `scan_attempt_results`. RabbitMQ state is not included, so this is not a coordinated full-platform backup. MinIO is currently unused by the scanner workflow.
 
 Restore a specific PostgreSQL backup:
 
@@ -793,6 +797,8 @@ Local configuration is stored in the Git-ignored `.env` file. Generate it withou
 
 This currently generates the file and prints guidance. It is not an interactive integration wizard and does not validate external accounts.
 
+S3-compatible evidence storage is not configured in the environment templates or used by the scanner workflow. Raw scanner JSON is stored in PostgreSQL while the team decides whether to adopt S3 storage.
+
 | Variable | Purpose |
 |---|---|
 | `SECUREHUB_ENV` | Runtime profile, normally `local` |
@@ -805,8 +811,14 @@ This currently generates the file and prints guidance. It is not an interactive 
 | `INTERNAL_TOKEN` | Shared baseline worker authorization token |
 | `DATABASE_URL` | Shared PostgreSQL connection string used by the backend domain services |
 | `REDIS_URL` | Redis endpoint; currently unused by the API |
-| `RABBITMQ_URL` | RabbitMQ endpoint; dispatch currently unused |
-| `S3_ENDPOINT`, `S3_BUCKET` | Evidence-store settings; currently unwired |
+| `RABBITMQ_URL` | RabbitMQ endpoint used by the outbox relay, event consumers, and scanner workers |
+| `SCAN_LEASE_SECONDS` | Worker lease duration; defaults to 60 seconds |
+| `SCAN_HARD_DEADLINE_SECONDS` | Maximum lifetime of one scan job; defaults to 600 seconds |
+| `SCAN_DISPATCH_RETRY_SECONDS` | Redrive a queued job if no worker claims it; defaults to 300 seconds |
+| `SCAN_RECOVERY_INTERVAL_SECONDS` | Recovery-role polling interval; defaults to 10 seconds |
+| `SCAN_EVENT_REDRIVE_SECONDS` | Redrive a published Findings event if its consumer inbox marker has not committed; defaults to 300 seconds |
+| `RAW_SCAN_REPORT_MAX_BYTES` | Maximum raw JSON report size stored per attempt; defaults to 50 MiB |
+| `NORMALIZED_SCAN_RESULT_MAX_BYTES` | Maximum normalized result size stored per attempt; defaults to 50 MiB |
 | `AI_PROVIDER` | Default provider for projects without an override: `demo`, `ollama`, `cloudflare`, or `groq` |
 | `AI_FALLBACK_PROVIDER` | Provider used when Cloudflare or Groq is unavailable or over quota; defaults to `ollama` |
 | `AI_MAX_FINDINGS` | Maximum redacted finding records sent in one scan analysis (1–100) |
@@ -968,13 +980,13 @@ Never paste a bot token into chat, source code, screenshots, or Git. If a token 
 
 Initial Terraform files in `infrastructure/digitalocean` describe a VPC, one Ubuntu Droplet, firewall, monitoring, backups, and DNS. This is a capstone topology, not a complete or highly available deployment.
 
-The repository also contains `compose.production.yml` and a Caddy configuration that exposes only ports 80/443, provisions HTTPS for `DOMAIN`, and keeps PostgreSQL, Redis, RabbitMQ, and workers on an internal Docker network. Validate the hosted definitions locally with:
+The repository also contains `compose.production.yml` and a Caddy configuration that exposes only ports 80/443 and provisions HTTPS for `DOMAIN`. PostgreSQL and backend services stay on the control network; workers use a separate network shared with Scans, RabbitMQ, and scanner workers, with no direct database network access or database credentials. That worker network still has public egress for GitHub and authorized DAST targets, so production firewall rules must block private/reserved and metadata destinations, including redirects. Validate the hosted definitions locally with:
 
 ```bash
 ./scripts/validate-deployment.sh
 ```
 
-This validation has passed. It checks Compose interpolation and Terraform formatting; it does not create resources or prove a deployed environment.
+The script checks Compose interpolation and Terraform formatting; it does not create resources or prove a deployed environment.
 
 Prepare non-secret variables:
 
@@ -1125,7 +1137,7 @@ Only when existing local data can be permanently deleted:
 - PostgreSQL schema for users, projects, memberships, scan requests, findings, and comments.
 - Database-backed member listing, Owner-only local invitations, integration status, notification preferences, and notification history.
 - Project creation/switching, database-backed project access grants, and public GitHub repository registration.
-- PostgreSQL in the default stack, with Redis, RabbitMQ, and MinIO definitions available under the optional `future-infrastructure` profile.
+- PostgreSQL and RabbitMQ in the default stack; Redis and MinIO definitions remain optional and unused by scanner evidence storage.
 - Locally verified Semgrep and OWASP ZAP execution with normalized findings import.
 - Locally verified shallow clone and Semgrep scan of a connected public GitHub repository.
 - Restricted local DAST fixture network and target allowlist.
@@ -1149,15 +1161,15 @@ This assessment compares the running repository with `Design_Implementation_Idea
 | Public repository registration and Semgrep scanning | Present | A public GitHub HTTPS repository is shallow-cloned into a disposable worker directory and scanned with Semgrep without executing repository code. |
 | GitHub App, private repository access, immutable commit snapshot, and access-revocation handling | Missing | There is no GitHub App installation flow or short-lived installation token exchange. Private repositories and commit-pinned checkout are not supported. |
 | Approved website targets and ZAP baseline scanning | Partial | Saved, explicitly authorized targets and the local fixture can be scanned with ZAP. Public-site HTTP/DNS challenge verification, approval expiry/versioning, redirect revalidation, and active-scan authorization are not complete. Review comment 16 selects localhost-only DAST for the MVP. |
-| Multi-target scan batch and partial-result semantics | Missing | Each current request represents one target. Blueprint batch aggregation, independent jobs, `PARTIAL`, retry-failed, cancellation, leases, and fencing are not implemented; this also answers the concern in review comment 6—the extra states are only necessary once multi-target batches exist. |
+| Multi-target scan batch and partial-result semantics | Missing | Each request still represents one target. Per-scan durable jobs, retry attempts, lease recovery, fencing, cancellation API, and `INCOMPLETE` results are implemented; multi-target aggregation and `PARTIAL` batch status are not. |
 | Live scan status and scan-specific result navigation | Present | Active scans are polled, terminal status is persisted, and **View results** carries the selected scan ID, including zero-finding and failure detail views. |
-| Raw immutable artifacts, digests, versioned parsing, and historical occurrences | Missing | Normalized findings are persisted, but raw JSON object storage, checksums, immutable occurrence snapshots, coverage-aware current pointers, and safe re-import are not implemented. The artifact-retention choice in review comment 3 therefore remains open. |
+| Raw scanner reports and attempt lineage | Partial | Raw JSON is saved per attempt in PostgreSQL with a canonical SHA-256 digest and byte size, and accepted findings retain the attempt ID. MinIO/S3, immutable historical finding snapshots, coverage-aware current pointers, and safe re-import remain open. |
 | Finding filters, evidence, comments, assignment, and audit | Partial | Filtering, sorting, evidence, project-member assignment, comments, and state-change audit are present. `FALSE_POSITIVE`, Owner-only accepted-risk reasons/review dates, stable cross-run fingerprints, returned/not-observed semantics, and a complete reviewer workflow are missing. Review comments 4, 5, and 12 should be resolved by defining an Editor as the security reviewer while retaining historical occurrences and comments. |
 | Stored AI finding/scan recommendations and user chat | Present | Authorized analyses and user-owned conversations are persisted; prior recommendations reload, regeneration is explicit, and bounded context is sent to demo, Ollama, Cloudflare Workers AI, or Groq. This implements the two-way interaction requested in review comments 8 and 9, but remains advisory. |
 | Autonomous AI agents | Missing | SecureHub has an AI assistant and analyzer, not autonomous agents. No model can independently select or invoke tools, start/cancel scans, add targets, change triage, assign reviewers, create tickets, modify code, or grant access. |
 | AI governance and bounded memory | Partial | Provider allowlists, hosted-AI permission, redaction, confidence threshold, human review, bounded references/messages, token budgets, usage storage, and project audit data exist. Retention enforcement, semantic memory, evaluation suites, per-agent policies, data-residency controls, and encrypted production secret/storage integration remain incomplete. |
 | Telegram linking, delivery, questions, and permission checks | Partial | One shared bot supports account linking, polling/webhook modes, authorized scan/finding questions, scan triggers for permitted public repos, preferences, delivery records, bounded retries, and revocation checks. A real end-to-end account delivery remains a manual external verification, and the platform-operator responsibility questioned in review comment 10 is operational rather than a project role. |
-| Service separation and durable event workflow | Partial | Frontend, domain APIs, scanner workers, and Telegram adapter have separate images, but backend services share one Python library and schema. RabbitMQ outbox/event processing, dead-letter replay, service-owned data, and authenticated service-to-service delegation are missing. |
+| Service separation and durable event workflow | Partial | PostgreSQL outbox/inbox processing, RabbitMQ dispatch, worker leases/fencing, retries, cancellation API, and findings event ingestion are implemented. Backend services still share a Python library and schema; operational DLQ replay and service-owned data boundaries remain future work. |
 | Knowledge base, insights, guardrails, schedules, and extensible scanners | Partial | These have working local UI/API foundations, deduplication, metrics, policies, schedules, and a registry contract. Document uploads/versioning/revalidation, richer recurrence/SLA forecasting, durable scheduling, and additional scanner workers remain future work. |
 | AI-agent and platform observability | Missing | There is no OpenTelemetry instrumentation or Collector, trace/context propagation, prompt/model/tool spans, Langfuse integration, Prometheus metrics, Loki logs, Tempo traces, Grafana dashboards, alert rules, or self-hosted observability deployment. Health endpoints and container logs alone do not satisfy this requirement. |
 | Production deployment and recovery | Partial | DigitalOcean Terraform, production Compose, Caddy, local backup/restore, health checks, and resource limits exist. Automated secret injection, deployment/rollback, coordinated PostgreSQL/object backup, restore drills, monitoring, and hardened multi-tenant isolation are incomplete. |
@@ -1167,8 +1179,8 @@ Review comment decisions reflected above are: copy/share invitations for the MVP
 ### Missing or incomplete
 
 - Fully extracted service-local domain packages and service-owned databases. The current independently deployable services still share a Python application library and PostgreSQL schema.
-- RabbitMQ dispatch, transactional outboxes, leases, fencing, retries, cancellation, and dead-letter replay.
-- Artifact upload, checksum validation, immutable occurrences, current pointers, and retest semantics. Basic normalized result import is present.
+- Dead-letter review/replay operations, multi-node production RabbitMQ, and service-owned database schemas.
+- MinIO/S3 evidence storage, immutable finding occurrences, current pointers, and retest semantics. Raw reports currently remain in PostgreSQL pending a team decision.
 - Google/Microsoft/Okta OIDC, CSRF tokens for cookie-based deployment, invitation delivery/acceptance, and GitHub App integration. Database sessions and API authorization are implemented.
 - Long-term semantic conversation memory and autonomous Agentic AI are intentionally not implemented. The current UI and Telegram chatbot share bounded SecureHub data and model-provider functions, but they are advisory assistants rather than an agent orchestrator: the model cannot discover or independently invoke tools. The intended agent should provide one permission-aware conversation experience to both the web UI and Telegram and connect through approved MCP servers or equivalent typed tool adapters for the Knowledge Base, SecureHub backend, scan management, findings, and notifications/ticketing. It should be able to retrieve authorized project and scan information, compare runs, find applicable security references, explain findings, and propose actions. Before every tool call, the backend—not the model—must revalidate the authenticated user, current project membership, role, target authorization, tool permission, and validated parameters. Read operations may run within policy; starting or cancelling scans, adding targets, changing triage, assigning reviewers, creating tickets, or any other state-changing action must use explicit confirmation or a configured human-approval gate. Before agents are enabled, define an approved tool registry, per-agent least-privilege permissions, MCP/service authentication, plan/approval gates, run state and cancellation, idempotency, token/cost/time limits, human escalation, sandboxing, prompt-injection defenses, audit evidence, and repeatable safety/effectiveness evaluations. Telegram retains only bounded routing context; response usage metadata is stored when supplied.
 - AI-agent observability is not implemented. The recommended self-hosted baseline is OpenTelemetry SDKs plus an OpenTelemetry Collector, Prometheus for metrics, Tempo for traces, Loki for logs, and Grafana for dashboards and alerts. Add Langfuse only when prompt/model/tool tracing, evaluation, and token/cost analytics justify the additional service; it complements rather than replaces OpenTelemetry/Grafana. Required telemetry includes request/project/scan/conversation correlation IDs, model/provider latency and errors, redacted prompt/response metadata, tool calls and approval decisions, token/budget consumption, guardrail outcomes, retries, and agent run state. Never export raw secrets, repository credentials, unrestricted source, or private finding evidence as labels or logs.

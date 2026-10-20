@@ -6,5 +6,6 @@ COPY shared/securehub ./securehub
 COPY services/findings/main.py .
 COPY services/findings/routes.py ./routes.py
 COPY services/findings/findings_service.py ./findings_service.py
+COPY services/findings/findings_consumer.py ./findings_consumer.py
 USER 65532:65532
 CMD ["python","-m","uvicorn","main:app","--host","0.0.0.0","--port","8000"]

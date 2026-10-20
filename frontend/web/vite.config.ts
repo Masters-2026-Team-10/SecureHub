@@ -8,7 +8,34 @@ export default defineConfig({
     rollupOptions: {
       output: {
         // Framework code changes rarely; keep it in its own long-cached file.
-        manualChunks: { vendor: ["react", "react-dom", "react-router"] },
+        // Cognito SDK chunks load on demand and stay within per-chunk budgets.
+        manualChunks(id) {
+          const norm = id.replace(/\\/g, "/");
+          if (
+            norm.includes("/node_modules/react/") ||
+            norm.includes("/node_modules/react-dom/") ||
+            norm.includes("/node_modules/react-router/") ||
+            norm.includes("/node_modules/scheduler/")
+          ) {
+            return "vendor";
+          }
+          if (
+            norm.includes("@aws-amplify/core") ||
+            norm.includes("@aws-crypto") ||
+            norm.includes("/node_modules/tslib/") ||
+            norm.includes("/node_modules/uuid/")
+          ) {
+            return "amplify-core";
+          }
+          if (
+            norm.includes("@aws-amplify/auth") ||
+            norm.includes("/node_modules/aws-amplify/dist/") ||
+            norm.includes("/src/auth/cognitoSdk")
+          ) {
+            return "amplify-auth";
+          }
+          return undefined;
+        },
       },
     },
   },

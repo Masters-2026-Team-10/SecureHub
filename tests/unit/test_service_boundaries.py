@@ -61,6 +61,11 @@ EXPECTED_DOMAIN_ROUTES = {
         ("POST", "/api/v1/projects/{project}/scan-profiles/{profile_id}/run"),
         ("POST", "/api/v1/projects/{project}/scans"),
         ("GET", "/api/v1/projects/{project}/scans"),
+        ("POST", "/api/v1/projects/{project}/scans/{scan_id}/cancel"),
+        ("GET", "/api/v1/projects/{project}/scans/{scan_id}/attempts"),
+        ("POST", "/api/internal/scanner-jobs/{job_id}/claim"),
+        ("POST", "/api/internal/scanner-jobs/{job_id}/heartbeat"),
+        ("POST", "/api/internal/scanner-jobs/{job_id}/result"),
     },
     "findings": {
         ("GET", "/api/v1/projects/{project}/findings"),

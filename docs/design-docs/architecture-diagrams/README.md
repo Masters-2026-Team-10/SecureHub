@@ -6,10 +6,11 @@ This directory is the entrypoint to SecureHub's architecture documentation. The 
 
 | Document | Type | What it covers |
 | --- | --- | --- |
-| [05-logical-architecture.md](05-logical-architecture.md) | Logical architecture | Logical decomposition and trust boundaries across the edge, control plane, messaging, execution zone, external systems, and observability. |
-| [06-scan-creation.md](06-scan-creation.md) | Sequence diagram | Scan creation through the transactional outbox: the atomic `scan`/`job`/`outbox` write behind `202 Accepted`, then asynchronous relay publication to RabbitMQ. |
-| [07-worker-claim.md](07-worker-claim.md) | Sequence diagram | Job claim, lease, heartbeat, and fencing-token recovery, including how a stale worker is rejected after its lease expires. |
-| [08-entity-relationship-diagram.md](08-entity-relationship-diagram.md) | ER diagram | Core data model and relationships: users, projects/members, repositories, DAST targets, scans, jobs (fencing tokens and leases), findings, outbox events, notifications, and AI requests. |
+| [05-logical-architecture.md](05-logical-architecture.md) | Logical architecture | Current scanner design, trust boundaries, shared transitional PostgreSQL schema, RabbitMQ queues, and the separately scalable worker and recovery roles. |
+| [06-scan-creation.md](06-scan-creation.md) | Sequence diagram | Scan creation and transactional outbox, worker claim, report persistence, Findings ingestion, and final scan status. |
+| [07-worker-claim.md](07-worker-claim.md) | Sequence diagram | Lease expiry recovery: RabbitMQ redelivery, DB-authoritative claim checks, recovery scheduling, a new fenced attempt, and stale result handling. |
+| [08-entity-relationship-diagram.md](08-entity-relationship-diagram.md) | ER diagram | Current scanner tables from migration `018`: requests, jobs, attempts, DB-only raw JSON result evidence, outbox/inbox, and finding lineage. |
+| [../scanner-orchestration.md](../scanner-orchestration.md) | Implementation reference | Table responsibilities, state meanings, event flow, retry/recovery behavior, raw-report storage, and local migration workflow. |
 | [../api-specification.md](../api-specification.md) | Specification | Resource-oriented REST contract: endpoint catalog and minimum roles, gateway authentication with per-service authorization, idempotency keys, and rate-limit behavior. |
 | [../observability.md](../observability.md) | Specification | Structured logging, distributed tracing with end-to-end correlation IDs, and metrics for answering "what happened to this scan?" |
 | [architecture-gap-work-items.md](architecture-gap-work-items.md) | Gap analysis | Ordered work items mapping each target-architecture capability above to the current (transitional) code, with file/symbol/migration evidence. |
@@ -19,15 +20,15 @@ This directory is the entrypoint to SecureHub's architecture documentation. The 
 The diagram is a **logical decomposition**, not a deployment manifest. It groups the system into four boundaries plus external systems:
 
 - **Public Edge** — the React SPA and the API Gateway (TLS, authentication, rate limiting). The only browser-reachable surface.
-- **Trusted Control Plane** — the Identity, Scan, Findings, Notification, and AI services, each with its durable store. The Scan Service is the stateful source of truth (states, leases, reaper); the Findings Service performs idempotent ingest.
-- **Messaging** — the transactional outbox, its relay, the broker job queues/DLQ, and domain events that carry work to workers and completion signals to notifications.
-- **Restricted Execution Zone** — the horizontally scalable SAST (Semgrep) and DAST (OWASP ZAP) workers. Notes call out their constraints: no database credentials, restricted egress, ephemeral workspaces, resource/time limits, scoped credentials, and DAST SSRF/redirect controls.
+- **Trusted Control Plane** — Identity, Scan, Findings, Notification, and AI services. The current implementation uses one shared PostgreSQL cluster/schema as a transitional boundary. Scan state, attempts, raw reports, and event processing are durable there.
+- **Messaging** — the transactional outbox relay, RabbitMQ job/event queues and dead-letter queues. RabbitMQ transports work; PostgreSQL remains the source of truth.
+- **Restricted Execution Zone** — horizontally scalable SAST (Semgrep) and DAST (OWASP ZAP) workers on a separate network with Scans, RabbitMQ, and other scanner workers. Workers receive no database credentials and use ephemeral workspaces and time limits. Public outbound access is required; production egress filtering for private/reserved destinations and redirects remains an operational requirement.
 - **External systems** — Git providers, authorized DAST targets, Telegram, and the LLM provider.
 - **Observability** — metrics, centralized logs, and distributed tracing.
 
-Annotations describe the intended scan lifecycle (`QUEUED → CLAIMED → RUNNING → COMPLETED | FAILED | CANCELLED | TIMED_OUT`), compare-and-set claiming with fencing tokens, lease/heartbeat recovery, and at-least-once delivery with idempotent consumers.
+Annotations describe the implemented scan lifecycle (`QUEUED`, `RUNNING`, `RETRY_WAIT`, `PROCESSING_RESULTS`, then a terminal state), attempt-level lease and fencing state, recovery by a separate Recovery role, and at-least-once delivery with idempotent consumers. PostgreSQL is the state source; RabbitMQ only carries work and events. Raw reports are stored in PostgreSQL `jsonb`; MinIO/S3 is deferred.
 
-For what is actually implemented and verified today, review **Current implementation status** in the root [`README.md`](../../README.md). For directory layout, deployability, and ownership rules, see [`docs/repository-structure.md`](../repository-structure.md).
+For current implementation status, review the root [`README.md`](../../README.md). For directory layout, deployability, and ownership rules, see [`docs/repository-structure.md`](../repository-structure.md).
 
 ## Rendering
 

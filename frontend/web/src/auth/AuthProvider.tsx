@@ -40,7 +40,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = async () => {
-    await authenticationApi.logout();
+    try {
+      await authenticationApi.logout();
+    } catch {
+      // Clear local session state even if remote revocation fails.
+    }
     localStorage.removeItem("user");
     localStorage.removeItem("project");
     setEmail("");
