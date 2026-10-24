@@ -24,7 +24,7 @@ Scanner requests now use PostgreSQL-backed jobs and transactional outbox events 
 - [Local data and persistence](#local-data-and-persistence)
 - [Local command reference](#local-command-reference)
 - [Configuration](#configuration)
-- [Free local AI with Ollama](#free-local-ai-with-ollama)
+- [Local AI (optional)](#local-ai-optional)
 - [Telegram delivery and bot interaction](#telegram-delivery-and-bot-interaction)
 - [DigitalOcean infrastructure](#digitalocean-infrastructure)
 - [Validation performed](#validation-performed)
@@ -220,7 +220,7 @@ Private repositories are not yet supported because SecureHub deliberately does n
 
 Findings retain scanner evidence and the originating scan ID. Authorized users can filter/sort results, comment, assign review work where exposed, and export reports. An AI request builds a fresh bounded prompt from the selected scan/finding, up to the allowed global and project knowledge references, and the applicable guardrails. Global knowledge supersedes a duplicate project reference. Secrets and configured PII patterns are redacted before hosted inference.
 
-AI uses any OpenAI-compatible endpoint (`AI_BASE_URL`, `AI_MODEL`, optional `AI_API_KEY`): Ollama locally, a hosted provider in production. When the endpoint is unreachable or the model is missing, AI requests return "AI unavailable". The response is advisory and persisted with model, summary, false-positive assessment, confidence, remediation, verification steps, citations, limitations, and token usage. AI cannot close a finding, grant access, or silently change scan state; human review remains required.
+AI uses any OpenAI-compatible endpoint (`AI_BASE_URL`, `AI_MODEL`, optional `AI_API_KEY`): a model server on the host locally, a hosted provider in production. When the endpoint is unreachable or the model is missing, AI requests return "AI unavailable". The response is advisory and persisted with model, summary, false-positive assessment, confidence, remediation, verification steps, citations, limitations, and token usage. AI cannot close a finding, grant access, or silently change scan state; human review remains required.
 
 ### State, refresh, and failure handling
 
@@ -342,14 +342,9 @@ Setup sets `git config --global core.autocrlf input` when Git is still on the Gi
 
 Press `Ctrl+C` to stop following logs; this does not stop the application. Use `.\scripts\local_setup\securehub.ps1 local reset` only when all local database data can be permanently deleted.
 
-### 4. Optional Ollama on Windows
+### 4. Optional local AI on Windows
 
-For local AI, SecureHub uses Ollama's OpenAI-compatible API by default. Without it SecureHub still scans and triages, but AI requests report "AI unavailable". To enable local AI, install [Ollama for Windows](https://ollama.com/download/windows), open a new PowerShell window, and run:
-
-```powershell
-ollama pull qwen2.5-coder:7b
-ollama list
-```
+AI is optional. Without an AI endpoint SecureHub still scans and triages, and AI requests report "AI unavailable". To enable local AI, run any OpenAI-compatible model server on the Windows host on port 11434 and make the model named in `AI_MODEL` available on it.
 
 Set these values in `.env`:
 
@@ -358,7 +353,7 @@ AI_BASE_URL=http://host.docker.internal:11434/v1
 AI_MODEL=qwen2.5-coder:7b
 ```
 
-Then run `.\scripts\local_setup\securehub.ps1 local up`. Docker Desktop resolves `host.docker.internal` to the Windows host. If Ollama is blocked, allow its private-network access in Windows Defender Firewall; do not expose port 11434 to public networks.
+Then run `.\scripts\local_setup\securehub.ps1 local up`. Docker Desktop resolves `host.docker.internal` to the Windows host. If the model server is blocked, allow its private-network access in Windows Defender Firewall; do not expose port 11434 to public networks.
 
 ### Windows troubleshooting
 
@@ -380,19 +375,13 @@ Then run `.\scripts\local_setup\securehub.ps1 local up`. Docker Desktop resolves
 ./scripts/local_setup/securehub doctor
 ```
 
-This reports the operating system and CPU architecture, OpenSSL availability, Docker client/daemon availability, Ollama service/model status, and project-filesystem disk usage. It diagnoses missing prerequisites but does not install them automatically.
+This reports the operating system and CPU architecture, OpenSSL availability, Docker client/daemon availability, whether the AI endpoint answers and lists the configured model, and project-filesystem disk usage. It diagnoses missing prerequisites but does not install them automatically.
 
 ## First-time local setup
 
-On macOS, after Docker is installed and running, optionally install the free local AI runtime and model. It is required for AI features; without it the UI shows AI as unavailable (Windows instructions are above):
+On macOS, after Docker is installed and running, optionally start an OpenAI-compatible model server on the host (see [Local AI](#local-ai-optional)). It is required for AI features; without it the UI shows AI as unavailable (Windows instructions are above).
 
-```bash
-brew install ollama
-brew services start ollama
-ollama pull qwen2.5-coder:7b
-```
-
-Confirm Docker, Ollama, and the model are ready:
+Confirm Docker, the AI endpoint, and the model are ready:
 
 ```bash
 cd /Users/<user>/git_repos/Master_Project_2026/SecureHub
@@ -424,7 +413,7 @@ The command:
 6. Waits for the API Gateway and domain-service health dependencies through Compose.
 7. Runs the baseline HTTP acceptance script.
 
-First-time setup does not depend on a model: when Ollama is not running or the model is not pulled, AI requests report **AI unavailable**. Ollama runs on macOS while SecureHub reaches it from Docker through `host.docker.internal`. `qwen2.5-coder:7b` is the recommended local model for finding review, false-positive assessment, and remediation guidance; use the smaller `qwen2.5-coder:3b` only on resource-constrained machines. `SCAN_PROVIDER=local` keeps scan execution on SecureHub's local Semgrep and ZAP workers.
+First-time setup does not depend on a model: when no model server is running or the model is not available, AI requests report **AI unavailable**. The model server runs on the host while SecureHub reaches it from Docker through `host.docker.internal`. `qwen2.5-coder:7b` is the recommended local model for finding review, false-positive assessment, and remediation guidance; use the smaller `qwen2.5-coder:3b` only on resource-constrained machines. `SCAN_PROVIDER=local` keeps scan execution on SecureHub's local Semgrep and ZAP workers.
 
 Existing `.env` credentials are preserved. Ordinary startup does not regenerate them. The initial build downloads several large images and can take several minutes.
 
@@ -457,7 +446,7 @@ The Compose build, startup, browser endpoint, API endpoint, baseline HTTP accept
 | Semgrep worker | Real Semgrep scan and normalized result adapter | Worker network; public egress to approved GitHub repositories |
 | ZAP worker | Real ZAP baseline scan and normalized result adapter | Worker network plus isolated local fixture network; public egress to authorized HTTPS targets |
 | Vulnerable fixture | Controlled DAST target | Isolated scanner network only |
-| Ollama | Free local LLM for false-positive assessment, summaries, remediation, and verification guidance | `http://localhost:11434`; called from Docker through `host.docker.internal` |
+| Local AI model server (optional) | OpenAI-compatible LLM for false-positive assessment, summaries, remediation, and verification guidance | Host port 11434; called from Docker through `host.docker.internal` |
 Each backend process exposes only its owned API routes and has an independent Dockerfile and health check. The Scans image also runs separate outbox relay, lease recovery, and scan-event roles; the Findings image runs a findings-event consumer. These roles share the transitional PostgreSQL schema. RabbitMQ is part of the default stack; Redis and MinIO remain optional and unused. See [repository structure](docs/design-docs/repository-structure.md) and the [logical architecture diagram](docs/design-docs/architecture-diagrams/05-logical-architecture.md).
 
 An optional `future-infrastructure` profile retains the archived `bitnamilegacy/minio` image, but the default local workflow does not start or connect to it. The image is no longer maintained. Scanner reports remain in PostgreSQL while the team decides whether to adopt S3-compatible storage.
@@ -510,7 +499,7 @@ Telegram read commands independently resolve the linked user and enforce the sam
 | Scan history | Filter/sort, live status polling, persisted failure details, finding counts, and scan-specific **View results**. | Old failures created before diagnostic migration `008` may lack a reason. |
 | Findings | Filter/sort by text and review state, inspect evidence, comment, review AI guidance, and export/report scoped data. | AI guidance does not automatically accept risk or close findings. |
 | AI analysis | Stored finding and completed-scan summaries, false-positive assessment, remediation, verification, citations, and Telegram explanations. Existing recommendations reload automatically; regeneration is explicit. | Only bounded finding context is sent to the configured AI endpoint; model output can be wrong. |
-| AI provider | Any OpenAI-compatible endpoint (`AI_BASE_URL`, `AI_MODEL`, optional `AI_API_KEY`); Ollama is the local default. Requests return "AI unavailable" when it is unreachable. | Model quality depends on the configured model. |
+| AI provider | Any OpenAI-compatible endpoint (`AI_BASE_URL`, `AI_MODEL`, optional `AI_API_KEY`); a model server on the host is the local default. Requests return "AI unavailable" when it is unreachable. | Model quality depends on the configured model. |
 | AI guardrails | Hosted-AI permission, provider allowlist, secret/PII redaction, confidence threshold, human-review requirement, context cap, request cap, and monthly token budget. | Token counts may be estimated when a provider does not return usage. |
 | Knowledge base | Global and project URL references, PDF/HTML/text/Markdown extraction, hashes, deduplication, filtering, and bounded AI citations. | References are snapshots; automatic expiry/revalidation and file upload are future work. |
 | Insights/governance | Severity/posture summaries, recurrence and remediation metrics, provider inventory, lineage, audit activity, and recommended actions. | Forecasting improves only with sufficient scan history. |
@@ -627,7 +616,7 @@ Finding and completed-scan analysis uses the configured OpenAI-compatible endpoi
 Selecting a finding automatically retrieves its newest completed recommendation from PostgreSQL. **Explain with AI** creates the first recommendation. Once one exists, the action is labelled **Regenerate AI recommendation** and deliberately creates a new version; ordinary API requests reuse the newest completed record unless `force=true` is supplied. This avoids repeated token use while retaining previous results for audit history.
 
 
-The model is advisory. It cannot change finding state, modify code, start scans, or grant access. With a local Ollama, inference stays on the machine.
+The model is advisory. It cannot change finding state, modify code, start scans, or grant access. With a local model server, inference stays on the machine.
 
 ## Local data and persistence
 
@@ -655,10 +644,10 @@ For the `doctor`, `setup`, `configure integrations`, and `local` commands below,
 
 | Command | What it does | Data impact |
 |---|---|---|
-| `./scripts/local_setup/securehub doctor` | Performs read-only prerequisite checks for the operating system, OpenSSL, Docker client/daemon, Compose, Ollama service/model, and disk space. | None |
+| `./scripts/local_setup/securehub doctor` | Performs read-only prerequisite checks for the operating system, OpenSSL, Docker client/daemon, Compose, AI endpoint/model, and disk space. | None |
 | `./scripts/local_setup/securehub setup` | First-time workflow: creates `.env` when absent, generates local secrets, starts PostgreSQL, applies every SQL migration, builds/starts all containers, and runs acceptance tests. Existing `.env` is preserved. | Creates containers, networks, volumes, and initial database data |
 | `./scripts/local_setup/securehub local up` | Normal start/rebuild workflow: creates `.env` only if absent, starts PostgreSQL, reapplies idempotent migrations, builds changed images, and starts the full application. It does not run acceptance tests. | Preserves existing data |
-| `./scripts/local_setup/securehub local down` | Stops and removes SecureHub containers and its Compose network. PostgreSQL and any enabled optional-infrastructure named volumes remain. Ollama continues because it is a host service. | Preserves application data |
+| `./scripts/local_setup/securehub local down` | Stops and removes SecureHub containers and its Compose network. PostgreSQL and any enabled optional-infrastructure named volumes remain. A local AI model server keeps running because it is a host service. | Preserves application data |
 | `./scripts/local_setup/securehub local status` | Displays current container state and health, including gateway, domain-service, Semgrep, and ZAP health checks. | None |
 | `./scripts/local_setup/securehub local logs` | Follows the latest 200 log lines from all Compose services. Press `Ctrl+C` to stop following logs; services continue running. | None |
 | `./scripts/local_setup/securehub local test` | Runs the containerized HTTP acceptance script against the active stack. It checks authentication, authorization, SSRF rejection, APIs, AI persistence, notifications, Telegram configuration, webhook rejection, and logout. | Creates and revokes a temporary session and may add AI-analysis records |
@@ -701,14 +690,7 @@ Stop SecureHub while keeping data:
 ./scripts/local_setup/securehub local down
 ```
 
-Stop both SecureHub and the optional Ollama host service:
-
-```bash
-./scripts/local_setup/securehub local down
-brew services stop ollama
-```
-
-Restart later with `./scripts/local_setup/securehub local up` and `brew services start ollama`.
+Restart later with `./scripts/local_setup/securehub local up`. A local model server runs separately on the host; stop or start it with its own tooling.
 
 Inspect a problem:
 
@@ -750,12 +732,6 @@ Use this only when permanent deletion of local Docker volume data is intended.
 | `open -a Docker` | Opens the existing Docker Desktop application on macOS. |
 | `docker version` | Shows Docker client and server versions and confirms whether the Docker daemon is reachable. |
 | `docker compose version` | Confirms that the Compose v2 plugin is available. |
-| `brew install ollama` | Installs the optional Ollama runtime on macOS. |
-| `brew services start ollama` | Starts Ollama as a macOS background service. |
-| `brew services stop ollama` | Stops the Ollama background service. This is separate from stopping SecureHub containers. |
-| `ollama pull qwen2.5-coder:7b` | Downloads the configured local model. It consumes approximately 4.7 GB of disk space. |
-| `ollama list` | Lists locally downloaded Ollama models. |
-| `ollama serve` | Runs Ollama in the foreground, primarily for Linux or manual troubleshooting. Keep that terminal open while SecureHub uses it. |
 | `curl -fsS http://localhost:8080/api/v1/auth/config` | Confirms that Nginx, API Gateway, and Authentication respond and prints the non-secret authentication mode. `-f` fails on HTTP errors, `-sS` suppresses progress but preserves errors. |
 | `./scripts/validate-deployment.sh` | Validates hosted Compose interpolation and Terraform formatting without deploying infrastructure. |
 
@@ -827,7 +803,7 @@ S3-compatible evidence storage is not configured in the environment templates or
 | `AI_MONTHLY_TOKEN_BUDGET` | Monthly AI token budget per project (1,000–10,000,000); defaults to 100,000 |
 | `SECURITY_DOCUMENT_MAX_BYTES` | Maximum downloaded size for each project AI reference document; defaults to 2 MiB |
 | `SECURITY_DOCUMENT_MAX_CHARS` | Maximum extracted text retained per reference document; defaults to 50,000 characters |
-| `AI_BASE_URL` | OpenAI-compatible API base URL; defaults to a local Ollama (`http://host.docker.internal:11434/v1`). Empty or unreachable means AI is unavailable |
+| `AI_BASE_URL` | OpenAI-compatible API base URL; defaults to a model server on the host (`http://host.docker.internal:11434/v1`). Empty or unreachable means AI is unavailable |
 | `SCAN_PROVIDER` | Scan execution backend. This baseline supports `local`, which uses the included Semgrep and ZAP workers. |
 | `SCAN_PROVIDERS_ALLOWED` | Comma-separated permitted scan backends. Set to `local` for the zero-license-cost configuration. |
 | `SCANNER_REGISTRY_JSON` | Optional JSON array describing additional scanner microservices and their repository/URL target kind |
@@ -842,16 +818,15 @@ S3-compatible evidence storage is not configured in the environment templates or
 
 Never commit `.env`, provider credentials, bot tokens, private keys, or secret Terraform variable files.
 
-### Free local AI with Ollama
+### Local AI (optional)
 
-On macOS, install Ollama, start it as a background service, and pull the default model:
+Run any OpenAI-compatible model server on the host, listening on port 11434, and make the model named in `AI_MODEL` (default `qwen2.5-coder:7b`) available on it. Then check it with:
 
 ```bash
-brew install ollama
-brew services start ollama
-ollama pull qwen2.5-coder:7b
 ./scripts/local_setup/securehub doctor
 ```
+
+`doctor` probes `http://localhost:11434/v1/models` by default; set `AI_HOST_URL` to check a different host address.
 
 Ensure `.env` contains:
 
@@ -864,7 +839,7 @@ AI_AUTO_ANALYZE=true
 
 Then run `./scripts/local_setup/securehub local up`. The AI Analysis service calls the host service through `host.docker.internal`. Scan evidence remains on the local machine. Set `AI_AUTO_ANALYZE=false` to analyze only when requested from the finding screen.
 
-Linux users should run `ollama serve` using their preferred service manager and set `AI_BASE_URL` to an address reachable from the AI Analysis container; `host.docker.internal` may require an explicit Docker host-gateway mapping on Linux.
+Linux users should run the model server with their preferred service manager and set `AI_BASE_URL` to an address reachable from the AI Analysis container; `host.docker.internal` may require an explicit Docker host-gateway mapping on Linux.
 
 ### Telegram delivery and bot interaction
 
@@ -907,7 +882,7 @@ One Telegram chat links to one SecureHub identity. The same link covers all proj
 
 #### Conversation, commands, and authorization
 
-The bot accepts ordinary conversational messages as well as `/projects`, `/scans [project ID]`, `/help`, and `/stop`. Example messages include `Show me the detailed results of the last scan`, `Explain the latest findings in Local Repository Testing`, `Is the last finding likely to be a false positive?`, and `How should the team fix it?`. When Ollama is available, explanations use it with only the scan and findings the connected user may access. If AI is unavailable, the bot still returns the current structured scan results instead of silently failing.
+The bot accepts ordinary conversational messages as well as `/projects`, `/scans [project ID]`, `/help`, and `/stop`. Example messages include `Show me the detailed results of the last scan`, `Explain the latest findings in Local Repository Testing`, `Is the last finding likely to be a false positive?`, and `How should the team fix it?`. When AI is available, explanations use it with only the scan and findings the connected user may access. If AI is unavailable, the bot still returns the current structured scan results instead of silently failing.
 
 An Editor or Owner can connect and scan a public GitHub repository conversationally, for example: `Run a code scan for https://github.com/owner/repository in Local Repository Testing`. Include `branch feature/name` to scan a branch other than `main`. The local repository connector accepts public HTTPS GitHub URLs; private repository credentials are not collected in Telegram. Website scans remain restricted to administrator-approved targets and cannot be pointed at arbitrary Internet hosts from chat.
 
@@ -1101,7 +1076,7 @@ Only when existing local data can be permanently deleted:
 - Locally verified shallow clone and Semgrep scan of a connected public GitHub repository.
 - Restricted local DAST fixture network and target allowlist.
 - Versioned scanner, event, and AI-tool schemas.
-- Persisted, project-authorized finding and completed-scan AI analyses using any OpenAI-compatible endpoint (Ollama locally).
+- Persisted, project-authorized finding and completed-scan AI analyses using any OpenAI-compatible endpoint (a local model server in development).
 - Structured AI output for summary, risk, false-positive assessment, confidence, rationale, remediation, verification, limitations, and finding-ID citations. AI never changes review state or starts scans.
 - Project security-reference documents fetched from public HTTPS HTML, text, Markdown, or PDF links and supplied as untrusted context to false-positive analysis. Stored snapshots are project-scoped, size-limited, and listed on each generated analysis.
 - Telegram bot account linking, local polling, hosted webhook registration, project-authorized read commands, delivery preferences, persisted delivery attempts, bounded retries, and revocation checks.
@@ -1124,7 +1099,7 @@ This assessment compares the running repository with `Design_Implementation_Idea
 | Live scan status and scan-specific result navigation | Present | Active scans are polled, terminal status is persisted, and **View results** carries the selected scan ID, including zero-finding and failure detail views. |
 | Raw scanner reports and attempt lineage | Partial | Raw JSON is saved per attempt in PostgreSQL with a canonical SHA-256 digest and byte size, and accepted findings retain the attempt ID. MinIO/S3, immutable historical finding snapshots, coverage-aware current pointers, and safe re-import remain open. |
 | Finding filters, evidence, comments, assignment, and audit | Partial | Filtering, sorting, evidence, project-member assignment, comments, and state-change audit are present. `FALSE_POSITIVE`, Owner-only accepted-risk reasons/review dates, stable cross-run fingerprints, returned/not-observed semantics, and a complete reviewer workflow are missing. Review comments 4, 5, and 12 should be resolved by defining an Editor as the security reviewer while retaining historical occurrences and comments. |
-| Stored AI finding/scan recommendations and user chat | Present | Authorized analyses and user-owned conversations are persisted; prior recommendations reload, regeneration is explicit, and bounded context is sent to Ollama. This implements the two-way interaction requested in review comments 8 and 9, but remains advisory. |
+| Stored AI finding/scan recommendations and user chat | Present | Authorized analyses and user-owned conversations are persisted; prior recommendations reload, regeneration is explicit, and bounded context is sent to the configured AI endpoint. This implements the two-way interaction requested in review comments 8 and 9, but remains advisory. |
 | Autonomous AI agents | Missing | SecureHub has an AI analyzer, not autonomous agents. No model can independently select or invoke tools, start/cancel scans, add targets, change triage, assign reviewers, create tickets, modify code, or grant access. |
 | AI governance and bounded memory | Partial | Provider-neutral OpenAI-compatible endpoint, redaction, confidence threshold, human review, bounded references/messages, token budgets, usage storage, and project audit data exist. Retention enforcement, semantic memory, evaluation suites, per-agent policies, data-residency controls, and encrypted production secret/storage integration remain incomplete. |
 | Telegram linking, delivery, questions, and permission checks | Partial | One shared bot supports account linking, polling/webhook modes, authorized scan/finding questions, scan triggers for permitted public repos, preferences, delivery records, bounded retries, and revocation checks. A real end-to-end account delivery remains a manual external verification, and the platform-operator responsibility questioned in review comment 10 is operational rather than a project role. |

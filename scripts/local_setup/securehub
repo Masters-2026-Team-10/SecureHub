@@ -63,21 +63,19 @@ doctor() {
   else
     echo "[missing] Docker"
   fi
-  if command -v ollama >/dev/null 2>&1; then
-    echo "[ok] Ollama $(ollama --version 2>/dev/null | sed 's/^ollama version is //' || true)"
-    if curl -fsS http://localhost:11434/api/version >/dev/null 2>&1; then
-      echo "[ok] Ollama service http://localhost:11434"
-      model=${AI_MODEL:-qwen2.5-coder:7b}
-      if ollama list 2>/dev/null | awk 'NR>1 {print $1}' | grep -qx "$model"; then
-        echo "[ok] Ollama model $model"
-      else
-        echo "[missing] Ollama model $model (run: ollama pull $model)"
-      fi
+  # AI is optional: probe the OpenAI-compatible endpoint the way ai-analysis does (host view of AI_BASE_URL).
+  ai_url=${AI_HOST_URL:-http://localhost:11434/v1}
+  model=${AI_MODEL:-$(sed -n 's/^AI_MODEL=//p' "$ROOT/.env" 2>/dev/null)}
+  model=${model:-qwen2.5-coder:7b}
+  if models=$(curl -fsS --max-time 3 "$ai_url/models" 2>/dev/null); then
+    echo "[ok] AI endpoint $ai_url"
+    if printf '%s' "$models" | grep -q "\"$model\""; then
+      echo "[ok] AI model $model"
     else
-      echo "[error] Ollama is installed but its service is not running (macOS: brew services start ollama)"
+      echo "[missing] AI model $model is not listed by the endpoint"
     fi
   else
-    echo "[optional] Ollama is not installed; AI features stay unavailable without it"
+    echo "[optional] No AI endpoint at $ai_url; AI features stay unavailable until AI_BASE_URL points at an OpenAI-compatible server"
   fi
   df -h "$ROOT" | tail -1
 }

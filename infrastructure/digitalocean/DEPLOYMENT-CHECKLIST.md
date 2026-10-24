@@ -57,7 +57,7 @@ break the file format). A basic database-auth deployment needs none of them:
 
 ## 4. Notes
 
-- Production uses a hosted, OpenAI-compatible AI provider (not Ollama). Set
+- Production uses a hosted, OpenAI-compatible AI provider. Set
   `AI_BASE_URL` and `AI_MODEL` as variables and `AI_API_KEY` as a secret. If
   the endpoint is unreachable or the model is not offered, AI requests return
   "AI unavailable"; scans and triage still work.

@@ -133,7 +133,7 @@ def audit(
 
 # Stored on analyses and chat messages; the deployment's model, not a vendor, identifies the AI used.
 AI_PROVIDER_LABEL = "configured"
-# Local development default: any OpenAI-compatible endpoint works (a local Ollama serves one at /v1).
+# Local development default: an OpenAI-compatible model server on the host.
 DEFAULT_AI_BASE_URL = "http://host.docker.internal:11434/v1"
 DEFAULT_AI_MODEL = "qwen2.5-coder:7b"
 # The availability probe runs before every AI request, so it must fail fast.
