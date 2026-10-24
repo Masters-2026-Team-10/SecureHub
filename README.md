@@ -349,7 +349,7 @@ AI is optional. Without an AI endpoint SecureHub still scans and triages, and AI
 Set these values in `.env`:
 
 ```env
-AI_BASE_URL=http://host.docker.internal:11434/v1
+AI_BASE_URL=
 AI_MODEL=qwen2.5-coder:7b
 ```
 
@@ -803,7 +803,7 @@ S3-compatible evidence storage is not configured in the environment templates or
 | `AI_MONTHLY_TOKEN_BUDGET` | Monthly AI token budget per project (1,000–10,000,000); defaults to 100,000 |
 | `SECURITY_DOCUMENT_MAX_BYTES` | Maximum downloaded size for each project AI reference document; defaults to 2 MiB |
 | `SECURITY_DOCUMENT_MAX_CHARS` | Maximum extracted text retained per reference document; defaults to 50,000 characters |
-| `AI_BASE_URL` | OpenAI-compatible API base URL; defaults to a model server on the host (`http://host.docker.internal:11434/v1`). Empty or unreachable means AI is unavailable |
+| `AI_BASE_URL` | OpenAI-compatible API base URL; defaults to a model server on the host. Empty or unreachable means AI is unavailable |
 | `SCAN_PROVIDER` | Scan execution backend. This baseline supports `local`, which uses the included Semgrep and ZAP workers. |
 | `SCAN_PROVIDERS_ALLOWED` | Comma-separated permitted scan backends. Set to `local` for the zero-license-cost configuration. |
 | `SCANNER_REGISTRY_JSON` | Optional JSON array describing additional scanner microservices and their repository/URL target kind |
@@ -830,7 +830,7 @@ Run any OpenAI-compatible model server on the host, listening on port 11434, and
 
 Ensure `.env` contains:
 
-```env
+```env Sample
 AI_BASE_URL=http://host.docker.internal:11434/v1
 AI_MODEL=qwen2.5-coder:7b
 AI_TIMEOUT_SECONDS=300
