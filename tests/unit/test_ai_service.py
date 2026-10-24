@@ -24,6 +24,13 @@ class _ModelsResponse:
 BASE_URL = "http://ai.example.test/v1"
 
 
+@pytest.fixture(autouse=True)
+def _ai_settings(monkeypatch):
+    """Every AI setting comes from the environment; tests override what they exercise."""
+    monkeypatch.setenv("AI_MODEL", "security-model")
+    monkeypatch.setenv("AI_PROBE_TIMEOUT_SECONDS", "2")
+
+
 def test_ai_status_is_unavailable_when_ai_is_switched_off(monkeypatch):
     monkeypatch.setenv("AI_BASE_URL", "")
     status = ai_service.ai_status()
@@ -208,3 +215,53 @@ def test_internal_user_rejects_malformed_identity():
         ai_service.internal_user("not-a-uuid")
 
     assert error.value.status_code == 403
+
+
+@pytest.mark.parametrize("missing", ["AI_BASE_URL", "AI_MODEL", "AI_PROBE_TIMEOUT_SECONDS"])
+def test_missing_ai_setting_is_not_configured_and_never_probes(monkeypatch, missing):
+    monkeypatch.setenv("AI_BASE_URL", BASE_URL)
+    monkeypatch.delenv(missing)
+
+    def no_probe(*args, **kwargs):
+        raise AssertionError("an unconfigured AI endpoint must not be probed")
+
+    monkeypatch.setattr(ai_service.httpx, "get", no_probe)
+    status = ai_service.ai_status()
+
+    assert status["configured"] is False
+    assert missing in status["reason"]
+    with pytest.raises(ai_service.HTTPException) as error:
+        ai_service.require_ai_available()
+    assert error.value.status_code == 503
+    assert error.value.detail.startswith("AI unavailable: AI is not configured")
+
+
+def test_invalid_probe_timeout_is_not_configured(monkeypatch):
+    monkeypatch.setenv("AI_BASE_URL", BASE_URL)
+    monkeypatch.setenv("AI_PROBE_TIMEOUT_SECONDS", "soon")
+
+    assert ai_service.ai_status()["configured"] is False
+
+
+def test_probe_uses_the_configured_timeout(monkeypatch):
+    monkeypatch.setenv("AI_BASE_URL", BASE_URL)
+    monkeypatch.setenv("AI_PROBE_TIMEOUT_SECONDS", "0.5")
+    seen = {}
+
+    def get(url, **kwargs):
+        seen.update(kwargs)
+        return _ModelsResponse(["security-model"])
+
+    monkeypatch.setattr(ai_service.httpx, "get", get)
+
+    assert ai_service.ai_status()["available"] is True
+    assert seen["timeout"] == 0.5
+
+
+def test_chat_completion_refuses_without_a_model(monkeypatch):
+    monkeypatch.setenv("AI_BASE_URL", BASE_URL)
+    monkeypatch.delenv("AI_MODEL")
+
+    with pytest.raises(ai_service.HTTPException) as error:
+        ai_service.run_security_chat([{"role": "user", "content": "hi"}], {})
+    assert error.value.status_code == 503

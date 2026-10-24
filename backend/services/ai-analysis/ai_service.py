@@ -133,23 +133,29 @@ def audit(
 
 # Stored on analyses and chat messages; the deployment's model, not a vendor, identifies the AI used.
 AI_PROVIDER_LABEL = "configured"
-# Local development default: an OpenAI-compatible model server on the host.
-DEFAULT_AI_BASE_URL = "http://host.docker.internal:11434/v1"
-DEFAULT_AI_MODEL = "qwen2.5-coder:7b"
-# The availability probe runs before every AI request, so it must fail fast.
-AI_PROBE_TIMEOUT_SECONDS = 2.0
+NOT_CONFIGURED = "AI is not configured (set AI_BASE_URL, AI_MODEL and AI_PROBE_TIMEOUT_SECONDS)."
 
 
 def ai_base_url() -> str:
-    """Return the OpenAI-compatible API base URL, or an empty string when AI is switched off."""
+    """Return the OpenAI-compatible API base URL from the environment, or an empty string."""
 
-    return os.getenv("AI_BASE_URL", DEFAULT_AI_BASE_URL).strip().rstrip("/")
+    return os.getenv("AI_BASE_URL", "").strip().rstrip("/")
 
 
 def ai_model() -> str:
-    """Return the configured model name."""
+    """Return the model name from the environment, or an empty string."""
 
-    return os.getenv("AI_MODEL", DEFAULT_AI_MODEL).strip() or DEFAULT_AI_MODEL
+    return os.getenv("AI_MODEL", "").strip()
+
+
+def ai_probe_timeout() -> float | None:
+    """Return the availability-probe timeout in seconds from the environment, or None when unset or invalid."""
+
+    try:
+        value = float(os.getenv("AI_PROBE_TIMEOUT_SECONDS", "").strip())
+    except ValueError:
+        return None
+    return value if value > 0 else None
 
 
 def _ai_headers() -> dict[str, str]:
@@ -172,11 +178,12 @@ def ai_status() -> dict[str, Any]:
     model = ai_model()
     status: dict[str, Any] = {"model": model, "configured": False, "available": False, "reason": ""}
     base_url = ai_base_url()
-    if not base_url:
-        return {**status, "reason": "AI is not configured (AI_BASE_URL is empty)."}
+    probe_timeout = ai_probe_timeout()
+    if not base_url or not model or probe_timeout is None:
+        return {**status, "reason": NOT_CONFIGURED}
     status["configured"] = True
     try:
-        response = httpx.get(base_url + "/models", headers=_ai_headers(), timeout=AI_PROBE_TIMEOUT_SECONDS)
+        response = httpx.get(base_url + "/models", headers=_ai_headers(), timeout=probe_timeout)
         response.raise_for_status()
         names = [str(item.get("id", "")) for item in response.json().get("data", []) if isinstance(item, dict)]
     except (httpx.HTTPError, ValueError, AttributeError):
@@ -199,6 +206,8 @@ def _chat_completion(messages: list[dict[str, str]], response_format: dict[str, 
     """Call the OpenAI-compatible chat completions API and return (content, usage, model)."""
 
     model = ai_model()
+    if not ai_base_url() or not model:
+        raise HTTPException(503, "AI unavailable: " + NOT_CONFIGURED)
     payload: dict[str, Any] = {
         "model": model,
         "temperature": 0,
