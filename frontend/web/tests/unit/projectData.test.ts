@@ -7,9 +7,12 @@ import {
   pollInterval,
   resourcesFor,
 } from "../../src/features/projects/projectData";
-import { apiRequest } from "../../src/api/client";
+import { ApiError, apiRequest } from "../../src/api/client";
 
-vi.mock("../../src/api/client", () => ({ apiRequest: vi.fn() }));
+vi.mock("../../src/api/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../src/api/client")>()),
+  apiRequest: vi.fn(),
+}));
 
 describe("resourcesFor", () => {
   it("loads only what each page shows", () => {
@@ -17,8 +20,13 @@ describe("resourcesFor", () => {
       "findings",
       "scans",
       "members",
+      "ai",
     ]);
     expect(resourcesFor("Project", "Settings")).toEqual(["telegram"]);
+    expect(resourcesFor("Integrations", "Overview")).toEqual([
+      "integrations",
+      "serviceHealth",
+    ]);
     expect(resourcesFor("Knowledge Base", "Overview")).toEqual([
       "documents",
       "globalDocuments",
@@ -27,7 +35,6 @@ describe("resourcesFor", () => {
 
   it("needs no project data on workspace-wide pages", () => {
     expect(resourcesFor("Projects", "Overview")).toEqual([]);
-    expect(resourcesFor("Policies", "Overview")).toEqual([]);
     expect(resourcesFor("Not Found", "Overview")).toEqual([]);
   });
 
@@ -36,7 +43,7 @@ describe("resourcesFor", () => {
       resourcesFor("Project", "Scans"),
     );
     expect(resourcesFor("Projects", "Overview")).toBe(
-      resourcesFor("Policies", "Overview"),
+      resourcesFor("Not Found", "Overview"),
     );
   });
 
@@ -49,10 +56,7 @@ describe("resourcesFor", () => {
 
 describe("liveResourcesFor", () => {
   it("polls only the data the visible page treats as live", () => {
-    expect(liveResourcesFor("Project", "Overview")).toEqual([
-      "dashboard",
-      "findings",
-    ]);
+    expect(liveResourcesFor("Project", "Overview")).toEqual(["findings"]);
     expect(liveResourcesFor("Project", "Findings")).toEqual(["findings"]);
     expect(liveResourcesFor("Project", "Scans")).toEqual([]);
     expect(liveResourcesFor("Knowledge Base", "Overview")).toEqual([]);
@@ -108,6 +112,39 @@ describe("fetchResource", () => {
     });
     expect(apiRequest).toHaveBeenCalledWith("/v1/projects/p1/members", {
       signal: undefined,
+    });
+  });
+
+  it("marks service health visible when the Owner can read it", async () => {
+    vi.mocked(apiRequest).mockResolvedValueOnce({
+      checkedAt: "2026-10-24T05:00:00Z",
+      services: [],
+    });
+    await expect(fetchResource("serviceHealth", "p1")).resolves.toEqual({
+      visible: true,
+      checkedAt: "2026-10-24T05:00:00Z",
+      services: [],
+    });
+  });
+
+  it("hides service health from non-Owners instead of failing the page", async () => {
+    vi.mocked(apiRequest).mockRejectedValueOnce(
+      new ApiError("Owner role required", 403),
+    );
+    await expect(fetchResource("serviceHealth", "p1")).resolves.toEqual({
+      visible: false,
+      checkedAt: null,
+      services: [],
+    });
+  });
+
+  it("shows an error state when service health cannot be checked", async () => {
+    vi.mocked(apiRequest).mockRejectedValueOnce(
+      new ApiError("Bad gateway", 502),
+    );
+    await expect(fetchResource("serviceHealth", "p1")).resolves.toMatchObject({
+      visible: true,
+      error: "Could not check service health.",
     });
   });
 });

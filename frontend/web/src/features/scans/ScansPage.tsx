@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Clock, Pencil, Play, Plus, RefreshCw, Square } from "lucide-react";
+import { Pencil, Play, Plus, RefreshCw, Square } from "lucide-react";
 import { IconAction } from "../../components/IconAction";
 import { Modal } from "../../components/Modal";
+import { useAutoDismiss } from "../../hooks/useAutoDismiss";
 import { ScanProfileForm } from "./ScanProfileForm";
-import { FrequencyEditor } from "./FrequencyEditor";
 import { saveScanConfiguration } from "./saveScanConfiguration";
 import {
   dastPayload,
@@ -21,7 +21,6 @@ import { projectsApi } from "../../api/endpoints/projects";
 import { scansApi } from "../../api/endpoints/scans";
 import type {
   ScanProfile,
-  ScanProfileInput,
   ScanSetupDraft,
   ScanTypeDefinition,
 } from "./scan.types";
@@ -54,6 +53,7 @@ export function ProjectScans({
   const [scanType, setScanType] = useState("");
   const [listFilter, setListFilter] = useState("ALL");
   const [message, setMessage] = useState("");
+  useAutoDismiss(message, () => setMessage(""));
   const [messageKind, setMessageKind] = useState<"info" | "danger">("info");
   const [saving, setSaving] = useState(false);
   const [runningId, setRunningId] = useState<string | null>(null);
@@ -62,16 +62,12 @@ export function ProjectScans({
     id: string;
     url: string;
   } | null>(null);
-  const [frequencyProfile, setFrequencyProfile] = useState<ScanProfile | null>(
-    null,
-  );
-  const [frequencyError, setFrequencyError] = useState("");
-  const [frequencySaving, setFrequencySaving] = useState(false);
   const [highlightId, setHighlightId] = useState("");
   const [editingId, setEditingId] = useState("");
   const [fieldErrors, setFieldErrors] = useState<DraftFieldErrors>({});
   const [needsRefresh, setNeedsRefresh] = useState(false);
   const [listMessage, setListMessage] = useState("");
+  useAutoDismiss(listMessage, () => setListMessage(""));
   const [listMessageKind, setListMessageKind] = useState<"info" | "danger">(
     "info",
   );
@@ -90,7 +86,6 @@ export function ProjectScans({
     setScanType("");
     setMessage("");
     setRetainedRepo(null);
-    setFrequencyProfile(null);
     setHighlightId("");
     setEditingId("");
     setSaving(false);
@@ -223,14 +218,11 @@ export function ProjectScans({
         return;
       }
       if (result.status === "duplicate") {
-        setFormOpen(false);
-        setHighlightId(result.profile.id);
-        setFrequencyProfile(result.profile);
-        setListMessage(
-          "This source already has a scan configuration. Use Edit frequency or Run now on the saved row.",
+        // One configuration per source: switch the form to editing the saved one.
+        beginEdit(result.profile);
+        announce(
+          "This source already has a scan configuration. You are now editing it; save changes to update its frequency.",
         );
-        setListMessageKind("info");
-        announce("");
         return;
       }
       if (result.status === "repo-saved-profile-failed") {
@@ -354,65 +346,6 @@ export function ProjectScans({
     }
   };
 
-  const saveFrequency = async (input: ScanProfileInput) => {
-    if (!frequencyProfile || frequencySaving || readOnly) return;
-    const current = profiles.find((item) => item.id === frequencyProfile.id);
-    if (!current) {
-      setFrequencyError(
-        "This configuration could not be found. Refresh and try again.",
-      );
-      return;
-    }
-    setFrequencySaving(true);
-    setFrequencyError("");
-    const payload: ScanProfileInput = {
-      ...profileToInput(current),
-      frequency: input.frequency,
-      schedule_hour: input.schedule_hour,
-      schedule_day: input.schedule_day,
-      enabled: current.enabled,
-    };
-    try {
-      const saved = await scansApi.updateProfile(
-        projectId,
-        current.id,
-        payload,
-      );
-      if (!stillThisProject()) return;
-      onProfileUpdated?.(saved);
-      setListMessage("Frequency updated");
-      setListMessageKind("info");
-      setFrequencyProfile(null);
-      try {
-        const fresh = await refreshProfiles();
-        const row = fresh.find((item) => item.id === saved.id);
-        if (
-          row &&
-          (row.frequency !== saved.frequency ||
-            row.scheduleHour !== saved.scheduleHour ||
-            row.scheduleDay !== saved.scheduleDay)
-        ) {
-          setListMessage(
-            "Frequency saved, but the refreshed server value differs from the write response.",
-          );
-          setListMessageKind("danger");
-        }
-      } catch {
-        setNeedsRefresh(true);
-        setListMessage(
-          "Frequency updated; couldn't refresh the list. Retry the read without saving again.",
-        );
-        setListMessageKind("danger");
-      }
-    } catch (error) {
-      setFrequencyError(
-        error instanceof Error ? error.message : "Could not update frequency.",
-      );
-    } finally {
-      if (stillThisProject()) setFrequencySaving(false);
-    }
-  };
-
   const visible = profiles.filter(
     (profile) => listFilter === "ALL" || profile.scanType === listFilter,
   );
@@ -459,11 +392,6 @@ export function ProjectScans({
           <div className={`alert ${listMessageKind}`} role="status">
             {listMessage}
           </div>
-        )}
-        {frequencySaving && (
-          <p className="field-hint" role="status">
-            Saving frequency…
-          </p>
         )}
         {needsRefresh && (
           <IconAction
@@ -517,16 +445,6 @@ export function ProjectScans({
                           onClick={() => beginEdit(profile)}
                         >
                           <Pencil size={16} />
-                        </IconAction>
-                        <IconAction
-                          label="Edit frequency"
-                          disabled={readOnly}
-                          onClick={() => {
-                            setFrequencyError("");
-                            setFrequencyProfile(profile);
-                          }}
-                        >
-                          <Clock size={16} />
                         </IconAction>
                         <IconAction
                           label={
@@ -630,15 +548,6 @@ export function ProjectScans({
           )}
         </div>
       </Modal>
-      <FrequencyEditor
-        profile={frequencyProfile}
-        sourceLabel={frequencyProfile ? sourceLabel(frequencyProfile) : ""}
-        readOnly={readOnly}
-        saving={frequencySaving}
-        error={frequencyError}
-        onClose={() => setFrequencyProfile(null)}
-        onSave={(input) => void saveFrequency(input)}
-      />
     </>
   );
 }

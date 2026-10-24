@@ -71,10 +71,6 @@ const PAGE_LOADERS = {
     import("./features/projects/ProjectsPage").then(
       (module) => module.ProjectsPage,
     ),
-  policies: () =>
-    import("./features/settings/PoliciesPage").then(
-      (module) => module.Policies,
-    ),
   integrations: () =>
     import("./features/settings/IntegrationsPage").then(
       (module) => module.IntegrationPage,
@@ -87,8 +83,6 @@ const PAGE_LOADERS = {
     import("./features/settings/SettingsPage").then(
       (module) => module.Settings,
     ),
-  aiChat: () =>
-    import("./features/ai/AIAssistantPage").then((module) => module.AIChat),
   changePassword: () =>
     import("./auth/ChangePasswordDialog").then(
       (module) => module.ChangePasswordDialog,
@@ -96,11 +90,9 @@ const PAGE_LOADERS = {
 };
 const ProjectWorkspace = lazyPage(PAGE_LOADERS.workspace);
 const ProjectsPage = lazyPage(PAGE_LOADERS.projects);
-const Policies = lazyPage(PAGE_LOADERS.policies);
 const IntegrationPage = lazyPage(PAGE_LOADERS.integrations);
 const KnowledgeBase = lazyPage(PAGE_LOADERS.knowledgeBase);
 const Settings = lazyPage(PAGE_LOADERS.settings);
-const AIChat = lazyPage(PAGE_LOADERS.aiChat);
 const ChangePasswordDialog = lazyPage(PAGE_LOADERS.changePassword);
 
 /** The code chunk a route renders, so it can download alongside the route's data. */
@@ -109,10 +101,8 @@ function pageLoader(page: Page | "Not Found", tab: ProjectTab) {
     return tab === "Settings" ? PAGE_LOADERS.settings : PAGE_LOADERS.workspace;
   const byPage: Partial<Record<Page, () => Promise<unknown>>> = {
     Projects: PAGE_LOADERS.projects,
-    Policies: PAGE_LOADERS.policies,
     Integrations: PAGE_LOADERS.integrations,
     "Knowledge Base": PAGE_LOADERS.knowledgeBase,
-    "AI Assistant": PAGE_LOADERS.aiChat,
   };
   return page === "Not Found" ? undefined : byPage[page];
 }
@@ -195,7 +185,7 @@ export default function App() {
   const navigateSidebar = (next: string) => {
     closeMobileNav();
     const targetId = workspaceProject ? String(workspaceProject.id) : "";
-    if (next === "Projects" || next === "Policies") {
+    if (next === "Projects") {
       navigate(pagePath(next, targetId));
       return;
     }
@@ -672,7 +662,7 @@ export default function App() {
         <PageErrorBoundary resetKey={location.pathname}>
           <Suspense fallback={<LoadingState />}>
             {!pageReady &&
-              !["Projects", "Policies", "Not Found"].includes(page) &&
+              !["Projects", "Not Found"].includes(page) &&
               !error && <LoadingState />}
             {page === "Projects" && (
               <ProjectsPage
@@ -707,7 +697,6 @@ export default function App() {
                   setTab={(tab) =>
                     navigate(projectPath(projectId, tab as ProjectTab))
                   }
-                  dashboard={data.dashboard}
                   repos={data.repos}
                   scans={scans}
                   scanProfiles={data.scanProfiles}
@@ -719,16 +708,19 @@ export default function App() {
                   onViewScan={viewScan}
                   findingsCapped={findings.length >= FINDINGS_LIMIT}
                   insights={data.insights}
+                  aiStatus={data.ai}
                   api={api}
                   reload={reloadPage}
                   reloadProfiles={reloadProfiles}
                   onProfileUpdated={applyProfileUpdate}
                 />
               )}
-            {page === "Policies" && <Policies />}
             {page === "Integrations" && pageReady && (
               <IntegrationPage
                 items={data.integrations}
+                role={project.role}
+                health={data.serviceHealth}
+                onCheckHealth={reloadPage}
                 onManage={(item) => {
                   if (item.id === "github") {
                     navigate(projectPath(projectId, "Scans"));
@@ -756,14 +748,6 @@ export default function App() {
                 documents={data.documents}
                 globalDocuments={data.globalDocuments}
                 reload={reloadPage}
-              />
-            )}
-            {page === "AI Assistant" && pageReady && (
-              <AIChat
-                projectId={projectId}
-                project={project}
-                findings={findings}
-                api={api}
               />
             )}
             {page === "Not Found" && (

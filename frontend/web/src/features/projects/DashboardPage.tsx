@@ -110,7 +110,7 @@ export function Dashboard({
                   <Settings size={18} />
                   <span>
                     <b>Manage workspace</b>
-                    <small>Members, notifications, and AI provider.</small>
+                    <small>Members and notifications.</small>
                   </span>
                   <ChevronRight size={16} />
                 </button>

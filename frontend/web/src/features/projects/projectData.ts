@@ -1,18 +1,19 @@
-import { apiRequest } from "../../api/client";
+import { ApiError, apiRequest } from "../../api/client";
 import { findingsApi } from "../../api/endpoints/findings";
 import { notificationsApi } from "../../api/endpoints/notifications";
 import { scansApi } from "../../api/endpoints/scans";
 import type { Page, ProjectTab } from "../../routes";
 import type {
+  AiStatus,
   Finding,
   GlobalDocuments,
   InsightMetrics,
-  ProjectDashboard,
   ProjectMembers,
   ProjectNotifications,
   Repository,
   Scan,
   SecurityDocument,
+  ServiceHealth,
   TelegramStatus,
 } from "../../types/domain";
 import type { Integration } from "../settings/IntegrationsPage";
@@ -20,7 +21,6 @@ import type { ScanProfile, ScanTypeDefinition } from "../scans/scan.types";
 
 /** Everything the signed-in console can show for one project. */
 export type ProjectData = {
-  dashboard: ProjectDashboard;
   scans: Scan[];
   findings: Finding[];
   repos: Repository[];
@@ -33,12 +33,13 @@ export type ProjectData = {
   scanProfiles: ScanProfile[];
   insights: InsightMetrics;
   scanTypes: ScanTypeDefinition[];
+  ai: AiStatus;
+  serviceHealth: ServiceHealth;
 };
 
 export type ResourceKey = keyof ProjectData;
 
 export const EMPTY_PROJECT_DATA: ProjectData = {
-  dashboard: {},
   scans: [],
   findings: [],
   repos: [],
@@ -51,27 +52,28 @@ export const EMPTY_PROJECT_DATA: ProjectData = {
   scanProfiles: [],
   insights: {},
   scanTypes: [],
+  ai: { available: false, reason: "" },
+  serviceHealth: { visible: false, checkedAt: null, services: [] },
 };
 
 /** The top bar shows notifications on every page that has a project context. */
 export const SHELL_RESOURCES: readonly ResourceKey[] = ["notifications"];
 
 const NO_RESOURCES: readonly ResourceKey[] = [];
-const OVERVIEW_LIVE: readonly ResourceKey[] = ["dashboard", "findings"];
+const OVERVIEW_LIVE: readonly ResourceKey[] = ["findings"];
 const FINDINGS_LIVE: readonly ResourceKey[] = ["findings"];
 
 const PROJECT_TAB_RESOURCES: Record<ProjectTab, readonly ResourceKey[]> = {
-  Overview: ["dashboard", "repos", "scans", "findings", "members", "insights"],
+  Overview: ["repos", "scans", "findings", "members", "insights"],
   Sources: [],
   Scans: ["repos", "scanProfiles", "scanTypes", "scans"],
-  Findings: ["findings", "scans", "members"],
+  Findings: ["findings", "scans", "members", "ai"],
   Settings: ["telegram"],
 };
 
 const PAGE_RESOURCES: Partial<Record<Page, readonly ResourceKey[]>> = {
-  Integrations: ["integrations"],
+  Integrations: ["integrations", "serviceHealth"],
   "Knowledge Base": ["documents", "globalDocuments"],
-  "AI Assistant": ["findings"],
 };
 
 /** Data a page must have before it renders (on top of SHELL_RESOURCES). */
@@ -123,7 +125,6 @@ export async function fetchResource<K extends ResourceKey>(
   const project = `/v1/projects/${projectId}`;
   const get = <T>(path: string) => apiRequest<T>(path, { signal });
   const loaders: { [R in ResourceKey]: () => Promise<ProjectData[R]> } = {
-    dashboard: () => get(`${project}/dashboard`),
     scans: () => scansApi.list(projectId, signal),
     findings: () => findingsApi.list(projectId, signal),
     repos: () => get(`${project}/repositories`),
@@ -136,6 +137,28 @@ export async function fetchResource<K extends ResourceKey>(
     scanProfiles: () => get(`${project}/scan-profiles`),
     insights: () => get(`${project}/insights`),
     scanTypes: () => get(`${project}/scan-types`),
+    // A failed status check means AI cannot be used; it must not break the page.
+    ai: () =>
+      get<AiStatus>(`${project}/ai-status`).catch((error: unknown) => {
+        if (signal?.aborted) throw error;
+        return { available: false, reason: "AI status could not be checked." };
+      }),
+    // Only Owners may read platform health; a 403 hides the panel instead of failing the page.
+    serviceHealth: () =>
+      get<Omit<ServiceHealth, "visible">>(`${project}/service-health`).then(
+        (health) => ({ ...health, visible: true }),
+        (error: unknown) => {
+          if (signal?.aborted) throw error;
+          if (error instanceof ApiError && error.status === 403)
+            return EMPTY_PROJECT_DATA.serviceHealth;
+          return {
+            visible: true,
+            checkedAt: null,
+            services: [],
+            error: "Could not check service health.",
+          };
+        },
+      ),
   };
   return loaders[key]();
 }

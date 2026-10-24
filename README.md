@@ -3,7 +3,7 @@ Telegram Bot: @securehubnusissbot
 
 SecureHub is an application-security orchestration capstone for coordinating static application security testing (SAST), dynamic application security testing (DAST), findings, governance, notifications, and security-focused AI assistance.
 
-This repository currently contains a **working local-development baseline**, not a production-ready hosted platform. It includes database authentication, a React interface, independently deployable backend processes, PostgreSQL persistence, public GitHub source registration, Semgrep and OWASP ZAP workers, Ollama/Cloudflare Workers AI/Groq-assisted review, security-reference documents, project membership controls, in-app notifications, and a Telegram bot adapter. Initial DigitalOcean definitions are included, but automated deployment is not complete.
+This repository currently contains a **working local-development baseline**, not a production-ready hosted platform. It includes database authentication, a React interface, independently deployable backend processes, PostgreSQL persistence, public GitHub source registration, Semgrep and OWASP ZAP workers, Ollama-assisted review, security-reference documents, project membership controls, in-app notifications, and a Telegram bot adapter. Initial DigitalOcean definitions are included, but automated deployment is not complete.
 
 Scanner requests now use PostgreSQL-backed jobs and transactional outbox events to reach durable RabbitMQ queues. Workers claim attempts with fencing tokens, renew leases, submit raw JSON evidence and normalized findings, and acknowledge queue messages only after result submission. A recovery role expires abandoned leases and schedules bounded retries; a Findings consumer ingests accepted results idempotently. Raw report JSON is stored in PostgreSQL for now and is not exposed by a public API. MinIO/S3 remains unused pending a team decision. External identity providers, private GitHub integration, and production deployment automation also remain incomplete. Telegram requires administrator-supplied BotFather credentials. Review [Current implementation status](#current-implementation-status) and [docs/acceptance.md](docs/acceptance.md).
 
@@ -25,7 +25,6 @@ Scanner requests now use PostgreSQL-backed jobs and transactional outbox events 
 - [Local command reference](#local-command-reference)
 - [Configuration](#configuration)
 - [Free local AI with Ollama](#free-local-ai-with-ollama)
-- [Cloudflare Workers AI and Groq](#cloudflare-workers-ai-and-groq)
 - [Telegram delivery and bot interaction](#telegram-delivery-and-bot-interaction)
 - [DigitalOcean infrastructure](#digitalocean-infrastructure)
 - [Validation performed](#validation-performed)
@@ -94,7 +93,7 @@ This section is the starting point for developers deciding where a change belong
 | `frontend/web/src/api/` | Central HTTP client, authentication response validation, cancellation support, and domain endpoint adapters for authentication, projects, scans, findings, intelligence, and notifications. |
 | `frontend/web/src/components/` | Accessible reusable controls and state components, including buttons, data tables, alerts, loading/empty states, status badges, tabs, and modal dialogs. |
 | `frontend/web/src/layout/` | Application shell, navigation, top bar, global search, and notification panel components used by `App.tsx`. |
-| `frontend/web/src/features/` | Page implementations and types for projects, scan profiles/history, findings, intelligence, AI, reports, integrations, policies, and settings. Code and website scan inputs have separate forms. |
+| `frontend/web/src/features/` | Page implementations and types for projects, scan profiles/history, findings, intelligence, reports, integrations, and settings. Code and website scan inputs have separate forms. |
 | `frontend/web/src/hooks/` | Shared lifecycle hooks for polling, project selection, and document visibility. |
 | `frontend/web/src/types/` | Cross-feature API, session, project, scan, and finding contracts. Feature-only contracts remain inside their feature directory. |
 | `frontend/web/tests/unit/` | Vitest and Testing Library setup and behavior-focused frontend unit/component tests. Separate cross-service acceptance tests live in `tests/acceptance/`. |
@@ -221,7 +220,7 @@ Private repositories are not yet supported because SecureHub deliberately does n
 
 Findings retain scanner evidence and the originating scan ID. Authorized users can filter/sort results, comment, assign review work where exposed, and export reports. An AI request builds a fresh bounded prompt from the selected scan/finding, up to the allowed global and project knowledge references, and the applicable guardrails. Global knowledge supersedes a duplicate project reference. Secrets and configured PII patterns are redacted before hosted inference.
 
-The selectable providers are deterministic demo mode, local Ollama, Cloudflare Workers AI, and Groq. Cloudflare and Groq are hosted services and require project permission plus environment credentials. The response is advisory and persisted with provider/model, summary, false-positive assessment, confidence, remediation, verification steps, citations, limitations, and token usage. AI cannot close a finding, grant access, or silently change scan state; human review remains required.
+AI runs only on local Ollama; when Ollama is unreachable or the model is missing, AI actions are disabled and marked unavailable. The response is advisory and persisted with provider/model, summary, false-positive assessment, confidence, remediation, verification steps, citations, limitations, and token usage. AI cannot close a finding, grant access, or silently change scan state; human review remains required.
 
 ### State, refresh, and failure handling
 
@@ -345,7 +344,7 @@ Press `Ctrl+C` to stop following logs; this does not stop the application. Use `
 
 ### 4. Optional Ollama on Windows
 
-Ollama is optional because SecureHub initially uses deterministic `AI_PROVIDER=demo`. To use local AI, install [Ollama for Windows](https://ollama.com/download/windows), open a new PowerShell window, and run:
+Ollama is the only AI provider. Without it SecureHub still scans and triages, but AI features show as unavailable. To enable AI, install [Ollama for Windows](https://ollama.com/download/windows), open a new PowerShell window, and run:
 
 ```powershell
 ollama pull qwen2.5-coder:7b
@@ -355,7 +354,6 @@ ollama list
 Set these values in `.env`:
 
 ```env
-AI_PROVIDER=ollama
 AI_BASE_URL=http://host.docker.internal:11434
 AI_MODEL=qwen2.5-coder:7b
 ```
@@ -386,7 +384,7 @@ This reports the operating system and CPU architecture, OpenSSL availability, Do
 
 ## First-time local setup
 
-On macOS, after Docker is installed and running, optionally install the free local AI runtime and model. This is required only when selecting `AI_PROVIDER=ollama` (Windows instructions are above):
+On macOS, after Docker is installed and running, optionally install the free local AI runtime and model. It is required for AI features; without it the UI shows AI as unavailable (Windows instructions are above):
 
 ```bash
 brew install ollama
@@ -426,7 +424,7 @@ The command:
 6. Waits for the API Gateway and domain-service health dependencies through Compose.
 7. Runs the baseline HTTP acceptance script.
 
-New `.env` files default to the deterministic `AI_PROVIDER=demo`, so first-time setup does not depend on an external model. To use the locally installed model, change `AI_PROVIDER=ollama`; Ollama runs on macOS while SecureHub reaches it from Docker through `host.docker.internal`. `qwen2.5-coder:7b` is the recommended local model for finding review, false-positive assessment, and remediation guidance; use the smaller `qwen2.5-coder:3b` only on resource-constrained machines. `SCAN_PROVIDER=local` keeps scan execution on SecureHub's local Semgrep and ZAP workers.
+First-time setup does not depend on a model: when Ollama is not running or the model is not pulled, SecureHub shows **AI unavailable** and disables AI actions. Ollama runs on macOS while SecureHub reaches it from Docker through `host.docker.internal`. `qwen2.5-coder:7b` is the recommended local model for finding review, false-positive assessment, and remediation guidance; use the smaller `qwen2.5-coder:3b` only on resource-constrained machines. `SCAN_PROVIDER=local` keeps scan execution on SecureHub's local Semgrep and ZAP workers.
 
 Existing `.env` credentials are preserved. Ordinary startup does not regenerate them. The initial build downloads several large images and can take several minutes.
 
@@ -502,7 +500,7 @@ Telegram read commands independently resolve the linked user and enforce the sam
 
 | Area | Available behaviour | Important boundary |
 |---|---|---|
-| Authentication | Enterprise-styled database login, session-backed current user, and sign out. | Okta/Google/Microsoft OIDC screens are configuration placeholders; their redirect/callback flows are not implemented. |
+| Authentication | Enterprise-styled database login, session-backed current user, and sign out. | Okta/Google OIDC screens are configuration placeholders; their redirect/callback flows are not implemented. |
 | Projects and teams | Create/switch projects; Owners can add existing users, create local users, change roles, and remove access. | Invitation email and forced first-password change are not implemented. |
 | Sources | Register approved public GitHub repositories and branches; manage global/project security-reference URLs. | Private Git credentials and GitHub App installation are not implemented. |
 | Scan configuration | Separate repository and website profiles; manual/daily/weekly/monthly frequency; run, edit, pause, and resume. | Scheduler execution is local and not backed by durable queue leases. |
@@ -511,8 +509,8 @@ Telegram read commands independently resolve the linked user and enforce the sam
 | Extensible scanners | Registry-driven scan types and a versioned normalized result contract. | A new scan type still needs a worker image, Compose wiring, and reviewed security policy. |
 | Scan history | Filter/sort, live status polling, persisted failure details, finding counts, and scan-specific **View results**. | Old failures created before diagnostic migration `008` may lack a reason. |
 | Findings | Filter/sort by text and review state, inspect evidence, comment, review AI guidance, and export/report scoped data. | AI guidance does not automatically accept risk or close findings. |
-| AI analysis/chat | Stored finding and completed-scan summaries, false-positive assessment, remediation, verification, citations, and a project-aware conversational AI Assistant. Existing recommendations reload automatically; regeneration is explicit. | Conversations are private to the user within an authorized project. Only the latest 12 messages and bounded finding context are sent to the provider; model output can be wrong. |
-| AI providers | Per-project selection among demo, Ollama, Cloudflare Workers AI, and Groq, with fallback where configured. | Hosted free tiers and quotas are controlled by providers and can change. |
+| AI analysis | Stored finding and completed-scan summaries, false-positive assessment, remediation, verification, citations, and Telegram explanations. Existing recommendations reload automatically; regeneration is explicit. | Only bounded finding context is sent to Ollama; model output can be wrong. |
+| AI provider | Ollama only (`AI_BASE_URL`, `AI_MODEL`), with an availability check that disables AI actions when it is unreachable. | Model quality depends on the locally pulled model. |
 | AI guardrails | Hosted-AI permission, provider allowlist, secret/PII redaction, confidence threshold, human-review requirement, context cap, request cap, and monthly token budget. | Token counts may be estimated when a provider does not return usage. |
 | Knowledge base | Global and project URL references, PDF/HTML/text/Markdown extraction, hashes, deduplication, filtering, and bounded AI citations. | References are snapshots; automatic expiry/revalidation and file upload are future work. |
 | Insights/governance | Severity/posture summaries, recurrence and remediation metrics, provider inventory, lineage, audit activity, and recommended actions. | Forecasting improves only with sufficient scan history. |
@@ -559,8 +557,8 @@ The light enterprise interface follows the supplied reference screens:
 - **Sources:** approved-source notice, public Git repository connection, security-reference document management, authorized source lists, and a disabled ECR panel that explains the missing container-scanner integration.
 - **Scans:** source selection, code/website scan selection, scope confirmation, start action, status badges, and filterable/sortable scan history.
 - **Findings:** text, review-state and sort controls, finding list, severity and review-state labels, detail panel, remediation guidance, and clearly labelled AI review action.
-- **Policies:** enforced source, DAST, repository-execution, AI, and hosted-isolation controls.
-- **Integrations:** live configuration status and working Manage/Setup routes for GitHub, authentication, AI, Telegram, and object storage.
+- **Integrations:** one row per integration (GitHub App, Google OIDC, AI provider (Ollama), Telegram bot, optional S3/MinIO evidence) with live status where it can be checked, plus Setup/Manage guidance. Project Owners also see a **Service health** list of the platform pieces that have no integration row (API gateway, backend services, PostgreSQL, RabbitMQ, optional Redis), so nothing is shown twice.
+- **Action messages** such as "Project created" or "Scan queued" clear themselves after one minute.
 - **Intelligence → Insights:** project posture, high-priority work, scan failures, and recommended next actions.
 - **Intelligence → Knowledge Base:** filterable global and project security references used by AI analysis.
 - **Governance → AI Guardrails:** read-only view of the guardrails set in `.env` (credential and PII redaction, mandatory human review, per-request finding limit, confidence threshold and token budget). They cannot be changed from the browser.
@@ -624,13 +622,12 @@ The Findings screen reads normalized finding records from PostgreSQL with basic 
 
 ### AI-assisted false-positive review
 
-Finding and completed-scan analysis supports four selectable providers: `demo`, `ollama`, `cloudflare`, and `groq`. The result is persisted with provider, model, status, usage metadata, summary, risk, false-positive assessment, confidence, rationale, remediation, verification steps, limitations, and bounded citations. Project security documents are included as untrusted reference context and recorded on the result.
+Finding and completed-scan analysis runs only on Ollama (`AI_BASE_URL`, `AI_MODEL`). SecureHub checks that Ollama is reachable and the model is installed; if not, the finding screen shows **AI unavailable**, **Explain with AI** is disabled, and the API returns 503. The result is persisted with provider, model, status, usage metadata, summary, risk, false-positive assessment, confidence, rationale, remediation, verification steps, limitations, and bounded citations. Project security documents are included as untrusted reference context and recorded on the result.
 
 Selecting a finding automatically retrieves its newest completed recommendation from PostgreSQL. **Explain with AI** creates the first recommendation. Once one exists, the action is labelled **Regenerate AI recommendation** and deliberately creates a new version; ordinary API requests reuse the newest completed record unless `force=true` is supplied. This avoids repeated token use while retaining previous results for audit history.
 
-Open **AI Assistant** from the sidebar for normal conversational questions about the active project. Each conversation belongs to the signed-in SecureHub user and project, is restored after reload, and may optionally be restricted to one finding. The assistant uses the project's selected provider and guardrails, includes chat usage in the monthly token budget, redacts configured secret/PII patterns, and records an audit event. It cannot start scans, change review state, or access another user's conversation.
 
-The model is advisory. It cannot change finding state, modify code, start scans, or grant access. The `demo` provider is deterministic and is not a model-quality evaluation. Ollama keeps inference local. Cloudflare Workers AI and Groq send the bounded, redacted finding/reference payload to the configured hosted API and therefore require explicit project permission and a data-governance decision.
+The model is advisory. It cannot change finding state, modify code, start scans, or grant access. Ollama keeps inference local.
 
 ## Local data and persistence
 
@@ -711,7 +708,7 @@ Stop both SecureHub and the optional Ollama host service:
 brew services stop ollama
 ```
 
-Restart later with `./scripts/local_setup/securehub local up` and `brew services start ollama` when `AI_PROVIDER=ollama`.
+Restart later with `./scripts/local_setup/securehub local up` and `brew services start ollama`.
 
 Inspect a problem:
 
@@ -819,8 +816,6 @@ S3-compatible evidence storage is not configured in the environment templates or
 | `SCAN_EVENT_REDRIVE_SECONDS` | Redrive a published Findings event if its consumer inbox marker has not committed; defaults to 300 seconds |
 | `RAW_SCAN_REPORT_MAX_BYTES` | Maximum raw JSON report size stored per attempt; defaults to 50 MiB |
 | `NORMALIZED_SCAN_RESULT_MAX_BYTES` | Maximum normalized result size stored per attempt; defaults to 50 MiB |
-| `AI_PROVIDER` | Default provider for projects without an override: `demo`, `ollama`, `cloudflare`, or `groq` |
-| `AI_FALLBACK_PROVIDER` | Provider used when Cloudflare or Groq is unavailable or over quota; defaults to `ollama` |
 | `AI_MAX_FINDINGS` | Maximum redacted finding records sent in one scan analysis (1–100) |
 | `AI_MAX_OUTPUT_TOKENS` | Maximum output reserved and requested for one AI analysis; defaults to 2,000 |
 | `AI_REFERENCE_DOCUMENT_CHARS` | Maximum characters supplied from each global or project reference; defaults to 3,000 (500–10,000) |
@@ -832,18 +827,12 @@ S3-compatible evidence storage is not configured in the environment templates or
 | `AI_MONTHLY_TOKEN_BUDGET` | Monthly AI token budget per project (1,000–10,000,000); defaults to 100,000 |
 | `SECURITY_DOCUMENT_MAX_BYTES` | Maximum downloaded size for each project AI reference document; defaults to 2 MiB |
 | `SECURITY_DOCUMENT_MAX_CHARS` | Maximum extracted text retained per reference document; defaults to 50,000 characters |
-| `AI_BASE_URL` | AI (Ollama) API URL; Docker Desktop reaches the macOS service through `host.docker.internal` |
+| `AI_BASE_URL` | Ollama API URL (the only AI provider); unset or unreachable means AI is unavailable. Docker Desktop reaches the macOS service through `host.docker.internal` |
 | `SCAN_PROVIDER` | Scan execution backend. This baseline supports `local`, which uses the included Semgrep and ZAP workers. |
 | `SCAN_PROVIDERS_ALLOWED` | Comma-separated permitted scan backends. Set to `local` for the zero-license-cost configuration. |
 | `SCANNER_REGISTRY_JSON` | Optional JSON array describing additional scanner microservices and their repository/URL target kind |
 | `AI_MODEL` | AI (Ollama) model name; defaults to `qwen2.5-coder:7b` |
 | `AI_TIMEOUT_SECONDS` | AI (Ollama) generation timeout; defaults to 300 seconds |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID used by Workers AI; never exposed to the browser |
-| `CLOUDFLARE_API_TOKEN` | Server-side token with Workers AI read/run permission |
-| `CLOUDFLARE_MODEL` | Workers AI model; defaults to `@cf/openai/gpt-oss-20b` |
-| `GROQ_API_KEY` | Server-side Groq API key |
-| `GROQ_MODEL` | Groq model; defaults to `qwen/qwen3.8-27b` |
-| `GROQ_BASE_URL` | Groq OpenAI-compatible API URL |
 | `TELEGRAM_BOT_TOKEN` | BotFather token used only by the server-side Telegram adapter |
 | `TELEGRAM_BOT_USERNAME` | Optional bot username; discovered through `getMe` when omitted |
 | `TELEGRAM_MODE` | `polling` for local use or `webhook` for an HTTPS deployment |
@@ -866,7 +855,6 @@ ollama pull qwen2.5-coder:7b
 Ensure `.env` contains:
 
 ```env
-AI_PROVIDER=ollama
 AI_BASE_URL=http://host.docker.internal:11434
 AI_MODEL=qwen2.5-coder:7b
 AI_TIMEOUT_SECONDS=300
@@ -876,36 +864,6 @@ AI_AUTO_ANALYZE=true
 Then run `./scripts/local_setup/securehub local up`. The AI Analysis service calls the host service through `host.docker.internal`. Scan evidence remains on the local machine. Set `AI_AUTO_ANALYZE=false` to analyze only when requested from the finding screen.
 
 Linux users should run `ollama serve` using their preferred service manager and set `AI_BASE_URL` to an address reachable from the AI Analysis container; `host.docker.internal` may require an explicit Docker host-gateway mapping on Linux.
-
-### Cloudflare Workers AI and Groq
-
-SecureHub supports both hosted services for scan summaries, conservative false-positive assessment, remediation, verification guidance, and Telegram scan conversations. They do not replace Semgrep or ZAP: the local workers still perform the actual scans. No Hugging Face account is required.
-
-Both providers offer limited free access, but limits and model availability can change. Review the official [Cloudflare Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) and [Groq rate limits](https://console.groq.com/docs/rate-limits) before relying on them. Free tiers are suitable for local testing, not guaranteed production capacity.
-
-For Cloudflare, copy the account ID from the Cloudflare dashboard and create an API token allowed to run Workers AI. For Groq, create an API key in the Groq console. Keep both only in `.env`:
-
-```env
-AI_PROVIDER=ollama
-AI_FALLBACK_PROVIDER=ollama
-
-CLOUDFLARE_ACCOUNT_ID=replace-with-account-id
-CLOUDFLARE_API_TOKEN=replace-with-token
-CLOUDFLARE_MODEL=@cf/openai/gpt-oss-20b
-
-GROQ_API_KEY=replace-with-key
-GROQ_MODEL=qwen/qwen3.8-27b
-GROQ_BASE_URL=https://api.groq.com/openai/v1
-```
-
-Restart the services after changing `.env`:
-
-```bash
-./scripts/local_setup/securehub local down
-./scripts/local_setup/securehub local up
-```
-
-Sign in as a project owner, open **Project → Settings → AI security analysis**, select a configured provider, and save. Editors and viewers can see the selection but cannot change it. Hosted providers receive only the bounded scan evidence and security-reference excerpts used for the analysis; keys never reach the browser. If Cloudflare or Groq is unavailable or its quota is exhausted, SecureHub records the fallback and uses `AI_FALLBACK_PROVIDER`.
 
 ### Telegram delivery and bot interaction
 
@@ -948,7 +906,7 @@ One Telegram chat links to one SecureHub identity. The same link covers all proj
 
 #### Conversation, commands, and authorization
 
-The bot accepts ordinary conversational messages as well as `/projects`, `/scans [project ID]`, `/help`, and `/stop`. Example messages include `Show me the detailed results of the last scan`, `Explain the latest findings in Local Repository Testing`, `Is the last finding likely to be a false positive?`, and `How should the team fix it?`. When Ollama, Cloudflare Workers AI, or Groq is configured, explanations use the selected project provider with only the scan and findings the connected user may access. If AI is unavailable, the bot still returns the current structured scan results instead of silently failing.
+The bot accepts ordinary conversational messages as well as `/projects`, `/scans [project ID]`, `/help`, and `/stop`. Example messages include `Show me the detailed results of the last scan`, `Explain the latest findings in Local Repository Testing`, `Is the last finding likely to be a false positive?`, and `How should the team fix it?`. When Ollama is available, explanations use it with only the scan and findings the connected user may access. If AI is unavailable, the bot still returns the current structured scan results instead of silently failing.
 
 An Editor or Owner can connect and scan a public GitHub repository conversationally, for example: `Run a code scan for https://github.com/owner/repository in Local Repository Testing`. Include `branch feature/name` to scan a branch other than `main`. The local repository connector accepts public HTTPS GitHub URLs; private repository credentials are not collected in Telegram. Website scans remain restricted to administrator-approved targets and cannot be pointed at arbitrary Internet hosts from chat.
 
@@ -1142,7 +1100,7 @@ Only when existing local data can be permanently deleted:
 - Locally verified shallow clone and Semgrep scan of a connected public GitHub repository.
 - Restricted local DAST fixture network and target allowlist.
 - Versioned scanner, event, and AI-tool schemas.
-- Persisted, project-authorized finding and completed-scan AI analyses using deterministic demo mode, local Ollama, Cloudflare Workers AI, or Groq.
+- Persisted, project-authorized finding and completed-scan AI analyses using local Ollama.
 - Structured AI output for summary, risk, false-positive assessment, confidence, rationale, remediation, verification, limitations, and finding-ID citations. AI never changes review state or starts scans.
 - Project security-reference documents fetched from public HTTPS HTML, text, Markdown, or PDF links and supplied as untrusted context to false-positive analysis. Stored snapshots are project-scoped, size-limited, and listed on each generated analysis.
 - Telegram bot account linking, local polling, hosted webhook registration, project-authorized read commands, delivery preferences, persisted delivery attempts, bounded retries, and revocation checks.
@@ -1157,7 +1115,7 @@ This assessment compares the running repository with `Design_Implementation_Idea
 | Blueprint capability | Status | Repository evidence and remaining work |
 |---|---|---|
 | Project workspaces and project-scoped Owner/Editor/Viewer access | Present | Database-backed projects, memberships, role checks, member management, and Telegram authorization are implemented. Owners can change or remove members, addressing review comment 2. |
-| Google/Microsoft/Okta identity with provider-attested invitations | Missing | The local database provider works. External OIDC callbacks, verified-email invitation acceptance, account-linking rules, and CSRF hardening are not implemented. This also leaves review comments 0 and 1 unresolved as product decisions. |
+| Google/Okta identity with provider-attested invitations | Missing | The local database provider works. External OIDC callbacks, verified-email invitation acceptance, account-linking rules, and CSRF hardening are not implemented. This also leaves review comments 0 and 1 unresolved as product decisions. |
 | Public repository registration and Semgrep scanning | Present | A public GitHub HTTPS repository is shallow-cloned into a disposable worker directory and scanned with Semgrep without executing repository code. |
 | GitHub App, private repository access, immutable commit snapshot, and access-revocation handling | Missing | There is no GitHub App installation flow or short-lived installation token exchange. Private repositories and commit-pinned checkout are not supported. |
 | Approved website targets and ZAP baseline scanning | Partial | Saved, explicitly authorized targets and the local fixture can be scanned with ZAP. Public-site HTTP/DNS challenge verification, approval expiry/versioning, redirect revalidation, and active-scan authorization are not complete. Review comment 16 selects localhost-only DAST for the MVP. |
@@ -1165,12 +1123,12 @@ This assessment compares the running repository with `Design_Implementation_Idea
 | Live scan status and scan-specific result navigation | Present | Active scans are polled, terminal status is persisted, and **View results** carries the selected scan ID, including zero-finding and failure detail views. |
 | Raw scanner reports and attempt lineage | Partial | Raw JSON is saved per attempt in PostgreSQL with a canonical SHA-256 digest and byte size, and accepted findings retain the attempt ID. MinIO/S3, immutable historical finding snapshots, coverage-aware current pointers, and safe re-import remain open. |
 | Finding filters, evidence, comments, assignment, and audit | Partial | Filtering, sorting, evidence, project-member assignment, comments, and state-change audit are present. `FALSE_POSITIVE`, Owner-only accepted-risk reasons/review dates, stable cross-run fingerprints, returned/not-observed semantics, and a complete reviewer workflow are missing. Review comments 4, 5, and 12 should be resolved by defining an Editor as the security reviewer while retaining historical occurrences and comments. |
-| Stored AI finding/scan recommendations and user chat | Present | Authorized analyses and user-owned conversations are persisted; prior recommendations reload, regeneration is explicit, and bounded context is sent to demo, Ollama, Cloudflare Workers AI, or Groq. This implements the two-way interaction requested in review comments 8 and 9, but remains advisory. |
-| Autonomous AI agents | Missing | SecureHub has an AI assistant and analyzer, not autonomous agents. No model can independently select or invoke tools, start/cancel scans, add targets, change triage, assign reviewers, create tickets, modify code, or grant access. |
-| AI governance and bounded memory | Partial | Provider allowlists, hosted-AI permission, redaction, confidence threshold, human review, bounded references/messages, token budgets, usage storage, and project audit data exist. Retention enforcement, semantic memory, evaluation suites, per-agent policies, data-residency controls, and encrypted production secret/storage integration remain incomplete. |
+| Stored AI finding/scan recommendations and user chat | Present | Authorized analyses and user-owned conversations are persisted; prior recommendations reload, regeneration is explicit, and bounded context is sent to Ollama. This implements the two-way interaction requested in review comments 8 and 9, but remains advisory. |
+| Autonomous AI agents | Missing | SecureHub has an Ollama-based AI analyzer, not autonomous agents. No model can independently select or invoke tools, start/cancel scans, add targets, change triage, assign reviewers, create tickets, modify code, or grant access. |
+| AI governance and bounded memory | Partial | Ollama-only provider, redaction, confidence threshold, human review, bounded references/messages, token budgets, usage storage, and project audit data exist. Retention enforcement, semantic memory, evaluation suites, per-agent policies, data-residency controls, and encrypted production secret/storage integration remain incomplete. |
 | Telegram linking, delivery, questions, and permission checks | Partial | One shared bot supports account linking, polling/webhook modes, authorized scan/finding questions, scan triggers for permitted public repos, preferences, delivery records, bounded retries, and revocation checks. A real end-to-end account delivery remains a manual external verification, and the platform-operator responsibility questioned in review comment 10 is operational rather than a project role. |
 | Service separation and durable event workflow | Partial | PostgreSQL outbox/inbox processing, RabbitMQ dispatch, worker leases/fencing, retries, cancellation API, and findings event ingestion are implemented. Backend services still share a Python library and schema; operational DLQ replay and service-owned data boundaries remain future work. |
-| Knowledge base, insights, guardrails, schedules, and extensible scanners | Partial | These have working local UI/API foundations, deduplication, metrics, policies, schedules, and a registry contract. Document uploads/versioning/revalidation, richer recurrence/SLA forecasting, durable scheduling, and additional scanner workers remain future work. |
+| Knowledge base, insights, guardrails, schedules, and extensible scanners | Partial | These have working local UI/API foundations, deduplication, metrics, schedules, and a registry contract. Document uploads/versioning/revalidation, richer recurrence/SLA forecasting, durable scheduling, and additional scanner workers remain future work. |
 | AI-agent and platform observability | Missing | There is no OpenTelemetry instrumentation or Collector, trace/context propagation, prompt/model/tool spans, Langfuse integration, Prometheus metrics, Loki logs, Tempo traces, Grafana dashboards, alert rules, or self-hosted observability deployment. Health endpoints and container logs alone do not satisfy this requirement. |
 | Production deployment and recovery | Partial | DigitalOcean Terraform, production Compose, Caddy, local backup/restore, health checks, and resource limits exist. Automated secret injection, deployment/rollback, coordinated PostgreSQL/object backup, restore drills, monitoring, and hardened multi-tenant isolation are incomplete. |
 
@@ -1181,7 +1139,7 @@ Review comment decisions reflected above are: copy/share invitations for the MVP
 - Fully extracted service-local domain packages and service-owned databases. The current independently deployable services still share a Python application library and PostgreSQL schema.
 - Dead-letter review/replay operations, multi-node production RabbitMQ, and service-owned database schemas.
 - MinIO/S3 evidence storage, immutable finding occurrences, current pointers, and retest semantics. Raw reports currently remain in PostgreSQL pending a team decision.
-- Google/Microsoft/Okta OIDC, CSRF tokens for cookie-based deployment, invitation delivery/acceptance, and GitHub App integration. Database sessions and API authorization are implemented.
+- Google/Okta OIDC, CSRF tokens for cookie-based deployment, invitation delivery/acceptance, and GitHub App integration. Database sessions and API authorization are implemented.
 - Long-term semantic conversation memory and autonomous Agentic AI are intentionally not implemented. The current UI and Telegram chatbot share bounded SecureHub data and model-provider functions, but they are advisory assistants rather than an agent orchestrator: the model cannot discover or independently invoke tools. The intended agent should provide one permission-aware conversation experience to both the web UI and Telegram and connect through approved MCP servers or equivalent typed tool adapters for the Knowledge Base, SecureHub backend, scan management, findings, and notifications/ticketing. It should be able to retrieve authorized project and scan information, compare runs, find applicable security references, explain findings, and propose actions. Before every tool call, the backend—not the model—must revalidate the authenticated user, current project membership, role, target authorization, tool permission, and validated parameters. Read operations may run within policy; starting or cancelling scans, adding targets, changing triage, assigning reviewers, creating tickets, or any other state-changing action must use explicit confirmation or a configured human-approval gate. Before agents are enabled, define an approved tool registry, per-agent least-privilege permissions, MCP/service authentication, plan/approval gates, run state and cancellation, idempotency, token/cost/time limits, human escalation, sandboxing, prompt-injection defenses, audit evidence, and repeatable safety/effectiveness evaluations. Telegram retains only bounded routing context; response usage metadata is stored when supplied.
 - AI-agent observability is not implemented. The recommended self-hosted baseline is OpenTelemetry SDKs plus an OpenTelemetry Collector, Prometheus for metrics, Tempo for traces, Loki for logs, and Grafana for dashboards and alerts. Add Langfuse only when prompt/model/tool tracing, evaluation, and token/cost analytics justify the additional service; it complements rather than replaces OpenTelemetry/Grafana. Required telemetry includes request/project/scan/conversation correlation IDs, model/provider latency and errors, redacted prompt/response metadata, tool calls and approval decisions, token/budget consumption, guardrail outcomes, retries, and agent run state. Never export raw secrets, repository credentials, unrestricted source, or private finding evidence as labels or logs.
 - Email delivery is not implemented. Telegram credentials and link generation have been API-verified; completing a human account link and observing an outbound notification remain manual external checks.

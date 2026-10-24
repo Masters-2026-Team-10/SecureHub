@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ComponentProps } from "react";
@@ -179,7 +179,7 @@ it("prevents a second save while the first request is pending", async () => {
   );
 });
 
-it("opens Edit frequency for a duplicate source and sends a full PUT", async () => {
+it("edits the saved configuration for a duplicate source and sends a full PUT", async () => {
   vi.mocked(projectsApi.repositories).mockResolvedValue([repo]);
   vi.mocked(scansApi.profiles).mockResolvedValue([profile]);
   const reload = vi.fn().mockResolvedValue(undefined);
@@ -201,10 +201,12 @@ it("opens Edit frequency for a duplicate source and sends a full PUT", async () 
     await screen.findByText(/This source already has a scan configuration/),
   ).toBeInTheDocument();
   expect(scansApi.createProfile).not.toHaveBeenCalled();
-  expect(
-    screen.getByRole("dialog", { name: "Edit frequency" }),
-  ).toBeInTheDocument();
-  await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+  const dialog = screen.getByRole("dialog", {
+    name: "Edit scan configuration",
+  });
+  await userEvent.click(
+    within(dialog).getByRole("button", { name: "Save changes" }),
+  );
   expect(scansApi.updateProfile).toHaveBeenCalledWith(
     "p1",
     "prof-1",
@@ -214,7 +216,6 @@ it("opens Edit frequency for a duplicate source and sends a full PUT", async () 
       repository_id: "repo-1",
       frequency: "DAILY",
       schedule_hour: 3,
-      enabled: false,
       authorization_confirmed: false,
     }),
   );
@@ -254,13 +255,22 @@ it("keeps Viewers from mutating a schedule", async () => {
     screen.queryByRole("button", { name: "Save scan configuration" }),
   ).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Run now" })).toBeDisabled();
-  await userEvent.click(screen.getByRole("button", { name: "Edit frequency" }));
-  expect(
-    screen.queryByRole("button", { name: "Save changes" }),
-  ).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Edit Example" })).toBeDisabled();
 });
 
-it("applies the PUT response to the saved row and keeps Frequency updated on the list", async () => {
+it("offers one edit action per row; frequency is changed in the edit form", async () => {
+  renderScans({ repos: [repo], profiles: [profile] });
+  expect(
+    screen.queryByRole("button", { name: "Edit frequency" }),
+  ).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Edit Example" }));
+  const dialog = screen.getByRole("dialog", {
+    name: "Edit scan configuration",
+  });
+  expect(within(dialog).getByLabelText("Frequency")).toHaveValue("DAILY");
+});
+
+it("applies the PUT response to the saved row after editing the frequency", async () => {
   const updated: ScanProfile = {
     ...profile,
     frequency: "WEEKLY",
@@ -269,22 +279,22 @@ it("applies the PUT response to the saved row and keeps Frequency updated on the
   };
   vi.mocked(scansApi.updateProfile).mockResolvedValue(updated);
   const onProfileUpdated = vi.fn();
-  const reloadProfiles = vi.fn().mockResolvedValue([updated]);
   const view = renderScans({
+    repos: [repo],
     profiles: [profile],
     onProfileUpdated,
-    reloadProfiles,
   });
   expect(screen.getByRole("cell", { name: "Daily" })).toBeInTheDocument();
-  expect(screen.getByRole("cell", { name: "Paused" })).toBeInTheDocument();
-  await userEvent.click(screen.getByRole("button", { name: "Edit frequency" }));
-  const weeklyDialog = screen.getByRole("dialog", { name: "Edit frequency" });
+  await userEvent.click(screen.getByRole("button", { name: "Edit Example" }));
+  const dialog = screen.getByRole("dialog", {
+    name: "Edit scan configuration",
+  });
   await userEvent.selectOptions(
-    within(weeklyDialog).getByLabelText("Frequency"),
+    within(dialog).getByLabelText("Frequency"),
     "WEEKLY",
   );
   await userEvent.click(
-    within(weeklyDialog).getByRole("button", { name: "Save changes" }),
+    within(dialog).getByRole("button", { name: "Save changes" }),
   );
   expect(scansApi.updateProfile).toHaveBeenCalledWith(
     "p1",
@@ -296,17 +306,13 @@ it("applies the PUT response to the saved row and keeps Frequency updated on the
       frequency: "WEEKLY",
       schedule_hour: 3,
       schedule_day: 2,
-      enabled: false,
       authorization_confirmed: false,
     }),
   );
   expect(onProfileUpdated).toHaveBeenCalledWith(updated);
-  expect(screen.getByText("Frequency updated")).toBeInTheDocument();
   expect(
-    screen
-      .getByRole("heading", { name: "Saved scan configurations" })
-      .closest("section"),
-  ).toHaveTextContent("Frequency updated");
+    await screen.findByText("Scan configuration updated"),
+  ).toBeInTheDocument();
   view.rerender(
     <ProjectScans
       projectId="p1"
@@ -315,122 +321,11 @@ it("applies the PUT response to the saved row and keeps Frequency updated on the
       scanTypes={scanTypes}
       role={ownerRole}
       reload={vi.fn()}
-      reloadProfiles={reloadProfiles}
       onProfileUpdated={onProfileUpdated}
     />,
   );
   expect(screen.getByRole("cell", { name: "Weekly" })).toBeInTheDocument();
   expect(screen.getByText(/Tuesday · 03:00 UTC/)).toBeInTheDocument();
-});
-
-it("keeps the acknowledged write when the following refresh fails", async () => {
-  const updated: ScanProfile = {
-    ...profile,
-    frequency: "DAILY",
-    enabled: true,
-  };
-  vi.mocked(scansApi.updateProfile).mockResolvedValue(updated);
-  const reloadProfiles = vi.fn().mockRejectedValue(new Error("offline"));
-  const onProfileUpdated = vi.fn();
-  renderScans({
-    profiles: [{ ...profile, frequency: "MANUAL" }],
-    reloadProfiles,
-    onProfileUpdated,
-  });
-  await userEvent.click(screen.getByRole("button", { name: "Edit frequency" }));
-  const dailyDialog = screen.getByRole("dialog", { name: "Edit frequency" });
-  await userEvent.selectOptions(
-    within(dailyDialog).getByLabelText("Frequency"),
-    "DAILY",
-  );
-  await userEvent.click(
-    within(dailyDialog).getByRole("button", { name: "Save changes" }),
-  );
-  expect(onProfileUpdated).toHaveBeenCalledWith(updated);
-  expect(
-    await screen.findByText(/Frequency updated; couldn't refresh/),
-  ).toBeInTheDocument();
-  expect(
-    screen.getByRole("button", { name: "Refresh list" }),
-  ).toBeInTheDocument();
-});
-
-it("surfaces a refresh that contradicts the write response", async () => {
-  const updated: ScanProfile = {
-    ...profile,
-    frequency: "DAILY",
-    enabled: true,
-  };
-  vi.mocked(scansApi.updateProfile).mockResolvedValue(updated);
-  const reloadProfiles = vi
-    .fn()
-    .mockResolvedValue([{ ...profile, frequency: "MANUAL", enabled: true }]);
-  renderScans({
-    profiles: [{ ...profile, frequency: "MANUAL" }],
-    reloadProfiles,
-    onProfileUpdated: vi.fn(),
-  });
-  await userEvent.click(screen.getByRole("button", { name: "Edit frequency" }));
-  const differDialog = screen.getByRole("dialog", { name: "Edit frequency" });
-  await userEvent.selectOptions(
-    within(differDialog).getByLabelText("Frequency"),
-    "DAILY",
-  );
-  await userEvent.click(
-    within(differDialog).getByRole("button", { name: "Save changes" }),
-  );
-  expect(
-    await screen.findByText(/refreshed server value differs/),
-  ).toBeInTheDocument();
-});
-
-it("does not let an older same-project read replace a newer mutation", async () => {
-  const updated: ScanProfile = {
-    ...profile,
-    frequency: "WEEKLY",
-    scheduleHour: 2,
-    scheduleDay: 1,
-    enabled: true,
-  };
-  let finishRefresh: (value: ScanProfile[]) => void = () => undefined;
-  vi.mocked(scansApi.updateProfile).mockResolvedValue(updated);
-  const reloadProfiles = vi.fn().mockImplementation(
-    () =>
-      new Promise<ScanProfile[]>((resolve) => {
-        finishRefresh = resolve;
-      }),
-  );
-  const onProfileUpdated = vi.fn();
-  const view = renderScans({
-    profiles: [profile],
-    reloadProfiles,
-    onProfileUpdated,
-  });
-  await userEvent.click(screen.getByRole("button", { name: "Edit frequency" }));
-  const raceDialog = screen.getByRole("dialog", { name: "Edit frequency" });
-  await userEvent.selectOptions(
-    within(raceDialog).getByLabelText("Frequency"),
-    "WEEKLY",
-  );
-  await userEvent.click(
-    within(raceDialog).getByRole("button", { name: "Save changes" }),
-  );
-  expect(onProfileUpdated).toHaveBeenCalledWith(updated);
-  view.rerender(
-    <ProjectScans
-      projectId="p1"
-      repos={[repo]}
-      profiles={[updated]}
-      scanTypes={scanTypes}
-      role={ownerRole}
-      reload={vi.fn()}
-      reloadProfiles={reloadProfiles}
-      onProfileUpdated={onProfileUpdated}
-    />,
-  );
-  finishRefresh([profile]);
-  await waitFor(() => expect(reloadProfiles).toHaveBeenCalled());
-  expect(screen.getByRole("cell", { name: "Weekly" })).toBeInTheDocument();
 });
 
 it("reports a saved configuration when the following refresh fails", async () => {
@@ -453,4 +348,18 @@ it("reports a saved configuration when the following refresh fails", async () =>
   expect(
     screen.getByRole("button", { name: "Refresh list" }),
   ).toBeInTheDocument();
+});
+
+it("hides the run confirmation after one minute", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderScans({ profiles: [profile] });
+    await user.click(screen.getByRole("button", { name: "Run now" }));
+    expect(await screen.findByText(/Scan queued/)).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(screen.queryByText(/Scan queued/)).not.toBeInTheDocument();
+  } finally {
+    vi.useRealTimers();
+  }
 });

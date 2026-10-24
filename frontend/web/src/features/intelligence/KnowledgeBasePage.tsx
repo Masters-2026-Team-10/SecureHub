@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { IconAction } from "../../components/IconAction";
 import { Modal } from "../../components/Modal";
+import { useAutoDismiss } from "../../hooks/useAutoDismiss";
 import { Tabs } from "../../components/Tabs";
 import { projectsApi } from "../../api/endpoints/projects";
 import type {
@@ -34,6 +35,7 @@ export function KnowledgeBase({
   const [saving, setSaving] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [message, setMessage] = useState("");
+  useAutoDismiss(message, () => setMessage(""));
   const [messageKind, setMessageKind] = useState<"info" | "danger">("info");
   const canWriteProject = role === "OWNER" || role === "EDITOR";
   const canAdd = canWriteProject || globalDocuments.canManage;

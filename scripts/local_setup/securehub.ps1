@@ -179,7 +179,7 @@ function Show-Doctor {
             Invoke-RestMethod -Uri "http://localhost:11434/api/version" -TimeoutSec 3 | Out-Null
             Write-Host "[ok] Ollama service http://localhost:11434"
         } catch { Write-Warning "Ollama is installed but is not responding." }
-    } else { Write-Host "[optional] Ollama is required only when AI_PROVIDER=ollama." }
+    } else { Write-Host "[optional] Ollama is not installed; AI features stay unavailable without it." }
     $autoCrlf = Get-GitAutoCrlf
     if ($null -eq $autoCrlf) { Write-Warning "Git is missing." }
     elseif ($autoCrlf -eq "true") { Write-Warning "git core.autocrlf=true makes apm install fail with a content hash mismatch. Run setup, or: git config --global core.autocrlf input" }

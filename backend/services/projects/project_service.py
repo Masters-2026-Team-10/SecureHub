@@ -74,15 +74,10 @@ def require_platform_admin(credential: str | None) -> Any:
 
 
 def ai_integration_status(project: str) -> dict[str, Any]:
-    """Return the AI provider projection owned by the AI service."""
+    """Return the Ollama availability projection owned by the AI service."""
 
     details = get_ai_provider_details(project)
-    selected = details["selected"]
-    configured = next(
-        (provider["configured"] for provider in details["providers"] if provider["id"] == selected),
-        False,
-    )
-    return {"configured": configured, "mode": selected}
+    return {"configured": bool(details.get("available")), "mode": details.get("provider", "ollama")}
 
 
 def validate_repository_url(value: str) -> None:

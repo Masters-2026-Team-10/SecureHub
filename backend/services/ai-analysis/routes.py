@@ -4,12 +4,11 @@ import os
 import secrets
 
 from fastapi import APIRouter, Header, HTTPException
-from securehub.models import AISettingsIn, ChatIn, TelegramChatIn
+from securehub.models import ChatIn, TelegramChatIn
 
 from ai_service import (
     ai_guardrails_for_user,
-    ai_provider_details,
-    ai_settings_for_user,
+    ai_status,
     analyze_finding_for_user,
     analyze_scan_for_user,
     analyses_for_user,
@@ -21,7 +20,6 @@ from ai_service import (
     guardrails_for,
     membership,
     membership_for_user,
-    save_ai_settings_for_user,
     telegram_chat,
 )
 
@@ -55,7 +53,7 @@ def _internal_membership(
 @router.get("/api/internal/ai/projects/{project}/provider")
 def internal_provider_details(project: str, authorization: str | None = Header(None)):
     _require_internal_token(authorization)
-    return ai_provider_details(project)
+    return ai_status()
 
 
 @router.get("/api/internal/ai/projects/{project}/guardrails")
@@ -74,16 +72,10 @@ def internal_telegram_chat(
     return telegram_chat(project, payload)
 
 
-@router.get("/api/v1/projects/{project}/ai-settings")
-def get_ai_settings(project: str, x_demo_user: str | None = Header(None)):
-    user, role = membership(project, x_demo_user)
-    return ai_settings_for_user(project, user, role)
-
-
-@router.put("/api/v1/projects/{project}/ai-settings")
-def save_ai_settings(project: str, payload: AISettingsIn, x_demo_user: str | None = Header(None)):
-    user, _ = membership(project, x_demo_user, owner=True)
-    return save_ai_settings_for_user(project, payload, user)
+@router.get("/api/v1/projects/{project}/ai-status")
+def get_ai_status(project: str, x_demo_user: str | None = Header(None)):
+    membership(project, x_demo_user)
+    return ai_status()
 
 
 @router.get("/api/v1/projects/{project}/ai-guardrails")
@@ -131,27 +123,6 @@ def conversation_messages(project: str, conversation_id: str, x_demo_user: str |
 def chat(project: str, payload: ChatIn, x_demo_user: str | None = Header(None)):
     user, _ = membership(project, x_demo_user)
     return chat_for_user(project, payload, user)
-
-
-@router.get("/api/internal/ai/compat/projects/{project}/ai-settings")
-def internal_get_ai_settings(
-    project: str,
-    authorization: str | None = Header(None),
-    x_internal_user_id: str | None = Header(None),
-):
-    user, role = _internal_membership(project, authorization, x_internal_user_id)
-    return ai_settings_for_user(project, user, role)
-
-
-@router.put("/api/internal/ai/compat/projects/{project}/ai-settings")
-def internal_save_ai_settings(
-    project: str,
-    payload: AISettingsIn,
-    authorization: str | None = Header(None),
-    x_internal_user_id: str | None = Header(None),
-):
-    user, _ = _internal_membership(project, authorization, x_internal_user_id, owner=True)
-    return save_ai_settings_for_user(project, payload, user)
 
 
 @router.get("/api/internal/ai/compat/projects/{project}/ai-guardrails")

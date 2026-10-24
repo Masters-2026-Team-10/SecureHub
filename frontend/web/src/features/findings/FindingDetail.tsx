@@ -3,8 +3,10 @@ import { Copy } from "lucide-react";
 import type { apiRequest } from "../../api/client";
 import { IconAction } from "../../components/IconAction";
 import { SeverityBadge } from "../../components/SeverityBadge";
+import { useAutoDismiss } from "../../hooks/useAutoDismiss";
 import { REVIEW_STATE_LABELS, scannerName } from "../../lib/format";
 import type {
+  AiStatus,
   Finding,
   FindingReviewState,
   ProjectMember,
@@ -38,6 +40,8 @@ interface FindingDetailProps {
   finding?: Finding;
   role: ProjectRole;
   members: ProjectMember[];
+  /** Ollama availability; when it is down, AI actions are disabled. */
+  aiStatus?: AiStatus;
   api: typeof apiRequest;
   reload: () => Promise<unknown>;
 }
@@ -47,27 +51,40 @@ export function FindingDetail({
   finding,
   role,
   members,
+  aiStatus,
   api,
   reload,
 }: FindingDetailProps) {
   const [analysis, setAnalysis] = useState<Analysis | null>(null),
-    [busy, setBusy] = useState(false),
+    // AI work and finding saves are tracked apart so a review-state save never
+    // shows the AI loading label.
+    [aiBusy, setAiBusy] = useState(false),
+    // The finding whose stored advisory lookup has finished. Until it matches the open finding,
+    // show no AI action: the lookup is not an AI request and may find an existing advisory.
+    [historyFor, setHistoryFor] = useState<string | null>(null),
+    [saving, setSaving] = useState(false),
     [problem, setProblem] = useState(""),
     [assigning, setAssigning] = useState(false),
     [assignee, setAssignee] = useState(""),
     [copied, setCopied] = useState(false);
   const canReview = role !== "VIEWER";
+  useAutoDismiss(problem, () => setProblem(""));
+  const aiUnavailable = aiStatus ? !aiStatus.available : false;
+  const historyLoading = Boolean(finding?.id) && historyFor !== finding?.id;
+  useEffect(() => {
+    setAssignee(finding?.assignee || members[0]?.email || "");
+  }, [finding?.id, finding?.assignee, members]);
+  // Stored analyses belong to the finding, so reload them only when another finding is opened.
   useEffect(() => {
     setAnalysis(null);
     setProblem("");
     setAssigning(false);
     setCopied(false);
-    setAssignee(finding?.assignee || members[0]?.email || "");
-    if (!finding?.id) return;
+    const findingId = finding?.id;
+    if (!findingId) return;
     let active = true;
-    setBusy(true);
     api<Analysis[]>(
-      `/v1/projects/${projectId}/analyses?finding_id=${encodeURIComponent(finding.id)}`,
+      `/v1/projects/${projectId}/analyses?finding_id=${encodeURIComponent(findingId)}`,
     )
       .then((items) => {
         if (active)
@@ -84,12 +101,12 @@ export function FindingDetail({
           );
       })
       .finally(() => {
-        if (active) setBusy(false);
+        if (active) setHistoryFor(findingId);
       });
     return () => {
       active = false;
     };
-  }, [api, projectId, finding?.id, finding?.assignee, members]);
+  }, [api, projectId, finding?.id]);
   if (!finding)
     return (
       <div className="findings-placeholder">
@@ -97,7 +114,8 @@ export function FindingDetail({
       </div>
     );
   const explain = async () => {
-    setBusy(true);
+    if (aiUnavailable) return;
+    setAiBusy(true);
     setProblem("");
     try {
       setAnalysis(
@@ -113,14 +131,14 @@ export function FindingDetail({
           : "Could not analyze this finding.",
       );
     } finally {
-      setBusy(false);
+      setAiBusy(false);
     }
   };
   const updateFinding = async (change: {
     assignee?: string;
     review_state?: FindingReviewState;
   }) => {
-    setBusy(true);
+    setSaving(true);
     setProblem("");
     try {
       await api(`/v1/projects/${projectId}/findings/${finding.id}`, {
@@ -136,10 +154,11 @@ export function FindingDetail({
           : "Could not update the finding.",
       );
     } finally {
-      setBusy(false);
+      setSaving(false);
     }
   };
-  const result = analysis?.result;
+  // Never show the previous finding's advisory while this one's lookup is pending.
+  const result = historyLoading ? undefined : analysis?.result;
   const identifiers = getSecurityIdentifiers(finding);
   const copyAdvisory = async () => {
     if (!result || !analysis) return;
@@ -179,14 +198,19 @@ export function FindingDetail({
       <div className="inline">
         {canReview ? (
           <>
-            {!analysis && (
-              <button className="primary" disabled={busy} onClick={explain}>
-                {busy ? "Loading AI recommendation…" : "Explain with AI"}
+            {!analysis && !historyLoading && (
+              <button
+                className="primary"
+                disabled={aiBusy || saving || aiUnavailable}
+                title={aiUnavailable ? "AI unavailable" : undefined}
+                onClick={explain}
+              >
+                {aiBusy ? "Loading AI recommendation…" : "Explain with AI"}
               </button>
             )}
             <button
               className="secondary"
-              disabled={busy}
+              disabled={saving}
               onClick={() => setAssigning(!assigning)}
             >
               Assign reviewer
@@ -213,7 +237,7 @@ export function FindingDetail({
           </select>
           <button
             className="primary"
-            disabled={!assignee || busy}
+            disabled={!assignee || saving}
             onClick={() => updateFinding({ assignee })}
           >
             Save assignment
@@ -232,7 +256,7 @@ export function FindingDetail({
             <button
               key={value}
               className="secondary"
-              disabled={busy || finding.reviewState === value}
+              disabled={saving || finding.reviewState === value}
               onClick={() => updateFinding({ review_state: value })}
             >
               {label}
@@ -270,7 +294,12 @@ export function FindingDetail({
             {problem}
           </div>
         )}
-        {!result && (
+        {!result && !historyLoading && aiUnavailable && (
+          <div className="alert warn" role="status">
+            AI unavailable. {aiStatus?.reason}
+          </div>
+        )}
+        {!result && !historyLoading && !aiUnavailable && (
           <div className="alert info">
             Request an evidence-bound advisory. AI cannot change code, start
             scans, or classify this finding.

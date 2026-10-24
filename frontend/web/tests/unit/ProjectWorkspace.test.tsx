@@ -17,7 +17,6 @@ const scan: Scan = {
 const baseProps = {
   projectId: "p1",
   project: { id: "p1", name: "Demo", role: "OWNER" as const },
-  dashboard: { limitations: [] },
   repos: [
     {
       id: "repo-1",

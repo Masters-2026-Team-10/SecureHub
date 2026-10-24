@@ -1,6 +1,6 @@
 ---
 name: securehub-frontend
-description: Rules for any change under frontend/web in SecureHub. Use for the app shell (sidebar, top bar, search, notifications), routing and lazy pages, per-page data loading and polling, the logo and single light theme, icons, images, fonts, layout stability, accessibility, performance budgets, adding a page, or any page (login, projects, overview, scans, findings, settings, policies, integrations, knowledge base, AI assistant). There is no AI guardrails page; guardrails are set in .env only.
+description: Rules for any change under frontend/web in SecureHub. Use for the app shell (sidebar, top bar, search, notifications), routing and lazy pages, per-page data loading and polling, the logo and single light theme, icons, images, fonts, layout stability, accessibility, performance budgets, adding a page, or any page (login, projects, overview, scans, findings, settings, integrations, knowledge base). There are no Policies, AI assistant or AI guardrails pages; AI runs only on Ollama and guardrails are set in .env only.
 ---
 
 # SecureHub frontend
@@ -30,7 +30,7 @@ Do not rely on a file list here. `frontend/web/src/routes.ts` maps each path to 
 ## Brand and theme
 
 - One light theme (`color-scheme: light`); no `light-dark()`, `prefers-color-scheme`, `data-theme` or theme switch.
-- Logo: `<BrandLogo variant="lockup"|"mark" height={…} />` (`frontend/web/src/components/BrandLogo.tsx`), the supplied SVGs unchanged (navy `#1f2d5c`, cobalt `#2563eb`), on light surfaces only. Sidebar: lockup 32 px, mark when collapsed (`loading="lazy"`).
+- Logo: `<BrandLogo variant="lockup"|"mark" height={…} />` (`frontend/web/src/components/BrandLogo.tsx`), the supplied SVGs unchanged (navy `#1f2d5c`, cobalt `#2563eb`), on light surfaces only. Sidebar: lockup 32 px, mark when collapsed (`loading="lazy"`); the collapsed desktop rail must not scroll vertically (`overflow: visible` keeps hover labels) and sits at `z-index: 25`, above page content and the topbar but below the drawer and modals, so hover labels are never covered.
 - Colours: tokens in `frontend/web/src/styles/tokens.css` only (cobalt 50-700 scale + navy; status colours stay distinct).
 
 ## Icons, images, fonts
@@ -49,6 +49,7 @@ Do not rely on a file list here. `frontend/web/src/routes.ts` maps each path to 
 
 - Never collect or display provider keys, client secrets, bot tokens or session tokens, and never put them in browser storage. `localStorage` holds only the selected project id.
 - AI output is advisory: never label it a decision or let it change finding state. Prompts are built server-side.
+- Ollama is the only AI provider and there is no provider picker. When `/ai-status` says unavailable, show "AI unavailable" and disable AI buttons only.
 
 ## Budgets and checks
 

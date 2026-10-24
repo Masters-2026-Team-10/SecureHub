@@ -1,107 +1,112 @@
 import { useState } from "react";
-import {
-  CircleCheck,
-  GitBranch,
-  HardDrive,
-  KeyRound,
-  Send,
-  Sparkles,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { X } from "lucide-react";
 import { IconAction } from "../../components/IconAction";
+import { StatusRow, type RowStatus } from "../../components/StatusRow";
+import type { ProjectRole, ServiceHealth } from "../../types/domain";
+import { ServiceHealthPanel } from "./ServiceHealthPanel";
 
 export interface Integration {
   id: string;
   name: string;
   mode: string;
+  status: RowStatus;
   configured: boolean;
+  optional?: boolean;
 }
 
-const INTEGRATION_ICONS: Record<string, LucideIcon> = {
-  github: GitBranch,
-  google: KeyRound,
-  microsoft: KeyRound,
-  ai: Sparkles,
-  telegram: Send,
-  storage: HardDrive,
+const GUIDANCE: Record<string, string> = {
+  github:
+    "Register and manage approved repositories from the project Scans form.",
+  google:
+    "Google OIDC credentials are administrator-managed in .env. Restart the application after changing them.",
+  ai: "AI runs on Ollama (AI_BASE_URL and AI_MODEL in .env). When Ollama is unreachable or the model is missing, AI actions are disabled.",
+  telegram:
+    "Link your Telegram account and delivery preferences in Settings, under Notifications. The status is Down when the bot token is set but the Telegram service is not responding.",
+  storage:
+    "Optional S3-compatible evidence storage (MinIO). It starts only with the future-infrastructure Docker profile; raw scanner evidence stays in PostgreSQL until then.",
 };
+
+/** Short, honest explanation of a row's status for the guidance panel. */
+function statusSummary(item: Integration) {
+  if (item.status === "up") return `Connected in ${item.mode} mode.`;
+  if (item.status === "down")
+    return "Configured, but not responding. Check that its service is running.";
+  if (item.status === "not_running")
+    return "Not running. This integration is optional.";
+  return "Credentials are not configured. Add the documented server-side environment variables and restart SecureHub.";
+}
+
+const STATUS_LABEL: Partial<Record<RowStatus, string>> = { up: "Connected" };
 
 export function IntegrationPage({
   items,
+  role,
+  health,
+  onCheckHealth,
   onManage,
 }: {
   items: Integration[];
+  role?: ProjectRole;
+  health?: ServiceHealth;
+  onCheckHealth?: () => Promise<unknown>;
   onManage: (item: Integration) => void;
 }) {
   const [selected, setSelected] = useState<Integration | null>(null);
-  const guidance: Record<string, string> = {
-    github:
-      "Register and manage approved repositories from the project Scans form.",
-    google:
-      "Google OIDC credentials are administrator-managed in .env. Restart the application after changing them.",
-    microsoft:
-      "Microsoft OIDC credentials are administrator-managed in .env. Restart the application after changing them.",
-    ai: "The AI provider and its guardrails are set by the administrator in .env (AI_PROVIDER and the AI_* limits).",
-    telegram:
-      "Link your Telegram account and delivery preferences in Settings, under Notifications.",
-    storage:
-      "S3-compatible evidence storage is configured server-side in .env. Reports and evidence exports use the active storage policy.",
-  };
   return (
     <>
       <div className="pagehead">
         <div>
           <h1>Integrations</h1>
-          <p>Source, identity, AI, and messaging providers.</p>
+          <p>Source, identity, AI, messaging and storage.</p>
         </div>
       </div>
-      <div className="integrationcards">
-        {items.map((x) => {
-          const Icon = INTEGRATION_ICONS[x.id] ?? KeyRound;
-          return (
-            <section className="card integration" key={x.id}>
-              <div className="integrationicon" aria-hidden="true">
-                <Icon size={18} />
-              </div>
-              <div>
-                <h3>{x.name}</h3>
-                <p>Mode: {x.mode}</p>
-              </div>
-              <span className={"pill " + (x.configured ? "green" : "gray")}>
-                {x.configured ? (
-                  <>
-                    <CircleCheck size={14} aria-hidden="true" />
-                    Connected
-                  </>
-                ) : (
-                  "Not configured"
-                )}
-              </span>
-              <button className="secondary" onClick={() => setSelected(x)}>
-                {x.configured ? "Manage" : "Setup instructions"}
-              </button>
-            </section>
-          );
-        })}
-      </div>
+      <section className="card statuslist" aria-labelledby="integrations-list">
+        <h2 className="card-heading" id="integrations-list">
+          Integrations
+        </h2>
+        <ul className="statusrows">
+          {items.map((item) => {
+            const action =
+              item.status === "up" ? "Manage" : "Setup instructions";
+            return (
+              <StatusRow
+                key={item.id}
+                name={item.name}
+                detail={`Mode: ${item.mode}`}
+                status={item.status}
+                statusLabel={STATUS_LABEL[item.status]}
+                optional={item.optional}
+                action={
+                  <button
+                    className="secondary"
+                    aria-label={`${action}: ${item.name}`}
+                    onClick={() => setSelected(item)}
+                  >
+                    {action}
+                  </button>
+                }
+              />
+            );
+          })}
+        </ul>
+      </section>
       {selected && (
-        <section className="card" style={{ marginTop: 16 }}>
+        <section className="card">
           <div className="sectionhead">
             <div>
               <h2>{selected.name}</h2>
-              <p>{guidance[selected.id]}</p>
+              <p>{GUIDANCE[selected.id]}</p>
             </div>
             <IconAction label="Close" onClick={() => setSelected(null)}>
               <X size={18} />
             </IconAction>
           </div>
           <div
-            className={"alert " + (selected.configured ? "success" : "warn")}
+            className={
+              "alert " + (selected.status === "up" ? "success" : "warn")
+            }
           >
-            {selected.configured
-              ? `Connected in ${selected.mode} mode.`
-              : "Credentials are not configured. Add the documented server-side environment variables and restart SecureHub."}
+            {statusSummary(selected)}
           </div>
           {["github", "telegram"].includes(selected.id) && (
             <button className="primary" onClick={() => onManage(selected)}>
@@ -109,6 +114,10 @@ export function IntegrationPage({
             </button>
           )}
         </section>
+      )}
+      {/* The API also refuses non-Owners; the role check only avoids rendering an empty card. */}
+      {role === "OWNER" && health?.visible && onCheckHealth && (
+        <ServiceHealthPanel health={health} onCheck={onCheckHealth} />
       )}
       <div className="alert info">
         Run <code>./scripts/local_setup/securehub configure integrations</code>{" "}

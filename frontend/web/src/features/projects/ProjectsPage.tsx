@@ -11,6 +11,7 @@ import {
 import { projectsApi } from "../../api/endpoints/projects";
 import { IconAction } from "../../components/IconAction";
 import { Modal } from "../../components/Modal";
+import { useAutoDismiss } from "../../hooks/useAutoDismiss";
 import { EmptyState } from "../../components/EmptyState";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { LoadingState } from "../../components/LoadingState";
@@ -45,6 +46,7 @@ export function ProjectsPage({
   const requestedPage = Number(params.get("page")) || 1;
   const [name, setName] = useState("");
   const [msg, setMsg] = useState("");
+  useAutoDismiss(msg, () => setMsg(""));
   const [dialogOpen, setDialogOpen] = useState(false);
   const [restoreFocus, setRestoreFocus] = useState(true);
   const [creating, setCreating] = useState(false);

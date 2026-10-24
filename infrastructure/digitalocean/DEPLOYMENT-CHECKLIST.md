@@ -40,9 +40,7 @@ The following are optional and must be left **empty or single-line** (the
 workflow inlines them into `.env.cloud`; multiline values like a PEM key would
 break the file format). A basic database-auth deployment needs none of them:
 
-`OPENAI_API_KEY`, `GROQ_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`,
-`CLOUDFLARE_API_TOKEN`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
-`MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `GITHUB_APP_ID`,
+`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_APP_ID`,
 `GITHUB_PRIVATE_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`.
 
 > `GITHUB_PRIVATE_KEY` is only for GitHub App integrations and is multiline;
@@ -54,11 +52,14 @@ break the file format). A basic database-auth deployment needs none of them:
 | --------------------- | -------- | --------------------------------------------------------- |
 | `DOMAIN`              | Yes      | `129.212.216.25.nip.io`                                   |
 | `PUBLIC_URL`          | Yes      | `https://129.212.216.25.nip.io`                           |
-| `AI_PROVIDER`         | Yes      | `demo` (or a configured provider)                          |
-| `AI_PROVIDERS_ALLOWED`| Yes      | `cloudflare,groq,demo`                                     |
-| `AI_FALLBACK_PROVIDER`| Yes      | `demo`                                                     |
+| `AI_BASE_URL`         | No       | Ollama URL reachable from the Droplet, e.g. `http://10.0.0.5:11434` |
+| `AI_MODEL`            | No       | Pulled Ollama model; defaults to `qwen2.5-coder:7b`        |
 
 ## 4. Notes
+
+- AI runs only on Ollama. If `AI_BASE_URL` is empty or unreachable, or the
+  model is not pulled, the app shows "AI unavailable" and disables its AI
+  buttons; scans and triage still work.
 
 - Login uses a `Secure` session cookie when `SECUREHUB_ENV=production`, which
   is why the origin must be HTTPS. A bare `http://<ip>` deploy will not persist

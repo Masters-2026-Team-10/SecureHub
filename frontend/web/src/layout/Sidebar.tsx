@@ -5,11 +5,9 @@ import {
   LayoutDashboard,
   PanelLeft,
   Plug,
-  Scale,
   Settings,
   Shield,
   ShieldAlert,
-  Sparkles,
   X,
 } from "lucide-react";
 import { BrandLogo } from "../components/BrandLogo";
@@ -28,18 +26,12 @@ const GROUPS = [
   {
     id: "governance",
     label: "Governance",
-    items: [
-      ["Policies", Scale],
-      ["Integrations", Plug],
-    ] as const,
+    items: [["Integrations", Plug]] as const,
   },
   {
     id: "intelligence",
     label: "Intelligence",
-    items: [
-      ["Knowledge Base", BookOpen],
-      ["AI Assistant", Sparkles],
-    ] as const,
+    items: [["Knowledge Base", BookOpen]] as const,
   },
   {
     id: "admin",

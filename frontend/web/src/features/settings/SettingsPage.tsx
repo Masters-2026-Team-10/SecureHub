@@ -10,6 +10,7 @@ import { Plus } from "lucide-react";
 import { useSearchParams } from "react-router";
 import { IconAction } from "../../components/IconAction";
 import { Modal } from "../../components/Modal";
+import { useAutoDismiss } from "../../hooks/useAutoDismiss";
 import { projectsApi } from "../../api/endpoints/projects";
 import type { apiRequest } from "../../api/client";
 import type {
@@ -128,6 +129,7 @@ function UsersSettings({
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<ProjectRole>("VIEWER");
   const [inviteMessage, setInviteMessage] = useState("");
+  useAutoDismiss(inviteMessage, () => setInviteMessage(""));
   const [invitePassword, setInvitePassword] = useState("");
   const [inviting, setInviting] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -145,6 +147,7 @@ function UsersSettings({
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<VisiblePerson | null>(null);
   const [roleError, setRoleError] = useState("");
+  useAutoDismiss(roleError, () => setRoleError(""));
   const [saving, setSaving] = useState(false);
   useEffect(() => {
     let active = true;
@@ -505,6 +508,7 @@ function NotificationSettings({
   );
   const [dirty, setDirty] = useState(false);
   const [msg, setMsg] = useState("");
+  useAutoDismiss(msg, () => setMsg(""));
   const [msgKind, setMsgKind] = useState<"info" | "danger">("info");
   useEffect(() => {
     setPrefs(notifications.preferences || {});

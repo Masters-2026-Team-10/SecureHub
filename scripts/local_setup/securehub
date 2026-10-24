@@ -77,7 +77,7 @@ doctor() {
       echo "[error] Ollama is installed but its service is not running (macOS: brew services start ollama)"
     fi
   else
-    echo "[optional] Ollama is not installed; required when AI_PROVIDER=ollama"
+    echo "[optional] Ollama is not installed; AI features stay unavailable without it"
   fi
   df -h "$ROOT" | tail -1
 }
