@@ -123,3 +123,38 @@ def test_tcp_check_parses_host_and_port(monkeypatch):
     assert service_health._tcp_open("redis://redis/0", 6379) is True
     assert service_health._tcp_open("", 6379) is False
     assert calls == [("rabbitmq", 5673), ("redis", 6379)]
+
+
+def _route_as(monkeypatch, email):
+    import importlib.util
+
+    import project_service
+
+    # Several services have a module named "routes"; load the projects one by path.
+    path = ROOT / "backend" / "services" / "projects" / "routes.py"
+    spec = importlib.util.spec_from_file_location("projects_routes", path)
+    routes = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(routes)
+
+    monkeypatch.setenv("PLATFORM_ADMIN_EMAILS", "admin@example.test")
+    monkeypatch.setattr(project_service, "actor", lambda credential: ("user-1", email, "User"))
+    return routes.platform_service_health
+
+
+def test_platform_admin_gets_service_health(monkeypatch):
+    _all_up(monkeypatch)
+    route = _route_as(monkeypatch, "admin@example.test")
+    assert "checkedAt" in route("session-token")
+
+
+def test_non_admin_is_refused_service_health(monkeypatch):
+    from fastapi import HTTPException
+
+    _all_up(monkeypatch)
+    route = _route_as(monkeypatch, "owner@example.test")
+    try:
+        route("session-token")
+    except HTTPException as error:
+        assert error.status_code == 403
+    else:
+        raise AssertionError("non-admin must be refused")

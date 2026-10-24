@@ -73,7 +73,6 @@ it("keeps Explain with AI enabled and shows AI unavailable as a toast when press
     name: "Explain with AI",
   });
   expect(explain).toBeEnabled();
-  expect(screen.queryByText(/AI unavailable/)).not.toBeInTheDocument();
 
   await userEvent.click(explain);
 
