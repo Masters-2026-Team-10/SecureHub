@@ -142,7 +142,7 @@ The split provides separate images, health checks, scaling boundaries, and route
 | Path | Responsibility |
 |---|---|
 | `services/scanners/semgrep/worker.py` | RabbitMQ worker that shallow-clones an approved public GitHub branch into a temporary directory, invokes Semgrep, and returns raw plus normalized JSON. |
-| `services/scanners/semgrep/rules.yml` | Local Semgrep rules used by the controlled baseline. Extend or replace these with reviewed rulesets appropriate to the languages being scanned. |
+| `services/scanners/semgrep/rules.yml` and `rules/gitlab/` | SecureHub's local command-execution rule and a pinned set of GitLab SAST rules for JavaScript/TypeScript, Python, Java, Go, and C#. Rule provenance and licenses are recorded in `services/scanners/semgrep/rules/README.md`. |
 | `services/scanners/zap/worker.py` | RabbitMQ worker for isolated OWASP ZAP baseline scans, including target and network safety checks and result normalization. |
 | `services/scanners/runtime.py` | Shared worker queue loop, lease heartbeat, cancellation polling, and process-group termination. |
 | `services/scanners/*/Dockerfile` | Isolated scanner runtime images. Scanner tools do not execute inside the API containers. |
