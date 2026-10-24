@@ -1,14 +1,31 @@
-# Bundled SAST rules
+# Semgrep rules
 
-The Semgrep worker scans with the SecureHub rule in `../rules.yml` and the 183
-vendored GitLab SAST rules in `gitlab/`. The vendored files are copied unchanged
-from commit `53bf5cf6df3c51b6c02110f5a638b5e6213666cd` of
-https://gitlab.com/gitlab-org/security-products/sast-rules. Each path under
-`gitlab/` is the same path in that upstream repository, and each YAML file
-retains its upstream license and source header. Updates must review those
-headers and pin a new commit; do not pull live registry rules at scan time.
+The worker loads both rule packs from `/rules`:
 
-| Directory | Rules | License header |
+- `securehub/` contains 10 rules written for SecureHub.
+- `gitlab/` contains 183 vendored GitLab SAST rules.
+
+## SecureHub rules
+
+| Rule file | Checks |
+| --- | --- |
+| `securehub/web/javascript.yml` | JavaScript/TypeScript command execution through `exec` and `execSync` |
+| `securehub/mobile/android-java.yml` | Android Java WebView SSL bypasses, empty server-trust callbacks, and JavaScript bridges |
+| `securehub/mobile/android-kotlin.yml` | Android Kotlin WebView SSL bypasses, empty server-trust callbacks, and JavaScript bridges |
+| `securehub/mobile/ios-swift.yml` | Direct construction of server-trust credentials in Swift |
+| `securehub/mobile/mobile-config.yml` | Android cleartext traffic and iOS App Transport Security exceptions |
+
+The mobile rules are a starting baseline, not full OWASP MASVS coverage.
+Some flagged APIs and settings can be appropriate in context, so review
+findings before treating them as vulnerabilities.
+
+## Vendored GitLab rules
+
+The GitLab rules are copied unchanged from commit
+[`53bf5cf6df3c51b6c02110f5a638b5e6213666cd`](https://gitlab.com/gitlab-org/security-products/sast-rules/-/tree/53bf5cf6df3c51b6c02110f5a638b5e6213666cd)
+of the upstream repository. Paths and source headers are preserved.
+
+| Directory | Rules | License |
 | --- | ---: | --- |
 | `gitlab/javascript/` | 11 | MIT, GitLab Inc. (8 also target TypeScript) |
 | `gitlab/python/` | 68 | MIT, GitLab Inc. |
@@ -16,13 +33,16 @@ headers and pin a new commit; do not pull live registry rules at scan time.
 | `gitlab/go/` | 27 | 26 Apache 2.0, gosec; 1 MIT, GitLab Inc. |
 | `gitlab/csharp/` | 22 | MIT, GitLab Inc. |
 
-`GITLAB-LICENSE.txt` contains the upstream repository license, including the
-MIT terms. `APACHE-2.0-LICENSE.txt` contains the Apache 2.0 terms for the Go
-rules. Both are included in the worker image. The GitLab Enterprise rules and
-the other license-grouped directories are excluded.
+The worker image includes [`GITLAB-LICENSE.txt`](gitlab/GITLAB-LICENSE.txt)
+and [`APACHE-2.0-LICENSE.txt`](gitlab/APACHE-2.0-LICENSE.txt). GitLab
+Enterprise rules and other license-grouped directories are excluded.
 
-This is a rule-based baseline for the languages above. A successful scan means
-Semgrep scanned at least one supported file and returned a valid report without
-scan errors. Zero findings means none of these rules matched; it is not a
-guarantee that the repository has no vulnerabilities. Rules may also report
-potential issues that need human review.
+When updating this pack, review the license and source headers and pin the new
+upstream commit. The worker does not fetch rules from a registry at scan time.
+
+## Interpreting results
+
+A scan is complete only when Semgrep reports at least one scanned supported
+file and no scan errors. No findings means these rules did not match; it does
+not prove that the repository is vulnerability-free. Review findings in the
+context of the code and configuration.

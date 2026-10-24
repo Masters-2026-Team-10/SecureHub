@@ -8,6 +8,7 @@ rules:
           - pattern: $CP.execSync(...)
           - pattern: $CP.exec(...)
     metadata:
+      category: security
       cwe: CWE-78
       owasp:
         - A03:2021 - Injection
