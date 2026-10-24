@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { IconAction } from "../../components/IconAction";
 import { Modal } from "../../components/Modal";
-import { useAutoDismiss } from "../../hooks/useAutoDismiss";
+import { useToast } from "../../components/Toaster";
 import { Tabs } from "../../components/Tabs";
 import { projectsApi } from "../../api/endpoints/projects";
 import type {
@@ -34,9 +34,7 @@ export function KnowledgeBase({
   const [writeScope, setWriteScope] = useState("project");
   const [saving, setSaving] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
-  const [message, setMessage] = useState("");
-  useAutoDismiss(message, () => setMessage(""));
-  const [messageKind, setMessageKind] = useState<"info" | "danger">("info");
+  const notify = useToast();
   const canWriteProject = role === "OWNER" || role === "EDITOR";
   const canAdd = canWriteProject || globalDocuments.canManage;
   const savingRef = useRef(false);
@@ -65,7 +63,6 @@ export function KnowledgeBase({
   const add = async () => {
     if (saving) return;
     setSaving(true);
-    setMessage("");
     try {
       if (writeScope === "global") {
         await projectsApi.addGlobalDocument({ title, url });
@@ -75,15 +72,15 @@ export function KnowledgeBase({
       setTitle("");
       setUrl("");
       setFormOpen(false);
-      setMessageKind("info");
-      setMessage(
+      notify(
         "Security reference added. The URL was fetched, not certified.",
+        "info",
       );
       await reload();
     } catch (error) {
-      setMessageKind("danger");
-      setMessage(
+      notify(
         error instanceof Error ? error.message : "Could not add the reference.",
+        "danger",
       );
     } finally {
       setSaving(false);
@@ -96,15 +93,14 @@ export function KnowledgeBase({
       } else {
         await projectsApi.removeDocument(projectId, document.id);
       }
-      setMessageKind("info");
-      setMessage("Reference removed from future AI analyses.");
+      notify("Reference removed from future AI analyses.", "info");
       await reload();
     } catch (error) {
-      setMessageKind("danger");
-      setMessage(
+      notify(
         error instanceof Error
           ? error.message
           : "Could not remove the reference.",
+        "danger",
       );
     }
   };
@@ -121,11 +117,6 @@ export function KnowledgeBase({
           </IconAction>
         )}
       </div>
-      {message && !formOpen && (
-        <div className={`alert ${messageKind}`} role="status">
-          {message}
-        </div>
-      )}
       {canAdd && (
         <Modal title="New reference" open={formOpen} onClose={closeForm}>
           <div className="project-create">
@@ -171,11 +162,6 @@ export function KnowledgeBase({
               Public HTTPS HTML, text, Markdown, or PDF. Private addresses,
               credentials, custom ports, and uploads are not supported.
             </p>
-            {message && (
-              <div className={`alert ${messageKind}`} role="status">
-                {message}
-              </div>
-            )}
             <div className="modal-actions">
               <button type="button" onClick={closeForm} disabled={saving}>
                 Cancel

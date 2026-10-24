@@ -8,7 +8,6 @@ import {
 import { useLocation, useNavigate } from "react-router";
 import type { apiRequest } from "../../api/client";
 import type {
-  AiStatus,
   Finding,
   InsightMetrics,
   Project,
@@ -38,7 +37,6 @@ interface WorkspaceProps {
   onViewScan: (scan: Scan) => void;
   findingsCapped?: boolean;
   insights?: InsightMetrics;
-  aiStatus?: AiStatus;
   api: typeof apiRequest;
   reload: () => Promise<unknown>;
   reloadProfiles?: () => Promise<ScanProfile[]>;
@@ -61,7 +59,6 @@ export function ProjectWorkspace({
   onViewScan,
   findingsCapped = false,
   insights = {},
-  aiStatus,
   api,
   reload,
   reloadProfiles,
@@ -132,7 +129,6 @@ export function ProjectWorkspace({
           projectRole={project.role}
           members={members.members}
           findingsCapped={findingsCapped}
-          aiStatus={aiStatus}
           api={api}
           reload={reload}
         />

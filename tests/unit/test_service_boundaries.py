@@ -50,8 +50,7 @@ EXPECTED_DOMAIN_ROUTES = {
         ("DELETE", "/api/v1/security-documents/{document_id}"),
         ("POST", "/api/v1/projects/{project}/security-documents"),
         ("DELETE", "/api/v1/projects/{project}/security-documents/{document_id}"),
-        ("GET", "/api/v1/projects/{project}/integrations"),
-        ("GET", "/api/v1/projects/{project}/service-health"),
+        ("GET", "/api/v1/platform/service-health"),
     },
     "scans": {
         ("POST", "/api/internal/scans/projects/{project}/telegram"),

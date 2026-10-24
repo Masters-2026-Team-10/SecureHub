@@ -11,7 +11,6 @@ export const projectSections = {
 const workspacePages = {
   Scans: "scans",
   Findings: "findings",
-  Integrations: "integrations",
   Reports: "reports",
   Insights: "insights",
   "Knowledge Base": "knowledge-base",

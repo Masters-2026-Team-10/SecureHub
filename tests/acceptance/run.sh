@@ -28,9 +28,9 @@ curl -fsS -H "X-Demo-User: $user" "$base/api/v1/security-documents" | grep -q '"
 curl -fsS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"title":"Blocked local document","url":"https://127.0.0.1/security.txt"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/security-documents" -o /tmp/document-ssrf -w '%{http_code}' | grep -q 400
 curl -fsS -H 'X-Demo-User: invalid-session' -H 'Content-Type: application/json' -d '{"target_type":"SAST","target":"demo/source"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/scans" -o /tmp/viewer -w '%{http_code}' | grep -q 401
 curl -fsS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"target_type":"DAST","target":"http://127.0.0.1"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/scans" -o /tmp/ssrf -w '%{http_code}' | grep -q 400
-# AI runs only on Ollama. When it is reachable, exercise chat; otherwise the API must refuse with 503.
+# AI uses the configured OpenAI-compatible endpoint. When it is reachable, exercise chat; otherwise the API must refuse with 503.
 ai_status=$(curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai-status")
-printf '%s' "$ai_status" | grep -q '"provider":"ollama"'
+printf '%s' "$ai_status" | grep -q '"model":'
 if printf '%s' "$ai_status" | grep -q '"available":true'; then
   ai_available=1
   chat=$(curl -fsS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"question":"What should I prioritize?"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai/chat")
@@ -56,14 +56,15 @@ if [ -n "$finding" ]; then
     reused=$(curl -fsS -X POST -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings/$finding/analysis")
     reused_id=$(printf '%s' "$reused" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
     test -n "$analysis_id" && test "$analysis_id" = "$reused_id"
-    curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/analyses?finding_id=$finding" | grep -q '"provider":"ollama"'
+    curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/analyses?finding_id=$finding" | grep -q '"status":"COMPLETED"'
   else
     curl -sS -X POST -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings/$finding/analysis?force=true" -o /tmp/ai-analysis-unavailable -w '%{http_code}' | grep -q 503
     grep -q 'AI unavailable' /tmp/ai-analysis-unavailable
   fi
 fi
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/members" | grep -q 'viewer@demo.local'
-curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/integrations" | grep -q 'GitHub App'
+# Service health is platform-admin only; the demo owner is a platform admin in the local stack.
+curl -fsS -H "X-Demo-User: $user" "$base/api/v1/platform/service-health" | grep -q '"checkedAt"'
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/notifications" | grep -q 'Welcome to SecureHub'
 telegram_status=$(curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/telegram")
 if [ -n "${TELEGRAM_BOT_TOKEN:-}" ]; then

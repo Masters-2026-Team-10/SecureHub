@@ -5,25 +5,25 @@ from securehub import ai_client
 
 
 def test_provider_details_forwards_internal_token(monkeypatch):
-    monkeypatch.setenv("INTERNAL_TOKEN", "internal-secret")
+    monkeypatch.setenv("INTERNAL_TOKEN", "test-internal-token")
     monkeypatch.setenv("AI_SERVICE_URL", "http://ai-analysis:8000")
     calls = []
 
     def request(method, url, **kwargs):
         calls.append((method, url, kwargs))
-        return httpx.Response(200, json={"provider": "ollama", "available": True}, request=httpx.Request(method, url))
+        return httpx.Response(200, json={"model": "test-model", "available": True}, request=httpx.Request(method, url))
 
     monkeypatch.setattr(ai_client.httpx, "request", request)
 
     result = ai_client.provider_details("project-1")
 
-    assert result == {"provider": "ollama", "available": True}
+    assert result == {"model": "test-model", "available": True}
     assert calls[0][0:2] == ("GET", "http://ai-analysis:8000/api/internal/ai/projects/project-1/provider")
-    assert calls[0][2]["headers"] == {"Authorization": "Bearer internal-secret"}
+    assert calls[0][2]["headers"] == {"Authorization": "Bearer test-internal-token"}
 
 
 def test_ai_client_translates_service_http_errors(monkeypatch):
-    monkeypatch.setenv("INTERNAL_TOKEN", "internal-secret")
+    monkeypatch.setenv("INTERNAL_TOKEN", "test-internal-token")
 
     def request(method, url, **kwargs):
         request = httpx.Request(method, url)

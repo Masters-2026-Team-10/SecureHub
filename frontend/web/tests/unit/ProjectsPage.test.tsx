@@ -6,6 +6,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { ProjectsPage } from "../../src/features/projects/ProjectsPage";
 import { projectsApi } from "../../src/api/endpoints/projects";
 import type { Project, ProjectRole } from "../../src/types/domain";
+import { ToastProvider } from "../../src/components/Toaster";
 
 vi.mock("../../src/api/endpoints/projects", () => ({
   projectsApi: { create: vi.fn() },
@@ -46,6 +47,7 @@ function renderPage(
         onCreated={props.onCreated}
       />
     </MemoryRouter>,
+    { wrapper: ToastProvider },
   );
   return { choose, reload };
 }
@@ -109,7 +111,7 @@ it("keeps the created project when the list refresh fails", async () => {
   await userEvent.type(screen.getByLabelText("Project name"), "Northwind");
   await userEvent.click(screen.getByRole("button", { name: "Create project" }));
   expect(
-    await screen.findByText("Project created; couldn't refresh the list"),
+    await screen.findByText("Project created; couldn't refresh the list."),
   ).toBeInTheDocument();
   expect(onCreated).toHaveBeenCalledWith({
     id: "p-new",

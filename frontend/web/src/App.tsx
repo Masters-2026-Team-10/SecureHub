@@ -71,10 +71,6 @@ const PAGE_LOADERS = {
     import("./features/projects/ProjectsPage").then(
       (module) => module.ProjectsPage,
     ),
-  integrations: () =>
-    import("./features/settings/IntegrationsPage").then(
-      (module) => module.IntegrationPage,
-    ),
   knowledgeBase: () =>
     import("./features/intelligence/KnowledgeBasePage").then(
       (module) => module.KnowledgeBase,
@@ -90,7 +86,6 @@ const PAGE_LOADERS = {
 };
 const ProjectWorkspace = lazyPage(PAGE_LOADERS.workspace);
 const ProjectsPage = lazyPage(PAGE_LOADERS.projects);
-const IntegrationPage = lazyPage(PAGE_LOADERS.integrations);
 const KnowledgeBase = lazyPage(PAGE_LOADERS.knowledgeBase);
 const Settings = lazyPage(PAGE_LOADERS.settings);
 const ChangePasswordDialog = lazyPage(PAGE_LOADERS.changePassword);
@@ -101,7 +96,6 @@ function pageLoader(page: Page | "Not Found", tab: ProjectTab) {
     return tab === "Settings" ? PAGE_LOADERS.settings : PAGE_LOADERS.workspace;
   const byPage: Partial<Record<Page, () => Promise<unknown>>> = {
     Projects: PAGE_LOADERS.projects,
-    Integrations: PAGE_LOADERS.integrations,
     "Knowledge Base": PAGE_LOADERS.knowledgeBase,
   };
   return page === "Not Found" ? undefined : byPage[page];
@@ -708,32 +702,12 @@ export default function App() {
                   onViewScan={viewScan}
                   findingsCapped={findings.length >= FINDINGS_LIMIT}
                   insights={data.insights}
-                  aiStatus={data.ai}
                   api={api}
                   reload={reloadPage}
                   reloadProfiles={reloadProfiles}
                   onProfileUpdated={applyProfileUpdate}
                 />
               )}
-            {page === "Integrations" && pageReady && (
-              <IntegrationPage
-                items={data.integrations}
-                role={project.role}
-                health={data.serviceHealth}
-                onCheckHealth={reloadPage}
-                onManage={(item) => {
-                  if (item.id === "github") {
-                    navigate(projectPath(projectId, "Scans"));
-                    return;
-                  }
-                  if (item.id === "telegram") {
-                    navigate(
-                      `${projectPath(projectId, "Settings")}?section=notifications`,
-                    );
-                  }
-                }}
-              />
-            )}
             {(page === "Reports" || page === "Insights") &&
               workspaceProjectId && (
                 <Navigate

@@ -71,29 +71,6 @@ export interface ProjectNotifications {
   preferences: NotificationPreferences;
   notifications: import("../layout/NotificationPanel").NotificationItem[];
 }
-/** Whether the Ollama provider can serve AI requests right now. */
-export interface AiStatus {
-  available: boolean;
-  reason: string;
-  model?: string;
-}
-export type ServiceHealthStatus = "up" | "down" | "not_running";
-export interface ServiceHealthItem {
-  id: string;
-  name: string;
-  group: "Application" | "Infrastructure";
-  optional: boolean;
-  status: ServiceHealthStatus;
-  detail: string;
-  latencyMs: number;
-}
-/** Platform health; only project Owners may read it (`visible` is false otherwise). */
-export interface ServiceHealth {
-  visible: boolean;
-  checkedAt: string | null;
-  services: ServiceHealthItem[];
-  error?: string;
-}
 export interface TelegramStatus {
   configured: boolean;
   connected: boolean;

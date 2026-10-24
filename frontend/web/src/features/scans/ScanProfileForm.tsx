@@ -16,8 +16,6 @@ interface Props {
   repositories: Repository[];
   disabled: boolean;
   saving: boolean;
-  message: string;
-  messageKind?: "info" | "danger" | "warning";
   onChange: (draft: ScanSetupDraft) => void;
   onSave: () => void;
   followUp?: ReactNode;
@@ -32,8 +30,6 @@ export function ScanProfileForm({
   repositories,
   disabled,
   saving,
-  message,
-  messageKind = "info",
   onChange,
   onSave,
   followUp,
@@ -110,11 +106,6 @@ export function ScanProfileForm({
             ? "Save changes"
             : "Save scan configuration"}
       </button>
-      {message && (
-        <div className={`alert ${messageKind}`} role="status">
-          {message}
-        </div>
-      )}
       {followUp}
     </>
   );

@@ -10,7 +10,7 @@ import { Plus } from "lucide-react";
 import { useSearchParams } from "react-router";
 import { IconAction } from "../../components/IconAction";
 import { Modal } from "../../components/Modal";
-import { useAutoDismiss } from "../../hooks/useAutoDismiss";
+import { useToast } from "../../components/Toaster";
 import { projectsApi } from "../../api/endpoints/projects";
 import type { apiRequest } from "../../api/client";
 import type {
@@ -128,8 +128,7 @@ function UsersSettings({
   const [query, setQuery] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<ProjectRole>("VIEWER");
-  const [inviteMessage, setInviteMessage] = useState("");
-  useAutoDismiss(inviteMessage, () => setInviteMessage(""));
+  const notify = useToast();
   const [invitePassword, setInvitePassword] = useState("");
   const [inviting, setInviting] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -146,8 +145,6 @@ function UsersSettings({
   const [failed, setFailed] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<VisiblePerson | null>(null);
-  const [roleError, setRoleError] = useState("");
-  useAutoDismiss(roleError, () => setRoleError(""));
   const [saving, setSaving] = useState(false);
   useEffect(() => {
     let active = true;
@@ -184,7 +181,6 @@ function UsersSettings({
   ) => {
     if (!access.userId || !access.canEdit || saving) return;
     setSaving(true);
-    setRoleError("");
     try {
       await projectsApi.updateMember(access.projectId, access.userId, role);
       setPeople((current) =>
@@ -214,8 +210,9 @@ function UsersSettings({
           : current,
       );
     } catch (error) {
-      setRoleError(
+      notify(
         error instanceof Error ? error.message : "Could not update the role.",
+        "danger",
       );
     } finally {
       setSaving(false);
@@ -225,7 +222,6 @@ function UsersSettings({
     event.preventDefault();
     if (project.role !== "OWNER" || inviting) return;
     setInviting(true);
-    setInviteMessage("");
     setInvitePassword("");
     try {
       const result = await projectsApi.invite(project.id, {
@@ -234,10 +230,11 @@ function UsersSettings({
       });
       setInviteEmail("");
       setInvitePassword(result.temporaryPassword || "");
-      setInviteMessage(
+      notify(
         result.accepted
           ? `${inviteEmail.trim()} now has ${inviteRole} access on ${project.name}.`
           : `Invitation created for ${inviteEmail.trim()}. ${result.warning || ""}`.trim(),
+        "success",
       );
       const refreshed = await loadVisiblePeople(projects, (id) =>
         projectsApi.members(id),
@@ -245,10 +242,11 @@ function UsersSettings({
       setPeople(refreshed.people);
       setFailed(refreshed.failed);
     } catch (error) {
-      setInviteMessage(
+      notify(
         error instanceof Error
           ? error.message
           : "Could not invite that person.",
+        "danger",
       );
     } finally {
       setInviting(false);
@@ -270,11 +268,6 @@ function UsersSettings({
           </IconAction>
         )}
       </div>
-      {inviteMessage && (
-        <div className="alert info" role="status">
-          {inviteMessage}
-        </div>
-      )}
       {invitePassword && (
         <div className="alert warn" role="status">
           One-time password: {invitePassword}. Share it securely. It is not
@@ -326,11 +319,6 @@ function UsersSettings({
                 <option value="OWNER">OWNER</option>
               </select>
             </label>
-            {inviteMessage && (
-              <div className="alert info" role="status">
-                {inviteMessage}
-              </div>
-            )}
             {invitePassword && (
               <div className="alert warn" role="status">
                 One-time password: {invitePassword}. Share it securely. It is
@@ -389,7 +377,6 @@ function UsersSettings({
                       type="button"
                       className="linkbutton"
                       onClick={() => {
-                        setRoleError("");
                         setSelected(person);
                       }}
                     >
@@ -468,11 +455,6 @@ function UsersSettings({
             Change an existing role here. To add this person to another project,
             open that project and use Add to project with their email.
           </p>
-          {roleError && (
-            <div className="alert danger" role="alert">
-              {roleError}
-            </div>
-          )}
           <div className="modal-actions">
             <button type="button" onClick={() => setSelected(null)}>
               Close
@@ -507,9 +489,7 @@ function NotificationSettings({
     notifications.preferences || {},
   );
   const [dirty, setDirty] = useState(false);
-  const [msg, setMsg] = useState("");
-  useAutoDismiss(msg, () => setMsg(""));
-  const [msgKind, setMsgKind] = useState<"info" | "danger">("info");
+  const notify = useToast();
   useEffect(() => {
     setPrefs(notifications.preferences || {});
     setDirty(false);
@@ -536,13 +516,12 @@ function NotificationSettings({
         }),
       });
       setDirty(false);
-      setMsgKind("info");
-      setMsg("Notification preferences saved.");
+      notify("Notification preferences saved.", "success");
       await reload();
     } catch (error) {
-      setMsgKind("danger");
-      setMsg(
+      notify(
         error instanceof Error ? error.message : "Could not save preferences.",
+        "danger",
       );
     }
   };
@@ -553,29 +532,28 @@ function NotificationSettings({
         { method: "POST" },
       );
       window.open(result.url, "_blank", "noopener,noreferrer");
-      setMsgKind("info");
-      setMsg(
+      notify(
         "Telegram opened. Select Start in the bot within 10 minutes, then refresh this page.",
+        "info",
       );
     } catch (error) {
-      setMsgKind("danger");
-      setMsg(
+      notify(
         error instanceof Error ? error.message : "Could not connect Telegram.",
+        "danger",
       );
     }
   };
   const disconnectTelegram = async () => {
     try {
       await api(`/v1/projects/${projectId}/telegram`, { method: "DELETE" });
-      setMsgKind("info");
-      setMsg("Telegram disconnected.");
+      notify("Telegram disconnected.", "success");
       await reload();
     } catch (error) {
-      setMsgKind("danger");
-      setMsg(
+      notify(
         error instanceof Error
           ? error.message
           : "Could not disconnect Telegram.",
+        "danger",
       );
     }
   };
@@ -647,11 +625,6 @@ function NotificationSettings({
       <button className="primary" type="button" onClick={() => void save()}>
         Save preferences
       </button>
-      {msg && (
-        <div className={`alert ${msgKind}`} role="status">
-          {msg}
-        </div>
-      )}
       <h3>Recent notifications</h3>
       {notifications.notifications?.length ? (
         notifications.notifications.slice(0, 8).map((item) => (

@@ -1,10 +1,9 @@
-import { ApiError, apiRequest } from "../../api/client";
+import { apiRequest } from "../../api/client";
 import { findingsApi } from "../../api/endpoints/findings";
 import { notificationsApi } from "../../api/endpoints/notifications";
 import { scansApi } from "../../api/endpoints/scans";
 import type { Page, ProjectTab } from "../../routes";
 import type {
-  AiStatus,
   Finding,
   GlobalDocuments,
   InsightMetrics,
@@ -13,10 +12,8 @@ import type {
   Repository,
   Scan,
   SecurityDocument,
-  ServiceHealth,
   TelegramStatus,
 } from "../../types/domain";
-import type { Integration } from "../settings/IntegrationsPage";
 import type { ScanProfile, ScanTypeDefinition } from "../scans/scan.types";
 
 /** Everything the signed-in console can show for one project. */
@@ -27,14 +24,11 @@ export type ProjectData = {
   documents: SecurityDocument[];
   globalDocuments: GlobalDocuments;
   members: ProjectMembers;
-  integrations: Integration[];
   notifications: ProjectNotifications;
   telegram: TelegramStatus;
   scanProfiles: ScanProfile[];
   insights: InsightMetrics;
   scanTypes: ScanTypeDefinition[];
-  ai: AiStatus;
-  serviceHealth: ServiceHealth;
 };
 
 export type ResourceKey = keyof ProjectData;
@@ -46,14 +40,11 @@ export const EMPTY_PROJECT_DATA: ProjectData = {
   documents: [],
   globalDocuments: { canManage: false, documents: [] },
   members: { members: [], invitations: [] },
-  integrations: [],
   notifications: { preferences: {}, notifications: [] },
   telegram: { configured: false, connected: false },
   scanProfiles: [],
   insights: {},
   scanTypes: [],
-  ai: { available: false, reason: "" },
-  serviceHealth: { visible: false, checkedAt: null, services: [] },
 };
 
 /** The top bar shows notifications on every page that has a project context. */
@@ -67,12 +58,11 @@ const PROJECT_TAB_RESOURCES: Record<ProjectTab, readonly ResourceKey[]> = {
   Overview: ["repos", "scans", "findings", "members", "insights"],
   Sources: [],
   Scans: ["repos", "scanProfiles", "scanTypes", "scans"],
-  Findings: ["findings", "scans", "members", "ai"],
+  Findings: ["findings", "scans", "members"],
   Settings: ["telegram"],
 };
 
 const PAGE_RESOURCES: Partial<Record<Page, readonly ResourceKey[]>> = {
-  Integrations: ["integrations", "serviceHealth"],
   "Knowledge Base": ["documents", "globalDocuments"],
 };
 
@@ -131,34 +121,11 @@ export async function fetchResource<K extends ResourceKey>(
     documents: () => get(`${project}/security-documents`),
     globalDocuments: () => get("/v1/security-documents"),
     members: () => get(`${project}/members`).then(normaliseMembers),
-    integrations: () => get(`${project}/integrations`),
     notifications: () => notificationsApi.list(projectId, signal),
     telegram: () => get(`${project}/telegram`),
     scanProfiles: () => get(`${project}/scan-profiles`),
     insights: () => get(`${project}/insights`),
     scanTypes: () => get(`${project}/scan-types`),
-    // A failed status check means AI cannot be used; it must not break the page.
-    ai: () =>
-      get<AiStatus>(`${project}/ai-status`).catch((error: unknown) => {
-        if (signal?.aborted) throw error;
-        return { available: false, reason: "AI status could not be checked." };
-      }),
-    // Only Owners may read platform health; a 403 hides the panel instead of failing the page.
-    serviceHealth: () =>
-      get<Omit<ServiceHealth, "visible">>(`${project}/service-health`).then(
-        (health) => ({ ...health, visible: true }),
-        (error: unknown) => {
-          if (signal?.aborted) throw error;
-          if (error instanceof ApiError && error.status === 403)
-            return EMPTY_PROJECT_DATA.serviceHealth;
-          return {
-            visible: true,
-            checkedAt: null,
-            services: [],
-            error: "Could not check service health.",
-          };
-        },
-      ),
   };
   return loaders[key]();
 }

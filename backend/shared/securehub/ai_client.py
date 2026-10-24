@@ -69,7 +69,7 @@ def _get(path: str) -> dict[str, Any]:
 
 
 def provider_details(project: str) -> dict[str, Any]:
-    """Return the AI-owned Ollama availability status for a project."""
+    """Return the AI-owned availability status for a project."""
 
     return _get(f"/api/internal/ai/projects/{project}/provider")
 

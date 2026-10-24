@@ -7,6 +7,7 @@ import { projectsApi } from "../../src/api/endpoints/projects";
 import { scansApi } from "../../src/api/endpoints/scans";
 import type { ScanProfile } from "../../src/features/scans/scan.types";
 import type { ProjectRole } from "../../src/types/domain";
+import { ToastProvider } from "../../src/components/Toaster";
 
 const ownerRole: ProjectRole = "OWNER";
 
@@ -87,6 +88,7 @@ function renderScans(
       reload={vi.fn().mockResolvedValue(undefined)}
       {...overrides}
     />,
+    { wrapper: ToastProvider },
   );
 }
 

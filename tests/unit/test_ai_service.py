@@ -10,29 +10,32 @@ sys.path.insert(0, str(ROOT / "backend" / "services" / "ai-analysis"))
 import ai_service
 
 
-class _TagsResponse:
-    def __init__(self, names):
-        self._names = names
+class _ModelsResponse:
+    def __init__(self, ids):
+        self._ids = ids
 
     def raise_for_status(self):
         return None
 
     def json(self):
-        return {"models": [{"name": name} for name in self._names]}
+        return {"object": "list", "data": [{"id": model_id} for model_id in self._ids]}
 
 
-def test_ai_status_is_unavailable_when_ollama_is_not_configured(monkeypatch):
-    monkeypatch.delenv("AI_BASE_URL", raising=False)
+BASE_URL = "http://ai.example.test/v1"
+
+
+def test_ai_status_is_unavailable_when_ai_is_switched_off(monkeypatch):
+    monkeypatch.setenv("AI_BASE_URL", "")
     status = ai_service.ai_status()
 
-    assert status["provider"] == "ollama"
     assert status["configured"] is False
     assert status["available"] is False
     assert "not configured" in status["reason"]
+    assert "provider" not in status
 
 
-def test_ai_status_is_unavailable_when_ollama_cannot_be_reached(monkeypatch):
-    monkeypatch.setenv("AI_BASE_URL", "http://ollama:11434")
+def test_ai_status_is_unavailable_when_the_endpoint_cannot_be_reached(monkeypatch):
+    monkeypatch.setenv("AI_BASE_URL", BASE_URL)
 
     def unreachable(url, **kwargs):
         raise ai_service.httpx.ConnectError("refused")
@@ -42,47 +45,116 @@ def test_ai_status_is_unavailable_when_ollama_cannot_be_reached(monkeypatch):
 
     assert status["configured"] is True
     assert status["available"] is False
-    assert status["reason"] == "Ollama could not be reached."
-    assert "ollama:11434" not in status["reason"]
+    assert status["reason"] == "The AI service could not be reached."
+    assert "ai.example.test" not in status["reason"]
 
 
 def test_ai_status_is_unavailable_when_the_model_is_missing(monkeypatch):
-    monkeypatch.setenv("AI_BASE_URL", "http://ollama:11434")
-    monkeypatch.setenv("AI_MODEL", "qwen2.5-coder:7b")
-    monkeypatch.setattr(ai_service.httpx, "get", lambda url, **kwargs: _TagsResponse(["llama3:latest"]))
+    monkeypatch.setenv("AI_BASE_URL", BASE_URL)
+    monkeypatch.setenv("AI_MODEL", "security-model")
+    monkeypatch.setattr(ai_service.httpx, "get", lambda url, **kwargs: _ModelsResponse(["other-model"]))
     status = ai_service.ai_status()
 
     assert status["available"] is False
-    assert "qwen2.5-coder:7b" in status["reason"]
+    assert status["reason"] == "Model security-model is not available."
 
 
-def test_ai_status_is_available_when_the_model_is_installed(monkeypatch):
-    monkeypatch.setenv("AI_BASE_URL", "http://ollama:11434/")
-    monkeypatch.setenv("AI_MODEL", "qwen2.5-coder:7b")
+def test_ai_status_probes_the_openai_compatible_models_endpoint(monkeypatch):
+    monkeypatch.setenv("AI_BASE_URL", BASE_URL + "/")
+    monkeypatch.setenv("AI_MODEL", "security-model")
+    monkeypatch.delenv("AI_API_KEY", raising=False)
     calls = []
 
-    def tags(url, **kwargs):
-        calls.append(url)
-        return _TagsResponse(["qwen2.5-coder:7b"])
+    def models(url, **kwargs):
+        calls.append((url, kwargs.get("headers")))
+        return _ModelsResponse(["security-model"])
 
-    monkeypatch.setattr(ai_service.httpx, "get", tags)
+    monkeypatch.setattr(ai_service.httpx, "get", models)
     status = ai_service.ai_status()
 
     assert status["available"] is True
     assert status["reason"] == ""
-    assert calls == ["http://ollama:11434/api/tags"]
+    assert calls == [(BASE_URL + "/models", {})]
 
 
-def test_untagged_model_matches_latest(monkeypatch):
-    monkeypatch.setenv("AI_BASE_URL", "http://ollama:11434")
-    monkeypatch.setenv("AI_MODEL", "llama3")
-    monkeypatch.setattr(ai_service.httpx, "get", lambda url, **kwargs: _TagsResponse(["llama3:latest"]))
+def test_untagged_model_matches_latest_tag(monkeypatch):
+    monkeypatch.setenv("AI_BASE_URL", BASE_URL)
+    monkeypatch.setenv("AI_MODEL", "security-model")
+    monkeypatch.setattr(ai_service.httpx, "get", lambda url, **kwargs: _ModelsResponse(["security-model:latest"]))
 
     assert ai_service.ai_status()["available"] is True
 
 
+class _CompletionResponse:
+    def __init__(self, content):
+        self._content = content
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return {
+            "choices": [{"message": {"role": "assistant", "content": self._content}}],
+            "usage": {"prompt_tokens": 12, "completion_tokens": 8, "total_tokens": 20},
+        }
+
+
+def test_analysis_uses_chat_completions_with_a_json_schema(monkeypatch):
+    monkeypatch.setenv("AI_BASE_URL", BASE_URL)
+    monkeypatch.setenv("AI_MODEL", "security-model")
+    monkeypatch.setenv("AI_API_KEY", "test-api-key")
+    sent = {}
+
+    def post(url, **kwargs):
+        sent["url"] = url
+        sent.update(kwargs)
+        return _CompletionResponse('{"summary": "ok"}')
+
+    monkeypatch.setattr(ai_service.httpx, "post", post)
+    result, usage, model = ai_service.ai_analysis({"findings": [], "references": []})
+
+    assert result == {"summary": "ok"}
+    assert usage["total_tokens"] == 20
+    assert model == "security-model"
+    assert sent["url"] == BASE_URL + "/chat/completions"
+    assert sent["headers"] == {"Authorization": "Bearer test-api-key"}
+    assert sent["json"]["response_format"]["type"] == "json_schema"
+    assert sent["json"]["response_format"]["json_schema"]["schema"] == ai_service.ANALYSIS_SCHEMA
+
+
+def test_chat_sends_no_authorization_header_without_a_key(monkeypatch):
+    monkeypatch.setenv("AI_BASE_URL", BASE_URL)
+    monkeypatch.delenv("AI_API_KEY", raising=False)
+    sent = {}
+
+    def post(url, **kwargs):
+        sent.update(kwargs)
+        return _CompletionResponse("Fix the input validation.")
+
+    monkeypatch.setattr(ai_service.httpx, "post", post)
+    answer, _, _ = ai_service.run_security_chat([{"role": "user", "content": "How do I fix it?"}], {})
+
+    assert answer == "Fix the input validation."
+    assert sent["headers"] == {}
+    assert "response_format" not in sent["json"]
+
+
+def test_unreachable_endpoint_during_a_call_is_503(monkeypatch):
+    monkeypatch.setenv("AI_BASE_URL", BASE_URL)
+
+    def refused(url, **kwargs):
+        raise ai_service.httpx.ConnectError("refused")
+
+    monkeypatch.setattr(ai_service.httpx, "post", refused)
+
+    with pytest.raises(ai_service.HTTPException) as error:
+        ai_service.run_security_chat([{"role": "user", "content": "hi"}], {})
+
+    assert error.value.status_code == 503
+
+
 def test_require_ai_available_raises_503_when_unavailable(monkeypatch):
-    monkeypatch.delenv("AI_BASE_URL", raising=False)
+    monkeypatch.setenv("AI_BASE_URL", "")
 
     with pytest.raises(ai_service.HTTPException) as error:
         ai_service.require_ai_available()
@@ -92,7 +164,7 @@ def test_require_ai_available_raises_503_when_unavailable(monkeypatch):
 
 
 def test_create_analysis_refuses_when_ai_is_unavailable(monkeypatch):
-    monkeypatch.delenv("AI_BASE_URL", raising=False)
+    monkeypatch.setenv("AI_BASE_URL", "")
     monkeypatch.setattr(
         ai_service,
         "analysis_items",
@@ -122,7 +194,7 @@ def test_guardrails_come_from_the_environment(monkeypatch):
     assert rules["maxFindings"] == 100
     assert rules["minConfidence"] == 0.75
     assert rules["monthlyTokenBudget"] == 100000
-    assert rules["allowedProviders"] == ["ollama"]
+    assert "allowedProviders" not in rules
 
 
 def test_usage_tokens_normalizes_provider_shapes():

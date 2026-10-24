@@ -16,8 +16,7 @@ name: SecureHub - Deploy to Single Droplet
 #   LOCAL_DEMO_PASSWORD      Password used to seed demo database accounts
 #   VITE_COGNITO_USER_POOL_ID        Cognito User Pool ID baked into the web build
 #   VITE_COGNITO_USER_POOL_CLIENT_ID Cognito User Pool Client ID baked into the web build
-#   (optional provider keys: OPENAI_API_KEY, GROQ_API_KEY, CLOUDFLARE_API_TOKEN,
-#    TELEGRAM_BOT_TOKEN, etc.)
+#   (optional: AI_API_KEY for the OpenAI-compatible AI endpoint, TELEGRAM_BOT_TOKEN, etc.)
 #
 # Passwords are inlined into DATABASE_URL and RABBITMQ_URL, so they must be
 # URL-safe (letters, digits, hyphen, underscore). Hex values are recommended.
@@ -76,6 +75,7 @@ jobs:
           S3_SECRET_KEY=
           AI_BASE_URL=${{ vars.AI_BASE_URL }}
           AI_MODEL=${{ vars.AI_MODEL || 'qwen2.5-coder:7b' }}
+          AI_API_KEY=${{ secrets.AI_API_KEY }}
           AI_TIMEOUT_SECONDS=300
           AI_MAX_FINDINGS=50
           AI_MAX_OUTPUT_TOKENS=2000

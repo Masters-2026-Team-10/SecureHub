@@ -17,7 +17,6 @@ from fastapi import HTTPException
 from pypdf import PdfReader
 
 from securehub.config import get_settings
-from securehub.ai_client import provider_details as get_ai_provider_details
 from securehub.database import connect
 from securehub.models import InviteIn
 from securehub.security import actor as resolve_actor
@@ -71,13 +70,6 @@ def require_platform_admin(credential: str | None) -> Any:
     if not is_platform_admin(user):
         raise HTTPException(403, "platform administrator permission is required")
     return user
-
-
-def ai_integration_status(project: str) -> dict[str, Any]:
-    """Return the Ollama availability projection owned by the AI service."""
-
-    details = get_ai_provider_details(project)
-    return {"configured": bool(details.get("available")), "mode": details.get("provider", "ollama")}
 
 
 def validate_repository_url(value: str) -> None:

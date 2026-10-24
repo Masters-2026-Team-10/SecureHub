@@ -4,7 +4,6 @@ import {
   FolderKanban,
   LayoutDashboard,
   PanelLeft,
-  Plug,
   Settings,
   Shield,
   ShieldAlert,
@@ -22,11 +21,6 @@ const GROUPS = [
       ["Scans", Shield],
       ["Findings", ShieldAlert],
     ] as const,
-  },
-  {
-    id: "governance",
-    label: "Governance",
-    items: [["Integrations", Plug]] as const,
   },
   {
     id: "intelligence",

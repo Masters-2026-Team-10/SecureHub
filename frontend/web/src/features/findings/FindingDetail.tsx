@@ -3,10 +3,9 @@ import { Copy } from "lucide-react";
 import type { apiRequest } from "../../api/client";
 import { IconAction } from "../../components/IconAction";
 import { SeverityBadge } from "../../components/SeverityBadge";
-import { useAutoDismiss } from "../../hooks/useAutoDismiss";
+import { useToast } from "../../components/Toaster";
 import { REVIEW_STATE_LABELS, scannerName } from "../../lib/format";
 import type {
-  AiStatus,
   Finding,
   FindingReviewState,
   ProjectMember,
@@ -30,7 +29,6 @@ interface Analysis {
   id?: string;
   status: string;
   result?: AnalysisResult;
-  provider: string;
   model: string;
   createdAt: string;
   reused?: boolean;
@@ -40,8 +38,6 @@ interface FindingDetailProps {
   finding?: Finding;
   role: ProjectRole;
   members: ProjectMember[];
-  /** Ollama availability; when it is down, AI actions are disabled. */
-  aiStatus?: AiStatus;
   api: typeof apiRequest;
   reload: () => Promise<unknown>;
 }
@@ -51,7 +47,6 @@ export function FindingDetail({
   finding,
   role,
   members,
-  aiStatus,
   api,
   reload,
 }: FindingDetailProps) {
@@ -63,13 +58,11 @@ export function FindingDetail({
     // show no AI action: the lookup is not an AI request and may find an existing advisory.
     [historyFor, setHistoryFor] = useState<string | null>(null),
     [saving, setSaving] = useState(false),
-    [problem, setProblem] = useState(""),
     [assigning, setAssigning] = useState(false),
     [assignee, setAssignee] = useState(""),
     [copied, setCopied] = useState(false);
   const canReview = role !== "VIEWER";
-  useAutoDismiss(problem, () => setProblem(""));
-  const aiUnavailable = aiStatus ? !aiStatus.available : false;
+  const notify = useToast();
   const historyLoading = Boolean(finding?.id) && historyFor !== finding?.id;
   useEffect(() => {
     setAssignee(finding?.assignee || members[0]?.email || "");
@@ -77,7 +70,6 @@ export function FindingDetail({
   // Stored analyses belong to the finding, so reload them only when another finding is opened.
   useEffect(() => {
     setAnalysis(null);
-    setProblem("");
     setAssigning(false);
     setCopied(false);
     const findingId = finding?.id;
@@ -94,10 +86,11 @@ export function FindingDetail({
       })
       .catch((error: unknown) => {
         if (active)
-          setProblem(
+          notify(
             error instanceof Error
               ? error.message
               : "Could not load AI analysis.",
+            "danger",
           );
       })
       .finally(() => {
@@ -106,7 +99,7 @@ export function FindingDetail({
     return () => {
       active = false;
     };
-  }, [api, projectId, finding?.id]);
+  }, [api, projectId, finding?.id, notify]);
   if (!finding)
     return (
       <div className="findings-placeholder">
@@ -114,9 +107,7 @@ export function FindingDetail({
       </div>
     );
   const explain = async () => {
-    if (aiUnavailable) return;
     setAiBusy(true);
-    setProblem("");
     try {
       setAnalysis(
         await api<Analysis>(
@@ -125,10 +116,12 @@ export function FindingDetail({
         ),
       );
     } catch (error: unknown) {
-      setProblem(
+      // AI availability is only known when the button is used; a 503 reads "AI unavailable: …".
+      notify(
         error instanceof Error
           ? error.message
           : "Could not analyze this finding.",
+        "danger",
       );
     } finally {
       setAiBusy(false);
@@ -139,7 +132,6 @@ export function FindingDetail({
     review_state?: FindingReviewState;
   }) => {
     setSaving(true);
-    setProblem("");
     try {
       await api(`/v1/projects/${projectId}/findings/${finding.id}`, {
         method: "PATCH",
@@ -148,10 +140,11 @@ export function FindingDetail({
       setAssigning(false);
       await reload();
     } catch (error: unknown) {
-      setProblem(
+      notify(
         error instanceof Error
           ? error.message
           : "Could not update the finding.",
+        "danger",
       );
     } finally {
       setSaving(false);
@@ -163,7 +156,7 @@ export function FindingDetail({
   const copyAdvisory = async () => {
     if (!result || !analysis) return;
     const text = [
-      `${analysis.provider} · ${analysis.model}`,
+      `Model: ${analysis.model}`,
       result.summary,
       result.rationale,
       ...result.remediation,
@@ -201,8 +194,7 @@ export function FindingDetail({
             {!analysis && !historyLoading && (
               <button
                 className="primary"
-                disabled={aiBusy || saving || aiUnavailable}
-                title={aiUnavailable ? "AI unavailable" : undefined}
+                disabled={aiBusy || saving}
                 onClick={explain}
               >
                 {aiBusy ? "Loading AI recommendation…" : "Explain with AI"}
@@ -289,17 +281,7 @@ export function FindingDetail({
       <section className="findings-ai">
         <h3>AI advisory</h3>
         <p>Advisory: does not change findings.</p>
-        {problem && (
-          <div className="alert danger" role="alert">
-            {problem}
-          </div>
-        )}
-        {!result && !historyLoading && aiUnavailable && (
-          <div className="alert warn" role="status">
-            AI unavailable. {aiStatus?.reason}
-          </div>
-        )}
-        {!result && !historyLoading && !aiUnavailable && (
+        {!result && !historyLoading && (
           <div className="alert info">
             Request an evidence-bound advisory. AI cannot change code, start
             scans, or classify this finding.
@@ -308,9 +290,7 @@ export function FindingDetail({
         {result && analysis && (
           <>
             <p>
-              <b>
-                {analysis.provider} · {analysis.model}
-              </b>
+              <b>Model: {analysis.model}</b>
             </p>
             <pre>{result.summary}</pre>
             <p>{result.rationale}</p>

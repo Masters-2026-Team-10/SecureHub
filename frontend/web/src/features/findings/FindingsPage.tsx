@@ -22,7 +22,6 @@ import {
 import { findingScanType } from "./findingScope";
 import type { ExportFormat } from "../../lib/exportReport";
 import type {
-  AiStatus,
   Finding,
   ProjectMember,
   ProjectRole,
@@ -48,7 +47,6 @@ interface FindingsProps {
   projectRole: ProjectRole;
   members?: ProjectMember[];
   findingsCapped?: boolean;
-  aiStatus?: AiStatus;
   api: typeof apiRequest;
   reload: () => Promise<unknown>;
 }
@@ -62,7 +60,6 @@ export function Findings({
   projectRole,
   members = [],
   findingsCapped = false,
-  aiStatus,
   api,
   reload,
 }: FindingsProps) {
@@ -246,7 +243,6 @@ export function Findings({
       finding={selected}
       role={projectRole}
       members={members}
-      aiStatus={aiStatus}
       api={api}
       reload={reload}
     />

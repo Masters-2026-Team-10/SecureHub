@@ -15,7 +15,6 @@ from securehub.models import (
 
 from project_service import (
     actor,
-    ai_integration_status,
     create_invitation,
     db,
     fetch_security_document,
@@ -25,7 +24,7 @@ from project_service import (
     validate_branch_name,
     validate_repository_url,
 )
-from service_health import integration_rows, service_health
+from service_health import service_health
 
 SERVICE = 'projects'
 router = APIRouter()
@@ -164,16 +163,11 @@ def delete_security_document(project:str,document_id:str,x_demo_user:str|None=He
         if not row: raise HTTPException(404,"security document not found")
     return Response(status_code=204)
 
-@router.get("/api/v1/projects/{project}/service-health")
-def project_service_health(project:str,x_demo_user:str|None=Header(None)):
-    # Operational detail about the platform is limited to project Owners.
-    membership(project,x_demo_user,owner=True)
+@router.get("/api/v1/platform/service-health")
+def platform_service_health(x_demo_user:str|None=Header(None)):
+    # Operational detail about the platform is limited to platform administrators.
+    require_platform_admin(x_demo_user)
     return service_health()
-
-@router.get("/api/v1/projects/{project}/integrations")
-def integrations(project:str,x_demo_user:str|None=Header(None)):
-    membership(project,x_demo_user)
-    return integration_rows(ai_integration_status(project))
 
 def register_routes(app):
     """Register this domain's routes on the service application."""

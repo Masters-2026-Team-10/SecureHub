@@ -9,7 +9,6 @@ import type { Finding, Scan } from "../../types/domain";
 
 export interface FindingAnalysis {
   status?: string;
-  provider?: string;
   model?: string;
   result?: {
     summary?: string;
@@ -41,7 +40,6 @@ export function findingExportRow(
     scanStatus: scan?.status || "",
     scanTarget: scan?.target || "",
     evidence: finding.evidence || {},
-    aiProvider: analysis?.provider || "",
     aiModel: analysis?.model || "",
     aiSummary: result?.summary || "",
     aiRationale: result?.rationale || "",
@@ -83,7 +81,7 @@ export function downloadFindingExport(
     `Scan: ${row.scanType} ${row.scanId} · ${row.scanStatus} · ${row.scanTarget}`,
     `Evidence: ${JSON.stringify(row.evidence)}`,
     row.aiSummary
-      ? `AI advisory (${row.aiProvider} ${row.aiModel}): ${row.aiSummary} ${row.aiRationale}`
+      ? `AI advisory (${row.aiModel}): ${row.aiSummary} ${row.aiRationale}`
       : "AI advisory: none stored",
     "",
   ]);

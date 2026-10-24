@@ -7,7 +7,7 @@ import {
   pollInterval,
   resourcesFor,
 } from "../../src/features/projects/projectData";
-import { ApiError, apiRequest } from "../../src/api/client";
+import { apiRequest } from "../../src/api/client";
 
 vi.mock("../../src/api/client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../src/api/client")>()),
@@ -20,13 +20,8 @@ describe("resourcesFor", () => {
       "findings",
       "scans",
       "members",
-      "ai",
     ]);
     expect(resourcesFor("Project", "Settings")).toEqual(["telegram"]);
-    expect(resourcesFor("Integrations", "Overview")).toEqual([
-      "integrations",
-      "serviceHealth",
-    ]);
     expect(resourcesFor("Knowledge Base", "Overview")).toEqual([
       "documents",
       "globalDocuments",
@@ -112,39 +107,6 @@ describe("fetchResource", () => {
     });
     expect(apiRequest).toHaveBeenCalledWith("/v1/projects/p1/members", {
       signal: undefined,
-    });
-  });
-
-  it("marks service health visible when the Owner can read it", async () => {
-    vi.mocked(apiRequest).mockResolvedValueOnce({
-      checkedAt: "2026-10-24T05:00:00Z",
-      services: [],
-    });
-    await expect(fetchResource("serviceHealth", "p1")).resolves.toEqual({
-      visible: true,
-      checkedAt: "2026-10-24T05:00:00Z",
-      services: [],
-    });
-  });
-
-  it("hides service health from non-Owners instead of failing the page", async () => {
-    vi.mocked(apiRequest).mockRejectedValueOnce(
-      new ApiError("Owner role required", 403),
-    );
-    await expect(fetchResource("serviceHealth", "p1")).resolves.toEqual({
-      visible: false,
-      checkedAt: null,
-      services: [],
-    });
-  });
-
-  it("shows an error state when service health cannot be checked", async () => {
-    vi.mocked(apiRequest).mockRejectedValueOnce(
-      new ApiError("Bad gateway", 502),
-    );
-    await expect(fetchResource("serviceHealth", "p1")).resolves.toMatchObject({
-      visible: true,
-      error: "Could not check service health.",
     });
   });
 });

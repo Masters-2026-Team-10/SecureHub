@@ -1,7 +1,5 @@
-"""Live health probes for the Integrations page.
+"""Platform service health for platform administrators (API only; there is no UI for it).
 
-`service_health()` is the Owner-only list of platform pieces. Telegram, Ollama and MinIO are not in
-it: their live state is shown once, on their integration row, through the probes below.
 Checks run from the Projects service, which shares the control network with every target.
 Results carry only short, safe text: internal URLs, hosts and credentials never leave this module.
 """
@@ -31,12 +29,12 @@ APPLICATION_SERVICES = (
     ("findings", "Findings", "FINDINGS_SERVICE_URL", "http://findings:8000"),
     ("ai-analysis", "AI analysis", "AI_SERVICE_URL", "http://ai-analysis:8000"),
     ("notifications", "Notifications", "NOTIFICATIONS_SERVICE_URL", "http://notifications:8000"),
+    ("telegram", "Telegram", "TELEGRAM_SERVICE_URL", "http://telegram:8000"),
 )
 
 UP = "up"
 DOWN = "down"
 NOT_RUNNING = "not_running"
-NOT_CONFIGURED = "not_configured"
 OPTIONAL_DETAIL = "Not running (optional)"
 
 
@@ -115,19 +113,6 @@ def _redis() -> dict[str, Any]:
     )
 
 
-def check_object_storage() -> bool:
-    """True when the optional MinIO object store answers its liveness probe."""
-
-    endpoint = os.getenv("S3_ENDPOINT", "").strip().rstrip("/")
-    return bool(endpoint) and check_http(endpoint + "/minio/health/live")
-
-
-def telegram_service_up() -> bool:
-    """True when the Telegram service answers its health probe."""
-
-    return check_http(os.getenv("TELEGRAM_SERVICE_URL", "http://telegram:8000").rstrip("/") + "/health")
-
-
 def service_health() -> dict[str, Any]:
     """Run every platform check in parallel and return them in a stable display order."""
 
@@ -141,44 +126,3 @@ def service_health() -> dict[str, Any]:
         services = list(pool.map(lambda check: check(), checks))
     return {"checkedAt": datetime.now(timezone.utc).isoformat(), "services": services}
 
-
-def _integration(item_id: str, name: str, mode: str, status: str, optional: bool = False) -> dict[str, Any]:
-    return {
-        "id": item_id,
-        "name": name,
-        "mode": mode,
-        "status": status,
-        "configured": status == UP,
-        "optional": optional,
-    }
-
-
-def integration_rows(ai: dict[str, Any]) -> list[dict[str, Any]]:
-    """Integrations with live status where it can be checked, so each item is shown once.
-
-    `ai` is the AI service's availability projection (`configured` = Ollama usable).
-    """
-
-    def configured(*names: str) -> bool:
-        return all(os.getenv(name) for name in names)
-
-    github = UP if configured("GITHUB_APP_ID", "GITHUB_PRIVATE_KEY") else NOT_CONFIGURED
-    google = UP if configured("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET") else NOT_CONFIGURED
-    if not configured("TELEGRAM_BOT_TOKEN"):
-        telegram = NOT_CONFIGURED
-    else:
-        telegram = UP if telegram_service_up() else DOWN
-    storage = UP if check_object_storage() else NOT_RUNNING
-    return [
-        _integration("github", "GitHub App", "live", github),
-        _integration("google", "Google OIDC", "live", google),
-        _integration("ai", "AI provider (Ollama)", str(ai.get("mode", "ollama")), UP if ai.get("configured") else DOWN),
-        _integration("telegram", "Telegram bot", "live", telegram),
-        _integration(
-            "storage",
-            "S3-compatible evidence (MinIO)",
-            "local" if os.getenv("SECUREHUB_ENV") == "local" else "live",
-            storage,
-            optional=True,
-        ),
-    ]

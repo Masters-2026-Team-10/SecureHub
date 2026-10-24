@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Pencil, Play, Plus, RefreshCw, Square } from "lucide-react";
 import { IconAction } from "../../components/IconAction";
 import { Modal } from "../../components/Modal";
-import { useAutoDismiss } from "../../hooks/useAutoDismiss";
+import { useToast } from "../../components/Toaster";
 import { ScanProfileForm } from "./ScanProfileForm";
 import { saveScanConfiguration } from "./saveScanConfiguration";
 import {
@@ -52,9 +52,8 @@ export function ProjectScans({
   const [drafts, setDrafts] = useState<Record<string, ScanSetupDraft>>({});
   const [scanType, setScanType] = useState("");
   const [listFilter, setListFilter] = useState("ALL");
-  const [message, setMessage] = useState("");
-  useAutoDismiss(message, () => setMessage(""));
-  const [messageKind, setMessageKind] = useState<"info" | "danger">("info");
+  // Action results are toasts; field validation stays next to each field.
+  const notify = useToast();
   const [saving, setSaving] = useState(false);
   const [runningId, setRunningId] = useState<string | null>(null);
   const [pausingId, setPausingId] = useState<string | null>(null);
@@ -66,11 +65,6 @@ export function ProjectScans({
   const [editingId, setEditingId] = useState("");
   const [fieldErrors, setFieldErrors] = useState<DraftFieldErrors>({});
   const [needsRefresh, setNeedsRefresh] = useState(false);
-  const [listMessage, setListMessage] = useState("");
-  useAutoDismiss(listMessage, () => setListMessage(""));
-  const [listMessageKind, setListMessageKind] = useState<"info" | "danger">(
-    "info",
-  );
   const [formOpen, setFormOpen] = useState(false);
   const readOnly = role === "VIEWER";
   const savingRef = useRef(false);
@@ -84,14 +78,12 @@ export function ProjectScans({
   useEffect(() => {
     setDrafts({});
     setScanType("");
-    setMessage("");
     setRetainedRepo(null);
     setHighlightId("");
     setEditingId("");
     setSaving(false);
     setFieldErrors({});
     setNeedsRefresh(false);
-    setListMessage("");
     setFormOpen(false);
   }, [projectId]);
 
@@ -109,7 +101,6 @@ export function ProjectScans({
 
   const changeType = (next: string) => {
     setScanType(next);
-    setMessage("");
   };
   const changeDraft = (next: ScanSetupDraft) => {
     if (retainedRepo && next.clone_url.trim() !== retainedRepo.url) {
@@ -119,8 +110,7 @@ export function ProjectScans({
     setDrafts((current) => ({ ...current, [next.scan_type]: next }));
   };
   const announce = (text: string, kind: "info" | "danger" = "info") => {
-    setMessage(text);
-    setMessageKind(kind);
+    if (text) notify(text, kind);
   };
   const stillThisProject = () => projectRef.current === projectId;
 
@@ -137,11 +127,9 @@ export function ProjectScans({
     const invalid = draftFieldErrors(draft, selected.targetKind);
     if (Object.keys(invalid).length) {
       setFieldErrors(invalid);
-      announce(Object.values(invalid)[0] || "", "danger");
       return;
     }
     setSaving(true);
-    announce("");
     setFieldErrors({});
     const originType = selected.id;
     const originProject = projectId;
@@ -169,9 +157,7 @@ export function ProjectScans({
         setEditingId("");
         setFormOpen(false);
         setHighlightId(saved.id);
-        setListMessage("Scan configuration updated");
-        setListMessageKind("info");
-        announce("");
+        notify("Scan configuration updated", "info");
         await reload();
       } catch (error) {
         if (!stillThisProject()) return;
@@ -240,9 +226,7 @@ export function ProjectScans({
         await reload();
         if (!stillThisProject()) return;
         setFormOpen(false);
-        setListMessage("Scan configuration saved");
-        setListMessageKind("info");
-        announce("");
+        notify("Scan configuration saved", "info");
         setHighlightId(result.profile.id);
         setDrafts((current) => ({
           ...current,
@@ -254,11 +238,10 @@ export function ProjectScans({
         setFormOpen(false);
         setHighlightId(result.profile.id);
         setNeedsRefresh(true);
-        setListMessage(
+        notify(
           "Scan configuration saved; couldn't refresh the list. Retry refresh without creating another configuration.",
+          "danger",
         );
-        setListMessageKind("danger");
-        announce("");
       }
     } catch (error) {
       if (!stillThisProject()) return;
@@ -283,12 +266,12 @@ export function ProjectScans({
       };
       await scansApi.updateProfile(projectId, profile.id, input);
       if (!stillThisProject()) return;
-      setListMessage(
+      notify(
         profile.enabled
           ? "Future scheduled scans stopped. A scan already running is not cancelled."
           : "Scheduled scans resumed.",
+        "info",
       );
-      setListMessageKind("info");
       await reload();
     } catch (error) {
       if (!stillThisProject()) return;
@@ -315,13 +298,11 @@ export function ProjectScans({
     setEditingId(profile.id);
     setHighlightId(profile.id);
     setFieldErrors({});
-    announce(`Editing ${profile.name}. Save changes to update this row.`);
     setFormOpen(true);
   };
 
   const openCreate = () => {
     setEditingId("");
-    setMessage("");
     setFieldErrors({});
     setFormOpen(true);
   };
@@ -332,15 +313,14 @@ export function ProjectScans({
     try {
       await scansApi.runProfile(projectId, profile.id);
       if (!stillThisProject()) return;
-      setListMessage("Scan queued. Status updates automatically.");
-      setListMessageKind("info");
+      notify("Scan queued. Status updates automatically.", "info");
       await reload();
     } catch (error) {
       if (!stillThisProject()) return;
-      setListMessage(
+      notify(
         error instanceof Error ? error.message : "Could not start the scan.",
+        "danger",
       );
-      setListMessageKind("danger");
     } finally {
       if (stillThisProject()) setRunningId(null);
     }
@@ -388,17 +368,15 @@ export function ProjectScans({
             )}
           </div>
         </div>
-        {listMessage && (
-          <div className={`alert ${listMessageKind}`} role="status">
-            {listMessage}
-          </div>
-        )}
         {needsRefresh && (
           <IconAction
             label="Refresh list"
             onClick={() =>
               void refreshProfiles().catch(() =>
-                setListMessage("Could not refresh the saved list. Try again."),
+                notify(
+                  "Could not refresh the saved list. Try again.",
+                  "danger",
+                ),
               )
             }
           >
@@ -536,8 +514,6 @@ export function ProjectScans({
               repositories={repos}
               disabled={readOnly || !selected.configured}
               saving={saving}
-              message={message}
-              messageKind={messageKind}
               editing={Boolean(editingId)}
               onChange={(next) =>
                 changeDraft({ ...next, scan_type: selected.id })

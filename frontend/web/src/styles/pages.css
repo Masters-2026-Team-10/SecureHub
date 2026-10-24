@@ -279,62 +279,6 @@
   }
 }
 
-.statuslist + .statuslist,
-.statuslist + .card,
-.card + .statuslist {
-  margin-top: var(--space-4);
-}
-.statuslist-group h3 {
-  margin: var(--space-3) 0 var(--space-2);
-}
-.statusrows {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.statusrow {
-  display: grid;
-  grid-template-columns: minmax(10rem, 1fr) minmax(0, 2fr) auto;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 48px;
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--border);
-}
-.statusrow.has-action {
-  grid-template-columns: minmax(10rem, 1fr) minmax(0, 2fr) auto 12rem;
-}
-.statusrows > .statusrow:last-child {
-  border-bottom: 0;
-}
-.statusrow-name {
-  font-weight: 500;
-}
-.statusrow-optional,
-.statusrow-detail {
-  color: var(--text-2);
-}
-.statusrow-detail {
-  overflow-wrap: anywhere;
-}
-.statusrow-action {
-  display: flex;
-  justify-content: flex-end;
-}
-@media (max-width: 640px) {
-  .statusrow,
-  .statusrow.has-action {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .statusrow-detail,
-  .statusrow-action {
-    grid-column: 1 / -1;
-  }
-  .statusrow-action {
-    justify-content: flex-start;
-  }
-}
 .invite,
 .schedulegrid,
 .scan-setup {
@@ -451,7 +395,6 @@
   gap: var(--space-2);
 }
 .project-create,
-.project-followup,
 .modal-actions {
   display: flex;
   flex-wrap: wrap;
