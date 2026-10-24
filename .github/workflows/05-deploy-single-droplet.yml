@@ -1,0 +1,183 @@
+name: SecureHub - Deploy to Single Droplet
+
+# Single-Droplet deployment without DigitalOcean Container Registry, Spaces, or
+# Terraform. The repo and a generated `.env.cloud` are uploaded over SSH and the
+# images are built directly on the Droplet, then the production Compose stack is
+# started and smoke-tested against the hosted HTTPS origin.
+#
+# Required repository secrets:
+#   DROPLET_SSH_PRIVATE_KEY  Private key matching the Droplet's registered key
+#   DROPLET_SSH_HOST         Reserved IP or hostname of the Droplet
+#   DROPLET_SSH_USER         SSH user (default: root)
+#   SESSION_SECRET           Random 64-char hex secret
+#   INTERNAL_TOKEN           Random 64-char hex secret
+#   POSTGRES_PASSWORD        Postgres superuser password (URL-safe: a-z A-Z 0-9 - _)
+#   RABBITMQ_PASSWORD        RabbitMQ default-user password (URL-safe: a-z A-Z 0-9 - _)
+#   LOCAL_DEMO_PASSWORD      Password used to seed demo database accounts
+#   VITE_COGNITO_USER_POOL_ID        Cognito User Pool ID baked into the web build
+#   VITE_COGNITO_USER_POOL_CLIENT_ID Cognito User Pool Client ID baked into the web build
+#   (optional provider keys: OPENAI_API_KEY, GROQ_API_KEY, CLOUDFLARE_API_TOKEN,
+#    TELEGRAM_BOT_TOKEN, etc.)
+#
+# Passwords are inlined into DATABASE_URL and RABBITMQ_URL, so they must be
+# URL-safe (letters, digits, hyphen, underscore). Hex values are recommended.
+#
+# Required repository variables:
+#   DOMAIN                   Public hostname (e.g. 129.212.216.25.nip.io)
+#   PUBLIC_URL               Hosted HTTPS origin (e.g. https://129.212.216.25.nip.io)
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: securehub-single-droplet
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to single Droplet
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+
+      - name: Prepare SSH key
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.DROPLET_SSH_PRIVATE_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "${{ secrets.DROPLET_SSH_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null || true
+
+      - name: Write production environment file
+        run: |
+          cat > .env.cloud <<'EOF'
+          DOMAIN=${{ vars.DOMAIN }}
+          SECUREHUB_ENV=production
+          AUTH_PROVIDER=database
+          DEMO_AUTH_ENABLED=false
+          LOCAL_DEMO_PASSWORD=${{ secrets.LOCAL_DEMO_PASSWORD }}
+          SESSION_HOURS=12
+          SESSION_SECRET=${{ secrets.SESSION_SECRET }}
+          PLATFORM_ADMIN_EMAILS=
+          INTERNAL_TOKEN=${{ secrets.INTERNAL_TOKEN }}
+          POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
+          RABBITMQ_PASSWORD=${{ secrets.RABBITMQ_PASSWORD }}
+          DATABASE_URL=postgresql://securehub:${{ secrets.POSTGRES_PASSWORD }}@postgres:5432/securehub
+          REDIS_URL=redis://redis:6379/0
+          RABBITMQ_URL=amqp://securehub:${{ secrets.RABBITMQ_PASSWORD }}@rabbitmq:5672/%2f
+          S3_ENDPOINT=
+          S3_BUCKET=
+          S3_ACCESS_KEY=
+          S3_SECRET_KEY=
+          AI_PROVIDER=${{ vars.AI_PROVIDER }}
+          AI_PROVIDERS_ALLOWED=${{ vars.AI_PROVIDERS_ALLOWED }}
+          AI_FALLBACK_PROVIDER=${{ vars.AI_FALLBACK_PROVIDER }}
+          OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL=gpt-4o-mini
+          OPENAI_BASE_URL=https://api.openai.com/v1
+          AI_MAX_FINDINGS=50
+          AI_MAX_OUTPUT_TOKENS=2000
+          AI_AUTO_ANALYZE=false
+          SECURITY_DOCUMENT_MAX_BYTES=2097152
+          SECURITY_DOCUMENT_MAX_CHARS=50000
+          OLLAMA_BASE_URL=http://ollama:11434
+          OLLAMA_MODEL=qwen2.5-coder:3b
+          OLLAMA_TIMEOUT_SECONDS=300
+          CLOUDFLARE_ACCOUNT_ID=${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN=${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_MODEL=@cf/openai/gpt-oss-20b
+          GROQ_API_KEY=${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL=qwen/qwen3.8-27b
+          GROQ_BASE_URL=https://api.groq.com/openai/v1
+          GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}
+          MICROSOFT_CLIENT_ID=${{ secrets.MICROSOFT_CLIENT_ID }}
+          MICROSOFT_CLIENT_SECRET=${{ secrets.MICROSOFT_CLIENT_SECRET }}
+          GITHUB_APP_ID=${{ secrets.GITHUB_APP_ID }}
+          GITHUB_PRIVATE_KEY=${{ secrets.GITHUB_PRIVATE_KEY }}
+          TELEGRAM_BOT_TOKEN=${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_BOT_USERNAME=${{ secrets.TELEGRAM_BOT_USERNAME }}
+          TELEGRAM_MODE=webhook
+          TELEGRAM_WEBHOOK_SECRET=${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
+          PUBLIC_URL=${{ vars.PUBLIC_URL }}
+          COGNITO_USER_POOL_ID=${{ secrets.VITE_COGNITO_USER_POOL_ID }}
+          COGNITO_USER_POOL_CLIENT_ID=${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}
+          VITE_COGNITO_USER_POOL_ID=${{ secrets.VITE_COGNITO_USER_POOL_ID }}
+          VITE_COGNITO_USER_POOL_CLIENT_ID=${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}
+          EOF
+          chmod 600 .env.cloud
+
+      - name: Create deployment archive
+        run: |
+          tar \
+            --exclude='.git' \
+            --exclude='node_modules' \
+            --exclude='.env.cloud' \
+            --exclude='frontend/web/node_modules' \
+            --exclude='graphify-out' \
+            -czf securehub-src.tar.gz \
+            backend frontend infrastructure services scripts contracts
+          ls -lh securehub-src.tar.gz
+
+      - name: Upload deployment files
+        env:
+          SSH_HOST: ${{ secrets.DROPLET_SSH_HOST }}
+          SSH_USER: ${{ secrets.DROPLET_SSH_USER || 'root' }}
+        run: |
+          set -eu
+          target="$SSH_USER@$SSH_HOST"
+          ssh -i ~/.ssh/id_deploy "$target" 'mkdir -p /opt/securehub'
+          scp -i ~/.ssh/id_deploy securehub-src.tar.gz "$target:/opt/securehub/securehub-src.tar.gz"
+          scp -i ~/.ssh/id_deploy .env.cloud "$target:/opt/securehub/.env.cloud"
+
+      - name: Install Docker (if missing) and extract source
+        env:
+          SSH_HOST: ${{ secrets.DROPLET_SSH_HOST }}
+          SSH_USER: ${{ secrets.DROPLET_SSH_USER || 'root' }}
+        run: |
+          set -eu
+          target="$SSH_USER@$SSH_HOST"
+          ssh -i ~/.ssh/id_deploy "$target" <<'REMOTE'
+            set -eu
+            if ! command -v docker >/dev/null 2>&1; then
+              if [ "$(id -u)" -eq 0 ]; then
+                install -m 0755 -d /etc/apt/keyrings
+                curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+                echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo $VERSION_CODENAME) stable" > /etc/apt/sources.list.d/docker.list
+                apt-get update
+                apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+              else
+                echo "ERROR: Docker not installed and SSH user is not root." >&2
+                echo "Install Docker on the Droplet and add '$SSH_USER' to the docker group before deploying." >&2
+                exit 1
+              fi
+            fi
+            cd /opt/securehub
+            tar xzf securehub-src.tar.gz
+          REMOTE
+
+      - name: Build images and start the stack
+        env:
+          SSH_HOST: ${{ secrets.DROPLET_SSH_HOST }}
+          SSH_USER: ${{ secrets.DROPLET_SSH_USER || 'root' }}
+        run: |
+          set -eu
+          target="$SSH_USER@$SSH_HOST"
+          # Run the build from the extracted source; .env.cloud sits at the repo
+          # root where the Compose default lookup expects it.
+          ssh -i ~/.ssh/id_deploy "$target" \
+            "cd /opt/securehub && \
+             export SECUREHUB_ENV_FILE=/opt/securehub/.env.cloud && \
+             export SECUREHUB_REGISTRY=securehub-local && \
+             export IMAGE_VERSION=latest && \
+             sh scripts/deploy-droplet.sh"
+
+      - name: Smoke test the hosted environment
+        env:
+          BASE_URL: ${{ vars.PUBLIC_URL }}
+        run: ./scripts/smoke-test.sh

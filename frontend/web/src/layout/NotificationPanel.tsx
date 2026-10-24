@@ -1,3 +1,6 @@
+import { CheckCheck } from "lucide-react";
+import { IconAction } from "../components/IconAction";
+
 export interface NotificationItem {
   id: string;
   title: string;
@@ -19,7 +22,9 @@ export function NotificationPanel({
     <div className="notificationpanel">
       <header>
         <b>Notifications</b>
-        <button onClick={onReadAll}>Mark all read</button>
+        <IconAction label="Mark all read" onClick={onReadAll}>
+          <CheckCheck size={16} />
+        </IconAction>
       </header>
       {items.length ? (
         items.slice(0, 10).map((item) => (

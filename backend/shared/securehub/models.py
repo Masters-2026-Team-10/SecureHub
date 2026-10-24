@@ -65,6 +65,11 @@ class LoginIn(BaseModel):
     password: str = Field(min_length=8, max_length=200)
 
 
+class PasswordChangeIn(BaseModel):
+    current_password: str = Field(alias="currentPassword", min_length=8, max_length=200)
+    new_password: str = Field(alias="newPassword", min_length=8, max_length=200)
+
+
 class SecurityDocumentIn(BaseModel):
     title: str = Field(min_length=2, max_length=200)
     url: str = Field(min_length=12, max_length=1000)
@@ -96,13 +101,3 @@ class AISettingsIn(BaseModel):
     provider: str = Field(pattern="^(ollama|cloudflare|groq|demo)$")
 
 
-class AIGuardrailsIn(BaseModel):
-    allow_hosted_ai: bool = True
-    redact_secrets: bool = True
-    require_human_review: bool = True
-    max_findings: int = Field(default=50, ge=1, le=100)
-    redact_pii: bool = True
-    max_reference_chars: int = Field(default=3000, ge=500, le=10000)
-    min_confidence: float = Field(default=0.6, ge=0, le=1)
-    monthly_token_budget: int = Field(default=100000, ge=1000, le=10000000)
-    allowed_providers: list[str] = ["ollama", "cloudflare", "groq", "demo"]

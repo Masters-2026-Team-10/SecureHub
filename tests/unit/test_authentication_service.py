@@ -14,7 +14,7 @@ sys.path.insert(0, SHARED)
 sys.path.insert(0, AUTH_SERVICE)
 
 import auth_service
-from securehub.models import LoginIn
+from securehub.models import LoginIn, PasswordChangeIn
 
 
 class FakeCursor:
@@ -53,6 +53,7 @@ def test_authentication_config_uses_configured_provider():
         assert auth_service.authentication_config() == {
             "provider": "okta",
             "databaseLogin": False,
+            "passwordChange": False,
             "oktaLogin": True,
         }
 
@@ -138,3 +139,127 @@ def test_initialize_local_passwords_requires_configured_password():
         auth_service.get_settings.cache_clear()
         with pytest.raises(RuntimeError, match="LOCAL_DEMO_PASSWORD"):
             auth_service.initialize_local_passwords()
+
+
+USER = ("user-id", "owner@example.com", "Owner")
+
+
+def password_change(current="old-password", new="new-password"):
+    return PasswordChangeIn(currentPassword=current, newPassword=new)
+
+
+def change_with_stored_hash(stored_hash, payload):
+    connection = FakeConnection((stored_hash,))
+    with patch.dict(os.environ, {"AUTH_PROVIDER": "database"}, clear=False):
+        auth_service.get_settings.cache_clear()
+        with patch.object(auth_service, "current_user", return_value=USER), patch.object(
+            auth_service, "connect", return_value=connection
+        ):
+            auth_service.change_password("raw-token", payload)
+    return connection.cursor.statements
+
+
+def test_change_password_stores_new_hash_and_ends_other_sessions():
+    statements = change_with_stored_hash(
+        auth_service.password_hash("old-password"), password_change()
+    )
+    update, revoke = statements[1], statements[2]
+    assert update[0].startswith("update users set password_hash")
+    assert auth_service.password_valid("new-password", update[1][0])
+    assert update[1][1] == "user-id"
+    assert revoke == (
+        "delete from auth_sessions where user_id=%s and token_hash<>%s",
+        ("user-id", hashlib.sha256(b"raw-token").hexdigest()),
+    )
+
+
+def test_change_password_rejects_wrong_current_password_without_ending_session():
+    with pytest.raises(HTTPException) as error:
+        change_with_stored_hash(
+            auth_service.password_hash("old-password"),
+            password_change(current="not-the-password"),
+        )
+    assert error.value.status_code == 400
+    assert error.value.detail == "Current password is incorrect."
+
+
+def test_change_password_requires_a_different_password():
+    with pytest.raises(HTTPException) as error:
+        change_with_stored_hash(
+            auth_service.password_hash("old-password"),
+            password_change(new="old-password"),
+        )
+    assert error.value.status_code == 400
+
+
+def test_change_password_rejects_non_database_provider():
+    with patch.dict(os.environ, {"AUTH_PROVIDER": "okta"}, clear=False):
+        auth_service.get_settings.cache_clear()
+        with pytest.raises(HTTPException) as error:
+            auth_service.change_password("raw-token", password_change())
+    assert error.value.status_code == 409
+
+
+def test_password_change_payload_uses_api_field_names():
+    with pytest.raises(ValueError):
+        PasswordChangeIn(currentPassword="short", newPassword="new-password")
+
+
+def test_cognito_jwt_verification_and_actor_provisioning():
+    import base64
+    import json
+    import time
+    from securehub import security
+
+    # Exact Mersenne primes M521 and M607 for a fast, deterministic RSA keypair
+    p = (1 << 521) - 1
+    q = (1 << 607) - 1
+    n = p * q
+    e = 65537
+    d = pow(e, -1, (p - 1) * (q - 1))
+    k = (n.bit_length() + 7) // 8
+
+    def b64u(data: bytes) -> str:
+        return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+    header_b64 = b64u(json.dumps({"alg": "RS256", "kid": "test-kid"}).encode())
+    payload_b64 = b64u(
+        json.dumps(
+            {
+                "iss": "https://cognito-idp.ap-southeast-2.amazonaws.com/ap-southeast-2_Pool123",
+                "aud": "client-123",
+                "token_use": "id",
+                "email": "cognito.user@example.com",
+                "name": "Cognito User",
+                "exp": int(time.time()) + 3600,
+            }
+        ).encode()
+    )
+    signing_input = f"{header_b64}.{payload_b64}".encode("ascii")
+    digest_info = security._SHA256_DER_PREFIX + hashlib.sha256(signing_input).digest()
+    em = b"\x00\x01" + (b"\xff" * (k - len(digest_info) - 3)) + b"\x00" + digest_info
+    sig_int = pow(int.from_bytes(em, "big"), d, n)
+    token = f"{header_b64}.{payload_b64}.{b64u(sig_int.to_bytes(k, 'big'))}"
+
+    jwk = {
+        "kty": "RSA",
+        "kid": "test-kid",
+        "alg": "RS256",
+        "n": b64u(n.to_bytes(k, "big")),
+        "e": b64u(e.to_bytes(3, "big")),
+    }
+    provisioned_user = ("uid-cognito", "cognito.user@example.com", "Cognito User")
+    conn = FakeConnection(provisioned_user)
+
+    with patch.dict(
+        os.environ,
+        {
+            "VITE_COGNITO_USER_POOL_ID": "ap-southeast-2_Pool123",
+            "VITE_COGNITO_USER_POOL_CLIENT_ID": "client-123",
+        },
+        clear=False,
+    ), patch.object(security, "_fetch_cognito_jwks", return_value=[jwk]):
+        resolved = security.actor(token, lambda: conn, "database", False)
+
+    assert resolved == provisioned_user
+

@@ -8,7 +8,7 @@ os.environ.setdefault("DATABASE_URL","postgresql://unused:unused@localhost/unuse
 sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(__file__),"../../backend/shared")))
 sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(__file__),"../../backend/services/ai-analysis")))
 import ai_service
-from securehub.models import AIGuardrailsIn, AISettingsIn, ChatIn
+from securehub.models import AISettingsIn, ChatIn
 from securehub.redaction import redact
 from securehub.routing import owner as route_owner
 from securehub.scanners import scanner_registry
@@ -86,16 +86,13 @@ def test_ai_settings_and_guardrail_input_validation():
     try: AISettingsIn(provider="unknown")
     except Exception: pass
     else: raise AssertionError("unsupported provider accepted")
-    try: AIGuardrailsIn(max_findings=101)
-    except Exception: pass
-    else: raise AssertionError("invalid finding limit accepted")
 
 def test_analysis_schema_requires_governance_fields():
     required=set(ai_service.ANALYSIS_SCHEMA["required"])
     assert {"summary","risk","falsePositiveAssessment","confidence","remediation","limitations","citations"} <= required
 
 def test_configured_provider_requires_credentials():
-    with patch.dict(os.environ,{"AI_PROVIDERS_ALLOWED":"ollama,cloudflare,groq,demo","OLLAMA_BASE_URL":"http://ollama","GROQ_API_KEY":"","CLOUDFLARE_ACCOUNT_ID":"","CLOUDFLARE_API_TOKEN":""},clear=False):
+    with patch.dict(os.environ,{"AI_BASE_URL":"http://ollama","GROQ_API_KEY":"","CLOUDFLARE_ACCOUNT_ID":"","CLOUDFLARE_API_TOKEN":""},clear=False):
         providers=ai_service.configured_ai_providers()
         assert providers["ollama"] and providers["demo"]
         assert not providers["groq"] and not providers["cloudflare"]
@@ -125,6 +122,8 @@ def test_gateway_domain_routing():
 def test_gateway_uses_cookie_session_without_overriding_cli_header():
     assert gateway.add_session_header({},"cookie-token")["x-demo-user"]=="cookie-token"
     assert gateway.add_session_header({"x-demo-user":"cli-token"},"cookie-token")["x-demo-user"]=="cli-token"
+    assert gateway.add_session_header({"Authorization":"Bearer cognito-jwt"},None)["x-demo-user"]=="cognito-jwt"
+    assert gateway.add_session_header({"Authorization":"Bearer cognito-jwt"},"cookie-token")["x-demo-user"]=="cookie-token"
 
 def test_shared_route_ownership_matches_gateway():
     paths=["/api/v1/auth/login","/api/v1/projects/p/scans","/api/v1/projects/p/findings","/api/v1/projects/p/ai-guardrails","/api/v1/projects/p/ai/conversations","/api/v1/projects/p/telegram"]

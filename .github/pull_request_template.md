@@ -10,7 +10,7 @@ Summarize the substantive implementation changes. List new or updated dependenci
 
 List the exact commands and manual checks performed. Explain any check that was not run.
 
-For frontend changes, record results for `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` from `frontend/web/`. Note affected URLs, back/forward navigation, keyboard access, and mobile/desktop layout checks where relevant. Read `frontend/web/AGENTS.md` before editing the UI.
+For frontend changes, record results for `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and `npm run budget` from `frontend/web/`. Note affected URLs, back/forward navigation, keyboard access, and mobile/desktop layout checks where relevant. Read `frontend/web/AGENTS.md` before editing the UI.
 
 ## Reviewer focus and deferred work
 
@@ -18,7 +18,8 @@ List the behavior or files that need focused review and any known gaps left for 
 
 ## Engineering standards checklist
 
-- [ ] I read `skills/securehub-engineering-standards/SKILL.md` and the relevant routed references.
+- [ ] I read `.apm/skills/securehub-engineering-standards/SKILL.md` and the relevant routed references.
+- [ ] Frontend: I read `securehub-frontend` and the affected page section in its `references/pages.md`, and updated it (then ran `apm install`) if a page rule changed.
 - [ ] The change has a focused responsibility and uses the simplest maintainable design.
 - [ ] New abstractions represent stable boundaries; composition is preferred over unnecessary inheritance.
 - [ ] Authentication, authorization, validation, secret handling, and project isolation were considered.

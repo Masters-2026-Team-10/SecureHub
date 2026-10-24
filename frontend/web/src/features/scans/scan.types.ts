@@ -17,13 +17,17 @@ export interface ScanProfile {
 export interface ScanProfileInput {
   scan_type: string;
   name: string;
-  repository_id: string;
-  target_url: string;
+  repository_id?: string | null;
+  target_url?: string | null;
   frequency: "MANUAL" | "DAILY" | "WEEKLY" | "MONTHLY";
   schedule_hour: number;
   schedule_day: number;
   enabled: boolean;
   authorization_confirmed: boolean;
+}
+export interface ScanSetupDraft extends ScanProfileInput {
+  clone_url: string;
+  default_branch: string;
 }
 export interface ScanTypeDefinition {
   id: string;
@@ -32,9 +36,4 @@ export interface ScanTypeDefinition {
   targetKind: "repository" | "url";
   icon?: string;
   configured: boolean;
-}
-export interface RepositoryOption {
-  id: string;
-  name: string;
-  defaultBranch: string;
 }

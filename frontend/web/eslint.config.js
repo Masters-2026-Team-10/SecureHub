@@ -5,7 +5,16 @@ import jsxA11y from "eslint-plugin-jsx-a11y";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist/**", "node_modules/**"] },
+  {
+    ignores: [
+      "dist/**",
+      "node_modules/**",
+      "playwright-report/**",
+      "test-results/**",
+      "lighthouse-report/**",
+      ".lighthouseci/**",
+    ],
+  },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -24,6 +33,11 @@ export default tseslint.config(
       ],
       "no-empty": ["error", { allowEmptyCatch: true }],
     },
+  },
+  {
+    // Build-time Node scripts (e.g. the bundle budget check).
+    files: ["scripts/**/*.mjs"],
+    languageOptions: { globals: { console: "readonly", process: "readonly" } },
   },
   prettier,
 );

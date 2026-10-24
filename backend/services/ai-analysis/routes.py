@@ -4,7 +4,7 @@ import os
 import secrets
 
 from fastapi import APIRouter, Header, HTTPException
-from securehub.models import AIGuardrailsIn, AISettingsIn, ChatIn, TelegramChatIn
+from securehub.models import AISettingsIn, ChatIn, TelegramChatIn
 
 from ai_service import (
     ai_guardrails_for_user,
@@ -21,7 +21,6 @@ from ai_service import (
     guardrails_for,
     membership,
     membership_for_user,
-    save_ai_guardrails_for_user,
     save_ai_settings_for_user,
     telegram_chat,
 )
@@ -91,12 +90,6 @@ def save_ai_settings(project: str, payload: AISettingsIn, x_demo_user: str | Non
 def get_ai_guardrails(project: str, x_demo_user: str | None = Header(None)):
     _, role = membership(project, x_demo_user)
     return ai_guardrails_for_user(project, role)
-
-
-@router.put("/api/v1/projects/{project}/ai-guardrails")
-def save_ai_guardrails(project: str, payload: AIGuardrailsIn, x_demo_user: str | None = Header(None)):
-    user, _ = membership(project, x_demo_user, owner=True)
-    return save_ai_guardrails_for_user(project, payload, user)
 
 
 @router.post("/api/v1/projects/{project}/scans/{scan_id}/analysis", status_code=201)
@@ -171,15 +164,6 @@ def internal_get_ai_guardrails(
     return ai_guardrails_for_user(project, role)
 
 
-@router.put("/api/internal/ai/compat/projects/{project}/ai-guardrails")
-def internal_save_ai_guardrails(
-    project: str,
-    payload: AIGuardrailsIn,
-    authorization: str | None = Header(None),
-    x_internal_user_id: str | None = Header(None),
-):
-    user, _ = _internal_membership(project, authorization, x_internal_user_id, owner=True)
-    return save_ai_guardrails_for_user(project, payload, user)
 
 
 @router.post("/api/internal/ai/compat/projects/{project}/scans/{scan_id}/analysis", status_code=201)

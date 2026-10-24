@@ -1,15 +1,61 @@
 import { useCallback, useState } from "react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  ArrowUpDown,
+  FileSearch,
+} from "lucide-react";
 import { useSearchParams } from "react-router";
 import { DetailDrawer } from "../../components/DetailDrawer";
+import { IconAction } from "../../components/IconAction";
 import { StatusBadge } from "../../components/StatusBadge";
-import type { Scan } from "../../types/domain";
+import type { Repository, Scan } from "../../types/domain";
+
+/** Shows the current sort direction; the column's aria-sort carries it for screen readers. */
+function SortIcon({
+  active,
+  descending,
+}: {
+  active: boolean;
+  descending: boolean;
+}) {
+  const Icon = !active ? ArrowUpDown : descending ? ArrowDown : ArrowUp;
+  return (
+    <Icon
+      size={14}
+      aria-hidden="true"
+      className={active ? "sorticon active" : "sorticon"}
+    />
+  );
+}
+
+function targetLabel(scan: Scan, repositories: Repository[]) {
+  const repository = repositories.find(
+    (item) => String(item.id) === String(scan.target),
+  );
+  if (!repository) return { label: scan.target, detail: "" };
+  return { label: repository.name, detail: scan.target };
+}
+
+function findingsTotal(scan: Scan) {
+  return scan.findingCount || 0;
+}
+
+function canOpenFindings(scan: Scan) {
+  return scan.status === "SUCCEEDED" && findingsTotal(scan) > 0;
+}
 
 export function ScanHistory({
   scans,
+  repositories = [],
   onView,
+  compact = false,
 }: {
   scans: Scan[];
+  repositories?: Repository[];
   onView?: (scan: Scan) => void;
+  compact?: boolean;
 }) {
   const [query, setQuery] = useState(""),
     [sortKey, setSortKey] = useState<keyof Scan>("createdAt"),
@@ -47,6 +93,8 @@ export function ScanHistory({
       );
       return descending ? -value : value;
     });
+  const ariaSort = (key: keyof Scan) =>
+    sortKey === key ? (descending ? "descending" : "ascending") : "none";
   const sort = (key: keyof Scan) => {
     if (sortKey === key) setDescending(!descending);
     else {
@@ -58,84 +106,125 @@ export function ScanHistory({
     <>
       <div className="tabletools">
         <input
+          aria-label="Filter scans"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filter scans…"
         />
-        <span>{rows.length} result(s)</span>
+        <span>
+          {rows.length} of {scans.length} loaded
+          {scans.length >= 100 ? " (latest 100 returned)" : ""}
+        </span>
       </div>
+      <p className="field-hint">
+        The server returns at most the latest 100 scans. Counts and filters
+        apply to this loaded list, not an all-time total.
+      </p>
       <div className="table-scroll">
-        <table>
+        <table className={`scantable stacktable${compact ? " compact" : ""}`}>
           <thead>
             <tr>
-              <th>
+              <th aria-sort={ariaSort("createdAt")}>
                 <button className="sorthead" onClick={() => sort("createdAt")}>
-                  Date ↕
+                  Date
+                  <SortIcon
+                    active={sortKey === "createdAt"}
+                    descending={descending}
+                  />
                 </button>
               </th>
-              <th>
+              <th aria-sort={ariaSort("target")}>
                 <button className="sorthead" onClick={() => sort("target")}>
-                  Target ↕
+                  Target
+                  <SortIcon
+                    active={sortKey === "target"}
+                    descending={descending}
+                  />
                 </button>
               </th>
-              <th>
+              <th aria-sort={ariaSort("targetType")}>
                 <button className="sorthead" onClick={() => sort("targetType")}>
-                  Type ↕
+                  Type
+                  <SortIcon
+                    active={sortKey === "targetType"}
+                    descending={descending}
+                  />
                 </button>
               </th>
-              <th>
+              <th aria-sort={ariaSort("status")}>
                 <button className="sorthead" onClick={() => sort("status")}>
-                  Status ↕
+                  Status
+                  <SortIcon
+                    active={sortKey === "status"}
+                    descending={descending}
+                  />
                 </button>
               </th>
-              <th>
+              <th aria-sort={ariaSort("findingCount")}>
                 <button
                   className="sorthead"
                   onClick={() => sort("findingCount")}
                 >
-                  Findings ↕
+                  Findings
+                  <SortIcon
+                    active={sortKey === "findingCount"}
+                    descending={descending}
+                  />
                 </button>
               </th>
             </tr>
           </thead>
           <tbody>
             {rows.length ? (
-              rows.map((s) => (
-                <tr key={s.id}>
-                  <td>{new Date(s.createdAt).toLocaleString()}</td>
-                  <td className="clip">
-                    <button
-                      className="linkbutton"
-                      onClick={() => openDetail(s)}
-                      aria-label={`Inspect scan ${s.target}`}
-                    >
-                      {s.target}
-                    </button>
-                  </td>
-                  <td>{s.targetType}</td>
-                  <td>
-                    <StatusBadge status={s.status} />
-                  </td>
-                  <td>
-                    <button
-                      className="linkbutton"
-                      disabled={
-                        !["SUCCEEDED", "INCOMPLETE", "FAILED"].includes(
-                          s.status,
-                        )
-                      }
-                      onClick={() => onView?.(s)}
-                    >
-                      {["SUCCEEDED", "INCOMPLETE", "FAILED"].includes(s.status)
-                        ? `View results (${s.findingCount || 0}) →`
-                        : "Waiting…"}
-                    </button>
-                  </td>
-                </tr>
-              ))
+              rows.map((s) => {
+                const target = targetLabel(s, repositories);
+                return (
+                  <tr key={s.id}>
+                    <td data-label="Date">
+                      {new Date(s.createdAt).toLocaleString()}
+                    </td>
+                    <td className="clip" data-label="Target">
+                      <button
+                        className="linkbutton"
+                        onClick={() => openDetail(s)}
+                        aria-label={`${target.label}, inspect scan`}
+                        title={target.detail || undefined}
+                      >
+                        {target.label}
+                      </button>
+                      {target.detail && (
+                        <small className="scan-target-id">
+                          {target.detail}
+                        </small>
+                      )}
+                    </td>
+                    <td data-label="Type">{s.targetType}</td>
+                    <td data-label="Status">
+                      <StatusBadge status={s.status} since={s.createdAt} />
+                    </td>
+                    <td data-label="Findings">
+                      <div className="findings-cell">
+                        <span>{findingsTotal(s)}</span>
+                        {canOpenFindings(s) && onView && (
+                          <IconAction
+                            label={`View results (${findingsTotal(s)})`}
+                            onClick={() => onView(s)}
+                          >
+                            <FileSearch size={16} />
+                          </IconAction>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
             ) : (
               <tr>
-                <td colSpan={5}>No scans have been requested.</td>
+                <td className="emptycell" colSpan={5}>
+                  {scans.length
+                    ? "No scans match the current filter."
+                    : "No scans have been requested."}
+                </td>
               </tr>
             )}
           </tbody>
@@ -163,7 +252,7 @@ export function ScanHistory({
                 : "Pending"}
             </dd>
             <dt>Findings</dt>
-            <dd>{selected.findingCount || 0}</dd>
+            <dd>{findingsTotal(selected)}</dd>
           </dl>
           {selected.failureReason && (
             <div className="alert danger">
@@ -178,18 +267,18 @@ export function ScanHistory({
                 : "Scanner is running. Status updates automatically."}
             </div>
           )}
-          {["SUCCEEDED", "INCOMPLETE", "FAILED"].includes(selected.status) &&
-            onView && (
-              <button
-                className="primary"
-                onClick={() => {
-                  closeDetail();
-                  onView(selected);
-                }}
-              >
-                Open scan results →
-              </button>
-            )}
+          {canOpenFindings(selected) && onView && (
+            <button
+              className="primary"
+              onClick={() => {
+                closeDetail();
+                onView(selected);
+              }}
+            >
+              Open scan results
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          )}
         </DetailDrawer>
       )}
     </>

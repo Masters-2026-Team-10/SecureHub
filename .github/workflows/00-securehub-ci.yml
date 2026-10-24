@@ -3,10 +3,10 @@ run-name: SecureHub CI - ${{ github.ref_name }}
 
 on:
   push:
-    branches:
-      - '**'
+    branches: [master]
   pull_request:
     branches: [master]
+  workflow_dispatch: # Enables manual "Run workflow" button in GitHub Actions UI
 
 permissions:
   contents: read
@@ -34,8 +34,15 @@ jobs:
     name: 2 - Frontend build
     needs: [backend-validation, security-scan]
     uses: ./.github/workflows/02-frontend-build.yml
+    secrets: inherit
 
   local-acceptance:
     name: 3 - Local acceptance
     needs: frontend-build
     uses: ./.github/workflows/03-local-acceptance.yml
+
+  deploy-single-droplet:
+    name: 4 - Deploy to single Droplet
+    needs: local-acceptance
+    uses: ./.github/workflows/05-deploy-single-droplet.yml
+    secrets: inherit

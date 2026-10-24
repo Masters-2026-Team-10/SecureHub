@@ -5,7 +5,7 @@ import type { Scan } from "../../types/domain";
 export function useScans(
   projectId: string,
   enabled: boolean,
-  active: boolean,
+  intervalMs: number,
   onUpdate: (scans: Scan[]) => void,
   onError: (error: Error) => void,
 ) {
@@ -23,7 +23,7 @@ export function useScans(
           );
       }
     },
-    active ? 1500 : 5000,
+    intervalMs,
     enabled,
     projectId,
   );

@@ -12,7 +12,7 @@ from fastapi import HTTPException
 
 from securehub.config import get_settings
 from securehub.database import connect
-from securehub.models import LoginIn
+from securehub.models import LoginIn, PasswordChangeIn
 from securehub.security import actor as resolve_actor
 from securehub.security import password_hash, password_valid
 
@@ -30,6 +30,7 @@ def authentication_config() -> dict[str, object]:
     return {
         "provider": provider,
         "databaseLogin": provider == "database",
+        "passwordChange": provider == "database",
         "oktaLogin": provider == "okta",
     }
 
@@ -92,6 +93,35 @@ def authenticate_user(payload: LoginIn) -> tuple[str, datetime, Any]:
             (row[0], token_hash, expires),
         )
     return token, expires, row
+
+
+def change_password(credential: str | None, payload: PasswordChangeIn) -> None:
+    """Replace the signed-in user's password and end their other sessions."""
+
+    if auth_provider() != "database":
+        raise HTTPException(
+            409,
+            f"password change is not available; configured provider is {auth_provider()}",
+        )
+    user = current_user(credential)
+    if payload.new_password == payload.current_password:
+        raise HTTPException(400, "The new password must be different from the current password.")
+    with connect() as connection:
+        row = connection.execute(
+            "select password_hash from users where id=%s",
+            (user[0],),
+        ).fetchone()
+        # 400, not 401: a mistyped current password must not end the session.
+        if not row or not row[0] or not password_valid(payload.current_password, row[0]):
+            raise HTTPException(400, "Current password is incorrect.")
+        connection.execute(
+            "update users set password_hash=%s where id=%s",
+            (password_hash(payload.new_password), user[0]),
+        )
+        connection.execute(
+            "delete from auth_sessions where user_id=%s and token_hash<>%s",
+            (user[0], hashlib.sha256(str(credential).encode()).hexdigest()),
+        )
 
 
 def revoke_session(credential: str | None) -> None:

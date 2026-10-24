@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
+import { Copy } from "lucide-react";
 import type { apiRequest } from "../../api/client";
+import { IconAction } from "../../components/IconAction";
+import { SeverityBadge } from "../../components/SeverityBadge";
+import { REVIEW_STATE_LABELS, scannerName } from "../../lib/format";
 import type {
   Finding,
   FindingReviewState,
   ProjectMember,
   ProjectRole,
 } from "../../types/domain";
+import { getSecurityIdentifiers } from "./SecurityIdentifiers";
 
 interface AnalysisResult {
   summary: string;
@@ -49,11 +54,14 @@ export function FindingDetail({
     [busy, setBusy] = useState(false),
     [problem, setProblem] = useState(""),
     [assigning, setAssigning] = useState(false),
-    [assignee, setAssignee] = useState("");
+    [assignee, setAssignee] = useState(""),
+    [copied, setCopied] = useState(false);
+  const canReview = role !== "VIEWER";
   useEffect(() => {
     setAnalysis(null);
     setProblem("");
     setAssigning(false);
+    setCopied(false);
     setAssignee(finding?.assignee || members[0]?.email || "");
     if (!finding?.id) return;
     let active = true;
@@ -67,10 +75,12 @@ export function FindingDetail({
             items.find((item) => item.status === "COMPLETED") || null,
           );
       })
-      .catch((e: unknown) => {
+      .catch((error: unknown) => {
         if (active)
           setProblem(
-            e instanceof Error ? e.message : "Could not load AI analysis.",
+            error instanceof Error
+              ? error.message
+              : "Could not load AI analysis.",
           );
       })
       .finally(() => {
@@ -82,22 +92,25 @@ export function FindingDetail({
   }, [api, projectId, finding?.id, finding?.assignee, members]);
   if (!finding)
     return (
-      <section className="card detail empty">
+      <div className="findings-placeholder">
         Select a finding to review its evidence.
-      </section>
+      </div>
     );
   const explain = async () => {
     setBusy(true);
     setProblem("");
     try {
-      const body = await api<Analysis>(
-        `/v1/projects/${projectId}/findings/${finding.id}/analysis${analysis ? "?force=true" : ""}`,
-        { method: "POST" },
+      setAnalysis(
+        await api<Analysis>(
+          `/v1/projects/${projectId}/findings/${finding.id}/analysis`,
+          { method: "POST" },
+        ),
       );
-      setAnalysis(body);
-    } catch (e: unknown) {
+    } catch (error: unknown) {
       setProblem(
-        e instanceof Error ? e.message : "Could not analyze this finding.",
+        error instanceof Error
+          ? error.message
+          : "Could not analyze this finding.",
       );
     } finally {
       setBusy(false);
@@ -116,85 +129,84 @@ export function FindingDetail({
       });
       setAssigning(false);
       await reload();
-    } catch (e: unknown) {
+    } catch (error: unknown) {
       setProblem(
-        e instanceof Error ? e.message : "Could not update the finding.",
+        error instanceof Error
+          ? error.message
+          : "Could not update the finding.",
       );
     } finally {
       setBusy(false);
     }
   };
-  const a = analysis?.result;
-  const securityIdentifiers = (() => {
-    const evidence = finding.evidence || {},
-      values: string[] = [];
-    const add = (prefix: string, value: unknown) => {
-      (Array.isArray(value) ? value : [value])
-        .filter(Boolean)
-        .forEach((item: unknown) => {
-          const text = String(item);
-          values.push(
-            text.toUpperCase().startsWith(prefix) ? text : `${prefix}-${text}`,
-          );
-        });
-    };
-    add("CVE", evidence.cve || evidence.cves);
-    add("CWE", evidence.cweId || evidence.cwe);
-    add("WASC", evidence.wascId);
-    add("OWASP", evidence.owasp);
-    if (/^CVE-\d{4}-\d+$/i.test(finding.ruleId || ""))
-      values.push(finding.ruleId.toUpperCase());
-    return [...new Set(values)];
-  })();
+  const result = analysis?.result;
+  const identifiers = getSecurityIdentifiers(finding);
+  const copyAdvisory = async () => {
+    if (!result || !analysis) return;
+    const text = [
+      `${analysis.provider} · ${analysis.model}`,
+      result.summary,
+      result.rationale,
+      ...result.remediation,
+    ].join("\n");
+    await navigator.clipboard.writeText(text).catch(() => undefined);
+    setCopied(true);
+  };
   return (
-    <section className="card detail">
-      <div className="detailhead">
-        <div>
-          <span className={"sev " + finding.severity.toLowerCase()}>
-            {finding.severity}
+    <div className="findings-detail-inner">
+      <SeverityBadge
+        severity={finding.severity}
+        scanner={finding.scanner}
+        showNative="when-different"
+      />
+      <h2 className="mono-heading">{finding.title}</h2>
+      <p>
+        {scannerName(finding.scanner)} · {finding.ruleId}
+        {finding.location ? ` · ${finding.location}` : ""}
+      </p>
+      <div className="identifierrow">
+        {identifiers.map((id) => (
+          <span className="identifier" key={id}>
+            {id}
           </span>
-          <h2>{finding.title}</h2>
-          <p>
-            {finding.scanner} rule {finding.ruleId}
-          </p>
-          <div className="identifierrow">
-            {securityIdentifiers.map((id) => (
-              <span className="identifier" key={id}>
-                {id}
-              </span>
-            ))}
-            {!securityIdentifiers.length && (
-              <span className="identifier muted">
-                No CVE/CWE mapping supplied by scanner
-              </span>
-            )}
-          </div>
-        </div>
-        <div>
-          <button className="primary" disabled={busy} onClick={explain}>
-            {busy
-              ? "Loading AI recommendation…"
-              : analysis
-                ? "Regenerate AI recommendation"
-                : "Explain with AI"}
-          </button>
-          <button
-            className="secondary"
-            disabled={busy || role === "VIEWER"}
-            onClick={() => setAssigning(!assigning)}
-          >
-            Assign reviewer
-          </button>
-        </div>
+        ))}
+        {!identifiers.length && (
+          <span className="identifier muted">
+            No CVE/CWE mapping supplied by scanner
+          </span>
+        )}
       </div>
-      {assigning && (
-        <div className="inline findingactions">
+      <div className="inline">
+        {canReview ? (
+          <>
+            {!analysis && (
+              <button className="primary" disabled={busy} onClick={explain}>
+                {busy ? "Loading AI recommendation…" : "Explain with AI"}
+              </button>
+            )}
+            <button
+              className="secondary"
+              disabled={busy}
+              onClick={() => setAssigning(!assigning)}
+            >
+              Assign reviewer
+            </button>
+          </>
+        ) : (
+          <p>
+            Editors and Owners can change review state or request AI analysis.
+          </p>
+        )}
+      </div>
+      {assigning && canReview && (
+        <div className="inline">
           <select
+            aria-label="Assignee"
             value={assignee}
-            onChange={(e) => setAssignee(e.target.value)}
+            onChange={(event) => setAssignee(event.target.value)}
           >
             {members.map((member) => (
-              <option key={member.id} value={member.email}>
+              <option key={member.id || member.email} value={member.email}>
                 {member.displayName} — {member.email}
               </option>
             ))}
@@ -208,124 +220,110 @@ export function FindingDetail({
           </button>
         </div>
       )}
-      {role !== "VIEWER" && (
-        <div className="inline findingactions">
+      {canReview && (
+        <div className="inline">
           <b>Review state:</b>
-          <button
-            className="secondary"
-            disabled={busy || finding.reviewState === "NEEDS_REVIEW"}
-            onClick={() => updateFinding({ review_state: "NEEDS_REVIEW" })}
-          >
-            Needs review
-          </button>
-          <button
-            className="secondary"
-            disabled={busy || finding.reviewState === "TO_FIX"}
-            onClick={() => updateFinding({ review_state: "TO_FIX" })}
-          >
-            Mark to fix
-          </button>
-          <button
-            className="secondary"
-            disabled={busy || finding.reviewState === "ACCEPTED"}
-            onClick={() => updateFinding({ review_state: "ACCEPTED" })}
-          >
-            Accept
-          </button>
+          {(
+            Object.entries(REVIEW_STATE_LABELS) as [
+              FindingReviewState,
+              string,
+            ][]
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              className="secondary"
+              disabled={busy || finding.reviewState === value}
+              onClick={() => updateFinding({ review_state: value })}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       )}
-      <div className="detailgrid">
-        <section>
-          <h3>Finding details</h3>
-          <dl>
-            <dt>Project</dt>
-            <dd>{projectId}</dd>
-            <dt>Scan</dt>
-            <dd>{finding.scanId}</dd>
-            <dt>Scanner</dt>
-            <dd>{finding.scanner}</dd>
-            <dt>Rule ID</dt>
-            <dd>{finding.ruleId}</dd>
-            <dt>Security IDs</dt>
-            <dd>
-              {securityIdentifiers.join(", ") || "Not supplied by scanner"}
-            </dd>
-            <dt>Location</dt>
-            <dd>{finding.location || "Not supplied"}</dd>
-            <dt>Review state</dt>
-            <dd>{finding.reviewState}</dd>
-            <dt>Assignee</dt>
-            <dd>{finding.assignee || "Unassigned"}</dd>
-          </dl>
-          <h4>Scanner evidence</h4>
-          <pre className="evidence">
-            {JSON.stringify(finding.evidence || {}, null, 2)}
-          </pre>
-        </section>
-        <section>
-          <h3>AI recommendation</h3>
-          {problem && <div className="alert danger">{problem}</div>}
-          {!a && (
-            <div className="alert info">
-              Request an evidence-bound advisory. AI cannot change code, start
-              scans, or classify this finding.
-            </div>
-          )}
-          {a && (
-            <>
-              <div className="alert info">
-                <b>
-                  {analysis.provider} · {analysis.model}
-                </b>
-                <br />
-                {a.summary}
-                <small className="analysisstamp">
-                  Saved {new Date(analysis.createdAt).toLocaleString()}
-                  {analysis.reused ? " · reused" : ""}
-                </small>
-              </div>
-              <dl>
-                <dt>False-positive assessment</dt>
-                <dd>{a.falsePositiveAssessment.replaceAll("_", " ")}</dd>
-                <dt>Confidence</dt>
-                <dd>{Math.round(a.confidence * 100)}%</dd>
-                <dt>Risk</dt>
-                <dd>{a.risk}</dd>
-              </dl>
-              <p>{a.rationale}</p>
-              <h4>Remediation</h4>
-              <ol>
-                {a.remediation.map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ol>
-              <h4>Verification</h4>
-              <ol>
-                {a.verification.map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ol>
-              <h4>Evidence citations</h4>
-              <p>{a.citations.join(", ") || "None"}</p>
-              <h4>Reference documents supplied</h4>
-              {a.referenceDocuments?.length ? (
-                <ul>
-                  {a.referenceDocuments.map((document) => (
-                    <li key={document.id}>
-                      <a href={document.url} target="_blank" rel="noreferrer">
-                        {document.title}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p>None</p>
-              )}
-              <div className="alert warn">{a.limitations.join(" ")}</div>
-            </>
-          )}
-        </section>
+      <dl className="drawer-facts">
+        <dt>Scan</dt>
+        <dd>{finding.scanId}</dd>
+        <dt>Scanner</dt>
+        <dd>{scannerName(finding.scanner)}</dd>
+        <dt>Scanner severity</dt>
+        <dd>{finding.severity}</dd>
+        <dt>Rule</dt>
+        <dd>{finding.ruleId}</dd>
+        <dt>Location</dt>
+        <dd>{finding.location || "Not supplied"}</dd>
+        <dt>Review state</dt>
+        <dd>{REVIEW_STATE_LABELS[finding.reviewState]}</dd>
+        <dt>Assignee</dt>
+        <dd>{finding.assignee || "Unassigned"}</dd>
+      </dl>
+      <div>
+        <h3>Scanner evidence</h3>
+        <pre className="evidence">
+          {JSON.stringify(finding.evidence || {}, null, 2)}
+        </pre>
       </div>
-    </section>
+      <section className="findings-ai">
+        <h3>AI advisory</h3>
+        <p>Advisory: does not change findings.</p>
+        {problem && (
+          <div className="alert danger" role="alert">
+            {problem}
+          </div>
+        )}
+        {!result && (
+          <div className="alert info">
+            Request an evidence-bound advisory. AI cannot change code, start
+            scans, or classify this finding.
+          </div>
+        )}
+        {result && analysis && (
+          <>
+            <p>
+              <b>
+                {analysis.provider} · {analysis.model}
+              </b>
+            </p>
+            <pre>{result.summary}</pre>
+            <p>{result.rationale}</p>
+            <h4>Remediation</h4>
+            <ol>
+              {result.remediation.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            <h4>Verification</h4>
+            <ol>
+              {result.verification.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            <p>
+              Context findings ({result.citations.length})
+              {result.citations.length
+                ? `: ${result.citations.join(", ")}`
+                : ""}
+            </p>
+            {result.referenceDocuments?.length ? (
+              <ul>
+                {result.referenceDocuments.map((document) => (
+                  <li key={document.id}>
+                    <a href={document.url} target="_blank" rel="noreferrer">
+                      {document.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <div className="alert warn">{result.limitations.join(" ")}</div>
+            <IconAction
+              label={copied ? "Copied" : "Copy advisory"}
+              onClick={copyAdvisory}
+            >
+              <Copy size={16} />
+            </IconAction>
+          </>
+        )}
+      </section>
+    </div>
   );
 }

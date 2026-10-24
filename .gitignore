@@ -1,4 +1,5 @@
 .env
+.env.local
 .env.cloud
 .env.cloud.validation
 .local/
@@ -12,6 +13,10 @@ __pycache__/
 .terraform/
 backend.hcl
 graphify-out/
+playwright-report/
+test-results/
+lighthouse-report/
+.lighthouseci/
 
 
 # APM dependencies
