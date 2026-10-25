@@ -133,8 +133,8 @@ The code keeps domain ownership boundaries while the platform API deploys as one
 | Path | Responsibility |
 |---|---|
 | `backend/shared/securehub/` | Shared HTTP boundary models, authentication/RBAC policy, database access, validation, service clients, redaction, scanner metadata, application composition, and route ownership. Domain route modules remain in their owning services. |
-| `backend/shared/requirements.txt` | Runtime Python dependencies shared by domain services. |
-| `backend/shared/requirements-dev.txt` | Test and development dependencies. |
+| `backend/requirements.txt` | Runtime Python dependencies shared by domain services. |
+| `backend/requirements-dev.txt` | Test and development dependencies. |
 | `backend/database/migrations/` | Ordered, idempotent PostgreSQL migrations. Migration `018` adds scan jobs, attempts, raw result evidence, outbox/inbox events, idempotency, and finding-attempt lineage. Never edit an already-deployed migration; add the next numbered file. |
 | `backend/README.md` | Backend-specific ownership and development notes. |
 

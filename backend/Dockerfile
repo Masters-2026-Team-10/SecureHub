@@ -4,7 +4,7 @@ WORKDIR /app
 ENV PYTHONPATH=/app/shared:/app/services/scans:/app/services/findings
 
 # Install shared dependencies
-COPY backend/shared/requirements.txt .
+COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && \
     apt-get update && \
     apt-get install -y --no-install-recommends curl && \
