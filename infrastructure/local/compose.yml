@@ -53,7 +53,7 @@ services:
   scans-outbox-relay:
     <<: *backend
     image: securehub-platform:local
-    command: [python, -m, workers.outbox_relay]
+    command: [python, -m, backend.workers.scans.outbox_relay]
     environment: {SERVICE_NAME: scans-outbox-relay}
     depends_on:
       postgres: {condition: service_healthy}
@@ -61,13 +61,13 @@ services:
   scans-recovery:
     <<: *backend
     image: securehub-platform:local
-    command: [python, -m, workers.recovery]
+    command: [python, -m, backend.workers.scans.recovery]
     environment: {SERVICE_NAME: scans-recovery}
     depends_on: {postgres: {condition: service_healthy}}
   scans-events:
     <<: *backend
     image: securehub-platform:local
-    command: [python, -m, workers.findings_ingested]
+    command: [python, -m, backend.workers.scans.events]
     environment: {SERVICE_NAME: scans-events}
     depends_on:
       postgres: {condition: service_healthy}
@@ -75,7 +75,7 @@ services:
   findings-consumer:
     <<: *backend
     image: securehub-platform:local
-    command: [python, /app/services/findings/findings_consumer.py]
+    command: [python, -m, backend.workers.findings.ingest_consumer]
     environment: {SERVICE_NAME: findings-consumer}
     depends_on:
       postgres: {condition: service_healthy}
