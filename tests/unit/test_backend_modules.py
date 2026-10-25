@@ -1,16 +1,13 @@
 import os
-import sys
 from datetime import datetime, timezone
 from unittest.mock import patch
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../backend/shared")))
-
-from securehub.config import Settings
-from securehub.redaction import redact
-from securehub.routing import owner
-from securehub.scanners import scanner_registry
-from securehub.validation import next_schedule
-from securehub.observability import request_correlation_id
+from backend.shared.securehub.config import Settings
+from backend.shared.securehub.redaction import redact
+from backend.shared.securehub.routing import owner
+from backend.shared.securehub.scanners import scanner_registry
+from backend.shared.securehub.validation import next_schedule
+from backend.shared.securehub.observability import request_correlation_id
 
 
 def test_settings_reject_production_demo_authentication():

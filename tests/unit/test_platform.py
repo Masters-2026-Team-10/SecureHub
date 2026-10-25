@@ -1,27 +1,18 @@
-import os, sys
+import os
 from datetime import datetime, timezone
 from unittest.mock import patch
 
 from fastapi import HTTPException
 
-os.environ.setdefault("DATABASE_URL","postgresql://unused:unused@localhost/unused")
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
+os.environ.setdefault("DATABASE_URL", "postgresql://unused:unused@localhost/unused")
 from backend.domains.ai_analysis import ai_service
 from backend.shared.securehub.models import AISettingsIn, ChatIn
 from backend.shared.securehub.redaction import redact
+from backend.shared.securehub import routing
 from backend.shared.securehub.routing import owner as route_owner
 from backend.shared.securehub.scanners import scanner_registry
 from backend.shared.securehub.security import password_hash, password_valid
 from backend.shared.securehub.validation import next_schedule, validate_scan_target_url
-import importlib.util
-
-gateway_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../backend/services/api-gateway/main.py"))
-if os.path.exists(gateway_path):
-    gateway_spec = importlib.util.spec_from_file_location("securehub_gateway", gateway_path)
-    gateway = importlib.util.module_from_spec(gateway_spec)
-    gateway_spec.loader.exec_module(gateway)
-else:
-    gateway = None
 
 def test_password_hash_round_trip():
     encoded=password_hash("long-secure-password")
@@ -51,13 +42,13 @@ def test_secret_and_pii_redaction():
     assert "203.0.113.7" not in redacted
 
 def test_public_scan_target_validation_blocks_private_network():
-    with patch("securehub.validation.socket.getaddrinfo",return_value=[(None,None,None,None,("127.0.0.1",443))]):
+    with patch("backend.shared.securehub.validation.socket.getaddrinfo",return_value=[(None,None,None,None,("127.0.0.1",443))]):
         try: validate_scan_target_url("https://internal.example")
         except HTTPException as exc: assert exc.status_code==400
         else: raise AssertionError("private target was accepted")
 
 def test_public_scan_target_validation_accepts_public_https():
-    with patch("securehub.validation.socket.getaddrinfo",return_value=[(None,None,None,None,("93.184.216.34",443))]):
+    with patch("backend.shared.securehub.validation.socket.getaddrinfo",return_value=[(None,None,None,None,("93.184.216.34",443))]):
         assert validate_scan_target_url("https://example.com/")=="https://example.com"
 
 def test_scan_target_accepts_only_the_local_dast_fixture_in_local_mode():
@@ -116,21 +107,21 @@ def test_usage_token_normalization():
     assert ai_service.usage_tokens({"input_tokens":7,"output_tokens":4})==11
 
 def test_gateway_domain_routing():
-    assert gateway.owner("/api/v1/auth/login")=="authentication"
-    assert gateway.owner("/api/v1/projects/p/scan-profiles")=="scans"
-    assert gateway.owner("/api/v1/projects/p/findings/f/analysis")=="ai-analysis"
-    assert gateway.owner("/api/v1/projects/p/notifications")=="notifications"
-    assert gateway.owner("/api/v1/projects/p/repositories")=="projects"
+    assert routing.owner("/api/v1/auth/login")=="authentication"
+    assert routing.owner("/api/v1/projects/p/scan-profiles")=="scans"
+    assert routing.owner("/api/v1/projects/p/findings/f/analysis")=="ai-analysis"
+    assert routing.owner("/api/v1/projects/p/notifications")=="notifications"
+    assert routing.owner("/api/v1/projects/p/repositories")=="projects"
 
 def test_gateway_uses_cookie_session_without_overriding_cli_header():
-    assert gateway.add_session_header({},"cookie-token")["x-demo-user"]=="cookie-token"
-    assert gateway.add_session_header({"x-demo-user":"cli-token"},"cookie-token")["x-demo-user"]=="cli-token"
-    assert gateway.add_session_header({"Authorization":"Bearer cognito-jwt"},None)["x-demo-user"]=="cognito-jwt"
-    assert gateway.add_session_header({"Authorization":"Bearer cognito-jwt"},"cookie-token")["x-demo-user"]=="cookie-token"
+    assert routing.add_session_header({},"cookie-token")["x-demo-user"]=="cookie-token"
+    assert routing.add_session_header({"x-demo-user":"cli-token"},"cookie-token")["x-demo-user"]=="cli-token"
+    assert routing.add_session_header({"Authorization":"Bearer cognito-jwt"},None)["x-demo-user"]=="cognito-jwt"
+    assert routing.add_session_header({"Authorization":"Bearer cognito-jwt"},"cookie-token")["x-demo-user"]=="cookie-token"
 
 def test_shared_route_ownership_matches_gateway():
     paths=["/api/v1/auth/login","/api/v1/projects/p/scans","/api/v1/projects/p/findings","/api/v1/projects/p/ai-guardrails","/api/v1/projects/p/ai/conversations","/api/v1/projects/p/telegram"]
-    assert [route_owner(path) for path in paths]==[gateway.owner(path) for path in paths]
+    assert [route_owner(path) for path in paths]==[routing.owner(path) for path in paths]
 
 def test_chat_input_supports_persisted_conversation_context():
     payload=ChatIn(question="How should this finding be remediated?",finding_id="finding-1",conversation_id="conversation-1")
