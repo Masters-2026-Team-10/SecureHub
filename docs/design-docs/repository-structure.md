@@ -7,7 +7,10 @@ SecureHub/
 ├── frontend/
 │   └── web/                    React UI + Nginx container
 ├── backend/
-│   ├── services/               Domain modules and worker-role entrypoints
+│   ├── main.py                 Unified platform API entrypoint
+│   ├── app/                    Application composition and middleware
+│   ├── domains/                Domain modules
+│   ├── workers/                Background worker roles
 │   ├── shared/                 Shared security and persistence primitives
 │   └── database/migrations/    Ordered PostgreSQL schema
 ├── services/
@@ -33,7 +36,9 @@ SecureHub/
 |---|---|---|
 | `frontend/web` | Browser UI and reverse proxy | Yes; own Dockerfile |
 | `backend/main.py` | Composes domain routes into the platform API; maps browser session credentials to the established internal identity header | Yes; `backend/Dockerfile` |
-| `backend/domains/*` | Authentication, projects, scans, findings, AI, notifications and Telegram domain modules; Scans and Findings also own queue consumer roles | Library modules in the platform image |
+| `backend/app/*` | Application composition and middleware | Library modules in the platform image |
+| `backend/domains/*` | Authentication, projects, scans, findings, AI, notifications and Telegram domain modules | Library modules in the platform image |
+| `backend/workers/*` | Background worker roles (findings ingestion, scans recovery/relay/events) run as separate processes from the platform API | Worker processes in the platform image/runtime |
 | `backend/shared` | Reused authentication, validation, database and provider primitives | Library only |
 | `services/scanners/semgrep` | Semgrep queue consumer, process cancellation, and normalized/raw results | Yes; own Dockerfile |
 | `services/scanners/zap` | ZAP queue consumer, target revalidation, and normalized/raw results | Yes; own Dockerfile |

@@ -49,7 +49,9 @@ Do not use `/Users/<user>/git_repos/ASS_PM`. The local operator CLI lives at `sc
 SecureHub/
 ├── frontend/web/                   React and TypeScript web application
 ├── backend/main.py                 Unified control-plane API entrypoint
-├── backend/services/               Domain modules and worker roles
+├── backend/domains/                Domain modules
+├── backend/workers/                Background worker roles
+├── backend/app/                    Application composition and middleware
 ├── backend/shared/                 Shared security and persistence primitives
 ├── backend/database/migrations/    PostgreSQL schema migrations
 ├── services/scanners/semgrep/      Semgrep worker image and HTTP adapter
