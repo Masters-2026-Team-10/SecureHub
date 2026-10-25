@@ -47,3 +47,15 @@ def route_is_owned(path: str, service: str) -> bool:
     # ``/api/v1/openapi-status`` is owned by the platform, so passing ``service``
     # to ``owner`` must not make it appear owned by every service.
     return not path.startswith("/api/") or owner(path) == service
+
+
+def add_session_header(headers, session):
+    """Add session header from cookie/Bearer token if not already present."""
+    result = dict(headers)
+    if not session:
+        auth = next((v for k, v in result.items() if k.lower() == "authorization"), "")
+        if isinstance(auth, str) and auth.lower().startswith("bearer "):
+            session = auth[7:].strip()
+    if session and "x-demo-user" not in {k.lower() for k in result}:
+        result["x-demo-user"] = session
+    return result
