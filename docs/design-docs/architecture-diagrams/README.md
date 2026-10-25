@@ -19,7 +19,7 @@ This directory is the entrypoint to SecureHub's architecture documentation. The 
 
 The diagram is a **logical decomposition**, not a deployment manifest. It groups the system into four boundaries plus external systems:
 
-- **Public Edge** — the React SPA and the API Gateway (TLS, authentication, rate limiting). The only browser-reachable surface.
+- **Public Edge** — the React SPA, Caddy TLS termination, and Nginx `/api` proxy. The platform API performs session resolution and domain authorization; the browser cannot reach domain modules directly.
 - **Trusted Control Plane** — Identity, Scan, Findings, Notification, and AI services. The current implementation uses one shared PostgreSQL cluster/schema as a transitional boundary. Scan state, attempts, raw reports, and event processing are durable there.
 - **Messaging** — the transactional outbox relay, RabbitMQ job/event queues and dead-letter queues. RabbitMQ transports work; PostgreSQL remains the source of truth.
 - **Restricted Execution Zone** — horizontally scalable SAST (Semgrep) and DAST (OWASP ZAP) workers on a separate network with Scans, RabbitMQ, and other scanner workers. Workers receive no database credentials and use ephemeral workspaces and time limits. Public outbound access is required; production egress filtering for private/reserved destinations and redirects remains an operational requirement.
@@ -28,7 +28,7 @@ The diagram is a **logical decomposition**, not a deployment manifest. It groups
 
 Annotations describe the implemented scan lifecycle (`QUEUED`, `RUNNING`, `RETRY_WAIT`, `PROCESSING_RESULTS`, then a terminal state), attempt-level lease and fencing state, recovery by a separate Recovery role, and at-least-once delivery with idempotent consumers. PostgreSQL is the state source; RabbitMQ only carries work and events. Raw reports are stored in PostgreSQL `jsonb`; MinIO/S3 is deferred.
 
-For current implementation status, review the root [`README.md`](../../README.md). For directory layout, deployability, and ownership rules, see [`docs/repository-structure.md`](../repository-structure.md).
+For current implementation status, review the root [`README.md`](../../README.md). The API boundaries in the logical diagrams are domain modules composed in one platform API process; queue consumers, recovery, and scanner workers remain separate processes. For directory layout, deployability, and ownership rules, see [`docs/repository-structure.md`](../repository-structure.md).
 
 ## Rendering
 

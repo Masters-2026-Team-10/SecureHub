@@ -4,8 +4,8 @@
 title Scan Request, Execution and Result Ingestion
 
 actor User
-participant "API Gateway" as Gateway
-participant "Scan API" as Scan
+participant "Platform API Edge" as Gateway
+participant "Scan API Module" as Scan
 database "Shared PostgreSQL" as DB
 participant "Outbox Relay" as Relay
 queue "RabbitMQ" as MQ
