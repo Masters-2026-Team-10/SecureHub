@@ -1,0 +1,4 @@
+interface:
+  display_name: "SecureHub Visual Design"
+  short_description: "One light theme, fixed SH shield logo, palette and copy rules"
+  default_prompt: "Apply the SecureHub visual design rules to this change."

@@ -26,9 +26,35 @@ jobs:
           MINIO_ROOT_PASSWORD=ci-secure-random-value
           EOF
       - name: Build and start acceptance environment
-        run: ./securehub local up
+        run: ./scripts/local_setup/securehub local up
       - name: Run acceptance tests
-        run: ./securehub local test
+        run: ./scripts/local_setup/securehub local test
+      - name: Set up Node.js for browser budgets
+        if: always()
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22.13.0"
+          cache: npm
+          cache-dependency-path: frontend/web/package-lock.json
+      - name: Frontend performance budgets (Slow 3G, CLS, long tasks, 2,000 findings, brand)
+        if: always()
+        working-directory: frontend/web
+        env:
+          SECUREHUB_E2E_BASE_URL: http://127.0.0.1:8080
+          SECUREHUB_E2E_EMAIL: owner@demo.local
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+          SECUREHUB_E2E_PASSWORD="$(sed -n 's/^LOCAL_DEMO_PASSWORD=//p' ../../.env)" npm run test:perf
+      - name: Keep performance results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-results
+          path: |
+            frontend/web/playwright-report
+            frontend/web/test-results
+          if-no-files-found: ignore
       - name: Show service logs on failure
         if: failure()
         run: docker compose -f infrastructure/local/compose.yml --env-file .env logs --tail=300

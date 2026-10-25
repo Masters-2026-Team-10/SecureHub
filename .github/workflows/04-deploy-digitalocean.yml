@@ -90,7 +90,13 @@ jobs:
             docker build -t "$image" -f "$dockerfile" "$context"
             docker push "$image"
           }
-          build_and_push web frontend/web frontend/web/Dockerfile
+
+          echo "==> build web"
+          docker build \
+            --build-arg "VITE_COGNITO_USER_POOL_ID=${{ secrets.VITE_COGNITO_USER_POOL_ID }}" \
+            --build-arg "VITE_COGNITO_USER_POOL_CLIENT_ID=${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}" \
+            -t "$registry/web:$IMAGE_VERSION" -f frontend/web/Dockerfile frontend/web
+          docker push "$registry/web:$IMAGE_VERSION"
           build_and_push api-gateway backend backend/services/api-gateway/Dockerfile
           build_and_push authentication backend backend/services/authentication/Dockerfile
           build_and_push projects backend backend/services/projects/Dockerfile
@@ -99,8 +105,8 @@ jobs:
           build_and_push ai-analysis backend backend/services/ai-analysis/Dockerfile
           build_and_push notifications backend backend/services/notifications/Dockerfile
           build_and_push telegram backend backend/services/telegram/Dockerfile
-          build_and_push semgrep-worker services/scanners/semgrep services/scanners/semgrep/Dockerfile
-          build_and_push zap-worker services/scanners/zap services/scanners/zap/Dockerfile
+          build_and_push semgrep-worker services/scanners services/scanners/semgrep/Dockerfile
+          build_and_push zap-worker services/scanners services/scanners/zap/Dockerfile
       - name: Record image version
         id: version
         run: echo "image_version=$IMAGE_VERSION" >> "$GITHUB_OUTPUT"
@@ -199,6 +205,12 @@ jobs:
       - name: Write production environment file
         run: |
           printf '%s\n' "${{ secrets.ENV_CLOUD }}" > .env.cloud
+          if [ -n "${{ secrets.VITE_COGNITO_USER_POOL_ID }}" ] && ! grep -q '^VITE_COGNITO_USER_POOL_ID=' .env.cloud; then
+            printf 'VITE_COGNITO_USER_POOL_ID=%s\n' "${{ secrets.VITE_COGNITO_USER_POOL_ID }}" >> .env.cloud
+          fi
+          if [ -n "${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}" ] && ! grep -q '^VITE_COGNITO_USER_POOL_CLIENT_ID=' .env.cloud; then
+            printf 'VITE_COGNITO_USER_POOL_CLIENT_ID=%s\n' "${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}" >> .env.cloud
+          fi
           chmod 600 .env.cloud
       - name: Upload deployment files
         env:

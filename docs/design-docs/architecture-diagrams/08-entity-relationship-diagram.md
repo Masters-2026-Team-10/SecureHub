@@ -1,157 +1,142 @@
 ```mermaid
 erDiagram
 
-    USER {
-        uuid user_id PK
+    USERS {
+        uuid id PK
         string email UK
         string display_name
         datetime created_at
     }
 
-    PROJECT {
-        uuid project_id PK
+    PROJECTS {
+        uuid id PK
         string name
-        string description
         datetime created_at
     }
 
-    PROJECT_MEMBER {
-        uuid project_member_id PK
-        uuid project_id FK
-        uuid user_id FK
+    PROJECT_MEMBERS {
+        uuid project_id PK, FK
+        uuid user_id PK, FK
         string role
-        datetime created_at
     }
 
-    PROJECT_REPOSITORY {
-        uuid repository_id PK
-        uuid project_id FK
-        string provider
-        string repository_url
-        string default_branch
-        string credential_ref
-        datetime created_at
-    }
-
-    DAST_TARGET {
-        uuid target_id PK
+    REPOSITORIES {
+        uuid id PK
         uuid project_id FK
         string name
-        string base_url
-        string status
+        string clone_url
+        string default_branch
+        boolean approved
         datetime created_at
     }
 
-    SCAN {
-        uuid scan_id PK
+    SCAN_REQUESTS {
+        uuid id PK
         uuid project_id FK
-        uuid repository_id FK
-        uuid target_id FK
-        string scan_type
-        string state
-        string commit_sha
-        datetime queued_at
+        string target_type
+        string target
+        string status
+        string idempotency_key
+        string request_hash
+        string correlation_id
+        datetime created_at
         datetime started_at
         datetime completed_at
-        datetime created_at
     }
 
-    SCAN_JOB {
-        uuid job_id PK
-        uuid scan_id FK
+    SCAN_JOBS {
+        uuid id PK
+        uuid scan_id FK, UK
         string job_type
         string state
-        string worker_id
-        bigint fencing_token
+        jsonb target_snapshot
         int attempt_count
-        datetime lease_expires_at
-        datetime created_at
-        datetime updated_at
+        int max_attempts
+        uuid current_attempt_id FK
+        bigint fencing_counter
+        datetime next_attempt_at
+        datetime hard_deadline_at
+        datetime cancel_requested_at
     }
 
-    FINDING {
-        uuid finding_id PK
+    SCAN_ATTEMPTS {
+        uuid id PK
+        uuid job_id FK
+        int attempt_number
+        string worker_id
+        bigint fencing_token
+        string state
+        datetime lease_expires_at
+        datetime started_at
+        datetime last_heartbeat_at
+        datetime finished_at
+        string failure_code
+        string failure_reason
+    }
+
+    SCAN_ATTEMPT_RESULTS {
+        uuid id PK
+        uuid attempt_id FK, UK
+        string outcome
+        string acceptance_status
+        jsonb raw_report_json
+        jsonb normalized_result_json
+        string sha256
+        bigint size_bytes
+        string failure_code
+        datetime received_at
+    }
+
+    FINDINGS {
+        uuid id PK
+        uuid project_id FK
         uuid scan_id FK
+        uuid attempt_id FK
         string fingerprint
         string scanner
         string rule_id
-        string finding_type
-        string severity
-        string confidence
-        string status
-        string file_path
-        int line_start
-        int line_end
         string title
-        text description
-        text evidence
-        text remediation
-        datetime created_at
+        string severity
+        string location
+        jsonb evidence
     }
 
-    OUTBOX_EVENT {
-        uuid event_id PK
+    OUTBOX_EVENTS {
+        uuid id PK
         string aggregate_type
         uuid aggregate_id
         string event_type
         int event_version
-        text payload
+        string exchange_name
+        string routing_key
+        jsonb payload
         string status
         int publish_attempts
         datetime available_at
         datetime published_at
-        datetime created_at
+        string deduplication_key UK
     }
 
-    NOTIFICATION {
-        uuid notification_id PK
-        uuid project_id FK
-        uuid scan_id FK
-        uuid user_id FK
-        string channel
-        string event_type
-        string status
-        int attempt_count
-        datetime sent_at
-        datetime created_at
+    INBOX_EVENTS {
+        uuid event_id PK
+        string consumer_name PK
+        string payload_sha256
+        datetime processed_at
     }
 
-    AI_REQUEST {
-        uuid ai_request_id PK
-        uuid project_id FK
-        uuid scan_id FK
-        uuid finding_id FK
-        uuid requested_by FK
-        string request_type
-        string status
-        string model
-        text result
-        string failure_code
-        datetime created_at
-        datetime completed_at
-    }
+    USERS ||--o{ PROJECT_MEMBERS : belongs_to
+    PROJECTS ||--o{ PROJECT_MEMBERS : has
+    PROJECTS ||--o{ REPOSITORIES : contains
+    PROJECTS ||--o{ SCAN_REQUESTS : owns
+    SCAN_REQUESTS ||--|| SCAN_JOBS : creates
+    SCAN_JOBS ||--o{ SCAN_ATTEMPTS : runs
+    SCAN_JOBS o|--o| SCAN_ATTEMPTS : current_attempt
+    SCAN_ATTEMPTS ||--o| SCAN_ATTEMPT_RESULTS : returns
+    SCAN_REQUESTS ||--o{ FINDINGS : produces
+    SCAN_ATTEMPTS o|--o{ FINDINGS : imported_from
 
-
-    USER ||--o{ PROJECT_MEMBER : "has"
-
-    PROJECT ||--o{ PROJECT_MEMBER : "has"
-    PROJECT ||--o{ PROJECT_REPOSITORY : "contains"
-    PROJECT ||--o{ DAST_TARGET : "authorizes"
-
-    PROJECT ||--o{ SCAN : "has"
-    PROJECT_REPOSITORY ||--o{ SCAN : "source"
-    DAST_TARGET ||--o{ SCAN : "target"
-
-    SCAN ||--o{ SCAN_JOB : "creates"
-    SCAN ||--o{ FINDING : "produces"
-    SCAN ||--o{ OUTBOX_EVENT : "produces"
-
-    PROJECT ||--o{ NOTIFICATION : "generates"
-    SCAN ||--o{ NOTIFICATION : "triggers"
-    USER ||--o{ NOTIFICATION : "receives"
-
-    PROJECT ||--o{ AI_REQUEST : "owns"
-    SCAN ||--o{ AI_REQUEST : "summarizes"
-    FINDING ||--o{ AI_REQUEST : "explains"
-    USER ||--o{ AI_REQUEST : "requests"
 ```
+
+`SCAN_ATTEMPT_RESULTS.raw_report_json` is private evidence stored as PostgreSQL `jsonb`; it is not exposed by a public route. The result row records the canonical JSON SHA-256 digest and byte size. A crashed attempt with no submitted report is represented by `SCAN_ATTEMPTS` only. MinIO/S3 storage is deferred pending a team decision.
+
+The outbox and inbox tables are generic event-processing tables, so their aggregate and event IDs are not foreign keys to a particular domain table. All of these tables currently live in the shared PostgreSQL schema; service-specific databases remain a future separation.

@@ -19,6 +19,8 @@ services:
     healthcheck: {test: [CMD-SHELL, pg_isready -U securehub], <<: *health}
     networks: [control]
     mem_limit: 512m
+    ports:
+      - "5432:5432"
   redis:
     image: redis:7.4.0-alpine
     profiles: [future-infrastructure]
@@ -27,10 +29,10 @@ services:
     mem_limit: 192m
   rabbitmq:
     image: rabbitmq:3.13.7-management-alpine
-    profiles: [future-infrastructure]
     environment: {RABBITMQ_DEFAULT_USER: securehub, RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD}"}
     volumes: [rabbitdata:/var/lib/rabbitmq]
-    networks: [control]
+    networks: [control, scanner-control]
+    healthcheck: {test: [CMD, rabbitmq-diagnostics, -q, ping], <<: *health}
   minio:
     # Archived community image: local development only; replace before production.
     image: bitnamilegacy/minio:2025.7.23-debian-12-r5
@@ -53,18 +55,48 @@ services:
   scans:
     <<: *backend
     build: {context: ../../backend, dockerfile: services/scans/Dockerfile}
-    environment: {SERVICE_NAME: scans, PORT: 8000, SEMGREP_WORKER_URL: "http://semgrep-worker:8000", ZAP_WORKER_URL: "http://zap-worker:8000", AI_SERVICE_URL: "http://ai-analysis:8000"}
+    environment: {SERVICE_NAME: scans, PORT: 8000, AI_SERVICE_URL: "http://ai-analysis:8000"}
+    networks: [control, scanner-control]
     depends_on:
       postgres: {condition: service_healthy}
-      semgrep-worker: {condition: service_healthy}
-      zap-worker: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
       ai-analysis: {condition: service_healthy}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+  scans-outbox-relay:
+    <<: *backend
+    build: {context: ../../backend, dockerfile: services/scans/Dockerfile}
+    command: [python, -m, workers.outbox_relay]
+    environment: {SERVICE_NAME: scans-outbox-relay}
+    depends_on:
+      postgres: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+  scans-recovery:
+    <<: *backend
+    build: {context: ../../backend, dockerfile: services/scans/Dockerfile}
+    command: [python, -m, workers.recovery]
+    environment: {SERVICE_NAME: scans-recovery}
+    depends_on: {postgres: {condition: service_healthy}}
+  scans-events:
+    <<: *backend
+    build: {context: ../../backend, dockerfile: services/scans/Dockerfile}
+    command: [python, -m, workers.findings_ingested]
+    environment: {SERVICE_NAME: scans-events}
+    depends_on:
+      postgres: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
   findings:
     <<: *backend
     build: {context: ../../backend, dockerfile: services/findings/Dockerfile}
     environment: {SERVICE_NAME: findings, PORT: 8000, AI_SERVICE_URL: "http://ai-analysis:8000"}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+  findings-consumer:
+    <<: *backend
+    build: {context: ../../backend, dockerfile: services/findings/Dockerfile}
+    command: [python, findings_consumer.py]
+    environment: {SERVICE_NAME: findings-consumer}
+    depends_on:
+      postgres: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
   ai-analysis:
     <<: *backend
     build: {context: ../../backend, dockerfile: services/ai-analysis/Dockerfile}
@@ -96,23 +128,23 @@ services:
       telegram: {condition: service_healthy}
     healthcheck: {test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"], <<: *health}
   semgrep-worker:
-    build: ../../services/scanners/semgrep
-    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}"}
+    build: {context: ../../services/scanners, dockerfile: semgrep/Dockerfile}
+    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", RABBITMQ_URL: "${RABBITMQ_URL}", SCAN_SERVICE_URL: "http://scans:8000"}
     volumes: [../../fixtures/source:/fixtures/source:ro]
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
-    networks: [control]
+    networks: [scanner-control]
     mem_limit: 1g
     pids_limit: 256
   zap-worker:
-    build: ../../services/scanners/zap
-    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", ZAP_TARGET_ALLOWLIST: vulnerable-web}
+    build: {context: ../../services/scanners, dockerfile: zap/Dockerfile}
+    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", RABBITMQ_URL: "${RABBITMQ_URL}", SCAN_SERVICE_URL: "http://scans:8000"}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
-    networks: [control, scanner]
+    networks: [scanner-control, scanner-targets]
     mem_limit: 1g
     pids_limit: 256
   vulnerable-web:
     build: ../../fixtures/vulnerable-web
-    networks: [scanner]
+    networks: [scanner-targets]
   web:
     build: ../../frontend/web
     ports: [8080:80]
@@ -129,4 +161,5 @@ services:
 volumes: {pgdata: {}, rabbitdata: {}, miniodata: {}}
 networks:
   control: {}
-  scanner: {internal: true}
+  scanner-control: {}
+  scanner-targets: {internal: true}

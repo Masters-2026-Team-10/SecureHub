@@ -9,8 +9,8 @@ Files:
 - `services/api-gateway` — browser-facing reverse proxy
 - `services/authentication` — authentication and sessions
 - `services/projects` — projects, membership, repositories, and references
-- `services/scans` — scan registry, profiles, scheduling, and dispatch
-- `services/findings` — findings, review workflow, metrics, and audit views
+- `services/scans` — scan registry, profiles, transactional job creation, worker claim/result APIs, lease recovery, and outbox/event roles
+- `services/findings` — findings, review workflow, metrics, audit views, and idempotent RabbitMQ ingestion
 - `services/ai-analysis` — provider settings, guardrails, analysis, and chat
 - `services/notifications` — preferences and in-app notifications
 - `services/telegram` — linking, webhook/polling, authorization, and delivery
@@ -18,11 +18,11 @@ Files:
 - `database/migrations` — ordered PostgreSQL migrations
 
 The `shared/securehub/` package contains stable internal boundaries for
-configuration, database access, security policy, validation, HTTP models,
+configuration, database access, RabbitMQ topology, security policy, validation, HTTP models,
 redaction, scanner contracts, application construction, and gateway/service
 route ownership. Service entrypoints use
 `securehub.app_factory.create_service_app`; domain routes and workers are owned
 by their respective service packages. External routes, database tables,
 environment names, and service entrypoints remain unchanged.
 
-The current stage uses one PostgreSQL cluster and shared schema. The next isolation step is schema-per-service ownership plus transactional outbox events; it should be done with backwards-compatible data migrations rather than duplicating tables.
+The current stage uses one PostgreSQL cluster and shared schema. Scan creation and findings ingestion use transactional outbox/inbox records; the shared schema remains a transitional ownership limitation. Raw scanner reports are retained as JSONB evidence in PostgreSQL and are not exposed by public APIs. MinIO/S3 use is deferred.

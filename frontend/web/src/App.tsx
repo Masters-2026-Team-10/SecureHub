@@ -1,106 +1,167 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { apiRequest } from "./api/client";
 import { projectsApi } from "./api/endpoints/projects";
 import { scansApi } from "./api/endpoints/scans";
-import { findingsApi } from "./api/endpoints/findings";
-import { notificationsApi } from "./api/endpoints/notifications";
 import { LoginPage } from "./auth/LoginPage";
 import { useAuth } from "./auth/useAuth";
 import { ErrorAlert } from "./components/ErrorAlert";
 import { LoadingState } from "./components/LoadingState";
 import { usePolling } from "./hooks/usePolling";
-import { AllScans } from "./features/scans/ScansPage";
 import { useScans } from "./features/scans/useScans";
-import { Dashboard } from "./features/projects/DashboardPage";
-import { ProjectsPage } from "./features/projects/ProjectsPage";
-import { ProjectWorkspace } from "./features/projects/ProjectWorkspace";
-import { Findings } from "./features/findings/FindingsPage";
-import { Policies } from "./features/settings/PoliciesPage";
-import { IntegrationPage } from "./features/settings/IntegrationsPage";
-import { Insights } from "./features/intelligence/InsightsPage";
-import { KnowledgeBase } from "./features/intelligence/KnowledgeBasePage";
-import { AIChat } from "./features/ai/AIAssistantPage";
-import { Guardrails } from "./features/ai/GuardrailsPage";
-import { Reports } from "./features/settings/ReportsPage";
-import { Settings } from "./features/settings/SettingsPage";
+import { PageErrorBoundary } from "./components/PageErrorBoundary";
+import { lazyPage } from "./lib/lazyPage";
 import { AppShell } from "./layout/AppShell";
 import { Sidebar } from "./layout/Sidebar";
+import { ConnectivityBanner } from "./components/ConnectivityBanner";
 import { TopBar } from "./layout/TopBar";
 import type { SearchResult } from "./layout/Search";
 import type { NotificationItem } from "./layout/NotificationPanel";
-import type {
-  AiSettings,
-  Finding,
-  GlobalDocuments,
-  Project,
-  ProjectDashboard,
-  ProjectMembers,
-  ProjectNotifications,
-  Repository,
-  Scan,
-  SecurityDocument,
-  TelegramStatus,
-} from "./types/domain";
-import type {
-  ScanProfile,
-  ScanTypeDefinition,
-} from "./features/scans/scan.types";
-import type { Integration } from "./features/settings/IntegrationsPage";
-import type { AiGuardrailSettings, AiGovernance } from "./features/ai/ai.types";
-import type { InsightMetrics } from "./features/intelligence/InsightsPage";
+import type { Project, Scan } from "./types/domain";
+import type { ScanProfile } from "./features/scans/scan.types";
 import {
+  EMPTY_PROJECT_DATA,
+  LIKELY_NEXT_RESOURCES,
+  NOTIFICATIONS_POLL_MS,
+  SHELL_RESOURCES,
+  canPrefetch,
+  fetchResource,
+  liveResourcesFor,
+  pollInterval,
+  resourcesFor,
+  IDLE_POLL_STEPS_MS,
+  type ProjectData,
+  type ResourceKey,
+} from "./features/projects/projectData";
+import { FINDINGS_LIMIT } from "./api/limits";
+import { accountLabel } from "./lib/format";
+import { sortProjects } from "./features/projects/projectList";
+import {
+  activeDestination,
+  isProjectDestination,
+  legacyPathRedirect,
   pagePath,
   projectPath,
   resolveRoute,
   type Page,
   type ProjectTab,
 } from "./routes";
-const DEMO = "00000000-0000-0000-0000-000000000001";
+
+const NO_PROJECTS_ASSIGNED = "No projects assigned";
+
+const MAX_QUIET_POLLS = IDLE_POLL_STEPS_MS.length - 1;
+
+type LoadedResources = { projectId: string; keys: ReadonlySet<ResourceKey> };
+const NOTHING_LOADED: LoadedResources = { projectId: "", keys: new Set() };
+
+// Each console page is its own chunk, so sign-in and every page load only the code they show.
+const PAGE_LOADERS = {
+  workspace: () =>
+    import("./features/projects/ProjectWorkspace").then(
+      (module) => module.ProjectWorkspace,
+    ),
+  projects: () =>
+    import("./features/projects/ProjectsPage").then(
+      (module) => module.ProjectsPage,
+    ),
+  policies: () =>
+    import("./features/settings/PoliciesPage").then(
+      (module) => module.Policies,
+    ),
+  integrations: () =>
+    import("./features/settings/IntegrationsPage").then(
+      (module) => module.IntegrationPage,
+    ),
+  knowledgeBase: () =>
+    import("./features/intelligence/KnowledgeBasePage").then(
+      (module) => module.KnowledgeBase,
+    ),
+  settings: () =>
+    import("./features/settings/SettingsPage").then(
+      (module) => module.Settings,
+    ),
+  aiChat: () =>
+    import("./features/ai/AIAssistantPage").then((module) => module.AIChat),
+  changePassword: () =>
+    import("./auth/ChangePasswordDialog").then(
+      (module) => module.ChangePasswordDialog,
+    ),
+};
+const ProjectWorkspace = lazyPage(PAGE_LOADERS.workspace);
+const ProjectsPage = lazyPage(PAGE_LOADERS.projects);
+const Policies = lazyPage(PAGE_LOADERS.policies);
+const IntegrationPage = lazyPage(PAGE_LOADERS.integrations);
+const KnowledgeBase = lazyPage(PAGE_LOADERS.knowledgeBase);
+const Settings = lazyPage(PAGE_LOADERS.settings);
+const AIChat = lazyPage(PAGE_LOADERS.aiChat);
+const ChangePasswordDialog = lazyPage(PAGE_LOADERS.changePassword);
+
+/** The code chunk a route renders, so it can download alongside the route's data. */
+function pageLoader(page: Page | "Not Found", tab: ProjectTab) {
+  if (page === "Project" || page === "Dashboard")
+    return tab === "Settings" ? PAGE_LOADERS.settings : PAGE_LOADERS.workspace;
+  const byPage: Partial<Record<Page, () => Promise<unknown>>> = {
+    Projects: PAGE_LOADERS.projects,
+    Policies: PAGE_LOADERS.policies,
+    Integrations: PAGE_LOADERS.integrations,
+    "Knowledge Base": PAGE_LOADERS.knowledgeBase,
+    "AI Assistant": PAGE_LOADERS.aiChat,
+  };
+  return page === "Not Found" ? undefined : byPage[page];
+}
+
+function destinationPath(destination: string, projectId: string, search = "") {
+  if (isProjectDestination(destination)) {
+    const path = projectPath(projectId, destination);
+    if (destination === "Settings") {
+      const params = new URLSearchParams(
+        search.startsWith("?") ? search.slice(1) : search,
+      );
+      const raw = params.get("section") || params.get("tab") || "";
+      return /notif/i.test(raw) ? `${path}?section=notifications` : path;
+    }
+    return path;
+  }
+  return pagePath(destination as Page, projectId);
+}
+
 export default function App() {
-  const { email: user, ready: sessionReady, acceptLogin, signOut } = useAuth();
+  const [signingOut, setSigningOut] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
+  const closePasswordDialog = useCallback(() => setChangingPassword(false), []);
+  const {
+    email: user,
+    displayName,
+    ready: sessionReady,
+    acceptLogin,
+    signOut,
+  } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const route = resolveRoute(location.pathname);
-  const projectId = route?.projectId || localStorage.getItem("project") || DEMO;
+  const projectId = route?.projectId || localStorage.getItem("project") || "";
   const page = route?.page || "Not Found";
   const projectTab = route?.tab || "Overview";
-  const setPage = (next: string) => navigate(pagePath(next as Page, projectId));
-  const setProjectTab = (next: string) =>
-    navigate(projectPath(projectId, next as ProjectTab));
+  useEffect(() => {
+    if (location.pathname === "/login") return;
+    // Errors surface through the lazy page and its error boundary.
+    void pageLoader(page, projectTab)?.().catch(() => undefined);
+  }, [location.pathname, page, projectTab]);
   const [selectedScan, setSelectedScan] = useState<Scan | null>(null),
     [projects, setProjects] = useState<Project[]>([]),
-    [dashboard, setDashboard] = useState<ProjectDashboard>({}),
-    [scans, setScans] = useState<Scan[]>([]),
-    [scanProfiles, setScanProfiles] = useState<ScanProfile[]>([]),
-    [scanTypes, setScanTypes] = useState<ScanTypeDefinition[]>([]),
-    [findings, setFindings] = useState<Finding[]>([]),
-    [repos, setRepos] = useState<Repository[]>([]),
-    [documents, setDocuments] = useState<SecurityDocument[]>([]),
-    [globalDocuments, setGlobalDocuments] = useState<GlobalDocuments>({
-      canManage: false,
-      documents: [],
-    }),
-    [members, setMembers] = useState<ProjectMembers>({
-      members: [],
-      invitations: [],
-    }),
-    [integrations, setIntegrations] = useState<Integration[]>([]),
-    [notifications, setNotifications] = useState<ProjectNotifications>({
-      preferences: {},
-      notifications: [],
-    }),
-    [telegram, setTelegram] = useState<TelegramStatus>({
-      configured: false,
-      connected: false,
-    }),
-    [aiSettings, setAiSettings] = useState<AiSettings>({ providers: [] }),
-    [aiGuardrails, setAiGuardrails] = useState<AiGuardrailSettings>({}),
-    [insightsData, setInsightsData] = useState<InsightMetrics>({}),
-    [governanceData, setGovernanceData] = useState<AiGovernance>({
-      auditLogs: [],
-    }),
-    [loadedProjectId, setLoadedProjectId] = useState<string | null>(null),
+    [projectsStatus, setProjectsStatus] = useState<
+      "loading" | "ready" | "error"
+    >("loading"),
+    [data, setData] = useState<ProjectData>(EMPTY_PROJECT_DATA),
+    [loaded, setLoaded] = useState<LoadedResources>(NOTHING_LOADED),
+    [quietPolls, setQuietPolls] = useState(0),
     [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null),
     [error, setError] = useState(""),
     [search, setSearch] = useState(""),
@@ -109,17 +170,49 @@ export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const closeMobileNav = useCallback(() => setMobileNavOpen(false), []);
-  const navigateSidebar = (next: string) => {
-    closeMobileNav();
-    if (next === "Sources") navigate(projectPath(projectId, "Sources"));
-    else setPage(next);
-  };
+  const { scans, findings, notifications } = data;
   const api = apiRequest;
   const activeProjectId = useRef(projectId);
   activeProjectId.current = projectId;
+  const profileEpoch = useRef(0);
+  const rankedProjects = useMemo(
+    () => sortProjects(projects, "name"),
+    [projects],
+  );
+  const accessibleProject = rankedProjects.find(
+    (item) => String(item.id) === String(projectId),
+  );
+  const workspaceProject =
+    accessibleProject ||
+    rankedProjects.find(
+      (item) =>
+        String(item.id) === String(localStorage.getItem("project") || ""),
+    ) ||
+    rankedProjects[0];
+  const workspaceProjectId = workspaceProject
+    ? String(workspaceProject.id)
+    : "";
+  const navigateSidebar = (next: string) => {
+    closeMobileNav();
+    const targetId = workspaceProject ? String(workspaceProject.id) : "";
+    if (next === "Projects" || next === "Policies") {
+      navigate(pagePath(next, targetId));
+      return;
+    }
+    if (!targetId) {
+      navigate("/projects?notice=no-projects");
+      return;
+    }
+    localStorage.setItem("project", targetId);
+    if (isProjectDestination(next) || next === "Overview") {
+      navigate(projectPath(targetId, next as ProjectTab));
+      return;
+    }
+    navigate(pagePath(next as Page, targetId));
+  };
   useEffect(() => {
-    if (route?.projectId) localStorage.setItem("project", route.projectId);
-  }, [route?.projectId]);
+    if (workspaceProjectId) localStorage.setItem("project", workspaceProjectId);
+  }, [workspaceProjectId]);
   useEffect(() => {
     const scanId = new URLSearchParams(location.search).get("scan");
     if (route?.page === "Project" && route.tab === "Findings") {
@@ -134,170 +227,231 @@ export default function App() {
     () =>
       projectsApi
         .list()
-        .then(setProjects)
-        .catch((problem: Error) => setError(problem.message)),
-    [],
-  );
-  const loadProject = useCallback(
-    (signal?: AbortSignal) => {
-      const requestedProject = projectId;
-      const get = <T,>(path: string) => api<T>(path, { signal });
-      return Promise.all([
-        get<ProjectDashboard>(`/v1/projects/${requestedProject}/dashboard`),
-        scansApi.list(requestedProject, signal),
-        findingsApi.list(requestedProject, signal),
-        get<Repository[]>(`/v1/projects/${requestedProject}/repositories`),
-        get<SecurityDocument[]>(
-          `/v1/projects/${requestedProject}/security-documents`,
-        ),
-        get<GlobalDocuments>("/v1/security-documents"),
-        get<ProjectMembers>(`/v1/projects/${requestedProject}/members`),
-        get<Integration[]>(`/v1/projects/${requestedProject}/integrations`),
-        notificationsApi.list<ProjectNotifications>(requestedProject, signal),
-        get<TelegramStatus>(`/v1/projects/${requestedProject}/telegram`),
-        get<AiSettings>(`/v1/projects/${requestedProject}/ai-settings`),
-        get<AiGuardrailSettings>(
-          `/v1/projects/${requestedProject}/ai-guardrails`,
-        ),
-        get<ScanProfile[]>(`/v1/projects/${requestedProject}/scan-profiles`),
-        get<InsightMetrics>(`/v1/projects/${requestedProject}/insights`),
-        get<AiGovernance>(`/v1/projects/${requestedProject}/governance`),
-        get<ScanTypeDefinition[]>(
-          `/v1/projects/${requestedProject}/scan-types`,
-        ),
-      ])
-        .then(
-          ([
-            d,
-            s,
-            f,
-            r,
-            docs,
-            globalDocs,
-            m,
-            i,
-            n,
-            tg,
-            ai,
-            guardrails,
-            profiles,
-            insight,
-            governance,
-            types,
-          ]) => {
-            if (signal?.aborted || activeProjectId.current !== requestedProject)
-              return;
-            setDashboard(d);
-            setScans(s);
-            setFindings(f);
-            setRepos(r);
-            setDocuments(docs);
-            setGlobalDocuments(globalDocs);
-            setMembers(m);
-            setIntegrations(i);
-            setNotifications(n);
-            setTelegram(tg);
-            setAiSettings(ai);
-            setAiGuardrails(guardrails);
-            setScanProfiles(profiles);
-            setInsightsData(insight);
-            setGovernanceData(governance);
-            setScanTypes(types);
-            setLoadedProjectId(requestedProject);
-            setLastSyncedAt(new Date());
-            setError("");
-          },
-        )
-        .catch((problem: Error) => {
-          if (!signal?.aborted && activeProjectId.current === requestedProject)
-            setError(problem.message);
-        });
-    },
-    [projectId, api],
-  );
-  const loadLiveProject = useCallback(
-    (signal?: AbortSignal) => {
-      const requestedProject = projectId;
-      return Promise.all([
-        findingsApi.list(requestedProject, signal),
-        notificationsApi.list<ProjectNotifications>(requestedProject, signal),
-        api<ProjectDashboard>(`/v1/projects/${requestedProject}/dashboard`, {
-          signal,
-        }),
-      ])
-        .then(([nextFindings, nextNotifications, nextDashboard]) => {
-          if (signal?.aborted || activeProjectId.current !== requestedProject)
-            return;
-          setFindings(nextFindings);
-          setNotifications(nextNotifications);
-          setDashboard(nextDashboard);
-          setLastSyncedAt(new Date());
-          setError("");
+        .then((list) => {
+          setProjects(list);
+          setProjectsStatus("ready");
+          return list;
         })
         .catch((problem: Error) => {
-          if (!signal?.aborted && activeProjectId.current === requestedProject)
-            setError(problem.message);
-        });
-    },
-    [projectId, api],
+          setProjectsStatus("error");
+          setError(problem.message);
+          throw problem;
+        }),
+    [],
   );
+  const dataRef = useRef(data);
+  dataRef.current = data;
+  // Each page loads only what it shows; data already loaded for the project is kept.
+  const pageResources = resourcesFor(page, projectTab);
+  const neededKeys = useMemo(
+    () => [...new Set([...SHELL_RESOURCES, ...pageResources])],
+    [pageResources],
+  );
+  const liveKeys = liveResourcesFor(page, projectTab);
+  const loadResources = useCallback(
+    (keys: readonly ResourceKey[], signal?: AbortSignal) => {
+      const requestedProject = projectId;
+      if (!requestedProject || !keys.length) return Promise.resolve(false);
+      const startedProfiles = profileEpoch.current;
+      return Promise.allSettled(
+        keys.map((key) => fetchResource(key, requestedProject, signal)),
+      ).then((results) => {
+        if (signal?.aborted || activeProjectId.current !== requestedProject)
+          return false;
+        const updates: Partial<Record<ResourceKey, unknown>> = {};
+        results.forEach((result, index) => {
+          const key = keys[index];
+          if (result.status !== "fulfilled") return;
+          if (
+            key === "scanProfiles" &&
+            startedProfiles !== profileEpoch.current
+          )
+            return;
+          if (
+            JSON.stringify(result.value) !==
+            JSON.stringify(dataRef.current[key])
+          )
+            updates[key] = result.value;
+        });
+        const changed = Object.keys(updates).length > 0;
+        if (changed)
+          setData((current) => ({ ...current, ...(updates as ProjectData) }));
+        setLoaded((current) => {
+          const known =
+            current.projectId === requestedProject ? current.keys : new Set();
+          if (keys.every((key) => known.has(key))) return current;
+          return {
+            projectId: requestedProject,
+            keys: new Set([...(known as Set<ResourceKey>), ...keys]),
+          };
+        });
+        setLastSyncedAt(new Date());
+        const failed = results.find((result) => result.status === "rejected");
+        setError(
+          failed && failed.status === "rejected"
+            ? failed.reason instanceof Error
+              ? failed.reason.message
+              : "Could not load the project."
+            : "",
+        );
+        return changed;
+      });
+    },
+    [projectId],
+  );
+  const reloadPage = useCallback(
+    () => loadResources(neededKeys),
+    [loadResources, neededKeys],
+  );
+  const reloadProfiles = useCallback(async () => {
+    const requested = projectId;
+    const started = profileEpoch.current;
+    const list = await scansApi.profiles(requested);
+    if (activeProjectId.current !== requested) {
+      throw new Error(
+        "Project changed before the configuration list was applied.",
+      );
+    }
+    if (started !== profileEpoch.current) return list;
+    setData((current) => ({ ...current, scanProfiles: list }));
+    return list;
+  }, [projectId]);
+  const applyProfileUpdate = useCallback((profile: ScanProfile) => {
+    profileEpoch.current += 1;
+    setData((current) => {
+      const exists = current.scanProfiles.some(
+        (item) => item.id === profile.id,
+      );
+      return {
+        ...current,
+        scanProfiles: exists
+          ? current.scanProfiles.map((item) =>
+              item.id === profile.id ? profile : item,
+            )
+          : [...current.scanProfiles, profile],
+      };
+    });
+  }, []);
   useEffect(() => {
     if (!user) return;
+    void loadProjects().catch(() => undefined);
+  }, [user, loadProjects, projectId]);
+  useEffect(() => {
+    if (!user || !projectId) return;
     const controller = new AbortController();
-    void loadProjects();
-    void loadProject(controller.signal);
+    setQuietPolls(0);
+    void loadResources(neededKeys, controller.signal);
     return () => controller.abort();
-  }, [user, loadProject, loadProjects]);
+  }, [user, projectId, neededKeys, loadResources]);
+  const pageReady =
+    Boolean(projectId) &&
+    loaded.projectId === projectId &&
+    neededKeys.every((key) => loaded.keys.has(key));
+  // Once the page is ready, fetch the pages people usually open next while the network is idle.
+  useEffect(() => {
+    if (!user || !pageReady || !canPrefetch()) return;
+    const missing = LIKELY_NEXT_RESOURCES.filter(
+      (key) => !loaded.keys.has(key),
+    );
+    if (!missing.length) return;
+    const controller = new AbortController();
+    const run = () => void loadResources(missing, controller.signal);
+    // Idle-callback and timeout handles are separate ID spaces; clear each with its own API.
+    if (typeof window.requestIdleCallback === "function") {
+      const handle = window.requestIdleCallback(run, { timeout: 4000 });
+      return () => {
+        controller.abort();
+        window.cancelIdleCallback(handle);
+      };
+    }
+    const handle = window.setTimeout(run, 1500);
+    return () => {
+      controller.abort();
+      window.clearTimeout(handle);
+    };
+  }, [user, pageReady, loaded, loadResources]);
   const hasActiveScan = scans.some((scan) =>
     ["QUEUED", "RUNNING"].includes(scan.status),
   );
+  // Poll only what the visible page shows; back off while nothing changes.
+  const intervalMs = pollInterval(hasActiveScan, quietPolls);
+  const recordPoll = useCallback(
+    (changed: boolean) =>
+      setQuietPolls((quiet) =>
+        changed ? 0 : Math.min(quiet + 1, MAX_QUIET_POLLS),
+      ),
+    [],
+  );
   useScans(
     projectId,
-    Boolean(user),
-    hasActiveScan,
+    Boolean(user && pageReady && neededKeys.includes("scans")),
+    intervalMs,
     (nextScans) => {
       if (activeProjectId.current !== projectId) return;
-      setScans(nextScans);
+      const changed =
+        JSON.stringify(nextScans) !== JSON.stringify(dataRef.current.scans);
+      recordPoll(changed);
+      setLastSyncedAt(new Date());
+      if (!changed) return;
+      setData((current) => ({ ...current, scans: nextScans }));
       setSelectedScan((current) =>
         current
           ? nextScans.find((scan) => scan.id === current.id) || current
           : null,
       );
-      setLastSyncedAt(new Date());
     },
     (problem) => setError(problem.message),
   );
+  const pollLive = useCallback(
+    (signal: AbortSignal) => loadResources(liveKeys, signal).then(recordPoll),
+    [loadResources, liveKeys, recordPoll],
+  );
   usePolling(
-    loadLiveProject,
-    hasActiveScan ? 1500 : 5000,
-    Boolean(user),
+    pollLive,
+    intervalMs,
+    Boolean(user && pageReady && liveKeys.length),
+    `${projectId}:${liveKeys.join(",")}`,
+  );
+  const pollNotifications = useCallback(
+    (signal: AbortSignal) => loadResources(SHELL_RESOURCES, signal),
+    [loadResources],
+  );
+  usePolling(
+    pollNotifications,
+    NOTIFICATIONS_POLL_MS,
+    Boolean(user && projectId),
     projectId,
   );
-  const project: Project = projects.find(
-    (p) => String(p.id) === String(projectId),
-  ) || {
+  const project: Project = accessibleProject || {
     id: projectId,
-    name: "SecureHub Demo",
+    name: workspaceProject?.name || NO_PROJECTS_ASSIGNED,
     role: "VIEWER",
   };
-  const projectReady = loadedProjectId === projectId;
-  const chooseProject = (id: string) => {
+  const chooseProject = (id: string, options?: { created?: boolean }) => {
     localStorage.setItem("project", id);
     activeProjectId.current = id;
-    setLoadedProjectId(null);
-    setDashboard({});
-    setScans([]);
-    setScanProfiles([]);
-    setScanTypes([]);
-    setFindings([]);
-    setRepos([]);
-    setDocuments([]);
-    setMembers({ members: [], invitations: [] });
-    setNotifications({ preferences: {}, notifications: [] });
+    profileEpoch.current += 1;
+    setData(EMPTY_PROJECT_DATA);
+    setLoaded(NOTHING_LOADED);
     setLastSyncedAt(null);
     setError("");
-    navigate(projectPath(id));
+    const current = activeDestination(page, projectTab);
+    const nextPath =
+      page === "Projects" || page === "Dashboard" || page === "Not Found"
+        ? projectPath(id, "Overview")
+        : destinationPath(current, id, location.search);
+    navigate(nextPath, {
+      state: options?.created ? { created: true } : null,
+    });
     setSelectedScan(null);
+  };
+  const rememberProject = (project: Project) => {
+    setProjects((current) =>
+      current.some((item) => item.id === project.id)
+        ? current
+        : [...current, project],
+    );
+    setProjectsStatus("ready");
   };
   const viewScan = (scan: Scan) => {
     setSelectedScan(scan);
@@ -344,8 +498,12 @@ export default function App() {
       const scan = scans.find(
         (item) => String(item.id) === String(result.item.scanId),
       );
-      if (scan) viewScan(scan);
-      else navigate(projectPath(projectId, "Findings"));
+      const target = new URL(
+        projectPath(projectId, "Findings", scan?.id),
+        window.location.origin,
+      );
+      target.searchParams.set("finding", result.item.id);
+      navigate(target.pathname + target.search);
     }
     setSearch("");
     setSearchOpen(false);
@@ -360,18 +518,17 @@ export default function App() {
     const scan = scans.find((item) => String(item.id) === scanId);
     if (scan) {
       viewScan(scan);
-    } else {
-      setPage("Project");
-      setProjectTab("Scans");
+    } else if (accessibleProject) {
+      navigate(projectPath(projectId, "Overview"));
     }
     setNotificationsOpen(false);
-    loadLiveProject();
+    void loadResources([...SHELL_RESOURCES, ...liveKeys]);
   };
   const readAllNotifications = async () => {
     await api(`/v1/projects/${projectId}/notifications/read-all`, {
       method: "POST",
     }).catch((problem) => setError(problem.message));
-    loadLiveProject();
+    void loadResources(SHELL_RESOURCES);
   };
   if (!sessionReady) return <LoadingState />;
   if (!user && location.pathname !== "/login")
@@ -387,6 +544,7 @@ export default function App() {
       <LoginPage
         onLogin={(session) => {
           acceptLogin(session);
+          void PAGE_LOADERS.workspace().catch(() => undefined);
           const target = (location.state as { from?: unknown } | null)?.from;
           navigate(
             typeof target === "string" &&
@@ -401,6 +559,48 @@ export default function App() {
       />
     );
   if (location.pathname === "/login") return <Navigate to="/" replace />;
+  const legacy = legacyPathRedirect(location.pathname, location.search);
+  const currentLocation = location.pathname + location.search;
+  if (legacy && legacy !== currentLocation) {
+    return <Navigate to={legacy} replace />;
+  }
+  if (location.pathname === "/") {
+    if (projectsStatus === "loading") return <LoadingState />;
+    if (projectsStatus === "error") {
+      return <Navigate to="/projects" replace />;
+    }
+  }
+  if (projectsStatus === "ready") {
+    if (location.pathname === "/") {
+      const firstProjectId = rankedProjects[0]
+        ? String(rankedProjects[0].id)
+        : "";
+      return firstProjectId ? (
+        <Navigate to={projectPath(firstProjectId, "Overview")} replace />
+      ) : (
+        <Navigate to="/projects?notice=no-projects" replace />
+      );
+    }
+    const askingToSelect =
+      location.pathname === "/projects" &&
+      new URLSearchParams(location.search).get("notice") === "select-project";
+    if (askingToSelect && workspaceProjectId) {
+      return (
+        <Navigate to={projectPath(workspaceProjectId, "Overview")} replace />
+      );
+    }
+    if (route?.projectId && !accessibleProject) {
+      return workspaceProjectId ? (
+        <Navigate
+          to={projectPath(workspaceProjectId, projectTab || "Overview")}
+          replace
+        />
+      ) : (
+        <Navigate to="/projects?notice=no-projects" replace />
+      );
+    }
+  }
+  const currentPage = activeDestination(page, projectTab);
   return (
     <AppShell
       collapsed={sidebarCollapsed}
@@ -408,13 +608,8 @@ export default function App() {
       onMobileClose={closeMobileNav}
       sidebar={
         <Sidebar
-          page={
-            page === "Project"
-              ? projectTab === "Overview"
-                ? "Projects"
-                : projectTab
-              : page
-          }
+          page={currentPage}
+          projectName={workspaceProject?.name || NO_PROJECTS_ASSIGNED}
           collapsed={sidebarCollapsed}
           mobileOpen={mobileNavOpen}
           onMobileClose={closeMobileNav}
@@ -424,12 +619,16 @@ export default function App() {
       }
     >
       <TopBar
-        page={page}
+        page={page === "Dashboard" ? "Overview" : page}
         projectTab={projectTab}
-        projectName={project.name}
+        projectName={workspaceProject?.name || NO_PROJECTS_ASSIGNED}
+        projects={rankedProjects}
+        projectId={workspaceProjectId}
+        onChooseProject={chooseProject}
         onOpenNavigation={() => setMobileNavOpen(true)}
-        user={user}
-        role={project.role}
+        showProjectContext={page !== "Not Found"}
+        accountName={accountLabel(displayName, user)}
+        accountEmail={user}
         live={Boolean(lastSyncedAt)}
         search={search}
         searchOpen={searchOpen}
@@ -452,156 +651,135 @@ export default function App() {
         }}
         onReadAllNotifications={readAllNotifications}
         onNotificationSelect={openNotification}
+        onChangePassword={() => setChangingPassword(true)}
+        signingOut={signingOut}
         onSignOut={() => {
-          void signOut().catch((problem: Error) => setError(problem.message));
+          if (signingOut) return;
+          setSigningOut(true);
+          void signOut()
+            .catch((problem: Error) => setError(problem.message))
+            .finally(() => setSigningOut(false));
         }}
       />
-      <main>
+      {changingPassword && (
+        <Suspense fallback={null}>
+          <ChangePasswordDialog open onClose={closePasswordDialog} />
+        </Suspense>
+      )}
+      <main id="main-content" tabIndex={-1}>
+        <ConnectivityBanner />
         <ErrorAlert message={error} />
-        {!projectReady &&
-          !["Dashboard", "Projects", "Policies", "Not Found"].includes(page) &&
-          !error && <LoadingState />}
-        {page === "Dashboard" && (
-          <Dashboard
-            projects={projects}
-            scans={scans}
-            findings={findings}
-            onProject={chooseProject}
-            onProjects={() => setPage("Projects")}
-            onScan={() => {
-              setPage("Project");
-              setProjectTab("Scans");
-            }}
-            onManage={() => {
-              setPage("Project");
-              setProjectTab("Settings");
-              setSelectedScan(null);
-            }}
-            onViewScan={(scan) => {
-              viewScan(scan);
-            }}
-          />
-        )}
-        {page === "Projects" && (
-          <ProjectsPage
-            projects={projects}
-            choose={chooseProject}
-            reload={loadProjects}
-          />
-        )}{" "}
-        {page === "Project" && projectReady && (
-          <ProjectWorkspace
-            projectId={projectId}
-            project={project}
-            tab={projectTab}
-            setTab={setProjectTab}
-            dashboard={dashboard}
-            repos={repos}
-            documents={documents}
-            globalDocuments={globalDocuments}
-            scans={scans}
-            scanProfiles={scanProfiles}
-            scanTypes={scanTypes}
-            findings={findings}
-            members={members}
-            notifications={notifications}
-            telegram={telegram}
-            aiSettings={aiSettings}
-            selectedScan={selectedScan}
-            setSelectedScan={setSelectedScan}
-            onViewScan={viewScan}
-            api={api}
-            reload={loadProject}
-          />
-        )}{" "}
-        {page === "Scans" && projectReady && (
-          <AllScans
-            scans={scans}
-            onOpen={() => {
-              setPage("Project");
-              setProjectTab("Scans");
-              setSelectedScan(null);
-            }}
-            onView={(scan) => {
-              viewScan(scan);
-            }}
-          />
-        )}
-        {page === "Findings" && projectReady && (
-          <Findings
-            projectId={projectId}
-            findings={findings}
-            search={search}
-            projectRole={project.role}
-            members={members.members}
-            api={api}
-            reload={loadProject}
-          />
-        )}{" "}
-        {page === "Policies" && <Policies />}
-        {page === "Integrations" && projectReady && (
-          <IntegrationPage
-            items={integrations}
-            onManage={(item) => {
-              setPage("Project");
-              setProjectTab(item.id === "github" ? "Sources" : "Settings");
-            }}
-          />
-        )}{" "}
-        {page === "Reports" && projectReady && (
-          <Reports project={project} findings={findings} scans={scans} />
-        )}{" "}
-        {page === "Insights" && projectReady && (
-          <Insights scans={scans} findings={findings} metrics={insightsData} />
-        )}
-        {page === "Knowledge Base" && projectReady && (
-          <KnowledgeBase
-            documents={documents}
-            globalDocuments={globalDocuments}
-            onManage={() => {
-              setPage("Project");
-              setProjectTab("Sources");
-            }}
-          />
-        )}
-        {page === "AI Assistant" && projectReady && (
-          <AIChat
-            projectId={projectId}
-            project={project}
-            findings={findings}
-            api={api}
-          />
-        )}
-        {page === "AI Guardrails" && projectReady && (
-          <Guardrails
-            projectId={projectId}
-            settings={aiGuardrails}
-            governance={governanceData}
-            api={api}
-            reload={loadProject}
-          />
-        )}
-        {page === "Settings" && projectReady && (
-          <Settings
-            projectId={projectId}
-            project={project}
-            members={members}
-            notifications={notifications}
-            telegram={telegram}
-            aiSettings={aiSettings}
-            api={api}
-            reload={loadProject}
-          />
-        )}
-        {page === "Not Found" && (
-          <section className="card">
-            <h1>Page not found</h1>
-            <p>This address does not match a SecureHub page.</p>
-            <button className="primary" onClick={() => navigate("/")}>
-              Go to dashboard
-            </button>
-          </section>
-        )}
+        <PageErrorBoundary resetKey={location.pathname}>
+          <Suspense fallback={<LoadingState />}>
+            {!pageReady &&
+              !["Projects", "Policies", "Not Found"].includes(page) &&
+              !error && <LoadingState />}
+            {page === "Projects" && (
+              <ProjectsPage
+                projects={projects}
+                status={projectsStatus}
+                choose={chooseProject}
+                reload={loadProjects}
+                onCreated={rememberProject}
+              />
+            )}
+            {page === "Project" && pageReady && projectTab === "Settings" && (
+              <Settings
+                projectId={projectId}
+                project={project}
+                projects={projects}
+                notifications={notifications}
+                telegram={data.telegram}
+                callerEmail={user}
+                api={api}
+                reload={reloadPage}
+                onChooseProject={chooseProject}
+              />
+            )}
+            {page === "Project" &&
+              pageReady &&
+              projectTab !== "Settings" &&
+              projectTab !== "Sources" && (
+                <ProjectWorkspace
+                  projectId={projectId}
+                  project={project}
+                  tab={projectTab}
+                  setTab={(tab) =>
+                    navigate(projectPath(projectId, tab as ProjectTab))
+                  }
+                  dashboard={data.dashboard}
+                  repos={data.repos}
+                  scans={scans}
+                  scanProfiles={data.scanProfiles}
+                  scanTypes={data.scanTypes}
+                  findings={findings}
+                  members={data.members}
+                  selectedScan={selectedScan}
+                  setSelectedScan={setSelectedScan}
+                  onViewScan={viewScan}
+                  findingsCapped={findings.length >= FINDINGS_LIMIT}
+                  insights={data.insights}
+                  api={api}
+                  reload={reloadPage}
+                  reloadProfiles={reloadProfiles}
+                  onProfileUpdated={applyProfileUpdate}
+                />
+              )}
+            {page === "Policies" && <Policies />}
+            {page === "Integrations" && pageReady && (
+              <IntegrationPage
+                items={data.integrations}
+                onManage={(item) => {
+                  if (item.id === "github") {
+                    navigate(projectPath(projectId, "Scans"));
+                    return;
+                  }
+                  if (item.id === "telegram") {
+                    navigate(
+                      `${projectPath(projectId, "Settings")}?section=notifications`,
+                    );
+                  }
+                }}
+              />
+            )}
+            {(page === "Reports" || page === "Insights") &&
+              workspaceProjectId && (
+                <Navigate
+                  to={projectPath(workspaceProjectId, "Overview")}
+                  replace
+                />
+              )}
+            {page === "Knowledge Base" && pageReady && (
+              <KnowledgeBase
+                projectId={projectId}
+                role={project.role}
+                documents={data.documents}
+                globalDocuments={data.globalDocuments}
+                reload={reloadPage}
+              />
+            )}
+            {page === "AI Assistant" && pageReady && (
+              <AIChat
+                projectId={projectId}
+                project={project}
+                findings={findings}
+                api={api}
+              />
+            )}
+            {page === "Not Found" && (
+              <section className="card">
+                <h1>Page not found</h1>
+                <p>This address does not match a SecureHub page.</p>
+                <button
+                  className="primary"
+                  onClick={() => navigate("/projects")}
+                >
+                  Go to projects
+                </button>
+              </section>
+            )}
+          </Suspense>
+        </PageErrorBoundary>
       </main>
     </AppShell>
   );

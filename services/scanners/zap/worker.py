@@ -1,23 +1,112 @@
-import http.server,json,subprocess,os,urllib.parse,socket,ipaddress
-def authorized_target(target):
- parsed=urllib.parse.urlparse(target); host=parsed.hostname
- if target=='http://vulnerable-web:3000': return True
- if parsed.scheme!='https' or not host or parsed.username or parsed.password or parsed.port not in (None,443) or parsed.fragment: return False
- try: addresses={x[4][0] for x in socket.getaddrinfo(host,443,type=socket.SOCK_STREAM)}
- except socket.gaierror: return False
- return bool(addresses) and all(ipaddress.ip_address(x).is_global for x in addresses)
-class H(http.server.BaseHTTPRequestHandler):
- def do_GET(self): self.send_response(200);self.end_headers();self.wfile.write(b'{"status":"ok","scanner":"zap","contract":"v1"}')
- def do_POST(self):
-  if self.headers.get('Authorization')!='Bearer '+os.environ.get('INTERNAL_TOKEN',''): self.send_error(401);return
-  body=json.loads(self.rfile.read(int(self.headers.get('content-length','0')))); target=body.get('target','')
-  if not authorized_target(target): self.send_error(400,'target not authorized');return
-  report='/zap/wrk/report.json'
-  try: os.remove(report)
-  except FileNotFoundError: pass
-  p=subprocess.run(['/zap/zap-baseline.py','-t',target,'-J','report.json','-I','-m','1'],cwd='/zap/wrk',capture_output=True,text=True,timeout=240)
-  try: data=json.load(open(report)); sites=data.get('site',[]); alerts=[a for s in sites for a in s.get('alerts',[])]
-  except Exception: alerts=[]
-  out={'outcome':'SUCCEEDED' if p.returncode in (0,1,2) else 'FAILED','scanner':'zap','parserVersion':'2','findings':[{'ruleId':str(a.get('pluginid')),'title':a.get('name'),'severity':a.get('riskdesc','').split(' ')[0].upper(),'location':target,'evidence':{'description':a.get('desc','')[:4000],'solution':a.get('solution','')[:4000],'reference':a.get('reference','')[:4000],'confidence':a.get('confidence'),'cweId':str(a.get('cweid')) if a.get('cweid') not in (None,'','0',0) else None,'wascId':str(a.get('wascid')) if a.get('wascid') not in (None,'','0',0) else None,'instances':len(a.get('instances',[]))}} for a in alerts]}
-  raw=json.dumps(out).encode();self.send_response(200);self.end_headers();self.wfile.write(raw)
-http.server.ThreadingHTTPServer(('0.0.0.0',8000),H).serve_forever()
+"""ZAP worker entrypoint for the durable scanner queue."""
+
+from __future__ import annotations
+
+import ipaddress
+import json
+import os
+import socket
+import tempfile
+import threading
+import urllib.parse
+from typing import Any
+
+from runtime import run_process, serve_health
+
+
+def authorized_target(target: str) -> bool:
+    """Allow the exact local fixture or public HTTPS destinations only."""
+
+    parsed = urllib.parse.urlparse(target)
+    if target == "http://vulnerable-web:3000":
+        return True
+    host = parsed.hostname
+    if parsed.scheme != "https" or not host or parsed.username or parsed.password or parsed.port not in (None, 443) or parsed.fragment:
+        return False
+    try:
+        addresses = {item[4][0] for item in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)}
+    except socket.gaierror:
+        return False
+    return bool(addresses) and all(ipaddress.ip_address(address).is_global for address in addresses)
+
+
+def _failure(message: str, code: str, report: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+    return (
+        {"outcome": "FAILED", "scanner": "zap", "parserVersion": "2", "findings": [], "error": message, "failureCode": code},
+        report or {"tool": "zap", "outcome": "FAILED", "error": message},
+    )
+
+
+def run_scan(snapshot: dict[str, Any], cancelled: threading.Event) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Run a baseline scan with an isolated report directory for this attempt."""
+
+    target = str(snapshot.get("target") or "")
+    if not authorized_target(target):
+        return _failure("target is not authorized for DAST", "TARGET_NOT_AUTHORIZED")
+
+    # zap-baseline.py resolves -J under /zap/wrk in Docker, regardless of cwd.
+    zap_work_root = "/zap/wrk"
+    os.makedirs(zap_work_root, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="securehub-zap-", dir=zap_work_root) as work:
+        report_path = os.path.join(work, "report.json")
+        report_name = os.path.relpath(report_path, zap_work_root)
+        code, stdout, stderr, was_cancelled, timed_out = run_process(
+            ["/zap/zap-baseline.py", "-t", target, "-J", report_name, "-I", "-m", "1"],
+            cancelled,
+            timeout_seconds=int(os.getenv("ZAP_TIMEOUT_SECONDS", "240")),
+            cwd=work,
+        )
+        if was_cancelled:
+            return (
+                {"outcome": "CANCELLED", "scanner": "zap", "parserVersion": "2", "findings": []},
+                {"tool": "zap", "outcome": "CANCELLED", "returnCode": code},
+            )
+        try:
+            with open(report_path, "r", encoding="utf-8") as report_file:
+                raw = json.load(report_file)
+            if not isinstance(raw, dict):
+                raise ValueError("ZAP report root must be a JSON object")
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            return _failure("ZAP report was missing or invalid", "INVALID_SCANNER_REPORT", {
+                "tool": "zap", "returnCode": code, "timedOut": timed_out,
+                "stdout": stdout[-12000:], "stderr": stderr[-8000:], "parseError": str(exc),
+            })
+
+        sites = raw.get("site") if isinstance(raw.get("site"), list) else []
+        alerts = [
+            alert
+            for site in sites if isinstance(site, dict)
+            for alert in (site.get("alerts") if isinstance(site.get("alerts"), list) else [])
+            if isinstance(alert, dict)
+        ]
+        findings = []
+        for alert in alerts[:10000]:
+            risk = str(alert.get("riskdesc") or "INFO").split(" ", 1)[0].upper()
+            severity = risk if risk in {"INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL"} else "INFO"
+            findings.append({
+                "ruleId": str(alert.get("pluginid") or "unknown"),
+                "title": str(alert.get("name") or "ZAP alert"),
+                "severity": severity,
+                "location": target,
+                "evidence": {
+                    "description": str(alert.get("desc") or "")[:4000],
+                    "solution": str(alert.get("solution") or "")[:4000],
+                    "reference": str(alert.get("reference") or "")[:4000],
+                    "confidence": alert.get("confidence"),
+                    "cweId": str(alert.get("cweid")) if alert.get("cweid") not in (None, "", "0", 0) else None,
+                    "wascId": str(alert.get("wascid")) if alert.get("wascid") not in (None, "", "0", 0) else None,
+                    "instances": len(alert.get("instances", [])) if isinstance(alert.get("instances"), list) else 0,
+                },
+            })
+        outcome = "FAILED" if timed_out or code not in (0, 1, 2) else "SUCCEEDED"
+        normalized = {
+            "outcome": outcome, "scanner": "zap", "parserVersion": "2", "findings": findings,
+            "error": "ZAP scan timed out" if timed_out else ("ZAP exited with an error" if code not in (0, 1, 2) else None),
+            "failureCode": "SCANNER_TIMEOUT" if timed_out else ("SCANNER_EXIT_ERROR" if code not in (0, 1, 2) else None),
+        }
+        return normalized, raw
+
+
+if __name__ == "__main__":
+    serve_health("DAST", run_scan)
+

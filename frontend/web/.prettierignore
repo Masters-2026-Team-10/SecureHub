@@ -1,6 +1,10 @@
 node_modules/
 dist/
 coverage/
+playwright-report/
+test-results/
+lighthouse-report/
+.lighthouseci/
 .cache/
 *.tsbuildinfo
 package-lock.json

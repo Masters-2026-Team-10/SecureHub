@@ -1,0 +1,115 @@
+name: SecureHub 7 - AI pull request review
+run-name: AI PR review - ${{ github.event.pull_request.number || inputs.pr_number }}
+
+# Posts or updates one sticky Conversation comment on each non-draft PR with
+# Summary, Changes and dependencies, Verification, Risks and rollback, and
+# Authors. The job is advisory: it is not part of the required CI orchestrator.
+#
+# Repository secrets (the selected provider's key is required):
+#   GEMINI_API_KEY     Gemini API key; can review a full PR diff
+#   GROQ_API_TOKEN     Groq API key; free tier is limited to about 100 diff lines
+#   GROQ_API_KEY       Alternate Groq secret name
+#   OPENAI_API_KEY     OpenAI or OpenAI-compatible API key
+#
+# Optional repository variables:
+#   PR_REVIEW_PROVIDER Default gemini; accepts groq, gemini, or openai
+#   OPENAI_BASE_URL    Default https://api.openai.com/v1
+#   OPENAI_MODEL       Default gpt-4o-mini
+#   GROQ_BASE_URL      Default https://api.groq.com/openai/v1
+#   GROQ_MODEL         Default qwen/qwen3.8-27b
+#   GEMINI_MODEL       Default gemini-3.1-flash-lite (free, lower token use)
+#   PR_REVIEW_MODEL    Overrides the provider default
+#
+# Fork PRs and drafts are skipped so untrusted code cannot spend model credits
+# or write comments with repository secrets.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number to review
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: securehub-ai-pr-review-${{ github.event.pull_request.number || inputs.pr_number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Review pull request
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GROQ_API_TOKEN: ${{ secrets.GROQ_API_TOKEN }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+    steps:
+      - name: Require a model API key
+        id: creds
+        run: |
+          if [ -z "${GEMINI_API_KEY}" ] && [ -z "${OPENAI_API_KEY}" ] && [ -z "${GROQ_API_TOKEN}" ] && [ -z "${GROQ_API_KEY}" ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::AI pull-request review skipped: add repository secret GEMINI_API_KEY, GROQ_API_TOKEN, or OPENAI_API_KEY."
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Resolve pull request SHAs
+        if: ${{ steps.creds.outputs.available == 'true' }}
+        id: sha
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+        run: |
+          set -eu
+          if [ -z "${PR_NUMBER:-}" ]; then
+            echo "Pull request number is required" >&2
+            exit 1
+          fi
+          data="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR_NUMBER}")"
+          {
+            echo "number=$(printf '%s' "$data" | jq -r '.number')"
+            echo "base_sha=$(printf '%s' "$data" | jq -r '.base.sha')"
+            echo "head_sha=$(printf '%s' "$data" | jq -r '.head.sha')"
+          } >> "$GITHUB_OUTPUT"
+      - name: Check out pull request head
+        if: ${{ steps.creds.outputs.available == 'true' }}
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ steps.sha.outputs.head_sha }}
+      - name: Fetch base commit
+        if: ${{ steps.creds.outputs.available == 'true' }}
+        env:
+          BASE_REF: ${{ github.base_ref || 'master' }}
+          BASE_SHA: ${{ steps.sha.outputs.base_sha }}
+        run: |
+          git fetch --no-tags origin "$BASE_REF"
+          if ! git cat-file -e "${BASE_SHA}^{commit}"; then
+            git fetch --no-tags origin "$BASE_SHA"
+          fi
+          git cat-file -e "${BASE_SHA}^{commit}"
+      - name: Review pull request and upsert comment
+        if: ${{ steps.creds.outputs.available == 'true' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.sha.outputs.number }}
+          BASE_SHA: ${{ steps.sha.outputs.base_sha }}
+          HEAD_SHA: ${{ steps.sha.outputs.head_sha }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          GROQ_BASE_URL: ${{ vars.GROQ_BASE_URL }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          PR_REVIEW_PROVIDER: ${{ vars.PR_REVIEW_PROVIDER || 'gemini' }}
+          PR_REVIEW_MODEL: ${{ vars.PR_REVIEW_MODEL }}
+        run: python3 scripts/ai_pr_review.py
