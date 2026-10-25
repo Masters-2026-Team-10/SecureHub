@@ -97,14 +97,7 @@ jobs:
             --build-arg "VITE_COGNITO_USER_POOL_CLIENT_ID=${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}" \
             -t "$registry/web:$IMAGE_VERSION" -f frontend/web/Dockerfile frontend/web
           docker push "$registry/web:$IMAGE_VERSION"
-          build_and_push api-gateway backend backend/services/api-gateway/Dockerfile
-          build_and_push authentication backend backend/services/authentication/Dockerfile
-          build_and_push projects backend backend/services/projects/Dockerfile
-          build_and_push scans backend backend/services/scans/Dockerfile
-          build_and_push findings backend backend/services/findings/Dockerfile
-          build_and_push ai-analysis backend backend/services/ai-analysis/Dockerfile
-          build_and_push notifications backend backend/services/notifications/Dockerfile
-          build_and_push telegram backend backend/services/telegram/Dockerfile
+          build_and_push platform . backend/Dockerfile
           build_and_push semgrep-worker services/scanners services/scanners/semgrep/Dockerfile
           build_and_push zap-worker services/scanners services/scanners/zap/Dockerfile
       - name: Record image version
@@ -131,7 +124,7 @@ jobs:
           registry="$REGISTRY/$REGISTRY_NAME"
           version="${{ needs.build-and-push.outputs.image_version }}"
           failed=0
-          for name in web api-gateway authentication projects scans findings ai-analysis notifications telegram semgrep-worker zap-worker; do
+          for name in web platform semgrep-worker zap-worker; do
             image="$registry/$name:$version"
             echo "::group::Trivy scan $image"
             if ! docker run --rm \

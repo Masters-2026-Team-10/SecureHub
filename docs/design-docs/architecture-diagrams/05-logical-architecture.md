@@ -12,7 +12,7 @@ actor "User" as user
 
 rectangle "Public Edge" as edge {
     component "React SPA" as spa
-    component "API Gateway\nTLS | AuthN | Rate Limit" as gateway
+    component "Platform API Edge\nSession | Domain Routing" as gateway
 }
 
 rectangle "Trusted Control Plane" as trusted {
@@ -100,6 +100,12 @@ note right of rabbit
     RabbitMQ does not own scan state or decide result authority.
     Recovery detects expired DB leases, creates retries,
     and redrives Findings events without inbox markers.
+end note
+
+note bottom of trusted
+    Authentication, Scan, Findings, AI, and Notification APIs
+    are domain modules in one platform API deployment.
+    Recovery, relay, and event consumers remain separate processes.
 end note
 
 @enduml

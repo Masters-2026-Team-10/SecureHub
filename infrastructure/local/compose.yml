@@ -40,31 +40,19 @@ services:
     environment: {MINIO_ROOT_USER: securehub, MINIO_ROOT_PASSWORD: "${MINIO_ROOT_PASSWORD}"}
     volumes: [miniodata:/bitnami/minio/data]
     networks: [control]
-  authentication:
+  platform:
     <<: *backend
-    build:
-      context: ../../backend
-      dockerfile: services/authentication/Dockerfile
-    environment: {SERVICE_NAME: authentication, PORT: 8000}
-    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
-  projects:
-    <<: *backend
-    build: {context: ../../backend, dockerfile: services/projects/Dockerfile}
-    environment: {SERVICE_NAME: projects, PORT: 8000, AI_SERVICE_URL: "http://ai-analysis:8000"}
-    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
-  scans:
-    <<: *backend
-    build: {context: ../../backend, dockerfile: services/scans/Dockerfile}
-    environment: {SERVICE_NAME: scans, PORT: 8000, AI_SERVICE_URL: "http://ai-analysis:8000"}
+    image: securehub-platform:local
+    build: {context: ../../, dockerfile: backend/Dockerfile}
+    environment: {SERVICE_NAME: platform, PORT: 8000, AI_SERVICE_URL: "http://localhost:8000", SCANS_SERVICE_URL: "http://localhost:8000"}
     networks: [control, scanner-control]
     depends_on:
       postgres: {condition: service_healthy}
       rabbitmq: {condition: service_healthy}
-      ai-analysis: {condition: service_healthy}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
   scans-outbox-relay:
     <<: *backend
-    build: {context: ../../backend, dockerfile: services/scans/Dockerfile}
+    image: securehub-platform:local
     command: [python, -m, workers.outbox_relay]
     environment: {SERVICE_NAME: scans-outbox-relay}
     depends_on:
@@ -72,64 +60,29 @@ services:
       rabbitmq: {condition: service_healthy}
   scans-recovery:
     <<: *backend
-    build: {context: ../../backend, dockerfile: services/scans/Dockerfile}
+    image: securehub-platform:local
     command: [python, -m, workers.recovery]
     environment: {SERVICE_NAME: scans-recovery}
     depends_on: {postgres: {condition: service_healthy}}
   scans-events:
     <<: *backend
-    build: {context: ../../backend, dockerfile: services/scans/Dockerfile}
+    image: securehub-platform:local
     command: [python, -m, workers.findings_ingested]
     environment: {SERVICE_NAME: scans-events}
     depends_on:
       postgres: {condition: service_healthy}
       rabbitmq: {condition: service_healthy}
-  findings:
-    <<: *backend
-    build: {context: ../../backend, dockerfile: services/findings/Dockerfile}
-    environment: {SERVICE_NAME: findings, PORT: 8000, AI_SERVICE_URL: "http://ai-analysis:8000"}
-    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
   findings-consumer:
     <<: *backend
-    build: {context: ../../backend, dockerfile: services/findings/Dockerfile}
-    command: [python, findings_consumer.py]
+    image: securehub-platform:local
+    command: [python, /app/services/findings/findings_consumer.py]
     environment: {SERVICE_NAME: findings-consumer}
     depends_on:
       postgres: {condition: service_healthy}
       rabbitmq: {condition: service_healthy}
-  ai-analysis:
-    <<: *backend
-    build: {context: ../../backend, dockerfile: services/ai-analysis/Dockerfile}
-    environment: {SERVICE_NAME: ai-analysis, PORT: 8000}
-    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
-  notifications:
-    <<: *backend
-    build: {context: ../../backend, dockerfile: services/notifications/Dockerfile}
-    environment: {SERVICE_NAME: notifications, PORT: 8000}
-    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
-  telegram:
-    <<: *backend
-    build: {context: ../../backend, dockerfile: services/telegram/Dockerfile}
-    environment: {SERVICE_NAME: telegram, PORT: 8000}
-    healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
-  api-gateway:
-    build: {context: ../../backend, dockerfile: services/api-gateway/Dockerfile}
-    restart: unless-stopped
-    networks: [control]
-    mem_limit: 192m
-    pids_limit: 128
-    depends_on:
-      authentication: {condition: service_healthy}
-      projects: {condition: service_healthy}
-      scans: {condition: service_healthy}
-      findings: {condition: service_healthy}
-      ai-analysis: {condition: service_healthy}
-      notifications: {condition: service_healthy}
-      telegram: {condition: service_healthy}
-    healthcheck: {test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"], <<: *health}
   semgrep-worker:
     build: {context: ../../services/scanners, dockerfile: semgrep/Dockerfile}
-    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", RABBITMQ_URL: "${RABBITMQ_URL}", SCAN_SERVICE_URL: "http://scans:8000"}
+    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", RABBITMQ_URL: "${RABBITMQ_URL}", SCAN_SERVICE_URL: "http://platform:8000"}
     volumes: [../../fixtures/source:/fixtures/source:ro]
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
     networks: [scanner-control]
@@ -137,7 +90,7 @@ services:
     pids_limit: 256
   zap-worker:
     build: {context: ../../services/scanners, dockerfile: zap/Dockerfile}
-    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", RABBITMQ_URL: "${RABBITMQ_URL}", SCAN_SERVICE_URL: "http://scans:8000"}
+    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", RABBITMQ_URL: "${RABBITMQ_URL}", SCAN_SERVICE_URL: "http://platform:8000"}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
     networks: [scanner-control, scanner-targets]
     mem_limit: 1g
@@ -148,7 +101,7 @@ services:
   web:
     build: ../../frontend/web
     ports: [8080:80]
-    depends_on: {api-gateway: {condition: service_healthy}}
+    depends_on: {platform: {condition: service_healthy}}
     networks: [control]
     mem_limit: 128m
   acceptance:
