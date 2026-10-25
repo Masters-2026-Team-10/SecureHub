@@ -7,12 +7,12 @@ from fastapi import HTTPException
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 SHARED = os.path.join(ROOT, "backend", "shared")
-NOTIFICATIONS_SERVICE = os.path.join(ROOT, "backend", "services", "notifications")
+NOTIFICATIONS_SERVICE = os.path.join(ROOT, "backend", "domains", "notifications")
 sys.path.insert(0, SHARED)
 sys.path.insert(0, NOTIFICATIONS_SERVICE)
 
-import notifications_service
-from securehub.models import PreferenceIn
+from backend.domains.notifications import notifications_service
+from backend.domains.notifications.schemas import PreferenceIn
 
 
 class FakeCursor:

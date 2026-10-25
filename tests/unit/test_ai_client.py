@@ -1,8 +1,8 @@
 import httpx
 import pytest
 
-from securehub import ai_client
-from securehub.models import AISettingsIn
+from backend.shared.securehub import ai_client
+from backend.domains.ai_analysis.schemas import AISettingsIn
 
 
 def test_ai_settings_forwards_internal_token_and_user_identity(monkeypatch):

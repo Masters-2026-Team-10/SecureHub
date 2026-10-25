@@ -1,7 +1,7 @@
 """HTTP routes owned by the Findings service."""
 
 from fastapi import APIRouter, Header
-from backend.shared.securehub.models import CommentIn, FindingUpdateIn
+from backend.domains.findings.schemas import CommentIn, FindingUpdateIn
 
 from backend.domains.findings.findings_service import (
     add_comment,

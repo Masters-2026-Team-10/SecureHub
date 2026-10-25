@@ -6,7 +6,7 @@ from fastapi import HTTPException
 
 os.environ.setdefault("DATABASE_URL", "postgresql://unused:unused@localhost/unused")
 from backend.domains.ai_analysis import ai_service
-from backend.shared.securehub.models import AISettingsIn, ChatIn
+from backend.domains.ai_analysis.schemas import AISettingsIn, ChatIn
 from backend.shared.securehub.redaction import redact
 from backend.shared.securehub import routing
 from backend.shared.securehub.routing import owner as route_owner

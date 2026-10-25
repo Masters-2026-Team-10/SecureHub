@@ -13,7 +13,7 @@ from fastapi import HTTPException
 
 from backend.shared.securehub.config import get_settings
 from backend.shared.securehub.database import connect
-from backend.shared.securehub.models import ScanProfileIn, TelegramScanIn
+from backend.domains.scans.schemas import ScanProfileIn, TelegramScanIn
 from backend.shared.securehub.scanners import scanner_registry as load_scanner_registry
 from backend.shared.securehub.security import actor as resolve_actor
 from backend.shared.securehub.security import membership as require_membership

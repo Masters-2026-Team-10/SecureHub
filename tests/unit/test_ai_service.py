@@ -5,9 +5,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend" / "shared"))
-sys.path.insert(0, str(ROOT / "backend" / "services" / "ai-analysis"))
+sys.path.insert(0, str(ROOT / "backend" / "domains" / "ai_analysis"))
 
-import ai_service
+from backend.domains.ai_analysis import ai_service
 
 
 def test_configured_ai_providers_reflects_provider_configuration(monkeypatch):

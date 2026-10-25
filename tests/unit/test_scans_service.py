@@ -8,12 +8,12 @@ from fastapi import HTTPException
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 SHARED = os.path.join(ROOT, "backend", "shared")
-SCANS_SERVICE = os.path.join(ROOT, "backend", "services", "scans")
+SCANS_SERVICE = os.path.join(ROOT, "backend", "domains", "scans")
 sys.path.insert(0, SHARED)
 sys.path.insert(0, SCANS_SERVICE)
 
-import scans_service
-from securehub.models import ScanProfileIn
+from backend.domains.scans import scans_service
+from backend.domains.scans.schemas import ScanProfileIn
 
 
 class FakeCursor:

@@ -7,7 +7,7 @@ import uuid
 import psycopg
 from fastapi import APIRouter, Header, HTTPException
 
-from backend.shared.securehub.models import ScanIn, ScanProfileIn, TelegramScanIn
+from backend.domains.scans.schemas import ScanIn, ScanProfileIn, TelegramScanIn
 from backend.domains.scans.scans_service import (
     db,
     is_local_dast_fixture,
