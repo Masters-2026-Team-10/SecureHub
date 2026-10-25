@@ -5,20 +5,23 @@ from unittest.mock import patch
 from fastapi import HTTPException
 
 os.environ.setdefault("DATABASE_URL","postgresql://unused:unused@localhost/unused")
-sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(__file__),"../../backend/shared")))
-sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(__file__),"../../backend/services/ai-analysis")))
-import ai_service
-from securehub.models import AISettingsIn, ChatIn
-from securehub.redaction import redact
-from securehub.routing import owner as route_owner
-from securehub.scanners import scanner_registry
-from securehub.security import password_hash, password_valid
-from securehub.validation import next_schedule, validate_scan_target_url
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
+from backend.domains.ai_analysis import ai_service
+from backend.shared.securehub.models import AISettingsIn, ChatIn
+from backend.shared.securehub.redaction import redact
+from backend.shared.securehub.routing import owner as route_owner
+from backend.shared.securehub.scanners import scanner_registry
+from backend.shared.securehub.security import password_hash, password_valid
+from backend.shared.securehub.validation import next_schedule, validate_scan_target_url
 import importlib.util
 
-gateway_spec=importlib.util.spec_from_file_location("securehub_gateway",os.path.abspath(os.path.join(os.path.dirname(__file__),"../../backend/services/api-gateway/main.py")))
-gateway=importlib.util.module_from_spec(gateway_spec)
-gateway_spec.loader.exec_module(gateway)
+gateway_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../backend/services/api-gateway/main.py"))
+if os.path.exists(gateway_path):
+    gateway_spec = importlib.util.spec_from_file_location("securehub_gateway", gateway_path)
+    gateway = importlib.util.module_from_spec(gateway_spec)
+    gateway_spec.loader.exec_module(gateway)
+else:
+    gateway = None
 
 def test_password_hash_round_trip():
     encoded=password_hash("long-secure-password")
