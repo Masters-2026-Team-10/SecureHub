@@ -29,7 +29,7 @@ Use the PR template for the initial description. After pushing substantial follo
 Backend changes:
 
 ```bash
-python3.12 -m py_compile backend/services/*/main.py backend/shared/securehub/*.py services/scanners/*/worker.py
+python3.12 -m py_compile backend/domains/*/routes.py backend/shared/securehub/*.py services/scanners/*/worker.py
 python3.12 -m pytest -q tests/unit
 ```
 

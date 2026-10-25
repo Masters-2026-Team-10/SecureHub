@@ -33,7 +33,7 @@ SecureHub/
 |---|---|---|
 | `frontend/web` | Browser UI and reverse proxy | Yes; own Dockerfile |
 | `backend/main.py` | Composes domain routes into the platform API; maps browser session credentials to the established internal identity header | Yes; `backend/Dockerfile` |
-| `backend/services/*` | Authentication, projects, scans, findings, AI, notifications and Telegram domain modules; Scans and Findings also own queue consumer roles | Library modules in the platform image |
+| `backend/domains/*` | Authentication, projects, scans, findings, AI, notifications and Telegram domain modules; Scans and Findings also own queue consumer roles | Library modules in the platform image |
 | `backend/shared` | Reused authentication, validation, database and provider primitives | Library only |
 | `services/scanners/semgrep` | Semgrep queue consumer, process cancellation, and normalized/raw results | Yes; own Dockerfile |
 | `services/scanners/zap` | ZAP queue consumer, target revalidation, and normalized/raw results | Yes; own Dockerfile |

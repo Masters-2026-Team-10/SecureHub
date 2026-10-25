@@ -113,7 +113,7 @@ React Router provides direct project/page links and browser back/forward navigat
 
 ### Backend services
 
-Domain code remains organized under `backend/services/<domain>/`, while `backend/main.py` composes those route modules into one platform API deployment. Queue consumers and scanner workers remain separate processes with their own lifecycles.
+Domain code remains organized under `backend/domains/<domain>/`, while `backend/main.py` composes those route modules into one platform API deployment. Queue consumers and scanner workers remain separate processes with their own lifecycles.
 
 | Service | Owns |
 |---|---|
