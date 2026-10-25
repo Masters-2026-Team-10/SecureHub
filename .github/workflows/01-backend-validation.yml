@@ -24,7 +24,7 @@ jobs:
         run: pip install -r backend/requirements-dev.txt
       - name: Compile backend and run unit tests
         run: |
-          python -m py_compile backend/shared/securehub/*.py backend/services/*/main.py services/scanners/*/worker.py
+          python -m py_compile backend/main.py backend/app/*.py backend/shared/securehub/*.py backend/domains/*/*.py backend/workers/*/*.py services/scanners/*/worker.py
           pytest -q tests/unit
       - name: Validate contributor engineering standards
         run: ./scripts/validate-engineering-standards.sh
