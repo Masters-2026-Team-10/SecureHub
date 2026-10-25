@@ -12,7 +12,7 @@ from fastapi import HTTPException
 
 from backend.shared.securehub.config import get_settings
 from backend.shared.securehub.database import connect
-from backend.shared.securehub.models import CognitoSessionIn, LoginIn, PasswordChangeIn
+from backend.domains.authentication.schemas import CognitoSessionIn, LoginIn, PasswordChangeIn
 from backend.shared.securehub.security import actor as resolve_actor
 from backend.shared.securehub.security import password_hash, password_valid
 from backend.shared.securehub.security import verify_cognito_token

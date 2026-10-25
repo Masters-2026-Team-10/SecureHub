@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Header, Request, Response
 
-from backend.shared.securehub.models import CognitoSessionIn, LoginIn, PasswordChangeIn
+from backend.domains.authentication.schemas import CognitoSessionIn, LoginIn, PasswordChangeIn
 from backend.domains.authentication.auth_service import (
     auth_provider,
     authentication_config,

@@ -4,7 +4,7 @@ import os
 import secrets
 
 from fastapi import APIRouter, Header, HTTPException
-from backend.shared.securehub.models import AISettingsIn, ChatIn, TelegramChatIn
+from backend.domains.ai_analysis.schemas import AISettingsIn, ChatIn, TelegramChatIn
 
 from backend.domains.ai_analysis.ai_service import (
     ai_guardrails_for_user,

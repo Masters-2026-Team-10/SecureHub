@@ -7,7 +7,7 @@ from fastapi.routing import APIRoute
 
 ROOT = Path(__file__).resolve().parents[2]
 SHARED = ROOT / "backend" / "shared"
-SERVICES = ROOT / "backend" / "services"
+DOMAINS = ROOT / "backend" / "domains"
 sys.path.insert(0, str(SHARED))
 
 SERVICE_DIRS = {
@@ -117,7 +117,7 @@ def _load_registrar(service: str):
     from securehub.config import get_settings
 
     get_settings.cache_clear()
-    route_path = SERVICES / SERVICE_DIRS[service] / "routes.py"
+    route_path = DOMAINS / SERVICE_DIRS[service] / "routes.py"
     module_name = f"securehub_test_routes_{service.replace('-', '_')}"
     sys.modules.pop(module_name, None)
     for dependency in (
@@ -235,7 +235,7 @@ def test_unknown_service_is_rejected():
 
 def test_service_entrypoints_use_factory_and_local_registrar():
     for service_dir in SERVICE_DIRS.values():
-        source = (SERVICES / service_dir / "main.py").read_text()
+        source = (DOMAINS / service_dir / "main.py").read_text()
         assert "create_service_app" in source
         assert "register_routes" in source
         assert "from securehub_app import app" not in source
@@ -282,7 +282,7 @@ def test_compatibility_runtime_is_retired():
 
 
 def test_service_modules_do_not_reference_compatibility_runtime():
-    files = list(SERVICES.glob("**/*.py")) + list((SHARED / "securehub").glob("*.py"))
+    files = list(DOMAINS.glob("**/*.py")) + list((SHARED / "securehub").glob("*.py"))
     assert all(
         "securehub_app" not in path.read_text(encoding="utf-8")
         and "legacy_app" not in path.read_text(encoding="utf-8")
@@ -291,13 +291,13 @@ def test_service_modules_do_not_reference_compatibility_runtime():
 
 
 def test_ai_internal_contract_requires_authenticated_identity():
-    source = (SERVICES / "ai-analysis" / "routes.py").read_text()
+    source = (DOMAINS / "ai-analysis" / "routes.py").read_text()
     assert "x_internal_user_id" in source
     assert "_require_internal_token" in source
     assert "membership_for_user" in source
 
 
 def test_scans_service_does_not_use_legacy_ai_fallback():
-    source = (SERVICES / "scans" / "scans_service.py").read_text()
+    source = (DOMAINS / "scans" / "scans_service.py").read_text()
     assert "securehub.legacy_app" not in source
     assert "create_analysis" not in source

@@ -8,12 +8,12 @@ from fastapi import HTTPException
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 SHARED = os.path.join(ROOT, "backend", "shared")
-PROJECT_SERVICE = os.path.join(ROOT, "backend", "services", "projects")
+PROJECT_SERVICE = os.path.join(ROOT, "backend", "domains", "projects")
 sys.path.insert(0, SHARED)
 sys.path.insert(0, PROJECT_SERVICE)
 
-import project_service
-from securehub.models import InviteIn
+from backend.domains.projects import project_service
+from backend.domains.projects.schemas import InviteIn
 
 
 class FakeCursor:

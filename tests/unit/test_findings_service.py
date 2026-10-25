@@ -7,12 +7,12 @@ from fastapi import HTTPException
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 SHARED = os.path.join(ROOT, "backend", "shared")
-FINDINGS_SERVICE = os.path.join(ROOT, "backend", "services", "findings")
+FINDINGS_SERVICE = os.path.join(ROOT, "backend", "domains", "findings")
 sys.path.insert(0, SHARED)
 sys.path.insert(0, FINDINGS_SERVICE)
 
-import findings_service
-from securehub.models import CommentIn, FindingUpdateIn
+from backend.domains.findings import findings_service
+from backend.domains.findings.schemas import CommentIn, FindingUpdateIn
 
 
 class FakeCursor:

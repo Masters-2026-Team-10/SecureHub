@@ -5,7 +5,7 @@ import uuid
 import httpx
 import psycopg
 from fastapi import APIRouter, Header, HTTPException, Response
-from backend.shared.securehub.models import (
+from backend.domains.projects.schemas import (
     InviteIn,
     ProjectIn,
     RepositoryIn,

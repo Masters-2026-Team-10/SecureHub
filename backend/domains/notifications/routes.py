@@ -1,7 +1,7 @@
 """HTTP routes owned by the Notifications service."""
 
 from fastapi import APIRouter, Header
-from backend.shared.securehub.models import PreferenceIn
+from backend.domains.notifications.schemas import PreferenceIn
 
 from backend.domains.notifications.notifications_service import (
     list_notifications as list_notifications_for_project,

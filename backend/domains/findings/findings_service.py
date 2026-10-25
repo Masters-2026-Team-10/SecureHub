@@ -12,7 +12,7 @@ from backend.shared.securehub.ai_client import guardrails as get_ai_guardrails
 from backend.shared.securehub.ai_client import provider_details as get_ai_provider_details
 from backend.shared.securehub.config import get_settings
 from backend.shared.securehub.database import connect
-from backend.shared.securehub.models import CommentIn, FindingUpdateIn
+from backend.domains.findings.schemas import CommentIn, FindingUpdateIn
 from backend.shared.securehub.security import actor as resolve_actor
 from backend.shared.securehub.security import membership as require_membership
 
