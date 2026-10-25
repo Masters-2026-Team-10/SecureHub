@@ -36,25 +36,25 @@ services:
   scans-outbox-relay:
     <<: *backend
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/platform:${IMAGE_VERSION:-latest}
-    command: [python, -m, workers.outbox_relay]
+    command: [python, -m, backend.workers.scans.outbox_relay]
     environment: {SERVICE_NAME: scans-outbox-relay, SECUREHUB_ENV: production}
     depends_on: {migrate: {condition: service_completed_successfully}, rabbitmq: {condition: service_healthy}}
   scans-recovery:
     <<: *backend
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/platform:${IMAGE_VERSION:-latest}
-    command: [python, -m, workers.recovery]
+    command: [python, -m, backend.workers.scans.recovery]
     environment: {SERVICE_NAME: scans-recovery, SECUREHUB_ENV: production}
     depends_on: {migrate: {condition: service_completed_successfully}}
   scans-events:
     <<: *backend
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/platform:${IMAGE_VERSION:-latest}
-    command: [python, -m, workers.findings_ingested]
+    command: [python, -m, backend.workers.scans.events]
     environment: {SERVICE_NAME: scans-events, SECUREHUB_ENV: production}
     depends_on: {migrate: {condition: service_completed_successfully}, rabbitmq: {condition: service_healthy}}
   findings-consumer:
     <<: *backend
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/platform:${IMAGE_VERSION:-latest}
-    command: [python, /app/services/findings/findings_consumer.py]
+    command: [python, -m, backend.workers.findings.ingest_consumer]
     environment: {SERVICE_NAME: findings-consumer, SECUREHUB_ENV: production}
     depends_on: {migrate: {condition: service_completed_successfully}, rabbitmq: {condition: service_healthy}}
   postgres:
