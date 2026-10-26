@@ -10,14 +10,21 @@ import { ChallengeForm } from "./ChallengeForm";
 import { LoginStory } from "./LoginStory";
 import { PasswordResetForm } from "./PasswordResetForm";
 import { SignInForm } from "./SignInForm";
+import { SignUpForm } from "./SignUpForm";
 
 /** Providers that accept an email and password on this page. */
 const PASSWORD_PROVIDERS = new Set(["database", "cognito"]);
 
 type Step =
   | { name: "sign-in"; notice: string; returning: boolean }
-  | { name: "challenge"; challenge: AuthChallengeName; destination?: string }
-  | { name: "reset" };
+  | {
+      name: "challenge";
+      challenge: AuthChallengeName;
+      destination?: string;
+      setupUri?: string;
+    }
+  | { name: "reset" }
+  | { name: "sign-up" };
 
 const FIRST_STEP: Step = { name: "sign-in", notice: "", returning: false };
 
@@ -49,6 +56,7 @@ export function LoginPage({
         name: "challenge",
         challenge: result.challenge.name,
         destination: result.challenge.destination,
+        setupUri: result.challenge.setupUri,
       });
   };
 
@@ -71,6 +79,7 @@ export function LoginPage({
               enabled={PASSWORD_PROVIDERS.has(config.provider)}
               provider={config.provider}
               passwordReset={passwordReset}
+              signUp={config.signUp === true}
               notice={step.notice}
               focusOnMount={step.returning}
               onResult={(result, signedInEmail) => {
@@ -81,12 +90,14 @@ export function LoginPage({
                 setEmail(typedEmail);
                 setStep({ name: "reset" });
               }}
+              onCreateAccount={() => setStep({ name: "sign-up" })}
             />
           )}
           {step.name === "challenge" && (
             <ChallengeForm
               challenge={step.challenge}
               destination={step.destination}
+              setupUri={step.setupUri}
               onResult={handleResult}
               onCancel={() => backToSignIn()}
             />
@@ -100,6 +111,13 @@ export function LoginPage({
                   "Password updated. Sign in with your new password.",
                 );
               }}
+              onCancel={() => backToSignIn()}
+            />
+          )}
+          {step.name === "sign-up" && (
+            <SignUpForm
+              initialEmail={email}
+              onResult={handleResult}
               onCancel={() => backToSignIn()}
             />
           )}

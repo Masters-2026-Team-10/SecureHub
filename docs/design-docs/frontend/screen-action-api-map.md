@@ -51,7 +51,7 @@ Partial-failure rule: `App.tsx` `loadProject` uses `Promise.all` over 16 reads. 
 | Sign out | Top bar | `POST /v1/auth/logout` | Cookie | 204; cookie deleted | Session | Button shows “Signing out…”; UI clears `user`/`project` even if the call fails | `App.tsx`, `AuthProvider.tsx` |
 | Change password | Top bar key icon → dialog | `POST /v1/auth/password/change` | `{ currentPassword, newPassword }` (each ≥ 8) | 204; the user's other sessions are revoked, this one stays | Session; `database` provider today (config `passwordChange`), Cognito `ChangePassword` later | Mismatch and same-password caught client-side; wrong current password → 400 “Current password is incorrect.” (not 401, so the session survives) | `ChangePasswordDialog.tsx`, `auth_service.py` (`change_password`) |
 
-No signup, password reset, or OIDC callback exists. Do not show those as working.
+Database provider: no signup, password reset, or OIDC callback exists — do not show those as working. Cognito sign-up, password reset, and sign-in challenges are real browser-side Cognito flows (they use no backend endpoints above); self sign-up appears only when config `signUp` is true (`VITE_COGNITO_SIGNUP`).
 
 ## Projects and membership
 

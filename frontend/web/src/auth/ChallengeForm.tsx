@@ -6,6 +6,7 @@ import {
 import type { AuthChallengeName, SignInResult } from "../api/schemas";
 import { CodeInput, PasswordInput, errorMessage } from "./LoginFields";
 import { StepHeading } from "./StepHeading";
+import { TotpSetupForm } from "./TotpSetupForm";
 
 function codeDescription(name: AuthChallengeName, destination?: string) {
   if (name === "SOFTWARE_TOKEN_MFA")
@@ -17,11 +18,13 @@ function codeDescription(name: AuthChallengeName, destination?: string) {
 export function ChallengeForm({
   challenge,
   destination,
+  setupUri,
   onResult,
   onCancel,
 }: {
   challenge: AuthChallengeName;
   destination?: string;
+  setupUri?: string;
   onResult: (result: SignInResult) => void;
   onCancel: () => void;
 }) {
@@ -41,12 +44,21 @@ export function ChallengeForm({
     </button>
   );
 
+  if (challenge === "MFA_SETUP" && setupUri)
+    return (
+      <TotpSetupForm
+        setupUri={setupUri}
+        onResult={onResult}
+        onCancel={onCancel}
+      />
+    );
+
   if (challenge === "MFA_SETUP")
     return (
       <>
         <StepHeading
           title="Set up multi-factor authentication"
-          description="Your workspace requires an authenticator app before you can sign in. Setting one up from this page is not available yet; contact your SecureHub workspace owner."
+          description="Your workspace needs multi-factor authentication with a method this page cannot set up yet. Contact your SecureHub workspace owner."
         />
         {back}
       </>

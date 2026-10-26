@@ -3,24 +3,31 @@ import type { SessionUser } from "../../types/domain";
 import {
   cognitoChangePassword,
   cognitoConfirmPasswordReset,
+  cognitoConfirmSignUp,
   cognitoCurrentUser,
   cognitoRequestPasswordReset,
+  cognitoResendSignUpCode,
   cognitoRespondToChallenge,
   cognitoSignIn,
   cognitoSignOut,
+  cognitoSignUp,
   isCognitoEnabled,
+  isCognitoSignUpEnabled,
 } from "../../auth/cognito";
 import {
   parseCurrentUser,
   parseSignInResult,
   type AuthChallengeName,
   type SignInResult,
+  type SignUpResult,
 } from "../schemas";
 
 export interface AuthenticationConfig {
   provider: string;
   /** True only when the provider can email a reset code (Cognito). */
   passwordReset?: boolean;
+  /** True only when self sign-up is enabled for this workspace (Cognito). */
+  signUp?: boolean;
 }
 
 export type ChallengeAnswer =
@@ -35,11 +42,20 @@ const post = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 
+/** Self sign-up exists only for the Cognito provider. */
+const noSignUp = (): Promise<never> =>
+  Promise.reject(new Error("Self sign-up is not available in this workspace."));
+
 export const authenticationApi = {
   configuration: async (): Promise<AuthenticationConfig> => {
     const config = await apiRequest<AuthenticationConfig>("/v1/auth/config");
     if (isCognitoEnabled()) {
-      return { ...config, provider: "cognito", passwordReset: true };
+      return {
+        ...config,
+        provider: "cognito",
+        passwordReset: true,
+        signUp: isCognitoSignUpEnabled(),
+      };
     }
     return config;
   },
@@ -87,4 +103,16 @@ export const authenticationApi = {
     isCognitoEnabled()
       ? cognitoSignOut()
       : apiRequest<void>("/v1/auth/logout", { method: "POST" }),
+  signUp: (email: string, password: string): Promise<SignUpResult> =>
+    isCognitoEnabled() ? cognitoSignUp(email, password) : noSignUp(),
+  confirmSignUp: (
+    email: string,
+    code: string,
+    password: string,
+  ): Promise<SignInResult> =>
+    isCognitoEnabled()
+      ? cognitoConfirmSignUp(email, code, password)
+      : noSignUp(),
+  resendSignUpCode: (email: string): Promise<void> =>
+    isCognitoEnabled() ? cognitoResendSignUpCode(email) : noSignUp(),
 };

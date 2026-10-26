@@ -48,8 +48,18 @@ export type SignInResult =
     }
   | {
       kind: "challenge";
-      challenge: { name: AuthChallengeName; destination?: string };
+      challenge: {
+        name: AuthChallengeName;
+        destination?: string;
+        /** Authenticator enrolment URI (otpauth://) for MFA_SETUP. */
+        setupUri?: string;
+      };
     };
+
+// Self sign-up either asks for an emailed confirmation code first, or
+// completes immediately (auto-verified pools) into a sign-in result.
+export type SignUpResult =
+  { kind: "confirmation"; destination?: string } | SignInResult;
 
 // Sign-in either completes with a session or asks for one more step (Cognito
 // challenge). The challenge session itself stays in an HttpOnly cookie.
@@ -65,6 +75,8 @@ export function parseSignInResult(value: unknown): SignInResult {
         name: value.challenge,
         destination:
           typeof value.destination === "string" ? value.destination : undefined,
+        setupUri:
+          typeof value.setupUri === "string" ? value.setupUri : undefined,
       },
     };
   }

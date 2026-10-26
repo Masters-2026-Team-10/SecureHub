@@ -10,6 +10,9 @@ const sdkMocks = vi.hoisted(() => ({
   confirmResetPassword: vi.fn(),
   updatePassword: vi.fn(),
   signOut: vi.fn(),
+  signUp: vi.fn(),
+  confirmSignUp: vi.fn(),
+  resendSignUpCode: vi.fn(),
 }));
 
 vi.mock("../../src/auth/cognitoSdk", () => ({
@@ -22,11 +25,17 @@ vi.mock("../../src/auth/cognitoSdk", () => ({
   confirmResetPassword: sdkMocks.confirmResetPassword,
   updatePassword: sdkMocks.updatePassword,
   signOut: sdkMocks.signOut,
+  signUp: sdkMocks.signUp,
+  confirmSignUp: sdkMocks.confirmSignUp,
+  resendSignUpCode: sdkMocks.resendSignUpCode,
 }));
 
 import { apiRequest } from "../../src/api/client";
 import { authenticationApi } from "../../src/api/endpoints/authentication";
-import { isCognitoEnabled } from "../../src/auth/cognito";
+import {
+  isCognitoEnabled,
+  isCognitoSignUpEnabled,
+} from "../../src/auth/cognito";
 
 describe("Cognito authentication integration", () => {
   beforeEach(() => {
@@ -149,6 +158,54 @@ describe("Cognito authentication integration", () => {
     });
   });
 
+  it("carries the authenticator setup code through MFA enrolment and verifies it", async () => {
+    sdkMocks.signIn.mockResolvedValueOnce({
+      isSignedIn: false,
+      nextStep: {
+        signInStep: "CONTINUE_SIGN_IN_WITH_TOTP_SETUP",
+        totpSetupDetails: {
+          getSetupUri: () =>
+            "otpauth://totp/SecureHub:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=SecureHub",
+        },
+      },
+    });
+    const step = await authenticationApi.login(
+      "alice@example.com",
+      "Secret123!",
+    );
+    expect(step).toEqual({
+      kind: "challenge",
+      challenge: {
+        name: "MFA_SETUP",
+        setupUri:
+          "otpauth://totp/SecureHub:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=SecureHub",
+      },
+    });
+
+    sdkMocks.confirmSignIn.mockResolvedValueOnce({ isSignedIn: true });
+    sdkMocks.getCurrentUser.mockResolvedValue({
+      userId: "sub-123",
+      username: "sub-123",
+      signInDetails: { loginId: "alice@example.com" },
+    });
+    sdkMocks.fetchAuthSession.mockResolvedValue({
+      tokens: {
+        idToken: {
+          payload: { email: "alice@example.com", exp: 1900000000 },
+          toString: () => "eyJ.cognito.idtoken",
+        },
+      },
+    });
+    const done = await authenticationApi.respondToChallenge({
+      challenge: "MFA_SETUP",
+      code: "123456",
+    });
+    expect(sdkMocks.confirmSignIn).toHaveBeenCalledWith({
+      challengeResponse: "123456",
+    });
+    expect(done.kind).toBe("session");
+  });
+
   it("delegates password reset, password change, and sign-out to Cognito", async () => {
     await authenticationApi.requestPasswordReset("alice@example.com");
     expect(sdkMocks.resetPassword).toHaveBeenCalledWith({
@@ -174,5 +231,102 @@ describe("Cognito authentication integration", () => {
 
     await authenticationApi.logout();
     expect(sdkMocks.signOut).toHaveBeenCalledOnce();
+  });
+
+  it("registers and confirms a new account, then signs in", async () => {
+    sdkMocks.signUp.mockResolvedValue({
+      isSignUpComplete: false,
+      nextStep: {
+        signUpStep: "CONFIRM_SIGN_UP",
+        codeDeliveryDetails: { destination: "a***@example.com" },
+      },
+    });
+    expect(
+      await authenticationApi.signUp("alice@example.com", "Secret123!"),
+    ).toEqual({ kind: "confirmation", destination: "a***@example.com" });
+    expect(sdkMocks.signUp).toHaveBeenCalledWith({
+      username: "alice@example.com",
+      password: "Secret123!",
+      options: { userAttributes: { email: "alice@example.com" } },
+    });
+
+    sdkMocks.confirmSignUp.mockResolvedValue({ isSignUpComplete: true });
+    sdkMocks.signIn.mockResolvedValue({ isSignedIn: true });
+    sdkMocks.getCurrentUser.mockResolvedValue({
+      userId: "sub-123",
+      username: "sub-123",
+      signInDetails: { loginId: "alice@example.com" },
+    });
+    sdkMocks.fetchAuthSession.mockResolvedValue({
+      tokens: {
+        idToken: {
+          payload: { email: "alice@example.com", exp: 1900000000 },
+          toString: () => "eyJ.cognito.idtoken",
+        },
+      },
+    });
+
+    const result = await authenticationApi.confirmSignUp(
+      "alice@example.com",
+      "123456",
+      "Secret123!",
+    );
+    expect(sdkMocks.confirmSignUp).toHaveBeenCalledWith({
+      username: "alice@example.com",
+      confirmationCode: "123456",
+    });
+    expect(sdkMocks.signIn).toHaveBeenCalledWith({
+      username: "alice@example.com",
+      password: "Secret123!",
+    });
+    expect(result.kind).toBe("session");
+  });
+
+  it("resends the sign-up code and explains known sign-up failures", async () => {
+    await authenticationApi.resendSignUpCode("alice@example.com");
+    expect(sdkMocks.resendSignUpCode).toHaveBeenCalledWith({
+      username: "alice@example.com",
+    });
+
+    sdkMocks.signUp.mockRejectedValueOnce(
+      Object.assign(new Error("User already exists"), {
+        name: "UsernameExistsException",
+      }),
+    );
+    await expect(
+      authenticationApi.signUp("alice@example.com", "Secret123!"),
+    ).rejects.toThrow("An account with this email already exists.");
+
+    sdkMocks.signUp.mockRejectedValueOnce(
+      Object.assign(
+        new Error(
+          "Password does not conform to policy: Password not long enough",
+        ),
+        { name: "InvalidPasswordException" },
+      ),
+    );
+    await expect(
+      authenticationApi.signUp("alice@example.com", "short"),
+    ).rejects.toThrow("Password does not conform to policy");
+  });
+
+  it("advertises self sign-up only when VITE_COGNITO_SIGNUP enables it", async () => {
+    vi.stubEnv("VITE_COGNITO_SIGNUP", "");
+    expect(isCognitoSignUpEnabled()).toBe(false);
+    vi.stubEnv("VITE_COGNITO_SIGNUP", "true");
+    expect(isCognitoSignUpEnabled()).toBe(true);
+
+    sdkMocks.fetchAuthSession.mockResolvedValue({});
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ provider: "database" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    expect(await authenticationApi.configuration()).toMatchObject({
+      provider: "cognito",
+      passwordReset: true,
+      signUp: true,
+    });
   });
 });
