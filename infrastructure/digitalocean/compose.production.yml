@@ -1,82 +1,103 @@
 name: securehub-production
+
 x-backend: &backend
-  env_file: ${SECUREHUB_ENV_FILE:-../../.env.cloud}
+  env_file: ${SECUREHUB_ENV_FILE:-../.env.cloud}
   restart: unless-stopped
   networks: [control]
   depends_on:
     migrate: {condition: service_completed_successfully}
+
 x-health: &health
   interval: 10s
   timeout: 3s
   retries: 20
+
 services:
   caddy:
     image: caddy:2.8.4-alpine
     restart: unless-stopped
-    env_file: ${SECUREHUB_ENV_FILE:-../../.env.cloud}
+    env_file: ${SECUREHUB_ENV_FILE:-../.env.cloud}
     ports: ["80:80", "443:443", "443:443/udp"]
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./digitalocean/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on: [web]
     networks: [control]
+
   web:
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/web:${IMAGE_VERSION:-latest}
     restart: unless-stopped
     depends_on: {platform: {condition: service_healthy}}
     networks: [control]
+
   platform:
     <<: *backend
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/platform:${IMAGE_VERSION:-latest}
     environment: {SERVICE_NAME: platform, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false", AI_SERVICE_URL: "http://platform:8000", SCANS_SERVICE_URL: "http://platform:8000"}
     networks: [control, scanner-control]
-    depends_on: {migrate: {condition: service_completed_successfully}, rabbitmq: {condition: service_healthy}}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      rabbitmq: {condition: service_healthy}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
+
   scans-outbox-relay:
     <<: *backend
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/platform:${IMAGE_VERSION:-latest}
     command: [python, -m, backend.workers.scans.outbox_relay]
     environment: {SERVICE_NAME: scans-outbox-relay, SECUREHUB_ENV: production}
-    depends_on: {migrate: {condition: service_completed_successfully}, rabbitmq: {condition: service_healthy}}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      rabbitmq: {condition: service_healthy}
+
   scans-recovery:
     <<: *backend
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/platform:${IMAGE_VERSION:-latest}
     command: [python, -m, backend.workers.scans.recovery]
     environment: {SERVICE_NAME: scans-recovery, SECUREHUB_ENV: production}
-    depends_on: {migrate: {condition: service_completed_successfully}}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
   scans-events:
     <<: *backend
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/platform:${IMAGE_VERSION:-latest}
     command: [python, -m, backend.workers.scans.events]
     environment: {SERVICE_NAME: scans-events, SECUREHUB_ENV: production}
-    depends_on: {migrate: {condition: service_completed_successfully}, rabbitmq: {condition: service_healthy}}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      rabbitmq: {condition: service_healthy}
+
   findings-consumer:
     <<: *backend
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/platform:${IMAGE_VERSION:-latest}
     command: [python, -m, backend.workers.findings.ingest_consumer]
     environment: {SERVICE_NAME: findings-consumer, SECUREHUB_ENV: production}
-    depends_on: {migrate: {condition: service_completed_successfully}, rabbitmq: {condition: service_healthy}}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      rabbitmq: {condition: service_healthy}
+
   postgres:
     image: postgres:16.4-alpine
     restart: unless-stopped
     environment: {POSTGRES_USER: securehub, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: securehub}
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - "${SECUREHUB_MIGRATIONS_DIR:-../../backend/database/migrations}:/docker-entrypoint-initdb.d:ro"
+      - "${SECUREHUB_MIGRATIONS_DIR:-../backend/database/migrations}:/docker-entrypoint-initdb.d:ro"
     healthcheck: {test: [CMD-SHELL, pg_isready -U securehub], interval: 10s, timeout: 3s, retries: 20}
     networks: [control]
+
   migrate:
     image: postgres:16.4-alpine
     restart: "no"
-    env_file: ${SECUREHUB_ENV_FILE:-../../.env.cloud}
+    env_file: ${SECUREHUB_ENV_FILE:-../.env.cloud}
     environment: {PGPASSWORD: "${POSTGRES_PASSWORD}"}
     volumes:
-      - "${SECUREHUB_MIGRATIONS_DIR:-../../backend/database/migrations}:/migrations:ro"
+      - "${SECUREHUB_MIGRATIONS_DIR:-../backend/database/migrations}:/migrations:ro"
     command: [sh, -c, "for f in /migrations/*.sql; do psql -v ON_ERROR_STOP=1 -h postgres -U securehub -d securehub -f $$f; done"]
     depends_on:
       postgres: {condition: service_healthy}
     networks: [control]
+
   redis:
     image: redis:7.4.0-alpine
     profiles: [future-infrastructure]
@@ -84,6 +105,7 @@ services:
     command: [redis-server, --maxmemory, 256mb, --maxmemory-policy, allkeys-lru]
     volumes: [redisdata:/data]
     networks: [control]
+
   rabbitmq:
     image: rabbitmq:3.13.7-management-alpine
     restart: unless-stopped
@@ -91,20 +113,27 @@ services:
     volumes: [rabbitdata:/var/lib/rabbitmq]
     networks: [control, scanner-control]
     healthcheck: {test: [CMD, rabbitmq-diagnostics, -q, ping], <<: *health}
+
   semgrep-worker:
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/semgrep-worker:${IMAGE_VERSION:-latest}
     restart: unless-stopped
     environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", SCANNER_TYPE: SAST, RABBITMQ_URL: "${RABBITMQ_URL}", SCAN_SERVICE_URL: "http://platform:8000"}
-    depends_on: {rabbitmq: {condition: service_healthy}, platform: {condition: service_healthy}}
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+      platform: {condition: service_healthy}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
     networks: [scanner-control]
+
   zap-worker:
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/zap-worker:${IMAGE_VERSION:-latest}
     restart: unless-stopped
     environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", SCANNER_TYPE: DAST, RABBITMQ_URL: "${RABBITMQ_URL}", SCAN_SERVICE_URL: "http://platform:8000"}
-    depends_on: {rabbitmq: {condition: service_healthy}, platform: {condition: service_healthy}}
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+      platform: {condition: service_healthy}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
     networks: [scanner-control]
+
 volumes: {pgdata: {}, redisdata: {}, rabbitdata: {}, caddy_data: {}, caddy_config: {}}
 networks:
   control: {}

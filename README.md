@@ -853,21 +853,21 @@ Use direct Compose commands only for targeted debugging; prefer `./scripts/local
 
 ```bash
 docker compose --env-file .env \
-  -f infrastructure/local/compose.yml logs --tail=200 platform
+  -f infrastructure/compose.yml -f infrastructure/local/compose.yml logs --tail=200 platform
 ```
 
 Shows the most recent 200 Telegram-adapter log lines and exits.
 
 ```bash
 docker compose --env-file .env \
-  -f infrastructure/local/compose.yml logs --tail=200 platform semgrep-worker zap-worker
+  -f infrastructure/compose.yml -f infrastructure/local/compose.yml logs --tail=200 platform semgrep-worker zap-worker
 ```
 
 Shows recent platform API and scanner-worker logs, which is useful when a scan fails or has no results.
 
 ```bash
 docker compose --env-file .env \
-  -f infrastructure/local/compose.yml ps
+  -f infrastructure/compose.yml -f infrastructure/local/compose.yml ps
 ```
 
 Displays services from the local Compose project using the same environment file as SecureHub.
@@ -977,7 +977,7 @@ TELEGRAM_MODE=polling
 ```bash
 ./scripts/local_setup/securehub local up
 docker compose --env-file .env \
-  -f infrastructure/local/compose.yml logs --tail=100 platform
+  -f infrastructure/compose.yml -f infrastructure/local/compose.yml logs --tail=100 platform
 ```
 
 In local `polling` mode, the adapter removes an existing webhook and uses Telegram long polling. Only one running adapter should poll a bot token; otherwise Telegram can report update conflicts.
@@ -1141,7 +1141,7 @@ Confirm `TELEGRAM_BOT_USERNAME` exactly matches the username created by BotFathe
 
 ```bash
 docker compose --env-file .env \
-  -f infrastructure/local/compose.yml logs --tail=200 platform
+  -f infrastructure/compose.yml -f infrastructure/local/compose.yml logs --tail=200 platform
 ```
 
 If it reports `401 Unauthorized`, revoke the token in BotFather, create a replacement, update `.env`, and restart. If it reports a `409 Conflict`, another process is polling the same bot; stop the other local adapter or webhook deployment. Generate a new SecureHub connection link if the previous link is older than 10 minutes.
@@ -1165,7 +1165,7 @@ Refresh the Scans page and inspect platform API and worker logs:
 
 ```bash
 docker compose --env-file .env \
-  -f infrastructure/local/compose.yml logs --tail=200 platform semgrep-worker zap-worker
+  -f infrastructure/compose.yml -f infrastructure/local/compose.yml logs --tail=200 platform semgrep-worker zap-worker
 ```
 
 A failed scan may contain no normalized findings, so there is no result detail to display. SAST accepts approved connected GitHub repositories. DAST accepts saved, explicitly authorized public HTTPS targets and retains the isolated `http://vulnerable-web:3000` fixture for baseline acceptance testing.

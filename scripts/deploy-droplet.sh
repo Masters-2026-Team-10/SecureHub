@@ -35,5 +35,6 @@ build zap-worker services/scanners services/scanners/zap/Dockerfile
 echo "==> start stack"
 docker compose \
   --env-file "${SECUREHUB_ENV_FILE:-.env.cloud}" \
+  -f infrastructure/compose.yml \
   -f infrastructure/digitalocean/compose.production.yml \
   up -d --remove-orphans

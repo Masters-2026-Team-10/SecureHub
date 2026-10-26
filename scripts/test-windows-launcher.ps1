@@ -12,7 +12,8 @@ $composeFunction = $ast.Find({
 if (-not $composeFunction) { throw "Invoke-Compose was not found." }
 . ([scriptblock]::Create($composeFunction.Extent.Text))
 
-$ComposeFile = "C:\SecureHub\infrastructure\local\compose.yml"
+$BaseComposeFile = "C:\SecureHub\infrastructure\compose.yml"
+$LocalComposeFile = "C:\SecureHub\infrastructure\local\compose.yml"
 $EnvFile = "C:\SecureHub\.env"
 $script:dockerArgs = @()
 $global:dockerCalls = [Collections.Generic.List[string]]::new()
@@ -23,7 +24,7 @@ function docker {
 }
 
 Invoke-Compose -ComposeCommand @("up", "-d", "postgres")
-$expected = @("compose", "-f", $ComposeFile, "--env-file", $EnvFile, "up", "-d", "postgres")
+$expected = @("compose", "-f", $BaseComposeFile, "-f", $LocalComposeFile, "--env-file", $EnvFile, "up", "-d", "postgres")
 if (($script:dockerArgs -join "`n") -ne ($expected -join "`n")) {
     throw "Compose arguments changed: $($script:dockerArgs -join ' ')"
 }
