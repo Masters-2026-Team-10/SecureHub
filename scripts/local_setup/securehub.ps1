@@ -14,7 +14,8 @@ param(
 $ErrorActionPreference = "Stop"
 if ($PSVersionTable.PSVersion.Major -ge 7) { $PSNativeCommandUseErrorActionPreference = $false }
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
-$ComposeFile = Join-Path $Root "infrastructure/local/compose.yml"
+$BaseComposeFile = Join-Path $Root "infrastructure/compose.yml"
+$LocalComposeFile = Join-Path $Root "infrastructure/local/compose.yml"
 $EnvFile = Join-Path $Root ".env"
 
 function Invoke-Compose {
@@ -25,7 +26,7 @@ function Invoke-Compose {
     # preference for this call and render stderr lines as plain text; real
     # failures are still detected via $LASTEXITCODE.
     $ErrorActionPreference = "Continue"
-    & docker compose -f $ComposeFile --env-file $EnvFile @ComposeCommand 2>&1 |
+    & docker compose -f $BaseComposeFile -f $LocalComposeFile --env-file $EnvFile @ComposeCommand 2>&1 |
         ForEach-Object {
             if ($_ -is [System.Management.Automation.ErrorRecord]) { $_.Exception.Message }
             else { $_ }
@@ -141,7 +142,7 @@ function Invoke-Migrations {
     for ($attempt = 1; $attempt -le 60; $attempt++) {
         # Invoke pg_isready directly so PowerShell never has to pass a nested
         # shell expression containing quotes and command substitution.
-        & docker compose -f $ComposeFile --env-file $EnvFile exec -T postgres pg_isready -U securehub -d securehub *> $null
+        & docker compose -f $BaseComposeFile -f $LocalComposeFile --env-file $EnvFile exec -T postgres pg_isready -U securehub -d securehub *> $null
         if ($LASTEXITCODE -eq 0) {
             $ready = $true
             break
@@ -149,12 +150,12 @@ function Invoke-Migrations {
         Start-Sleep -Seconds 1
     }
     if (-not $ready) {
-        & docker compose -f $ComposeFile --env-file $EnvFile logs --tail=100 postgres 2>&1 |
+        & docker compose -f $BaseComposeFile -f $LocalComposeFile --env-file $EnvFile logs --tail=100 postgres 2>&1 |
             ForEach-Object { if ($_ -is [System.Management.Automation.ErrorRecord]) { $_.Exception.Message } else { $_ } }
         throw "PostgreSQL did not become ready within 60 seconds."
     }
     Get-ChildItem (Join-Path $Root "backend/database/migrations/*.sql") | Sort-Object Name | ForEach-Object {
-        $migrationOutput = Get-Content -Raw $_.FullName | & docker compose -f $ComposeFile --env-file $EnvFile exec -T postgres psql -v ON_ERROR_STOP=1 -U securehub -d securehub 2>&1
+        $migrationOutput = Get-Content -Raw $_.FullName | & docker compose -f $BaseComposeFile -f $LocalComposeFile --env-file $EnvFile exec -T postgres psql -v ON_ERROR_STOP=1 -U securehub -d securehub 2>&1
         if ($LASTEXITCODE -ne 0) {
             $migrationOutput | Out-String | Write-Host
             throw "Database migration failed: $($_.Name)"

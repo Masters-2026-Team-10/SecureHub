@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-base=http://api-gateway:8000
+base=http://platform:8000
 email=owner@demo.local
 password=${LOCAL_DEMO_PASSWORD:-SecureHubLocal2026!}
 web=${WEB_BASE:-http://web}

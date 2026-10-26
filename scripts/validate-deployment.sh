@@ -7,8 +7,8 @@ if [ -x /Applications/Docker.app/Contents/Resources/bin/docker ]; then
   export DOCKER_CLI_PLUGIN_EXTRA_DIRS=/Applications/Docker.app/Contents/Resources/cli-plugins
 fi
 ENV_FILE="$ROOT/.env.cloud.example"
-SECUREHUB_ENV_FILE="$ENV_FILE" $DOCKER compose -f "$ROOT/infrastructure/digitalocean/compose.production.yml" --env-file "$ENV_FILE" config -q
-SERVICES=$(SECUREHUB_ENV_FILE="$ENV_FILE" $DOCKER compose -f "$ROOT/infrastructure/digitalocean/compose.production.yml" --env-file "$ENV_FILE" config --services)
+SECUREHUB_ENV_FILE="$ENV_FILE" $DOCKER compose -f "$ROOT/infrastructure/compose.yml" -f "$ROOT/infrastructure/digitalocean/compose.production.yml" --env-file "$ENV_FILE" config -q
+SERVICES=$(SECUREHUB_ENV_FILE="$ENV_FILE" $DOCKER compose -f "$ROOT/infrastructure/compose.yml" -f "$ROOT/infrastructure/digitalocean/compose.production.yml" --env-file "$ENV_FILE" config --services)
 for service in web platform scans-outbox-relay scans-recovery scans-events findings-consumer postgres migrate rabbitmq semgrep-worker zap-worker; do
   printf '%s\n' "$SERVICES" | grep -qx "$service" || { echo "Missing hosted service: $service" >&2; exit 1; }
 done
