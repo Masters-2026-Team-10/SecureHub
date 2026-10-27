@@ -261,38 +261,29 @@ def test_unknown_service_is_rejected():
 
 
 def test_service_entrypoints_use_factory_and_local_registrar():
-    # In the unified architecture, per-domain main.py entrypoints have been consolidated
-    # into the unified platform API at backend/main.py and backend/app
-    pass
+    from backend.main import app
+
+    expected_routes = set().union(*EXPECTED_DOMAIN_ROUTES.values()) | COMMON_ROUTES
+    assert app.title == "SecureHub platform"
+    assert set(_route_records(app)) == expected_routes
+    routes = _route_list(app)
+    assert len(routes) == len(set(routes))
 
 
 def test_authentication_service_initializes_seeded_passwords_on_startup():
-    app = _service_app("authentication")
-    handlers = [getattr(handler, "__name__", str(handler)) for handler in app.router.on_startup]
-    assert handlers and ("initialize_local_passwords" in handlers[0] or handlers[0] == "_startup_auth")
+    from backend.main import app
+
+    startup_handlers = [handler.__name__ for handler in app.router.on_startup]
+    assert startup_handlers.count("_startup_auth") == 1
 
 
 def test_background_worker_startup_is_owned_by_scans_and_telegram():
-    scans_app = _service_app("scans")
-    telegram_app = _service_app("telegram")
-    authentication_app = _service_app("authentication")
-    passive_services = [
-        _service_app(service)
-        for service in ("projects", "findings", "ai-analysis", "notifications")
-    ]
+    from backend.main import app
 
-    scans_startup = [getattr(h, "__name__", str(h)) for h in scans_app.router.on_startup]
-    scans_shutdown = [getattr(h, "__name__", str(h)) for h in scans_app.router.on_shutdown]
-    telegram_startup = [getattr(h, "__name__", str(h)) for h in telegram_app.router.on_startup]
-    telegram_shutdown = [getattr(h, "__name__", str(h)) for h in telegram_app.router.on_shutdown]
-    assert any("start_scans_runtime" in h or h.startswith("_") for h in scans_startup)
-    assert any("stop_scans_runtime" in h or h.startswith("_") for h in scans_shutdown)
-    assert any("start_telegram_runtime" in h or h.startswith("_") for h in telegram_startup)
-    assert any("stop_telegram_runtime" in h or h.startswith("_") for h in telegram_shutdown)
-    auth_startup = [getattr(h, "__name__", str(h)) for h in authentication_app.router.on_startup]
-    assert auth_startup and ("initialize_local_passwords" in auth_startup[0] or auth_startup[0] == "_startup_auth")
-    assert authentication_app.router.on_shutdown == []
-    assert all(not app.router.on_startup and not app.router.on_shutdown for app in passive_services)
+    startup_handlers = {handler.__name__ for handler in app.router.on_startup}
+    shutdown_handlers = {handler.__name__ for handler in app.router.on_shutdown}
+    assert startup_handlers == {"_startup_auth", "_startup_scans", "_startup_telegram"}
+    assert shutdown_handlers == {"_shutdown_scans", "_shutdown_telegram"}
 
 
 def test_compatibility_runtime_is_retired():
