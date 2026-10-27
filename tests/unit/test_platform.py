@@ -1,3 +1,4 @@
+import asyncio
 import os
 from datetime import datetime, timezone
 from unittest.mock import patch
@@ -5,6 +6,7 @@ from unittest.mock import patch
 from fastapi import HTTPException
 
 os.environ.setdefault("DATABASE_URL", "postgresql://unused:unused@localhost/unused")
+from backend.app.middleware import SessionIdentityMiddleware
 from backend.domains.ai_analysis import ai_service
 from backend.domains.ai_analysis.schemas import AISettingsIn, ChatIn
 from backend.shared.securehub.redaction import redact
@@ -106,6 +108,37 @@ def test_gateway_uses_cookie_session_without_overriding_cli_header():
     assert routing.add_session_header({"x-demo-user":"cli-token"},"cookie-token")["x-demo-user"]=="cli-token"
     assert routing.add_session_header({"Authorization":"Bearer cognito-jwt"},None)["x-demo-user"]=="cognito-jwt"
     assert routing.add_session_header({"Authorization":"Bearer cognito-jwt"},"cookie-token")["x-demo-user"]=="cookie-token"
+
+def test_gateway_extracts_session_cookie_from_headers():
+    assert routing.add_session_header(
+        {"Cookie": "other=value; securehub_session=cookie-token"}
+    )["x-demo-user"] == "cookie-token"
+
+
+def test_session_identity_middleware_uses_shared_header_extraction():
+    captured_scopes = []
+
+    async def app(scope, receive, send):
+        captured_scopes.append(scope)
+
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message):
+        pass
+
+    scope = {
+        "type": "http",
+        "path": "/api/v1/projects",
+        "headers": [
+            (b"cookie", b"securehub_session=cookie-token"),
+            (b"authorization", b"Bearer bearer-token"),
+        ],
+    }
+    asyncio.run(SessionIdentityMiddleware(app)(scope, receive, send))
+
+    assert (b"x-demo-user", b"cookie-token") in captured_scopes[0]["headers"]
+
 
 def test_shared_route_ownership_matches_gateway():
     paths=["/api/v1/auth/login","/api/v1/projects/p/scans","/api/v1/projects/p/findings","/api/v1/projects/p/ai-guardrails","/api/v1/projects/p/ai/conversations","/api/v1/projects/p/telegram"]

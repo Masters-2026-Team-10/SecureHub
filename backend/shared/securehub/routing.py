@@ -49,9 +49,17 @@ def route_is_owned(path: str, service: str) -> bool:
     return not path.startswith("/api/") or owner(path) == service
 
 
-def add_session_header(headers, session):
+def add_session_header(headers, session=None):
     """Add session header from cookie/Bearer token if not already present."""
     result = dict(headers)
+    if not session:
+        cookie = next((v for k, v in result.items() if k.lower() == "cookie"), "")
+        if isinstance(cookie, str):
+            for item in cookie.split(";"):
+                key, separator, value = item.strip().partition("=")
+                if separator and key == "securehub_session":
+                    session = value
+                    break
     if not session:
         auth = next((v for k, v in result.items() if k.lower() == "authorization"), "")
         if isinstance(auth, str) and auth.lower().startswith("bearer "):
