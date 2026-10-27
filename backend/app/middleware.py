@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from backend.shared.securehub import routing
+
 
 class SessionIdentityMiddleware:
     """Forward browser session credentials to existing domain route headers."""
@@ -14,20 +16,14 @@ class SessionIdentityMiddleware:
             headers = list(scope.get("headers", []))
             header_names = {key.lower() for key, _ in headers}
             if b"x-demo-user" not in header_names:
-                cookies = next((value for key, value in headers if key.lower() == b"cookie"), b"")
-                cookie_values = {}
-                for item in cookies.decode("latin-1").split(";"):
-                    key, separator, value = item.strip().partition("=")
-                    if separator:
-                        cookie_values[key] = value
-                credential = cookie_values.get("securehub_session")
-                if not credential:
-                    authorization = next(
-                        (value.decode("latin-1") for key, value in headers if key.lower() == b"authorization"),
-                        "",
+                request_headers = {}
+                for key, value in headers:
+                    request_headers.setdefault(
+                        key.decode("latin-1"), value.decode("latin-1")
                     )
-                    if authorization.lower().startswith("bearer "):
-                        credential = authorization[7:].strip()
+
+                routed_headers = routing.add_session_header(request_headers)
+                credential = routed_headers.get("x-demo-user")
                 if credential:
                     headers.append((b"x-demo-user", credential.encode("latin-1")))
                     scope = {**scope, "headers": headers}
