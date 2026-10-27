@@ -53,7 +53,7 @@ def run_scan(snapshot: dict[str, Any], cancelled: threading.Event) -> tuple[dict
 
     try:
         code, stdout, stderr, was_cancelled, timed_out = run_process(
-            ["semgrep", "scan", "--config", "/rules/rules.yml", "--json", "--metrics=off", source_path],
+            ["semgrep", "scan", "--config", "/rules", "--json", "--metrics=off", source_path],
             cancelled,
             timeout_seconds=int(os.getenv("SEMGREP_TIMEOUT_SECONDS", "300")),
         )

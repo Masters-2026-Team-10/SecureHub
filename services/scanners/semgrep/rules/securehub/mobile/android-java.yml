@@ -1,0 +1,52 @@
+rules:
+  - id: securehub.android.java.webview-ssl-error-proceed
+    message: WebView proceeds after an SSL error, which can accept an invalid or untrusted server certificate.
+    severity: ERROR
+    languages: [java]
+    patterns:
+      - pattern-inside: |
+          void onReceivedSslError(...) {
+            ...
+          }
+      - pattern: $HANDLER.proceed()
+    metadata:
+      category: security
+      technology: [android]
+      cwe: CWE-295
+      references:
+        - https://cwe.mitre.org/data/definitions/295.html
+      confidence: HIGH
+      impact: HIGH
+      likelihood: MEDIUM
+
+  - id: securehub.android.java.empty-server-trust-check
+    message: This custom server-trust callback is empty and may accept certificates without validation.
+    severity: ERROR
+    languages: [java]
+    pattern: |
+      void checkServerTrusted(...) {
+      }
+    metadata:
+      category: security
+      technology: [android]
+      cwe: CWE-295
+      references:
+        - https://cwe.mitre.org/data/definitions/295.html
+      confidence: HIGH
+      impact: HIGH
+      likelihood: MEDIUM
+
+  - id: securehub.android.java.webview-javascript-bridge
+    message: Review this JavaScript bridge for sensitive exposed methods and ensure untrusted content cannot reach it.
+    severity: WARNING
+    languages: [java]
+    pattern: $WEBVIEW.addJavascriptInterface($OBJECT, $NAME)
+    metadata:
+      category: security
+      technology: [android]
+      cwe: CWE-749
+      references:
+        - https://cwe.mitre.org/data/definitions/749.html
+      confidence: HIGH
+      impact: MEDIUM
+      likelihood: MEDIUM
