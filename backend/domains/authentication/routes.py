@@ -98,9 +98,6 @@ def me(x_demo_user: str | None = Header(None)):
 def register_routes(app):
     """Register this domain's routes on the service application."""
     app.include_router(router)
-    try:
-        app.add_event_handler("startup", initialize_local_passwords)
-    except Exception:
-        @app.on_event("startup")
-        async def _startup_auth():
-            initialize_local_passwords()
+    @app.on_event("startup")
+    async def _startup_auth():
+        initialize_local_passwords()
