@@ -30,7 +30,7 @@ if (($script:dockerArgs -join "`n") -ne ($expected -join "`n")) {
 }
 
 Invoke-Compose -ComposeCommand @("logs", "-f", "--tail=200")
-$expected = @("compose", "-f", $ComposeFile, "--env-file", $EnvFile, "logs", "-f", "--tail=200")
+$expected = @("compose", "-f", $BaseComposeFile, "-f", $LocalComposeFile, "--env-file", $EnvFile, "logs", "-f", "--tail=200")
 if (($script:dockerArgs -join "`n") -ne ($expected -join "`n")) {
     throw "Compose logs arguments changed: $($script:dockerArgs -join ' ')"
 }
