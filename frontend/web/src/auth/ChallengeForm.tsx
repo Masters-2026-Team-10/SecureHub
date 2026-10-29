@@ -65,7 +65,9 @@ export function ChallengeForm({
           }),
         );
       } catch (problem: unknown) {
-        setError(errorMessage(problem, "Verification failed. Please try again."));
+        setError(
+          errorMessage(problem, "Verification failed. Please try again."),
+        );
         setBusy(false);
       }
     };
@@ -78,7 +80,9 @@ export function ChallengeForm({
     return (
       <>
         <StepHeading
-          title={setup ? "Choose an MFA method" : "Choose a verification method"}
+          title={
+            setup ? "Choose an MFA method" : "Choose a verification method"
+          }
           description={
             setup
               ? "Choose how to set up multi-factor authentication."
@@ -86,7 +90,11 @@ export function ChallengeForm({
           }
         />
         {allowedMfaTypes?.length ? (
-          <div className="login-mfa-options" role="group" aria-label="MFA method">
+          <div
+            className="login-mfa-options"
+            role="group"
+            aria-label="MFA method"
+          >
             {allowedMfaTypes.map((factor) => (
               <button
                 key={factor}

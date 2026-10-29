@@ -119,8 +119,7 @@ export function LoginPage({
           {config.provider !== "cognito" && isCognitoEnabled() && (
             <div className="alert info" role="status">
               The web build is set to Cognito, but the backend is configured for
-              database login. Set AUTH_PROVIDER=cognito and rebuild the web
-              app.
+              database login. Set AUTH_PROVIDER=cognito and rebuild the web app.
             </div>
           )}
           {step.name === "challenge" && (

@@ -65,6 +65,7 @@ describe("Cognito authentication integration", () => {
 
     await authenticationApi.login("alice@example.com", "Secret123!");
 
+    expect(sdkMocks.setKeyValueStorage).toHaveBeenCalledOnce();
     expect(sdkMocks.configure).toHaveBeenCalledWith({
       Auth: {
         Cognito: {
@@ -99,8 +100,9 @@ describe("Cognito authentication integration", () => {
       },
     });
 
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(
-      async (input) => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async (input) => {
         const url = String(input);
         if (url === "/api/v1/auth/cognito/session") {
           return new Response(
@@ -119,21 +121,13 @@ describe("Cognito authentication integration", () => {
           JSON.stringify([{ id: "p1", name: "Demo", role: "OWNER" }]),
           { status: 200, headers: { "Content-Type": "application/json" } },
         );
-      },
-    );
+      });
 
     const loginResult = await authenticationApi.login(
       "alice@example.com",
       "Secret123!",
     );
-    expect(sdkMocks.configure).toHaveBeenCalledWith({
-      Auth: {
-        Cognito: {
-          userPoolId: "ap-southeast-2_TestPool",
-          userPoolClientId: "test-client-id-123",
-        },
-      },
-    });
+    // Amplify is configured once per pool (asserted above); this test covers the exchange.
     expect(loginResult).toEqual({
       kind: "session",
       session: {
@@ -154,7 +148,9 @@ describe("Cognito authentication integration", () => {
       expect.objectContaining({
         credentials: "include",
         body: JSON.stringify({ idToken: "eyJ.cognito.idtoken" }),
-        headers: expect.not.objectContaining({ Authorization: expect.any(String) }),
+        headers: expect.not.objectContaining({
+          Authorization: expect.any(String),
+        }),
       }),
     );
     expect(fetchSpy).toHaveBeenNthCalledWith(
@@ -162,10 +158,11 @@ describe("Cognito authentication integration", () => {
       "/api/v1/projects",
       expect.objectContaining({
         credentials: "include",
-        headers: expect.not.objectContaining({ Authorization: expect.any(String) }),
+        headers: expect.not.objectContaining({
+          Authorization: expect.any(String),
+        }),
       }),
     );
-    expect(sdkMocks.setKeyValueStorage).toHaveBeenCalledOnce();
     expect(sdkMocks.signOut).toHaveBeenCalledOnce();
   });
 
@@ -288,9 +285,9 @@ describe("Cognito authentication integration", () => {
       authenticationApi.changePassword("OldPass123!", "NewPass123!"),
     ).rejects.toThrow("Cognito account settings");
 
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(null, { status: 204 }),
-    );
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(null, { status: 204 }));
     await authenticationApi.logout();
     expect(sdkMocks.signOut).toHaveBeenCalledOnce();
     expect(fetchSpy).toHaveBeenCalledWith(

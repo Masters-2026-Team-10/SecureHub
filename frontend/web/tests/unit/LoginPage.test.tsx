@@ -9,15 +9,28 @@ const signUpMocks = vi.hoisted(() => ({
   resendSignUpCode: vi.fn(),
 }));
 
+// LoginPage reads its flags from authenticationApi.configuration(), which derives
+// passwordReset/signUp from build-time env. Tests serve the workspace config here
+// instead, so the env gate itself stays covered by cognito.test.ts.
+const configMocks = vi.hoisted(() => ({
+  configuration: vi.fn(),
+  passthrough: null as null | (() => Promise<unknown>),
+}));
+
 vi.mock("../../src/api/endpoints/authentication", async (importOriginal) => {
   const actual =
     await importOriginal<
       typeof import("../../src/api/endpoints/authentication")
     >();
+  configMocks.passthrough = actual.authenticationApi.configuration;
+  configMocks.configuration.mockImplementation(() =>
+    configMocks.passthrough!(),
+  );
   return {
     ...actual,
     authenticationApi: {
       ...actual.authenticationApi,
+      configuration: configMocks.configuration,
       signUp: signUpMocks.signUp,
       confirmSignUp: signUpMocks.confirmSignUp,
       resendSignUpCode: signUpMocks.resendSignUpCode,
@@ -28,6 +41,9 @@ vi.mock("../../src/api/endpoints/authentication", async (importOriginal) => {
 afterEach(() => {
   vi.clearAllMocks();
   vi.restoreAllMocks();
+  configMocks.configuration.mockImplementation(() =>
+    configMocks.passthrough!(),
+  );
 });
 
 it("shows an accessible loader while authentication is pending", async () => {
@@ -130,6 +146,13 @@ function fakeAuthApi(
   responses: Record<string, unknown | ((body: unknown) => unknown)>,
 ) {
   const calls: { path: string; body: unknown }[] = [];
+  const config = responses["/v1/auth/config"];
+  if (config !== undefined) {
+    configMocks.configuration.mockImplementation(async () => {
+      calls.push({ path: "/v1/auth/config", body: undefined });
+      return typeof config === "function" ? config(undefined) : config;
+    });
+  }
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const path = String(input).replace("/api", "");
     const body = init?.body ? JSON.parse(String(init.body)) : undefined;
