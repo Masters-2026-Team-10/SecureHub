@@ -207,7 +207,7 @@ switch ("$Command`:$Action") {
         Invoke-Migrations
         Invoke-Compose -ComposeCommand @("up", "-d", "--build", "--remove-orphans")
     }
-    "local:down" { Assert-Docker; Invoke-Compose -ComposeCommand @("down") }
+    "local:down" { Assert-Docker; Invoke-Compose -ComposeCommand @("down", "--remove-orphans") }
     "local:status" { Assert-Docker; Invoke-Compose -ComposeCommand @("ps") }
     "local:logs" { Assert-Docker; Invoke-Compose -ComposeCommand @("logs", "-f", "--tail=200") }
     "local:test" { Assert-Docker; Invoke-Compose -ComposeCommand @("run", "--rm", "acceptance") }
@@ -233,7 +233,7 @@ switch ("$Command`:$Action") {
     "local:reset" {
         Assert-Docker
         Confirm-Destructive "Delete all SecureHub local Docker volumes?"
-        Invoke-Compose -ComposeCommand @("down", "-v")
+        Invoke-Compose -ComposeCommand @("down", "-v", "--remove-orphans")
     }
     "configure:integrations" {
         Initialize-Environment

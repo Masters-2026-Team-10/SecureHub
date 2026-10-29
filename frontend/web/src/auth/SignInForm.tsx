@@ -10,19 +10,23 @@ export function SignInForm({
   enabled,
   provider,
   passwordReset,
+  signUp,
   notice,
   focusOnMount,
   onResult,
   onForgotPassword,
+  onCreateAccount,
 }: {
   initialEmail: string;
   enabled: boolean;
   provider: string;
   passwordReset: boolean;
+  signUp: boolean;
   notice: string;
   focusOnMount: boolean;
   onResult: (result: SignInResult, email: string) => void;
   onForgotPassword: (email: string) => void;
+  onCreateAccount: () => void;
 }) {
   const [email, setEmail] = useState(initialEmail),
     [password, setPassword] = useState(""),
@@ -112,6 +116,18 @@ export function SignInForm({
             aria-label="Opening your security workspace"
           >
             Opening your security workspace…
+          </div>
+        )}
+        {signUp && (
+          <div className="login-links">
+            <button
+              type="button"
+              className="linkbutton"
+              onClick={onCreateAccount}
+              disabled={busy}
+            >
+              New to SecureHub? Create an account
+            </button>
           </div>
         )}
       </form>

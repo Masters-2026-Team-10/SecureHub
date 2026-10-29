@@ -205,7 +205,7 @@ def test_password_change_payload_uses_api_field_names():
         PasswordChangeIn(currentPassword="short", newPassword="new-password")
 
 
-def test_cognito_jwt_verification_and_actor_provisioning():
+def test_aws_cognito_jwt_is_verified_but_not_accepted_as_an_api_session():
     import base64
     import json
     import time
@@ -226,7 +226,7 @@ def test_cognito_jwt_verification_and_actor_provisioning():
     payload_b64 = b64u(
         json.dumps(
             {
-                "iss": "https://cognito-idp.ap-southeast-2.amazonaws.com/ap-southeast-2_Pool123",
+                "iss": "https://cognito-idp.ap-southeast-2.amazonaws.com/ap-southeast-2_test_pool",
                 "aud": "client-123",
                 "token_use": "id",
                 "email": "cognito.user@example.com",
@@ -248,18 +248,22 @@ def test_cognito_jwt_verification_and_actor_provisioning():
         "n": b64u(n.to_bytes(k, "big")),
         "e": b64u(e.to_bytes(3, "big")),
     }
-    provisioned_user = ("uid-cognito", "cognito.user@example.com", "Cognito User")
-    conn = FakeConnection(provisioned_user)
-
     with patch.dict(
         os.environ,
         {
-            "VITE_COGNITO_USER_POOL_ID": "ap-southeast-2_Pool123",
-            "VITE_COGNITO_USER_POOL_CLIENT_ID": "client-123",
+            "COGNITO_USER_POOL_ID": "ap-southeast-2_test_pool",
+            "COGNITO_USER_POOL_CLIENT_ID": "client-123",
+            "SECUREHUB_ENV": "local",
         },
         clear=False,
-    ), patch.object(security, "_fetch_cognito_jwks", return_value=[jwk]):
-        resolved = security.actor(token, lambda: conn, "database", False)
+    ), patch.object(security, "_fetch_cognito_jwks", return_value=[jwk]) as fetch_keys:
+        claims = security.verify_cognito_token(token)
+        with pytest.raises(HTTPException) as error:
+            security.actor(token, lambda: FakeConnection(), "cognito", False)
 
-    assert resolved == provisioned_user
+    assert claims["email"] == "cognito.user@example.com"
+    assert error.value.status_code == 401
+    fetch_keys.assert_called_once_with(
+        "https://cognito-idp.ap-southeast-2.amazonaws.com/ap-southeast-2_test_pool",
+    )
 

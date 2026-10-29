@@ -12,8 +12,9 @@ from fastapi import HTTPException
 
 from securehub.config import get_settings
 from securehub.database import connect
-from securehub.models import LoginIn, PasswordChangeIn
+from securehub.models import CognitoSessionIn, LoginIn, PasswordChangeIn
 from securehub.security import actor as resolve_actor
+from securehub.security import verify_cognito_token
 from securehub.security import password_hash, password_valid
 
 
@@ -82,6 +83,13 @@ def authenticate_user(payload: LoginIn) -> tuple[str, datetime, Any]:
     if not row or not row[3] or not password_valid(payload.password, row[3]):
         raise HTTPException(401, "invalid email or password")
 
+    token, expires = create_session(row[0])
+    return token, expires, row
+
+
+def create_session(user_id: Any) -> tuple[str, datetime]:
+    """Persist a hashed SecureHub session and return its raw cookie value."""
+
     token = secrets.token_urlsafe(48)
     token_hash = hashlib.sha256(token.encode()).hexdigest()
     session_hours = int(os.getenv("SESSION_HOURS", "12"))
@@ -90,9 +98,101 @@ def authenticate_user(payload: LoginIn) -> tuple[str, datetime, Any]:
         connection.execute("delete from auth_sessions where expires_at<=now()")
         connection.execute(
             "insert into auth_sessions(user_id,token_hash,expires_at) values(%s,%s,%s)",
-            (row[0], token_hash, expires),
+            (user_id, token_hash, expires),
         )
-    return token, expires, row
+    return token, expires
+
+
+def verify_cognito_id_token(id_token: str) -> dict[str, Any]:
+    """Verify the Cognito ID token before creating a SecureHub session."""
+
+    pool_id = os.getenv("COGNITO_USER_POOL_ID", "").strip()
+    client_id = os.getenv("COGNITO_USER_POOL_CLIENT_ID", "").strip()
+    if not pool_id or "_" not in pool_id or not client_id:
+        raise HTTPException(503, "Cognito sign-in is not configured.")
+
+    claims = verify_cognito_token(id_token)
+    if claims.get("token_use") != "id" or claims.get("aud") != client_id:
+        raise HTTPException(401, "invalid Cognito token")
+    email = str(claims.get("email") or "").strip().lower()
+    email_verified = str(claims.get("email_verified", "")).lower() == "true"
+    if not claims.get("sub") or not email or not email_verified:
+        raise HTTPException(403, "Cognito account email is not verified")
+    return claims
+
+
+def cognito_user(claims: dict[str, Any]) -> Any:
+    """Link a verified Cognito identity and apply its pending project invites."""
+
+    sub = str(claims["sub"])
+    email = str(claims["email"]).strip().lower()
+    display_name = str(
+        claims.get("name") or claims.get("given_name") or email.split("@", 1)[0]
+    ).strip()[:200]
+    with connect() as connection:
+        row = connection.execute(
+            "select id,email,display_name,cognito_sub from users where cognito_sub=%s",
+            (sub,),
+        ).fetchone()
+        if row:
+            user = row[:3]
+        else:
+            row = connection.execute(
+                "select id,email,display_name,cognito_sub from users "
+                "where lower(email)=lower(%s)",
+                (email,),
+            ).fetchone()
+            if row and row[3] and row[3] != sub:
+                raise HTTPException(
+                    409, "This email is linked to a different Cognito account."
+                )
+            if row:
+                connection.execute(
+                    "update users set cognito_sub=%s where id=%s",
+                    (sub, row[0]),
+                )
+                user = row[:3]
+            else:
+                user = connection.execute(
+                    "insert into users(email,display_name,cognito_sub) "
+                    "values(%s,%s,%s) returning id,email,display_name",
+                    (email, display_name, sub),
+                ).fetchone()
+
+        connection.execute(
+            "insert into project_members(project_id,user_id,role) "
+            "select distinct on (project_id) project_id,%s,role from invitations "
+            "where lower(email)=lower(%s) and accepted_at is null and expires_at>now() "
+            "order by project_id,created_at desc "
+            "on conflict(project_id,user_id) do update set role=excluded.role",
+            (user[0], email),
+        )
+        connection.execute(
+            "insert into notification_preferences(project_id,user_id) "
+            "select distinct project_id,%s from invitations "
+            "where lower(email)=lower(%s) and accepted_at is null and expires_at>now() "
+            "on conflict do nothing",
+            (user[0], email),
+        )
+        connection.execute(
+            "update invitations set accepted_at=now() "
+            "where lower(email)=lower(%s) and accepted_at is null and expires_at>now()",
+            (email,),
+        )
+    return user
+
+
+def cognito_session(payload: CognitoSessionIn) -> tuple[str, datetime, Any]:
+    """Exchange a verified Cognito ID token for a server-side session."""
+
+    if auth_provider() != "cognito":
+        raise HTTPException(
+            409,
+            f"Cognito sign-in is unavailable with provider {auth_provider()}.",
+        )
+    user = cognito_user(verify_cognito_id_token(payload.id_token))
+    token, expires = create_session(user[0])
+    return token, expires, user
 
 
 def change_password(credential: str | None, payload: PasswordChangeIn) -> None:

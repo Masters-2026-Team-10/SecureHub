@@ -32,8 +32,6 @@ export class ApiError extends Error {
   }
 }
 
-import { cognitoAccessToken, isCognitoEnabled } from "../auth/cognito";
-
 export async function apiRequest<T = unknown>(
   path: string,
   options: RequestInit & { timeoutMs?: number } = {},
@@ -47,12 +45,6 @@ export async function apiRequest<T = unknown>(
     ...(options.headers as Record<string, string>),
   };
 
-  if (isCognitoEnabled()) {
-    const token = await cognitoAccessToken();
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
-    }
-  }
   const controller = new AbortController();
   const sourceSignal = signal ?? options.signal;
   const abort = () => controller.abort();

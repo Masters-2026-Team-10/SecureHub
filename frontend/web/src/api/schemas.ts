@@ -31,8 +31,12 @@ export const AUTH_CHALLENGE_NAMES = [
   "SMS_MFA",
   "EMAIL_OTP",
   "MFA_SETUP",
+  "MFA_SELECTION",
+  "MFA_SETUP_SELECTION",
 ] as const;
 export type AuthChallengeName = (typeof AUTH_CHALLENGE_NAMES)[number];
+export const AUTH_MFA_TYPES = ["SMS", "TOTP", "EMAIL"] as const;
+export type AuthMfaType = (typeof AUTH_MFA_TYPES)[number];
 
 function isAuthChallengeName(value: unknown): value is AuthChallengeName {
   return AUTH_CHALLENGE_NAMES.some((name) => name === value);
@@ -48,8 +52,20 @@ export type SignInResult =
     }
   | {
       kind: "challenge";
-      challenge: { name: AuthChallengeName; destination?: string };
+      challenge: {
+        name: AuthChallengeName;
+        destination?: string;
+        /** Authenticator enrolment URI (otpauth://) for MFA_SETUP. */
+        setupUri?: string;
+        /** Cognito factors the user may select for MFA. */
+        allowedMfaTypes?: AuthMfaType[];
+      };
     };
+
+// Self sign-up either asks for an emailed confirmation code first, or
+// completes immediately (auto-verified pools) into a sign-in result.
+export type SignUpResult =
+  { kind: "confirmation"; destination?: string } | SignInResult;
 
 // Sign-in either completes with a session or asks for one more step (Cognito
 // challenge). The challenge session itself stays in an HttpOnly cookie.
@@ -65,6 +81,15 @@ export function parseSignInResult(value: unknown): SignInResult {
         name: value.challenge,
         destination:
           typeof value.destination === "string" ? value.destination : undefined,
+        setupUri:
+          typeof value.setupUri === "string" ? value.setupUri : undefined,
+        allowedMfaTypes: Array.isArray(value.allowedMfaTypes)
+          ? value.allowedMfaTypes.filter(
+              (type): type is AuthMfaType =>
+                typeof type === "string" &&
+                AUTH_MFA_TYPES.some((allowed) => allowed === type),
+            )
+          : undefined,
       },
     };
   }

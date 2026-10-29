@@ -185,8 +185,10 @@ def fetch_security_document(value: str) -> tuple[str, str, str, str]:
 
 
 def create_invitation(project: str, payload: InviteIn, user: Any) -> dict[str, Any]:
-    """Create an invitation and optional local-auth user in one transaction."""
+    """Create a project invitation and grant access when its identity is known."""
 
+    provider = auth_provider()
+    email = payload.email.strip().lower()
     token = secrets.token_urlsafe(32)
     token_hash = hashlib.sha256(token.encode()).hexdigest()
     expires = datetime.now(timezone.utc) + timedelta(days=7)
@@ -194,27 +196,31 @@ def create_invitation(project: str, payload: InviteIn, user: Any) -> dict[str, A
     with db() as connection:
         invitation_id = uuid.uuid4()
         invited = connection.execute(
-            "select id from users where email=%s",
-            (payload.email.lower(),),
+            "select id,cognito_sub from users where lower(email)=lower(%s)",
+            (email,),
         ).fetchone()
-        if not invited and auth_provider() == "database":
+        if not invited and provider == "database":
             temporary_password = secrets.token_urlsafe(12)
             user_id = uuid.uuid4()
             connection.execute(
                 "insert into users(id,email,display_name,password_hash) values(%s,%s,%s,%s)",
                 (
                     user_id,
-                    payload.email.lower(),
-                    payload.email.split("@")[0],
+                    email,
+                    email.split("@")[0],
                     password_hash(temporary_password),
                 ),
             )
-            invited = (user_id,)
-        accepted = datetime.now(timezone.utc) if invited and auth_provider() in ("database", "demo") else None
+            invited = (user_id, None)
+        known_identity = invited and (
+            provider in ("database", "demo")
+            or (provider == "cognito" and bool(invited[1]))
+        )
+        accepted = datetime.now(timezone.utc) if known_identity else None
         connection.execute(
             "insert into invitations(id,project_id,email,role,token_hash,invited_by,expires_at,accepted_at) "
             "values(%s,%s,%s,%s,%s,%s,%s,%s)",
-            (invitation_id, project, payload.email.lower(), payload.role, token_hash, user[0], expires, accepted),
+            (invitation_id, project, email, payload.role, token_hash, user[0], expires, accepted),
         )
         if accepted:
             connection.execute(
@@ -232,6 +238,12 @@ def create_invitation(project: str, payload: InviteIn, user: Any) -> dict[str, A
         "expiresAt": expires,
         "accepted": bool(accepted),
         "temporaryPassword": temporary_password,
-        "acceptanceToken": None if accepted else token,
-        "warning": "Share a temporary password securely and require the user to change it outside this baseline. OIDC invitations require delivery/acceptance integration.",
+        "acceptanceToken": None if accepted or provider == "cognito" else token,
+        "warning": (
+            "Tell the invitee to register or sign in with this verified email. Project access is granted after their first Cognito sign-in. Invitations are not emailed yet."
+            if provider == "cognito" and not accepted
+            else "Share a temporary password securely and require the user to change it outside this baseline."
+            if temporary_password
+            else None
+        ),
     }

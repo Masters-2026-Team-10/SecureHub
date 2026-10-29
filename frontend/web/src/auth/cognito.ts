@@ -1,10 +1,36 @@
 import type { ChallengeAnswer } from "../api/endpoints/authentication";
-import type { AuthChallengeName, SignInResult } from "../api/schemas";
-import type { LoginSession, SessionUser } from "../types/domain";
+import type {
+  AuthMfaType,
+  AuthChallengeName,
+  SignInResult,
+  SignUpResult,
+} from "../api/schemas";
+import type { LoginSession } from "../types/domain";
 
 let configuredKey = "";
+let tokenStorageConfigured = false;
+const cognitoTokens = new Map<string, string>();
+
+const memoryTokenStorage = {
+  setItem: async (key: string, value: string) => {
+    cognitoTokens.set(key, value);
+  },
+  getItem: async (key: string) => cognitoTokens.get(key) ?? null,
+  removeItem: async (key: string) => {
+    cognitoTokens.delete(key);
+  },
+  clear: async () => {
+    cognitoTokens.clear();
+  },
+};
 
 function poolConfig(): { userPoolId: string; userPoolClientId: string } | null {
+  if (
+    (import.meta.env.VITE_AUTH_PROVIDER ?? "database").trim().toLowerCase() !==
+    "cognito"
+  ) {
+    return null;
+  }
   if (
     import.meta.env.MODE === "test" &&
     import.meta.env.VITE_COGNITO_FORCE_TEST !== "true"
@@ -23,6 +49,17 @@ export function isCognitoEnabled(): boolean {
   return poolConfig() !== null;
 }
 
+/**
+ * Self sign-up is opt-in: workspaces stay invite-only unless
+ * VITE_COGNITO_SIGNUP explicitly enables account creation.
+ */
+export function isCognitoSignUpEnabled(): boolean {
+  return (
+    isCognitoEnabled() &&
+    (import.meta.env.VITE_COGNITO_SIGNUP ?? "").trim().toLowerCase() === "true"
+  );
+}
+
 async function ensureConfigured() {
   const cfg = poolConfig();
   if (!cfg) {
@@ -30,6 +67,10 @@ async function ensureConfigured() {
   }
   const key = `${cfg.userPoolId}:${cfg.userPoolClientId}`;
   const sdk = await import("./cognitoSdk");
+  if (!tokenStorageConfigured) {
+    sdk.cognitoUserPoolsTokenProvider.setKeyValueStorage(memoryTokenStorage);
+    tokenStorageConfigured = true;
+  }
   if (configuredKey !== key) {
     sdk.Amplify.configure({
       Auth: {
@@ -77,10 +118,25 @@ async function buildSession(fallbackEmail = ""): Promise<LoginSession> {
   };
 }
 
-function mapStepToChallenge(step?: {
-  signInStep?: string;
-  codeDeliveryDetails?: { destination?: string };
-}): { name: AuthChallengeName; destination?: string } {
+function mapStepToChallenge(
+  step?: {
+    signInStep?: string;
+    codeDeliveryDetails?: { destination?: string };
+    allowedMFATypes?: AuthMfaType[];
+    totpSetupDetails?: {
+      getSetupUri: (
+        appName: string,
+        userName?: string,
+      ) => { toString(): string };
+    };
+  },
+  username = "",
+): {
+  name: AuthChallengeName;
+  destination?: string;
+  setupUri?: string;
+  allowedMfaTypes?: AuthMfaType[];
+} {
   const signInStep = step?.signInStep;
   const destination = step?.codeDeliveryDetails?.destination;
   if (signInStep === "CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED") {
@@ -95,11 +151,22 @@ function mapStepToChallenge(step?: {
   if (signInStep === "CONFIRM_SIGN_IN_WITH_EMAIL_CODE") {
     return { name: "EMAIL_OTP", destination };
   }
-  if (
-    signInStep === "CONTINUE_SIGN_IN_WITH_TOTP_SETUP" ||
-    signInStep === "CONTINUE_SIGN_IN_WITH_MFA_SELECTION"
-  ) {
-    return { name: "MFA_SETUP" };
+  if (signInStep === "CONTINUE_SIGN_IN_WITH_MFA_SELECTION") {
+    return { name: "MFA_SELECTION", allowedMfaTypes: step?.allowedMFATypes };
+  }
+  if (signInStep === "CONTINUE_SIGN_IN_WITH_MFA_SETUP_SELECTION") {
+    return {
+      name: "MFA_SETUP_SELECTION",
+      allowedMfaTypes: step?.allowedMFATypes,
+    };
+  }
+  if (signInStep === "CONTINUE_SIGN_IN_WITH_TOTP_SETUP") {
+    return {
+      name: "MFA_SETUP",
+      setupUri: step?.totpSetupDetails
+        ? step.totpSetupDetails.getSetupUri("SecureHub", username).toString()
+        : undefined,
+    };
   }
   throw new Error(
     `Unsupported authentication step: ${signInStep ?? "unknown"}`,
@@ -130,7 +197,7 @@ export async function cognitoSignIn(
   }
   return {
     kind: "challenge",
-    challenge: mapStepToChallenge(result.nextStep),
+    challenge: mapStepToChallenge(result.nextStep, email.trim()),
   };
 }
 
@@ -152,21 +219,12 @@ export async function cognitoRespondToChallenge(
   };
 }
 
-export async function cognitoCurrentUser(): Promise<SessionUser> {
-  const session = await buildSession();
-  return session.user;
-}
-
-export async function cognitoAccessToken(): Promise<string | null> {
+export async function cognitoIdToken(): Promise<string | null> {
   if (!isCognitoEnabled()) return null;
   try {
     const auth = await ensureConfigured();
     const session = await auth.fetchAuthSession();
-    return (
-      session.tokens?.idToken?.toString() ??
-      session.tokens?.accessToken?.toString() ??
-      null
-    );
+    return session.tokens?.idToken?.toString() ?? null;
   } catch {
     return null;
   }
@@ -192,15 +250,81 @@ export async function cognitoConfirmPasswordReset(
   });
 }
 
-export async function cognitoChangePassword(
-  currentPassword: string,
-  newPassword: string,
-): Promise<void> {
-  const auth = await ensureConfigured();
-  await auth.updatePassword({ oldPassword: currentPassword, newPassword });
-}
-
 export async function cognitoSignOut(): Promise<void> {
   const auth = await ensureConfigured();
-  await auth.signOut();
+  try {
+    await auth.signOut();
+  } finally {
+    await memoryTokenStorage.clear();
+  }
+}
+
+/** Honest sign-up copy: known Cognito failures, else the caller's fallback. */
+function signUpError(problem: unknown, fallback: string): Error {
+  if (problem instanceof Error) {
+    if (problem.name === "UsernameExistsException")
+      return new Error(
+        "An account with this email already exists. Sign in instead.",
+      );
+    if (problem.name === "CodeMismatchException")
+      return new Error("That code does not match. Check it and try again.");
+    if (problem.name === "ExpiredCodeException")
+      return new Error("That code has expired. Send a new one and try again.");
+    if (problem.message) return problem;
+  }
+  return new Error(fallback);
+}
+
+export async function cognitoSignUp(
+  email: string,
+  password: string,
+): Promise<SignUpResult> {
+  const auth = await ensureConfigured();
+  const trimmed = email.trim();
+  try {
+    const result = await auth.signUp({
+      username: trimmed,
+      password,
+      options: { userAttributes: { email: trimmed } },
+    });
+    if (result.isSignUpComplete) {
+      return await cognitoSignIn(trimmed, password);
+    }
+    const step = result.nextStep;
+    return {
+      kind: "confirmation",
+      destination:
+        "codeDeliveryDetails" in step
+          ? step.codeDeliveryDetails?.destination
+          : undefined,
+    };
+  } catch (problem: unknown) {
+    throw signUpError(problem, "Account creation failed. Please try again.");
+  }
+}
+
+export async function cognitoConfirmSignUp(
+  email: string,
+  code: string,
+  password: string,
+): Promise<SignInResult> {
+  const auth = await ensureConfigured();
+  try {
+    await auth.confirmSignUp({
+      username: email.trim(),
+      confirmationCode: code.trim(),
+    });
+  } catch (problem: unknown) {
+    throw signUpError(problem, "Confirmation failed. Please try again.");
+  }
+  return cognitoSignIn(email, password);
+}
+
+export async function cognitoResendSignUpCode(email: string): Promise<void> {
+  const auth = await ensureConfigured();
+  try {
+    await auth.resendSignUpCode({ username: email.trim() });
+  } catch (problem: unknown) {
+    throw signUpError(problem, "The code could not be sent. Please try again.");
+  }
 }
