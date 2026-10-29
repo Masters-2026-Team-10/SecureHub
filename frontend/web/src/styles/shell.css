@@ -811,6 +811,15 @@
   letter-spacing: 0.3em;
 }
 
+/* Authenticator enrolment: fixed box so the lazy QR never shifts the form. */
+.login-qr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  margin: var(--space-2) 0;
+}
+
 .login-submit {
   width: 100%;
   min-height: 40px;

@@ -71,7 +71,7 @@ Read this skill before changing UI. Implementation lives in `frontend/web`. Engi
 ## Never
 
 - Tailwind, a new router, a second HTTP client, or a global store.
-- Fake SSO / SAML / forgot-password / remember-me / signup.
+- Fake SSO / SAML / remember-me, or a fake signup or forgot-password flow — sign-up and password reset are real Cognito flows only (`SignUpForm`, `PasswordResetForm`), shown only when the workspace config enables them.
 - Compliance badges, stock “enterprise” stats, cartoon orbit logos.
 - Replacing Inter or the SH shield logo, recolouring it, or adding a dark theme or theme switch.
 

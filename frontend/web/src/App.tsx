@@ -11,6 +11,7 @@ import { apiRequest } from "./api/client";
 import { projectsApi } from "./api/endpoints/projects";
 import { scansApi } from "./api/endpoints/scans";
 import { LoginPage } from "./auth/LoginPage";
+import { isCognitoEnabled } from "./auth/cognito";
 import { useAuth } from "./auth/useAuth";
 import { ErrorAlert } from "./components/ErrorAlert";
 import { LoadingState } from "./components/LoadingState";
@@ -636,6 +637,7 @@ export default function App() {
         onReadAllNotifications={readAllNotifications}
         onNotificationSelect={openNotification}
         onChangePassword={() => setChangingPassword(true)}
+        canChangePassword={!isCognitoEnabled()}
         signingOut={signingOut}
         onSignOut={() => {
           if (signingOut) return;

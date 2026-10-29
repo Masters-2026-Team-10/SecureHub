@@ -71,18 +71,22 @@ def _verify_rs256(signing_input: bytes, signature: bytes, jwk: dict[str, Any]) -
         return False
 
 
-def _fetch_cognito_jwks(issuer: str, force_refresh: bool = False) -> list[dict[str, Any]]:
+def _fetch_cognito_jwks(
+    issuer: str,
+    force_refresh: bool = False,
+) -> list[dict[str, Any]]:
+    url = f"{issuer}/.well-known/jwks.json"
     now = time.time()
-    cached = _JWKS_CACHE.get(issuer)
+    cached = _JWKS_CACHE.get(url)
     if cached and not force_refresh and (now - cached[0]) < 3600:
         return cached[1]
     try:
-        response = httpx.get(f"{issuer}/.well-known/jwks.json", timeout=5.0)
+        response = httpx.get(url, timeout=5.0)
         response.raise_for_status()
         keys = response.json().get("keys")
         if not isinstance(keys, list):
             raise ValueError("invalid jwks payload")
-        _JWKS_CACHE[issuer] = (now, keys)
+        _JWKS_CACHE[url] = (now, keys)
         return keys
     except Exception as exc:
         if cached:
@@ -93,8 +97,8 @@ def _fetch_cognito_jwks(issuer: str, force_refresh: bool = False) -> list[dict[s
 def verify_cognito_token(token: str) -> dict[str, Any]:
     """Validate a Cognito RS256 JWT and return its verified claims."""
 
-    pool_id = (os.getenv("COGNITO_USER_POOL_ID") or os.getenv("VITE_COGNITO_USER_POOL_ID") or "").strip()
-    client_id = (os.getenv("COGNITO_USER_POOL_CLIENT_ID") or os.getenv("VITE_COGNITO_USER_POOL_CLIENT_ID") or "").strip()
+    pool_id = os.getenv("COGNITO_USER_POOL_ID", "").strip()
+    client_id = os.getenv("COGNITO_USER_POOL_CLIENT_ID", "").strip()
     if not pool_id or "_" not in pool_id:
         raise HTTPException(401, "cognito authentication is not configured")
 
@@ -143,47 +147,12 @@ def verify_cognito_token(token: str) -> dict[str, Any]:
     return payload
 
 
-def _resolve_cognito_actor(credential: str, db_factory: DatabaseFactory) -> Any:
-    claims = verify_cognito_token(credential)
-    email = str(claims.get("email") or claims.get("cognito:username") or claims.get("username") or "").strip().lower()
-    if not email:
-        raise HTTPException(401, "invalid or expired session")
-    display_name = str(claims.get("name") or claims.get("given_name") or email.split("@", 1)[0] or "User").strip()
-    with db_factory() as connection:
-        row = connection.execute(
-            "select id,email,display_name from users where lower(email)=lower(%s)",
-            (email,),
-        ).fetchone()
-        if not row:
-            row = connection.execute(
-                "insert into users(email,display_name) values(%s,%s) "
-                "on conflict(email) do update set display_name=coalesce(nullif(users.display_name,''),excluded.display_name) "
-                "returning id,email,display_name",
-                (email, display_name),
-            ).fetchone()
-        has_projects = connection.execute(
-            "select 1 from project_members where user_id=%s limit 1",
-            (row[0],),
-        ).fetchone()
-        if not has_projects:
-            connection.execute(
-                "insert into project_members(project_id,user_id,role) "
-                "select id,%s,'OWNER' from projects where id='00000000-0000-0000-0000-000000000001' "
-                "on conflict do nothing",
-                (row[0],),
-            )
-    return row
-
-
 def actor(credential: str | None, db_factory: DatabaseFactory, auth_provider: str, demo_enabled: bool) -> Any:
     """Resolve a session credential to a user, enforcing authentication."""
 
     if not credential:
         raise HTTPException(401, "authentication required")
-    cognito_pool = (os.getenv("COGNITO_USER_POOL_ID") or os.getenv("VITE_COGNITO_USER_POOL_ID") or "").strip()
-    if auth_provider == "cognito" or (cognito_pool and credential.count(".") == 2):
-        return _resolve_cognito_actor(credential, db_factory)
-    if auth_provider == "database":
+    if auth_provider in {"database", "cognito"}:
         token_hash = hashlib.sha256(credential.encode()).hexdigest()
         with db_factory() as connection:
             row = connection.execute(

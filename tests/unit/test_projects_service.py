@@ -116,6 +116,39 @@ def test_non_database_invitation_returns_acceptance_token_without_user_creation(
     assert not any(query.startswith("insert into users") for query, _ in connection.cursor.statements)
 
 
+def test_cognito_invitation_waits_for_verified_sign_in_and_hides_unused_token():
+    connection = FakeConnection(("invitee-id", None))
+    with patch.object(project_service, "db", return_value=connection):
+        with patch.object(project_service, "auth_provider", return_value="cognito"):
+            with patch.object(project_service.secrets, "token_urlsafe", return_value="invite-token"):
+                result = project_service.create_invitation(
+                    "project-id",
+                    InviteIn(email=" Invitee@example.com ", role="EDITOR"),
+                    ("owner-id", "owner@example.com", "Owner"),
+                )
+
+    assert result["accepted"] is False
+    assert result["acceptanceToken"] is None
+    assert "verified email" in result["warning"]
+    assert not any(query.startswith("insert into users") for query, _ in connection.cursor.statements)
+
+
+def test_cognito_invitation_grants_role_to_an_already_linked_identity():
+    connection = FakeConnection(("invitee-id", "cognito-sub"))
+    with patch.object(project_service, "db", return_value=connection):
+        with patch.object(project_service, "auth_provider", return_value="cognito"):
+            with patch.object(project_service.secrets, "token_urlsafe", return_value="invite-token"):
+                result = project_service.create_invitation(
+                    "project-id",
+                    InviteIn(email="invitee@example.com", role="VIEWER"),
+                    ("owner-id", "owner@example.com", "Owner"),
+                )
+
+    assert result["accepted"] is True
+    assert result["acceptanceToken"] is None
+    assert any("insert into project_members" in query for query, _ in connection.cursor.statements)
+
+
 class FakeResponse:
     def __init__(self, content_type, body, status_code=200, headers=None):
         self.status_code = status_code

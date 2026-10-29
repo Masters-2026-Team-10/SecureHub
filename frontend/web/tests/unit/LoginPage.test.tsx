@@ -3,7 +3,32 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { LoginPage } from "../../src/auth/LoginPage";
 
-afterEach(() => vi.restoreAllMocks());
+const signUpMocks = vi.hoisted(() => ({
+  signUp: vi.fn(),
+  confirmSignUp: vi.fn(),
+  resendSignUpCode: vi.fn(),
+}));
+
+vi.mock("../../src/api/endpoints/authentication", async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import("../../src/api/endpoints/authentication")
+    >();
+  return {
+    ...actual,
+    authenticationApi: {
+      ...actual.authenticationApi,
+      signUp: signUpMocks.signUp,
+      confirmSignUp: signUpMocks.confirmSignUp,
+      resendSignUpCode: signUpMocks.resendSignUpCode,
+    },
+  };
+});
+
+afterEach(() => {
+  vi.clearAllMocks();
+  vi.restoreAllMocks();
+});
 
 it("shows an accessible loader while authentication is pending", async () => {
   let finishLogin: ((response: Response) => void) | undefined;
@@ -245,6 +270,34 @@ it("does not offer MFA enrolment it cannot perform", async () => {
   );
 });
 
+it("enrols an authenticator app during multi-factor setup", async () => {
+  const calls = fakeAuthApi({
+    "/v1/auth/config": { provider: "cognito" },
+    "/v1/auth/login": {
+      challenge: "MFA_SETUP",
+      setupUri:
+        "otpauth://totp/SecureHub:owner@demo.local?secret=JBSWY3DPEHPK3PXP&issuer=SecureHub",
+    },
+    "/v1/auth/challenge": SESSION,
+  });
+  const onLogin = vi.fn();
+  render(<LoginPage onLogin={onLogin} />);
+  await signIn();
+  await screen.findByRole("heading", {
+    name: "Set up multi-factor authentication",
+  });
+  expect(screen.getByText(/JBSWY3DPEHPK3PXP/)).toBeInTheDocument();
+  await userEvent.type(screen.getByLabelText("Verification code"), "123456");
+  await userEvent.click(
+    screen.getByRole("button", { name: "Verify and sign in" }),
+  );
+  await waitFor(() => expect(onLogin).toHaveBeenCalledOnce());
+  expect(calls.at(-1)?.body).toEqual({
+    challenge: "MFA_SETUP",
+    code: "123456",
+  });
+});
+
 it("rejects a challenge it does not know", async () => {
   fakeAuthApi({
     "/v1/auth/config": { provider: "cognito" },
@@ -302,4 +355,114 @@ it("resets a forgotten password with an emailed code", async () => {
     code: "654321",
     newPassword: "new-password-1",
   });
+});
+
+async function openSignUp() {
+  await userEvent.click(
+    await screen.findByRole("button", { name: /create an account/i }),
+  );
+  await userEvent.type(
+    screen.getByLabelText("Email address"),
+    "alice@example.com",
+  );
+  await userEvent.type(screen.getByLabelText("Password"), "Secret123!");
+  await userEvent.type(screen.getByLabelText("Confirm password"), "Secret123!");
+}
+
+it("offers account creation when the workspace allows self sign-up", async () => {
+  fakeAuthApi({ "/v1/auth/config": { provider: "cognito", signUp: true } });
+  render(<LoginPage onLogin={vi.fn()} />);
+  expect(
+    await screen.findByRole("button", { name: /create an account/i }),
+  ).toBeEnabled();
+});
+
+it("keeps database workspaces invite-only", async () => {
+  fakeAuthApi({ "/v1/auth/config": { provider: "database" } });
+  render(<LoginPage onLogin={vi.fn()} />);
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeEnabled(),
+  );
+  expect(
+    screen.queryByRole("button", { name: /create an account/i }),
+  ).not.toBeInTheDocument();
+});
+
+it("registers, confirms with an emailed code, and signs in", async () => {
+  fakeAuthApi({ "/v1/auth/config": { provider: "cognito", signUp: true } });
+  signUpMocks.signUp.mockResolvedValue({
+    kind: "confirmation",
+    destination: "a***@example.com",
+  });
+  signUpMocks.confirmSignUp.mockResolvedValue({
+    kind: "session",
+    session: SESSION,
+  });
+  const onLogin = vi.fn();
+  render(<LoginPage onLogin={onLogin} />);
+
+  await openSignUp();
+  await userEvent.click(screen.getByRole("button", { name: "Create account" }));
+
+  expect(
+    await screen.findByRole("heading", { name: "Confirm your email" }),
+  ).toHaveFocus();
+  expect(
+    screen.getByText(/Enter the code we sent to a\*\*\*@example\.com/),
+  ).toBeInTheDocument();
+  expect(signUpMocks.signUp).toHaveBeenCalledWith(
+    "alice@example.com",
+    "Secret123!",
+  );
+
+  await userEvent.type(screen.getByLabelText("Verification code"), "123456");
+  await userEvent.click(
+    screen.getByRole("button", { name: "Confirm and sign in" }),
+  );
+  await waitFor(() => expect(onLogin).toHaveBeenCalledOnce());
+  expect(signUpMocks.confirmSignUp).toHaveBeenCalledWith(
+    "alice@example.com",
+    "123456",
+    "Secret123!",
+  );
+});
+
+it("resends the sign-up confirmation code", async () => {
+  fakeAuthApi({ "/v1/auth/config": { provider: "cognito", signUp: true } });
+  signUpMocks.signUp.mockResolvedValue({
+    kind: "confirmation",
+    destination: "a***@example.com",
+  });
+  signUpMocks.resendSignUpCode.mockResolvedValue(undefined);
+  render(<LoginPage onLogin={vi.fn()} />);
+
+  await openSignUp();
+  await userEvent.click(screen.getByRole("button", { name: "Create account" }));
+  await screen.findByRole("heading", { name: "Confirm your email" });
+  await userEvent.click(
+    screen.getByRole("button", { name: "Send a new code" }),
+  );
+
+  expect(
+    await screen.findByText("A new code is on its way."),
+  ).toBeInTheDocument();
+  expect(signUpMocks.resendSignUpCode).toHaveBeenCalledWith(
+    "alice@example.com",
+  );
+});
+
+it("rejects mismatched sign-up passwords before asking the workspace", async () => {
+  fakeAuthApi({ "/v1/auth/config": { provider: "cognito", signUp: true } });
+  render(<LoginPage onLogin={vi.fn()} />);
+
+  await openSignUp();
+  await userEvent.clear(screen.getByLabelText("Confirm password"));
+  await userEvent.type(
+    screen.getByLabelText("Confirm password"),
+    "Secret123!!",
+  );
+  await userEvent.click(screen.getByRole("button", { name: "Create account" }));
+
+  expect(screen.getByText("The passwords do not match.")).toBeInTheDocument();
+  expect(signUpMocks.signUp).not.toHaveBeenCalled();
 });

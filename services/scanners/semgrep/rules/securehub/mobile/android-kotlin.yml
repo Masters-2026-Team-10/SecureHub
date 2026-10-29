@@ -1,0 +1,54 @@
+rules:
+  - id: securehub.android.kotlin.webview-ssl-error-proceed
+    message: WebView proceeds after an SSL error, which can accept an invalid or untrusted server certificate.
+    severity: ERROR
+    languages: [kotlin]
+    patterns:
+      - pattern-inside: |
+          fun onReceivedSslError(...) {
+            ...
+          }
+      - pattern-either:
+          - pattern: $HANDLER.proceed()
+          - pattern: $HANDLER?.proceed()
+    metadata:
+      category: security
+      technology: [android]
+      cwe: CWE-295
+      references:
+        - https://cwe.mitre.org/data/definitions/295.html
+      confidence: HIGH
+      impact: HIGH
+      likelihood: MEDIUM
+
+  - id: securehub.android.kotlin.empty-server-trust-check
+    message: This custom server-trust callback is empty and may accept certificates without validation.
+    severity: ERROR
+    languages: [kotlin]
+    pattern: |
+      fun checkServerTrusted(...) {
+      }
+    metadata:
+      category: security
+      technology: [android]
+      cwe: CWE-295
+      references:
+        - https://cwe.mitre.org/data/definitions/295.html
+      confidence: HIGH
+      impact: HIGH
+      likelihood: MEDIUM
+
+  - id: securehub.android.kotlin.webview-javascript-bridge
+    message: Review this JavaScript bridge for sensitive exposed methods and ensure untrusted content cannot reach it.
+    severity: WARNING
+    languages: [kotlin]
+    pattern: $WEBVIEW.addJavascriptInterface($OBJECT, $NAME)
+    metadata:
+      category: security
+      technology: [android]
+      cwe: CWE-749
+      references:
+        - https://cwe.mitre.org/data/definitions/749.html
+      confidence: HIGH
+      impact: MEDIUM
+      likelihood: MEDIUM

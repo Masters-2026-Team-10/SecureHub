@@ -9,6 +9,4 @@ export const findingsApi = {
       {},
       signal,
     ),
-  analysis: <T>(projectId: string, findingId: string) =>
-    apiRequest<T>(`/v1/projects/${projectId}/findings/${findingId}/analysis`),
 };

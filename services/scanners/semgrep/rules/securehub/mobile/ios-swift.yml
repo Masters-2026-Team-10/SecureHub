@@ -1,0 +1,16 @@
+rules:
+  - id: securehub.ios.swift.direct-server-trust-credential
+    message: Review direct construction of a server-trust credential; in URLSession challenge handlers, validate trust or pin the certificate before accepting it.
+    severity: WARNING
+    languages: [swift]
+    pattern: |
+      URLCredential(trust: $TRUST)
+    metadata:
+      category: security
+      technology: [ios]
+      cwe: CWE-295
+      references:
+        - https://cwe.mitre.org/data/definitions/295.html
+      confidence: MEDIUM
+      impact: HIGH
+      likelihood: MEDIUM
