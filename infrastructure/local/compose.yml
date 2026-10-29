@@ -73,7 +73,7 @@ services:
 
   web:
     build:
-      context: ../../frontend/web
+      context: ../frontend/web
       args:
         VITE_AUTH_PROVIDER: ${AUTH_PROVIDER:-database}
         VITE_COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID:-}

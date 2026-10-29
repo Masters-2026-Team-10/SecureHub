@@ -452,6 +452,7 @@ The Compose build, startup, browser endpoint, API endpoint, baseline HTTP accept
 | ZAP worker | Real ZAP baseline scan and normalized result adapter | Worker network plus isolated local fixture network; public egress to authorized HTTPS targets |
 | Vulnerable fixture | Controlled DAST target | Isolated scanner network only |
 | Local AI model server (optional) | OpenAI-compatible LLM for false-positive assessment, summaries, remediation, and verification guidance | Host port 11434; called from Docker through `host.docker.internal` |
+| Ollama | Free local LLM for false-positive assessment, summaries, remediation, and verification guidance | `http://localhost:11434`; called from Docker through `host.docker.internal` |
 The platform API exposes the owned routes from all domain modules in one process. Scan scheduling remains part of the API; outbox relay, lease recovery, scan-event handling, findings ingestion, and scanner execution run as separate worker processes using the platform image where appropriate. These roles share the transitional PostgreSQL schema. RabbitMQ is part of the default stack; Redis and MinIO remain optional and unused. See [repository structure](docs/design-docs/repository-structure.md) and the [logical architecture diagram](docs/design-docs/architecture-diagrams/05-logical-architecture.md).
 
 An optional `future-infrastructure` profile retains the archived `bitnamilegacy/minio` image, but the default local workflow does not start or connect to it. The image is no longer maintained. Scanner reports remain in PostgreSQL while the team decides whether to adopt S3-compatible storage.
@@ -844,6 +845,12 @@ Use this only when permanent deletion of local Docker volume data is intended.
 | `open -a Docker` | Opens the existing Docker Desktop application on macOS. |
 | `docker version` | Shows Docker client and server versions and confirms whether the Docker daemon is reachable. |
 | `docker compose version` | Confirms that the Compose v2 plugin is available. |
+| `brew install ollama` | Installs the optional Ollama runtime on macOS. |
+| `brew services start ollama` | Starts Ollama as a macOS background service. |
+| `brew services stop ollama` | Stops the Ollama background service. This is separate from stopping SecureHub containers. |
+| `ollama pull qwen2.5-coder:7b` | Downloads the configured local model. It consumes approximately 4.7 GB of disk space. |
+| `ollama list` | Lists locally downloaded Ollama models. |
+| `ollama serve` | Runs Ollama in the foreground, primarily for Linux or manual troubleshooting. Keep that terminal open while SecureHub uses it. |
 | `curl -fsS http://localhost:8080/api/v1/auth/config` | Confirms that Nginx and the platform API respond and prints the non-secret authentication mode. `-f` fails on HTTP errors, `-sS` suppresses progress but preserves errors. |
 | `./scripts/validate-deployment.sh` | Validates hosted Compose interpolation and Terraform formatting without deploying infrastructure. |
 
