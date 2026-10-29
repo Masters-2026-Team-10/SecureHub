@@ -16,7 +16,7 @@ from urllib.parse import urlparse
 
 import httpx
 
-from securehub.database import connect
+from backend.shared.securehub.database import connect
 
 CHECK_TIMEOUT_SECONDS = 2.0
 

@@ -5,10 +5,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 os.environ.setdefault("DATABASE_URL", "postgresql://unused:unused@localhost/unused")
-sys.path.insert(0, str(ROOT / "backend" / "shared"))
-sys.path.insert(0, str(ROOT / "backend" / "services" / "projects"))
+sys.path.insert(0, str(ROOT))
 
-import service_health  # noqa: E402
+from backend.domains.projects import service_health  # noqa: E402
 
 
 class _Connection:
@@ -126,15 +125,7 @@ def test_tcp_check_parses_host_and_port(monkeypatch):
 
 
 def _route_as(monkeypatch, email):
-    import importlib.util
-
-    import project_service
-
-    # Several services have a module named "routes"; load the projects one by path.
-    path = ROOT / "backend" / "services" / "projects" / "routes.py"
-    spec = importlib.util.spec_from_file_location("projects_routes", path)
-    routes = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(routes)
+    from backend.domains.projects import project_service, routes
 
     monkeypatch.setenv("PLATFORM_ADMIN_EMAILS", "admin@example.test")
     monkeypatch.setattr(project_service, "actor", lambda credential: ("user-1", email, "User"))

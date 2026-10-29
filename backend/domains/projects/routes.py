@@ -24,7 +24,7 @@ from backend.domains.projects.project_service import (
     validate_branch_name,
     validate_repository_url,
 )
-from service_health import service_health
+from backend.domains.projects.service_health import service_health
 
 SERVICE = 'projects'
 router = APIRouter()

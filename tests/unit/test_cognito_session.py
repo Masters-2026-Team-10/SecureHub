@@ -1,6 +1,5 @@
 import os
 import sys
-import importlib.util
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
@@ -9,19 +8,12 @@ import pytest
 from fastapi import HTTPException, Response
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "backend" / "shared"))
-sys.path.insert(0, str(ROOT / "backend" / "services" / "authentication"))
+sys.path.insert(0, str(ROOT))
 
-import auth_service
-from securehub.models import CognitoSessionIn
-from securehub.security import actor
-
-routes_spec = importlib.util.spec_from_file_location(
-    "authentication_routes_cognito_test",
-    ROOT / "backend" / "services" / "authentication" / "routes.py",
-)
-authentication_routes = importlib.util.module_from_spec(routes_spec)
-routes_spec.loader.exec_module(authentication_routes)
+from backend.domains.authentication import auth_service
+from backend.domains.authentication import routes as authentication_routes
+from backend.domains.authentication.schemas import CognitoSessionIn
+from backend.shared.securehub.security import actor
 
 
 POOL = "ap-southeast-2_TestPool"

@@ -2,11 +2,12 @@
 
 from fastapi import APIRouter, Header, Request, Response
 
-from backend.domains.authentication.schemas import LoginIn, PasswordChangeIn
+from backend.domains.authentication.schemas import CognitoSessionIn, LoginIn, PasswordChangeIn
 from backend.domains.authentication.auth_service import (
     authentication_config,
     authenticate_user,
     change_password,
+    cognito_session,
     auth_provider,
     current_user,
     initialize_local_passwords,
@@ -27,6 +28,13 @@ def login(payload:LoginIn,response:Response):
     secure, max_age = session_cookie_options()
     response.set_cookie("securehub_session",token,httponly=True,secure=secure,samesite="lax",max_age=max_age,path="/")
     return {"token":token,"expiresAt":expires,"user":{"id":row[0],"email":row[1],"displayName":row[2]}}
+
+@router.post("/api/v1/auth/cognito/session")
+def cognito_login(payload:CognitoSessionIn,response:Response):
+    token, expires, row = cognito_session(payload)
+    secure, max_age = session_cookie_options()
+    response.set_cookie("securehub_session",token,httponly=True,secure=secure,samesite="lax",max_age=max_age,path="/")
+    return {"expiresAt":expires,"user":{"id":row[0],"email":row[1],"displayName":row[2]}}
 
 @router.post("/api/v1/auth/logout",status_code=204)
 def logout(response:Response,x_demo_user:str|None=Header(None)):
