@@ -9,7 +9,10 @@ import {
 } from "../../src/features/projects/projectData";
 import { apiRequest } from "../../src/api/client";
 
-vi.mock("../../src/api/client", () => ({ apiRequest: vi.fn() }));
+vi.mock("../../src/api/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../src/api/client")>()),
+  apiRequest: vi.fn(),
+}));
 
 describe("resourcesFor", () => {
   it("loads only what each page shows", () => {
@@ -27,7 +30,6 @@ describe("resourcesFor", () => {
 
   it("needs no project data on workspace-wide pages", () => {
     expect(resourcesFor("Projects", "Overview")).toEqual([]);
-    expect(resourcesFor("Policies", "Overview")).toEqual([]);
     expect(resourcesFor("Not Found", "Overview")).toEqual([]);
   });
 
@@ -36,7 +38,7 @@ describe("resourcesFor", () => {
       resourcesFor("Project", "Scans"),
     );
     expect(resourcesFor("Projects", "Overview")).toBe(
-      resourcesFor("Policies", "Overview"),
+      resourcesFor("Not Found", "Overview"),
     );
   });
 
@@ -49,10 +51,7 @@ describe("resourcesFor", () => {
 
 describe("liveResourcesFor", () => {
   it("polls only the data the visible page treats as live", () => {
-    expect(liveResourcesFor("Project", "Overview")).toEqual([
-      "dashboard",
-      "findings",
-    ]);
+    expect(liveResourcesFor("Project", "Overview")).toEqual(["findings"]);
     expect(liveResourcesFor("Project", "Findings")).toEqual(["findings"]);
     expect(liveResourcesFor("Project", "Scans")).toEqual([]);
     expect(liveResourcesFor("Knowledge Base", "Overview")).toEqual([]);

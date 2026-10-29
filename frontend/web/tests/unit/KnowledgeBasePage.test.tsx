@@ -4,6 +4,7 @@ import { expect, it, vi } from "vitest";
 import { KnowledgeBase } from "../../src/features/intelligence/KnowledgeBasePage";
 import { projectsApi } from "../../src/api/endpoints/projects";
 import type { ProjectRole } from "../../src/types/domain";
+import { ToastProvider } from "../../src/components/Toaster";
 
 const editorRole: ProjectRole = "EDITOR";
 const viewerRole: ProjectRole = "VIEWER";
@@ -33,6 +34,7 @@ it("submits a project security reference without calling it verified", async () 
       globalDocuments={{ canManage: false, documents: [] }}
       reload={reload}
     />,
+    { wrapper: ToastProvider },
   );
   expect(
     screen.queryByText(/Verified external reference/i),

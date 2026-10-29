@@ -15,8 +15,6 @@ export const projectsApi = {
       method: "POST",
       body: JSON.stringify({ name }),
     }),
-  dashboard: <T>(projectId: string) =>
-    apiRequest<T>(`/v1/projects/${projectId}/dashboard`),
   repositories: (projectId: string) =>
     apiRequest<Repository[]>(`/v1/projects/${projectId}/repositories`),
   addRepository: (

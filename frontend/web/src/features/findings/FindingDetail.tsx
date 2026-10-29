@@ -3,6 +3,7 @@ import { Copy } from "lucide-react";
 import type { apiRequest } from "../../api/client";
 import { IconAction } from "../../components/IconAction";
 import { SeverityBadge } from "../../components/SeverityBadge";
+import { useToast } from "../../components/Toaster";
 import { REVIEW_STATE_LABELS, scannerName } from "../../lib/format";
 import type {
   Finding,
@@ -28,7 +29,6 @@ interface Analysis {
   id?: string;
   status: string;
   result?: AnalysisResult;
-  provider: string;
   model: string;
   createdAt: string;
   reused?: boolean;
@@ -51,23 +51,32 @@ export function FindingDetail({
   reload,
 }: FindingDetailProps) {
   const [analysis, setAnalysis] = useState<Analysis | null>(null),
-    [busy, setBusy] = useState(false),
-    [problem, setProblem] = useState(""),
+    // AI work and finding saves are tracked apart so a review-state save never
+    // shows the AI loading label.
+    [aiBusy, setAiBusy] = useState(false),
+    // The finding whose stored advisory lookup has finished. Until it matches the open finding,
+    // show no AI action: the lookup is not an AI request and may find an existing advisory.
+    [historyFor, setHistoryFor] = useState<string | null>(null),
+    [saving, setSaving] = useState(false),
     [assigning, setAssigning] = useState(false),
     [assignee, setAssignee] = useState(""),
     [copied, setCopied] = useState(false);
   const canReview = role !== "VIEWER";
+  const notify = useToast();
+  const historyLoading = Boolean(finding?.id) && historyFor !== finding?.id;
+  useEffect(() => {
+    setAssignee(finding?.assignee || members[0]?.email || "");
+  }, [finding?.id, finding?.assignee, members]);
+  // Stored analyses belong to the finding, so reload them only when another finding is opened.
   useEffect(() => {
     setAnalysis(null);
-    setProblem("");
     setAssigning(false);
     setCopied(false);
-    setAssignee(finding?.assignee || members[0]?.email || "");
-    if (!finding?.id) return;
+    const findingId = finding?.id;
+    if (!findingId) return;
     let active = true;
-    setBusy(true);
     api<Analysis[]>(
-      `/v1/projects/${projectId}/analyses?finding_id=${encodeURIComponent(finding.id)}`,
+      `/v1/projects/${projectId}/analyses?finding_id=${encodeURIComponent(findingId)}`,
     )
       .then((items) => {
         if (active)
@@ -77,19 +86,20 @@ export function FindingDetail({
       })
       .catch((error: unknown) => {
         if (active)
-          setProblem(
+          notify(
             error instanceof Error
               ? error.message
               : "Could not load AI analysis.",
+            "danger",
           );
       })
       .finally(() => {
-        if (active) setBusy(false);
+        if (active) setHistoryFor(findingId);
       });
     return () => {
       active = false;
     };
-  }, [api, projectId, finding?.id, finding?.assignee, members]);
+  }, [api, projectId, finding?.id, notify]);
   if (!finding)
     return (
       <div className="findings-placeholder">
@@ -97,8 +107,7 @@ export function FindingDetail({
       </div>
     );
   const explain = async () => {
-    setBusy(true);
-    setProblem("");
+    setAiBusy(true);
     try {
       setAnalysis(
         await api<Analysis>(
@@ -107,21 +116,22 @@ export function FindingDetail({
         ),
       );
     } catch (error: unknown) {
-      setProblem(
+      // AI availability is only known when the button is used; a 503 reads "AI unavailable: …".
+      notify(
         error instanceof Error
           ? error.message
           : "Could not analyze this finding.",
+        "danger",
       );
     } finally {
-      setBusy(false);
+      setAiBusy(false);
     }
   };
   const updateFinding = async (change: {
     assignee?: string;
     review_state?: FindingReviewState;
   }) => {
-    setBusy(true);
-    setProblem("");
+    setSaving(true);
     try {
       await api(`/v1/projects/${projectId}/findings/${finding.id}`, {
         method: "PATCH",
@@ -130,21 +140,23 @@ export function FindingDetail({
       setAssigning(false);
       await reload();
     } catch (error: unknown) {
-      setProblem(
+      notify(
         error instanceof Error
           ? error.message
           : "Could not update the finding.",
+        "danger",
       );
     } finally {
-      setBusy(false);
+      setSaving(false);
     }
   };
-  const result = analysis?.result;
+  // Never show the previous finding's advisory while this one's lookup is pending.
+  const result = historyLoading ? undefined : analysis?.result;
   const identifiers = getSecurityIdentifiers(finding);
   const copyAdvisory = async () => {
     if (!result || !analysis) return;
     const text = [
-      `${analysis.provider} · ${analysis.model}`,
+      `Model: ${analysis.model}`,
       result.summary,
       result.rationale,
       ...result.remediation,
@@ -179,14 +191,18 @@ export function FindingDetail({
       <div className="inline">
         {canReview ? (
           <>
-            {!analysis && (
-              <button className="primary" disabled={busy} onClick={explain}>
-                {busy ? "Loading AI recommendation…" : "Explain with AI"}
+            {!analysis && !historyLoading && (
+              <button
+                className="primary"
+                disabled={aiBusy || saving}
+                onClick={explain}
+              >
+                {aiBusy ? "Loading AI recommendation…" : "Explain with AI"}
               </button>
             )}
             <button
               className="secondary"
-              disabled={busy}
+              disabled={saving}
               onClick={() => setAssigning(!assigning)}
             >
               Assign reviewer
@@ -213,7 +229,7 @@ export function FindingDetail({
           </select>
           <button
             className="primary"
-            disabled={!assignee || busy}
+            disabled={!assignee || saving}
             onClick={() => updateFinding({ assignee })}
           >
             Save assignment
@@ -232,7 +248,7 @@ export function FindingDetail({
             <button
               key={value}
               className="secondary"
-              disabled={busy || finding.reviewState === value}
+              disabled={saving || finding.reviewState === value}
               onClick={() => updateFinding({ review_state: value })}
             >
               {label}
@@ -265,12 +281,7 @@ export function FindingDetail({
       <section className="findings-ai">
         <h3>AI advisory</h3>
         <p>Advisory: does not change findings.</p>
-        {problem && (
-          <div className="alert danger" role="alert">
-            {problem}
-          </div>
-        )}
-        {!result && (
+        {!result && !historyLoading && (
           <div className="alert info">
             Request an evidence-bound advisory. AI cannot change code, start
             scans, or classify this finding.
@@ -279,9 +290,7 @@ export function FindingDetail({
         {result && analysis && (
           <>
             <p>
-              <b>
-                {analysis.provider} · {analysis.model}
-              </b>
+              <b>Model: {analysis.model}</b>
             </p>
             <pre>{result.summary}</pre>
             <p>{result.rationale}</p>

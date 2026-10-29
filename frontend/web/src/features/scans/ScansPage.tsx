@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Clock, Pencil, Play, Plus, RefreshCw, Square } from "lucide-react";
+import { Pencil, Play, Plus, RefreshCw, Square } from "lucide-react";
 import { IconAction } from "../../components/IconAction";
 import { Modal } from "../../components/Modal";
+import { useToast } from "../../components/Toaster";
 import { ScanProfileForm } from "./ScanProfileForm";
-import { FrequencyEditor } from "./FrequencyEditor";
 import { saveScanConfiguration } from "./saveScanConfiguration";
 import {
   dastPayload,
@@ -21,7 +21,6 @@ import { projectsApi } from "../../api/endpoints/projects";
 import { scansApi } from "../../api/endpoints/scans";
 import type {
   ScanProfile,
-  ScanProfileInput,
   ScanSetupDraft,
   ScanTypeDefinition,
 } from "./scan.types";
@@ -53,8 +52,8 @@ export function ProjectScans({
   const [drafts, setDrafts] = useState<Record<string, ScanSetupDraft>>({});
   const [scanType, setScanType] = useState("");
   const [listFilter, setListFilter] = useState("ALL");
-  const [message, setMessage] = useState("");
-  const [messageKind, setMessageKind] = useState<"info" | "danger">("info");
+  // Action results are toasts; field validation stays next to each field.
+  const notify = useToast();
   const [saving, setSaving] = useState(false);
   const [runningId, setRunningId] = useState<string | null>(null);
   const [pausingId, setPausingId] = useState<string | null>(null);
@@ -62,19 +61,10 @@ export function ProjectScans({
     id: string;
     url: string;
   } | null>(null);
-  const [frequencyProfile, setFrequencyProfile] = useState<ScanProfile | null>(
-    null,
-  );
-  const [frequencyError, setFrequencyError] = useState("");
-  const [frequencySaving, setFrequencySaving] = useState(false);
   const [highlightId, setHighlightId] = useState("");
   const [editingId, setEditingId] = useState("");
   const [fieldErrors, setFieldErrors] = useState<DraftFieldErrors>({});
   const [needsRefresh, setNeedsRefresh] = useState(false);
-  const [listMessage, setListMessage] = useState("");
-  const [listMessageKind, setListMessageKind] = useState<"info" | "danger">(
-    "info",
-  );
   const [formOpen, setFormOpen] = useState(false);
   const readOnly = role === "VIEWER";
   const savingRef = useRef(false);
@@ -88,15 +78,12 @@ export function ProjectScans({
   useEffect(() => {
     setDrafts({});
     setScanType("");
-    setMessage("");
     setRetainedRepo(null);
-    setFrequencyProfile(null);
     setHighlightId("");
     setEditingId("");
     setSaving(false);
     setFieldErrors({});
     setNeedsRefresh(false);
-    setListMessage("");
     setFormOpen(false);
   }, [projectId]);
 
@@ -114,7 +101,6 @@ export function ProjectScans({
 
   const changeType = (next: string) => {
     setScanType(next);
-    setMessage("");
   };
   const changeDraft = (next: ScanSetupDraft) => {
     if (retainedRepo && next.clone_url.trim() !== retainedRepo.url) {
@@ -124,8 +110,7 @@ export function ProjectScans({
     setDrafts((current) => ({ ...current, [next.scan_type]: next }));
   };
   const announce = (text: string, kind: "info" | "danger" = "info") => {
-    setMessage(text);
-    setMessageKind(kind);
+    if (text) notify(text, kind);
   };
   const stillThisProject = () => projectRef.current === projectId;
 
@@ -142,11 +127,9 @@ export function ProjectScans({
     const invalid = draftFieldErrors(draft, selected.targetKind);
     if (Object.keys(invalid).length) {
       setFieldErrors(invalid);
-      announce(Object.values(invalid)[0] || "", "danger");
       return;
     }
     setSaving(true);
-    announce("");
     setFieldErrors({});
     const originType = selected.id;
     const originProject = projectId;
@@ -174,9 +157,7 @@ export function ProjectScans({
         setEditingId("");
         setFormOpen(false);
         setHighlightId(saved.id);
-        setListMessage("Scan configuration updated");
-        setListMessageKind("info");
-        announce("");
+        notify("Scan configuration updated", "info");
         await reload();
       } catch (error) {
         if (!stillThisProject()) return;
@@ -223,14 +204,11 @@ export function ProjectScans({
         return;
       }
       if (result.status === "duplicate") {
-        setFormOpen(false);
-        setHighlightId(result.profile.id);
-        setFrequencyProfile(result.profile);
-        setListMessage(
-          "This source already has a scan configuration. Use Edit frequency or Run now on the saved row.",
+        // One configuration per source: switch the form to editing the saved one.
+        beginEdit(result.profile);
+        announce(
+          "This source already has a scan configuration. You are now editing it; save changes to update its frequency.",
         );
-        setListMessageKind("info");
-        announce("");
         return;
       }
       if (result.status === "repo-saved-profile-failed") {
@@ -248,9 +226,7 @@ export function ProjectScans({
         await reload();
         if (!stillThisProject()) return;
         setFormOpen(false);
-        setListMessage("Scan configuration saved");
-        setListMessageKind("info");
-        announce("");
+        notify("Scan configuration saved", "info");
         setHighlightId(result.profile.id);
         setDrafts((current) => ({
           ...current,
@@ -262,11 +238,10 @@ export function ProjectScans({
         setFormOpen(false);
         setHighlightId(result.profile.id);
         setNeedsRefresh(true);
-        setListMessage(
+        notify(
           "Scan configuration saved; couldn't refresh the list. Retry refresh without creating another configuration.",
+          "danger",
         );
-        setListMessageKind("danger");
-        announce("");
       }
     } catch (error) {
       if (!stillThisProject()) return;
@@ -291,12 +266,12 @@ export function ProjectScans({
       };
       await scansApi.updateProfile(projectId, profile.id, input);
       if (!stillThisProject()) return;
-      setListMessage(
+      notify(
         profile.enabled
           ? "Future scheduled scans stopped. A scan already running is not cancelled."
           : "Scheduled scans resumed.",
+        "info",
       );
-      setListMessageKind("info");
       await reload();
     } catch (error) {
       if (!stillThisProject()) return;
@@ -323,13 +298,11 @@ export function ProjectScans({
     setEditingId(profile.id);
     setHighlightId(profile.id);
     setFieldErrors({});
-    announce(`Editing ${profile.name}. Save changes to update this row.`);
     setFormOpen(true);
   };
 
   const openCreate = () => {
     setEditingId("");
-    setMessage("");
     setFieldErrors({});
     setFormOpen(true);
   };
@@ -340,76 +313,16 @@ export function ProjectScans({
     try {
       await scansApi.runProfile(projectId, profile.id);
       if (!stillThisProject()) return;
-      setListMessage("Scan queued. Status updates automatically.");
-      setListMessageKind("info");
+      notify("Scan queued. Status updates automatically.", "info");
       await reload();
     } catch (error) {
       if (!stillThisProject()) return;
-      setListMessage(
+      notify(
         error instanceof Error ? error.message : "Could not start the scan.",
+        "danger",
       );
-      setListMessageKind("danger");
     } finally {
       if (stillThisProject()) setRunningId(null);
-    }
-  };
-
-  const saveFrequency = async (input: ScanProfileInput) => {
-    if (!frequencyProfile || frequencySaving || readOnly) return;
-    const current = profiles.find((item) => item.id === frequencyProfile.id);
-    if (!current) {
-      setFrequencyError(
-        "This configuration could not be found. Refresh and try again.",
-      );
-      return;
-    }
-    setFrequencySaving(true);
-    setFrequencyError("");
-    const payload: ScanProfileInput = {
-      ...profileToInput(current),
-      frequency: input.frequency,
-      schedule_hour: input.schedule_hour,
-      schedule_day: input.schedule_day,
-      enabled: current.enabled,
-    };
-    try {
-      const saved = await scansApi.updateProfile(
-        projectId,
-        current.id,
-        payload,
-      );
-      if (!stillThisProject()) return;
-      onProfileUpdated?.(saved);
-      setListMessage("Frequency updated");
-      setListMessageKind("info");
-      setFrequencyProfile(null);
-      try {
-        const fresh = await refreshProfiles();
-        const row = fresh.find((item) => item.id === saved.id);
-        if (
-          row &&
-          (row.frequency !== saved.frequency ||
-            row.scheduleHour !== saved.scheduleHour ||
-            row.scheduleDay !== saved.scheduleDay)
-        ) {
-          setListMessage(
-            "Frequency saved, but the refreshed server value differs from the write response.",
-          );
-          setListMessageKind("danger");
-        }
-      } catch {
-        setNeedsRefresh(true);
-        setListMessage(
-          "Frequency updated; couldn't refresh the list. Retry the read without saving again.",
-        );
-        setListMessageKind("danger");
-      }
-    } catch (error) {
-      setFrequencyError(
-        error instanceof Error ? error.message : "Could not update frequency.",
-      );
-    } finally {
-      if (stillThisProject()) setFrequencySaving(false);
     }
   };
 
@@ -455,22 +368,15 @@ export function ProjectScans({
             )}
           </div>
         </div>
-        {listMessage && (
-          <div className={`alert ${listMessageKind}`} role="status">
-            {listMessage}
-          </div>
-        )}
-        {frequencySaving && (
-          <p className="field-hint" role="status">
-            Saving frequency…
-          </p>
-        )}
         {needsRefresh && (
           <IconAction
             label="Refresh list"
             onClick={() =>
               void refreshProfiles().catch(() =>
-                setListMessage("Could not refresh the saved list. Try again."),
+                notify(
+                  "Could not refresh the saved list. Try again.",
+                  "danger",
+                ),
               )
             }
           >
@@ -517,16 +423,6 @@ export function ProjectScans({
                           onClick={() => beginEdit(profile)}
                         >
                           <Pencil size={16} />
-                        </IconAction>
-                        <IconAction
-                          label="Edit frequency"
-                          disabled={readOnly}
-                          onClick={() => {
-                            setFrequencyError("");
-                            setFrequencyProfile(profile);
-                          }}
-                        >
-                          <Clock size={16} />
                         </IconAction>
                         <IconAction
                           label={
@@ -618,8 +514,6 @@ export function ProjectScans({
               repositories={repos}
               disabled={readOnly || !selected.configured}
               saving={saving}
-              message={message}
-              messageKind={messageKind}
               editing={Boolean(editingId)}
               onChange={(next) =>
                 changeDraft({ ...next, scan_type: selected.id })
@@ -630,15 +524,6 @@ export function ProjectScans({
           )}
         </div>
       </Modal>
-      <FrequencyEditor
-        profile={frequencyProfile}
-        sourceLabel={frequencyProfile ? sourceLabel(frequencyProfile) : ""}
-        readOnly={readOnly}
-        saving={frequencySaving}
-        error={frequencyError}
-        onClose={() => setFrequencyProfile(null)}
-        onSave={(input) => void saveFrequency(input)}
-      />
     </>
   );
 }

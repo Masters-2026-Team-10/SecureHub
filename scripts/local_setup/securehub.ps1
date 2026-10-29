@@ -173,13 +173,15 @@ function Show-Doctor {
         & docker compose version
         if ($LASTEXITCODE -ne 0) { Write-Warning "Docker Desktop or Compose is not ready." }
     } else { Write-Warning "Docker Desktop is missing." }
-    if (Get-Command ollama -ErrorAction SilentlyContinue) {
-        Write-Host "[ok] Ollama installed"
-        try {
-            Invoke-RestMethod -Uri "http://localhost:11434/api/version" -TimeoutSec 3 | Out-Null
-            Write-Host "[ok] Ollama service http://localhost:11434"
-        } catch { Write-Warning "Ollama is installed but is not responding." }
-    } else { Write-Host "[optional] Ollama is required only when AI_PROVIDER=ollama." }
+    # AI is optional: probe the OpenAI-compatible endpoint the way ai-analysis does (host view of AI_BASE_URL).
+    $aiUrl = if ($env:AI_HOST_URL) { $env:AI_HOST_URL } else { "http://localhost:11434/v1" }
+    $aiModel = if ($env:AI_MODEL) { $env:AI_MODEL } else { "qwen2.5-coder:7b" }
+    try {
+        $models = Invoke-RestMethod -Uri "$aiUrl/models" -TimeoutSec 3
+        Write-Host "[ok] AI endpoint $aiUrl"
+        if (@($models.data | ForEach-Object { $_.id }) -contains $aiModel) { Write-Host "[ok] AI model $aiModel" }
+        else { Write-Warning "AI model $aiModel is not listed by the endpoint." }
+    } catch { Write-Host "[optional] No AI endpoint at $aiUrl; AI features stay unavailable until AI_BASE_URL points at an OpenAI-compatible server." }
     $autoCrlf = Get-GitAutoCrlf
     if ($null -eq $autoCrlf) { Write-Warning "Git is missing." }
     elseif ($autoCrlf -eq "true") { Write-Warning "git core.autocrlf=true makes apm install fail with a content hash mismatch. Run setup, or: git config --global core.autocrlf input" }

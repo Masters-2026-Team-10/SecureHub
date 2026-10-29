@@ -27,7 +27,6 @@ it("requires website authorization before saving a DAST profile", async () => {
       repositories={[]}
       disabled={false}
       saving={false}
-      message=""
       onChange={onChange}
       onSave={onSave}
     />,
@@ -48,7 +47,6 @@ it("requires website authorization before saving a DAST profile", async () => {
       repositories={[]}
       disabled={false}
       saving={false}
-      message=""
       onChange={onChange}
       onSave={onSave}
     />,
@@ -73,7 +71,6 @@ it("keeps SAST fields on the code form and does not offer a repository picker", 
       repositories={[]}
       disabled={false}
       saving={false}
-      message=""
       onChange={vi.fn()}
       onSave={vi.fn()}
     />,

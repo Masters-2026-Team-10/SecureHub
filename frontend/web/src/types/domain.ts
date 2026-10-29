@@ -82,10 +82,6 @@ export interface Repository {
   defaultBranch: string;
   cloneUrl: string;
 }
-export interface ProjectDashboard {
-  role?: ProjectRole;
-  limitations?: string[];
-}
 export interface InsightMetrics {
   needsReview?: number;
   highPriority?: number;

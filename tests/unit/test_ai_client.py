@@ -2,38 +2,28 @@ import httpx
 import pytest
 
 from securehub import ai_client
-from securehub.models import AISettingsIn
 
 
-def test_ai_settings_forwards_internal_token_and_user_identity(monkeypatch):
-    monkeypatch.setenv("INTERNAL_TOKEN", "internal-secret")
+def test_provider_details_forwards_internal_token(monkeypatch):
+    monkeypatch.setenv("INTERNAL_TOKEN", "test-internal-token")
     monkeypatch.setenv("AI_SERVICE_URL", "http://ai-analysis:8000")
     calls = []
 
     def request(method, url, **kwargs):
         calls.append((method, url, kwargs))
-        return httpx.Response(200, json={"selected": "demo"}, request=httpx.Request(method, url))
+        return httpx.Response(200, json={"model": "test-model", "available": True}, request=httpx.Request(method, url))
 
     monkeypatch.setattr(ai_client.httpx, "request", request)
 
-    result = ai_client.ai_settings(
-        "project-1",
-        user_id="user-1",
-        payload=AISettingsIn(provider="demo"),
-        write=True,
-    )
+    result = ai_client.provider_details("project-1")
 
-    assert result == {"selected": "demo"}
-    assert calls[0][0:2] == ("PUT", "http://ai-analysis:8000/api/internal/ai/compat/projects/project-1/ai-settings")
-    assert calls[0][2]["headers"] == {
-        "Authorization": "Bearer internal-secret",
-        "X-Internal-User-Id": "user-1",
-    }
-    assert calls[0][2]["json"] == {"provider": "demo"}
+    assert result == {"model": "test-model", "available": True}
+    assert calls[0][0:2] == ("GET", "http://ai-analysis:8000/api/internal/ai/projects/project-1/provider")
+    assert calls[0][2]["headers"] == {"Authorization": "Bearer test-internal-token"}
 
 
 def test_ai_client_translates_service_http_errors(monkeypatch):
-    monkeypatch.setenv("INTERNAL_TOKEN", "internal-secret")
+    monkeypatch.setenv("INTERNAL_TOKEN", "test-internal-token")
 
     def request(method, url, **kwargs):
         request = httpx.Request(method, url)

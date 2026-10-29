@@ -113,14 +113,11 @@ test.describe("performance budgets (signed in)", () => {
 
   const routes = (): [string, string][] => [
     ["Projects", "/projects"],
-    ["Policies", "/policies"],
     ["Overview", `${projectPath}/overview`],
     ["Scans", `${projectPath}/scans`],
     ["Findings", `${projectPath}/findings`],
     ["Settings", `${projectPath}/settings`],
     ["Knowledge Base", `${projectPath}/views/knowledge-base`],
-    ["Integrations", `${projectPath}/views/integrations`],
-    ["AI Assistant", `${projectPath}/views/ai-assistant`],
   ];
 
   test("every console page is usable on Slow 3G without layout shift or long tasks", async ({

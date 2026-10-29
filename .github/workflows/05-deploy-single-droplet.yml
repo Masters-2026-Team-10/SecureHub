@@ -16,8 +16,7 @@ name: SecureHub - Deploy to Single Droplet
 #   LOCAL_DEMO_PASSWORD      Password used to seed demo database accounts
 #   VITE_COGNITO_USER_POOL_ID        Cognito User Pool ID baked into the web build
 #   VITE_COGNITO_USER_POOL_CLIENT_ID Cognito User Pool Client ID baked into the web build
-#   (optional provider keys: OPENAI_API_KEY, GROQ_API_KEY, CLOUDFLARE_API_TOKEN,
-#    TELEGRAM_BOT_TOKEN, etc.)
+#   (optional: AI_API_KEY for the OpenAI-compatible AI endpoint, TELEGRAM_BOT_TOKEN, etc.)
 #
 # Passwords are inlined into DATABASE_URL and RABBITMQ_URL, so they must be
 # URL-safe (letters, digits, hyphen, underscore). Hex values are recommended.
@@ -74,30 +73,17 @@ jobs:
           S3_BUCKET=
           S3_ACCESS_KEY=
           S3_SECRET_KEY=
-          AI_PROVIDER=${{ vars.AI_PROVIDER }}
-          AI_PROVIDERS_ALLOWED=${{ vars.AI_PROVIDERS_ALLOWED }}
-          AI_FALLBACK_PROVIDER=${{ vars.AI_FALLBACK_PROVIDER }}
-          OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL=gpt-4o-mini
-          OPENAI_BASE_URL=https://api.openai.com/v1
+          AI_BASE_URL=${{ vars.AI_BASE_URL }}
+          AI_MODEL=${{ vars.AI_MODEL || 'qwen2.5-coder:7b' }}
+          AI_API_KEY=${{ secrets.AI_API_KEY }}
+          AI_TIMEOUT_SECONDS=300
           AI_MAX_FINDINGS=50
           AI_MAX_OUTPUT_TOKENS=2000
           AI_AUTO_ANALYZE=false
           SECURITY_DOCUMENT_MAX_BYTES=2097152
           SECURITY_DOCUMENT_MAX_CHARS=50000
-          OLLAMA_BASE_URL=http://ollama:11434
-          OLLAMA_MODEL=qwen2.5-coder:3b
-          OLLAMA_TIMEOUT_SECONDS=300
-          CLOUDFLARE_ACCOUNT_ID=${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN=${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_MODEL=@cf/openai/gpt-oss-20b
-          GROQ_API_KEY=${{ secrets.GROQ_API_KEY }}
-          GROQ_MODEL=qwen/qwen3.8-27b
-          GROQ_BASE_URL=https://api.groq.com/openai/v1
           GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}
-          MICROSOFT_CLIENT_ID=${{ secrets.MICROSOFT_CLIENT_ID }}
-          MICROSOFT_CLIENT_SECRET=${{ secrets.MICROSOFT_CLIENT_SECRET }}
           GITHUB_APP_ID=${{ secrets.GITHUB_APP_ID }}
           GITHUB_PRIVATE_KEY=${{ secrets.GITHUB_PRIVATE_KEY }}
           TELEGRAM_BOT_TOKEN=${{ secrets.TELEGRAM_BOT_TOKEN }}

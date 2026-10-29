@@ -279,25 +279,9 @@
   }
 }
 
-.policygrid,
-.integrationcards,
-.aichatlayout {
-  display: grid;
-  gap: var(--space-4);
-}
-.policygrid,
-.integrationcards {
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  align-items: start;
-}
-.aichatlayout {
-  grid-template-columns: 240px minmax(0, 1fr);
-  min-height: 480px;
-}
 .invite,
 .schedulegrid,
-.scan-setup,
-.frequency-editor {
+.scan-setup {
   display: grid;
   gap: var(--space-3);
 }
@@ -344,45 +328,10 @@
 .profile-row-current td {
   background: var(--accent-soft);
 }
-.frequency-context {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-}
-.frequency-context div {
-  display: grid;
-  gap: 2px;
-}
-.frequency-context dt {
-  color: var(--text-2);
-}
-.frequency-context dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
 .invite {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-}
-.policy h3 {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.policyicon {
-  flex-shrink: 0;
-  color: var(--accent);
-}
-.integrationicon {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: var(--radius);
-  background: var(--accent-soft);
-  color: var(--accent-text);
 }
 .approved {
   display: flex;
@@ -446,7 +395,6 @@
   gap: var(--space-2);
 }
 .project-create,
-.project-followup,
 .modal-actions {
   display: flex;
   flex-wrap: wrap;
@@ -473,62 +421,9 @@
 .modal-actions {
   justify-content: flex-end;
 }
-.chatthreads,
-.chatpanel {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-}
-.chatmessages {
-  display: grid;
-  /* Fixed-height log: loading or adding messages scrolls inside it instead of moving the composer. */
-  flex: none;
-  height: clamp(280px, 50vh, 560px);
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: var(--space-3);
-  padding: var(--space-3) 0;
-  overflow: auto;
-}
-.chatmessage {
-  /* Long paths and rule IDs in AI replies must wrap instead of widening the page. */
-  overflow-wrap: anywhere;
-  padding: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-sunken);
-}
-.chatmessage.user {
-  background: var(--accent-soft);
-}
-.chatcomposer {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-2);
-}
-.chatcomposer textarea {
-  flex: 1;
-}
-.chatnotice,
-.chatcontext,
-.chatwelcome {
-  color: var(--text-2);
-}
 .notification {
   display: grid;
   gap: 2px;
   padding: var(--space-3) 0;
   border-bottom: 1px solid var(--border);
-}
-@media (max-width: 1099px) {
-  .aichatlayout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* Stacked above the chat: keep one height so loading the list does not push the chat down. */
-  .chatthreads {
-    height: 176px;
-    overflow-y: auto;
-  }
 }

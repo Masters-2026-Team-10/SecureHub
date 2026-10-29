@@ -11,7 +11,6 @@ import type {
   Finding,
   InsightMetrics,
   Project,
-  ProjectDashboard,
   ProjectMembers,
   Repository,
   Scan,
@@ -27,7 +26,6 @@ interface WorkspaceProps {
   project: Project;
   tab: string;
   setTab: (tab: string) => void;
-  dashboard: ProjectDashboard;
   repos: Repository[];
   scans: Scan[];
   scanProfiles: ScanProfile[];
@@ -50,7 +48,6 @@ export function ProjectWorkspace({
   project,
   tab,
   setTab,
-  dashboard,
   repos,
   scans,
   scanProfiles,
@@ -82,7 +79,6 @@ export function ProjectWorkspace({
         <ProjectOverview
           project={project}
           headingRef={headingRef}
-          dashboard={dashboard}
           repos={repos}
           scans={scans}
           findings={findings}
@@ -144,7 +140,6 @@ export function ProjectWorkspace({
 function ProjectOverview({
   project,
   headingRef,
-  dashboard,
   repos,
   scans,
   findings,
@@ -156,7 +151,6 @@ function ProjectOverview({
 }: {
   project: Project;
   headingRef: Ref<HTMLHeadingElement>;
-  dashboard: ProjectDashboard;
   repos: Repository[];
   scans: Scan[];
   findings: Finding[];
@@ -237,15 +231,6 @@ function ProjectOverview({
           hint="People with project access"
         />
       </div>
-      <section className="card">
-        <h2 className="card-heading">Coverage limitations</h2>
-        <ul className="coveragelist">
-          {dashboard.limitations?.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-          <li>Public GitHub SAST and authorized fixture DAST only.</li>
-        </ul>
-      </section>
       <div className="grid2">
         <section className="card">
           <h2 className="card-heading">Attention required</h2>

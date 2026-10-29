@@ -11,21 +11,15 @@ export const projectSections = {
 const workspacePages = {
   Scans: "scans",
   Findings: "findings",
-  Integrations: "integrations",
   Reports: "reports",
   Insights: "insights",
   "Knowledge Base": "knowledge-base",
-  "AI Assistant": "ai-assistant",
   Settings: "settings",
 } as const;
 
 export type ProjectTab = keyof typeof projectSections;
 export type Page =
-  | "Dashboard"
-  | "Projects"
-  | "Project"
-  | "Policies"
-  | keyof typeof workspacePages;
+  "Dashboard" | "Projects" | "Project" | keyof typeof workspacePages;
 
 const PROJECT_DESTINATIONS = [
   "Overview",
@@ -48,7 +42,6 @@ export function projectPath(
 export function pagePath(page: Page, projectId: string): string {
   if (page === "Dashboard") return "/";
   if (page === "Projects") return "/projects";
-  if (page === "Policies") return "/policies";
   if (page === "Project") return projectPath(projectId);
   if (page === "Scans" || page === "Findings" || page === "Settings")
     return projectPath(projectId, page);
@@ -101,7 +94,6 @@ export function legacyPathRedirect(
 const routePatterns: RouteObject[] = [
   { path: "/", id: "Dashboard" },
   { path: "/projects", id: "Projects" },
-  { path: "/policies", id: "Policies" },
   { path: "/projects/:projectId", id: "Project" },
   ...Object.values(projectSections).map((section) => ({
     path: `/projects/:projectId/${section}`,

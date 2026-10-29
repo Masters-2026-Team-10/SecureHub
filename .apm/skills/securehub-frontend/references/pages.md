@@ -2,6 +2,8 @@
 
 Only what the code does not make obvious. Routes, files, resources and tests: `routes.ts`, `projectData.ts` and `~/.local/bin/graphify query "<page>"`. The shared rules in [`../SKILL.md`](../SKILL.md) apply to every page.
 
+Action-result messages (saved, created, queued, failed) go through `const notify = useToast()` (`src/components/Toaster.tsx`): `notify(message, "info" | "success" | "danger", actions?)`. Toasts render in one fixed region and dismiss after `TOAST_LIFETIME_MS`. Keep inline: field validation next to its field, sign-in errors, page-load errors and values the user must copy (the one-time invite password). Page tests render with `{ wrapper: ToastProvider }`.
+
 ## Login (`/login`)
 
 - Visual source of truth for every later page; see [`securehub-visual-design`](../../securehub-visual-design/SKILL.md).
@@ -20,13 +22,14 @@ Only what the code does not make obvious. Routes, files, resources and tests: `r
 
 - Also the target of `/`, `/views/insights` and `/views/reports`.
 - Do not add Overview-only API calls without adding them to `PROJECT_TAB_RESOURCES.Overview`.
-- No invented statistics or compliance badges; show only API data and stated limitations.
+- No invented statistics or compliance badges; show only API data.
 
 ## Scans (`/projects/:id/scans`)
 
 - SAST takes approved public HTTPS GitHub repositories only; DAST needs an exact authorized HTTPS target. Never relax these in the UI.
 - `VIEWER` is read-only. After a run, `reload()` page resources and let scan polling take over; do not refetch everything.
 - Scan target links are named `<visible target>, inspect scan`.
+- The row's Edit (pencil) action opens the full form for every field, frequency included. Saving a duplicate source switches the form to editing the saved configuration.
 
 ## Findings (`/projects/:id/findings`)
 
@@ -40,21 +43,7 @@ Only what the code does not make obvious. Routes, files, resources and tests: `r
 - Partial member-load failures are listed (`Could not load members for: …`), not hidden. Do not show people outside projects the caller can open.
 - Telegram linking returns a URL only.
 
-## Policies (`/policies`)
-
-- Static, workspace-wide. List only controls the backend really enforces.
-
-## Integrations (`/projects/:id/views/integrations`)
-
-- Read-only status; configuration lives in `.env` and `./scripts/local_setup/securehub configure integrations`.
-- Do not claim OAuth flows that do not exist; the info alert says external authorization is not implemented.
-
 ## Knowledge base (`/projects/:id/views/knowledge-base`)
 
 - Project references: `OWNER` or `EDITOR`. Global references: only when the API returns `globalDocuments.canManage`. A global reference supersedes a duplicate project reference.
 - The backend fetches, validates and hashes references; never fetch or render their contents in the browser.
-
-## AI assistant (`/projects/:id/views/ai-assistant`)
-
-- The message log has a fixed height (`clamp(280px, 50vh, 560px)`); under 1100 px the conversation list is 176 px. This keeps CLS at 0.
-- Disable the composer while loading; never hide or move it.

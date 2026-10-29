@@ -69,7 +69,7 @@ def _get(path: str) -> dict[str, Any]:
 
 
 def provider_details(project: str) -> dict[str, Any]:
-    """Return the AI-owned provider inventory for a project."""
+    """Return the AI-owned availability status for a project."""
 
     return _get(f"/api/internal/ai/projects/{project}/provider")
 
@@ -114,18 +114,6 @@ def finding_analysis(project: str, finding_id: str, *, user_id: str, force: bool
         user_id=user_id,
         params={"force": force},
         timeout=390,
-    )
-    return result if isinstance(result, dict) else {}
-
-
-def ai_settings(project: str, *, user_id: str, payload: Any = None, write: bool = False) -> dict[str, Any]:
-    """Read or update project AI settings through the AI-owned contract."""
-
-    result = _request(
-        "PUT" if write else "GET",
-        f"/api/internal/ai/compat/projects/{project}/ai-settings",
-        user_id=user_id,
-        payload=payload if write else None,
     )
     return result if isinstance(result, dict) else {}
 

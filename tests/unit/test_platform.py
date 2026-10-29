@@ -8,7 +8,7 @@ os.environ.setdefault("DATABASE_URL","postgresql://unused:unused@localhost/unuse
 sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(__file__),"../../backend/shared")))
 sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(__file__),"../../backend/services/ai-analysis")))
 import ai_service
-from securehub.models import AISettingsIn, ChatIn
+from securehub.models import ChatIn
 from securehub.redaction import redact
 from securehub.routing import owner as route_owner
 from securehub.scanners import scanner_registry
@@ -81,21 +81,9 @@ def test_redaction_can_preserve_pii_when_disabled():
     redacted=redact(value,False)
     assert "owner@example.com" in redacted and "secret" not in redacted
 
-def test_ai_settings_and_guardrail_input_validation():
-    assert AISettingsIn(provider="groq").provider=="groq"
-    try: AISettingsIn(provider="unknown")
-    except Exception: pass
-    else: raise AssertionError("unsupported provider accepted")
-
 def test_analysis_schema_requires_governance_fields():
     required=set(ai_service.ANALYSIS_SCHEMA["required"])
     assert {"summary","risk","falsePositiveAssessment","confidence","remediation","limitations","citations"} <= required
-
-def test_configured_provider_requires_credentials():
-    with patch.dict(os.environ,{"AI_BASE_URL":"http://ollama","GROQ_API_KEY":"","CLOUDFLARE_ACCOUNT_ID":"","CLOUDFLARE_API_TOKEN":""},clear=False):
-        providers=ai_service.configured_ai_providers()
-        assert providers["ollama"] and providers["demo"]
-        assert not providers["groq"] and not providers["cloudflare"]
 
 def test_builtin_scanner_registry(monkeypatch):
     monkeypatch.delenv("SCANNER_REGISTRY_JSON",raising=False)

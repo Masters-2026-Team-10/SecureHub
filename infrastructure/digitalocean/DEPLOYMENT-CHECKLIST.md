@@ -40,9 +40,7 @@ The following are optional and must be left **empty or single-line** (the
 workflow inlines them into `.env.cloud`; multiline values like a PEM key would
 break the file format). A basic database-auth deployment needs none of them:
 
-`OPENAI_API_KEY`, `GROQ_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`,
-`CLOUDFLARE_API_TOKEN`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
-`MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `GITHUB_APP_ID`,
+`AI_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_APP_ID`,
 `GITHUB_PRIVATE_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`.
 
 > `GITHUB_PRIVATE_KEY` is only for GitHub App integrations and is multiline;
@@ -54,11 +52,15 @@ break the file format). A basic database-auth deployment needs none of them:
 | --------------------- | -------- | --------------------------------------------------------- |
 | `DOMAIN`              | Yes      | `129.212.216.25.nip.io`                                   |
 | `PUBLIC_URL`          | Yes      | `https://129.212.216.25.nip.io`                           |
-| `AI_PROVIDER`         | Yes      | `demo` (or a configured provider)                          |
-| `AI_PROVIDERS_ALLOWED`| Yes      | `cloudflare,groq,demo`                                     |
-| `AI_FALLBACK_PROVIDER`| Yes      | `demo`                                                     |
+| `AI_BASE_URL`         | Yes      | OpenAI-compatible API base URL of the hosted AI provider, e.g. `https://api.example.com/v1` |
+| `AI_MODEL`            | Yes      | Model offered by that provider                             |
 
 ## 4. Notes
+
+- Production uses a hosted, OpenAI-compatible AI provider. Set
+  `AI_BASE_URL` and `AI_MODEL` as variables and `AI_API_KEY` as a secret. If
+  the endpoint is unreachable or the model is not offered, AI requests return
+  "AI unavailable"; scans and triage still work.
 
 - Login uses a `Secure` session cookie when `SECUREHUB_ENV=production`, which
   is why the origin must be HTTPS. A bare `http://<ip>` deploy will not persist

@@ -11,6 +11,7 @@ import {
 import { projectsApi } from "../../api/endpoints/projects";
 import { IconAction } from "../../components/IconAction";
 import { Modal } from "../../components/Modal";
+import { useToast } from "../../components/Toaster";
 import { EmptyState } from "../../components/EmptyState";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { LoadingState } from "../../components/LoadingState";
@@ -44,11 +45,12 @@ export function ProjectsPage({
   const sort: ProjectSort = params.get("sort") === "role" ? "role" : "name";
   const requestedPage = Number(params.get("page")) || 1;
   const [name, setName] = useState("");
-  const [msg, setMsg] = useState("");
+  // Field validation stays next to the field; action results are toasts.
+  const [nameError, setNameError] = useState("");
+  const notify = useToast();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [restoreFocus, setRestoreFocus] = useState(true);
   const [creating, setCreating] = useState(false);
-  const [created, setCreated] = useState<Project | null>(null);
   const visible = sortProjects(filterProjects(projects, filter), sort);
   const page = paginateProjects(visible, requestedPage);
   const updateParams = (next: {
@@ -85,7 +87,13 @@ export function ProjectsPage({
       await reload();
       openCreated(project);
     } catch {
-      setMsg("Project created; couldn't refresh the list");
+      notify("Project created; couldn't refresh the list.", "info", [
+        {
+          label: "Retry refresh",
+          onClick: () => void refreshAfterCreate(project),
+        },
+        { label: "Open project", onClick: () => openCreated(project) },
+      ]);
     }
   };
   const create = async (event: FormEvent) => {
@@ -96,23 +104,23 @@ export function ProjectsPage({
       trimmed.length < PROJECT_NAME_MIN ||
       trimmed.length > PROJECT_NAME_MAX
     ) {
-      setMsg(
+      setNameError(
         `Project name must be between ${PROJECT_NAME_MIN} and ${PROJECT_NAME_MAX} characters.`,
       );
       return;
     }
     setCreating(true);
-    setMsg("");
+    setNameError("");
     try {
       const project = await projectsApi.create(trimmed);
-      setCreated(project);
       onCreated?.(project);
       await refreshAfterCreate(project);
     } catch (problem: unknown) {
-      setMsg(
+      notify(
         problem instanceof Error
           ? problem.message
           : "Could not create project.",
+        "danger",
       );
     } finally {
       setCreating(false);
@@ -141,31 +149,6 @@ export function ProjectsPage({
       {creating && !dialogOpen && (
         <div className="alert info" role="status">
           Creating project…
-        </div>
-      )}
-      {msg && !dialogOpen && (
-        <div
-          className={`alert ${msg.startsWith("Project created") ? "info" : "danger"}`}
-          role="status"
-        >
-          {msg}
-          {created && msg.startsWith("Project created") && (
-            <div className="project-followup">
-              <IconAction
-                label="Retry refresh"
-                onClick={() => void refreshAfterCreate(created)}
-              >
-                <RefreshCw size={18} />
-              </IconAction>
-              <button
-                type="button"
-                className="primary"
-                onClick={() => openCreated(created)}
-              >
-                Open project
-              </button>
-            </div>
-          )}
         </div>
       )}
       {status === "loading" && <LoadingState />}
@@ -307,29 +290,9 @@ export function ProjectsPage({
             Member selection is not available in this version. Add people later
             from project Settings.
           </div>
-          {msg && (
-            <div
-              className={`alert ${msg.startsWith("Project created") ? "info" : "danger"}`}
-              role="alert"
-            >
-              {msg}
-            </div>
-          )}
-          {created && msg.startsWith("Project created") && (
-            <div className="project-followup">
-              <IconAction
-                label="Retry refresh"
-                onClick={() => void refreshAfterCreate(created)}
-              >
-                <RefreshCw size={18} />
-              </IconAction>
-              <button
-                type="button"
-                className="primary"
-                onClick={() => openCreated(created)}
-              >
-                Open project
-              </button>
+          {nameError && (
+            <div className="alert danger" role="alert">
+              {nameError}
             </div>
           )}
           <div className="modal-actions">

@@ -1,6 +1,5 @@
 """HTTP routes owned by the Projects service."""
 
-import os
 import uuid
 
 import httpx
@@ -16,7 +15,6 @@ from securehub.models import (
 
 from project_service import (
     actor,
-    ai_integration_status,
     create_invitation,
     db,
     fetch_security_document,
@@ -26,6 +24,7 @@ from project_service import (
     validate_branch_name,
     validate_repository_url,
 )
+from service_health import service_health
 
 SERVICE = 'projects'
 router = APIRouter()
@@ -50,7 +49,7 @@ def dashboard(project:str,x_demo_user:str|None=Header(None)):
     with db() as c:
         scans=c.execute("select count(*) from scan_requests where project_id=%s",(project,)).fetchone()[0]
         counts=dict(c.execute("select severity,count(*) from findings where project_id=%s group by severity",(project,)).fetchall())
-    return {"role":role,"scanCount":scans,"severityCounts":counts,"limitations":["DAST baseline coverage is discovery-dependent","Demo AI is deterministic and not a model evaluation"]}
+    return {"role":role,"scanCount":scans,"severityCounts":counts,"limitations":["DAST baseline coverage is discovery-dependent"]}
 
 @router.get("/api/v1/projects/{project}/members")
 def members(project:str,x_demo_user:str|None=Header(None)):
@@ -164,17 +163,11 @@ def delete_security_document(project:str,document_id:str,x_demo_user:str|None=He
         if not row: raise HTTPException(404,"security document not found")
     return Response(status_code=204)
 
-@router.get("/api/v1/projects/{project}/integrations")
-def integrations(project:str,x_demo_user:str|None=Header(None)):
-    membership(project,x_demo_user)
-    def configured(name): return bool(os.getenv(name))
-    ai = ai_integration_status(project)
-    return [{"id":"github","name":"GitHub App","configured":configured("GITHUB_APP_ID") and configured("GITHUB_PRIVATE_KEY"),"mode":"live"},
-            {"id":"google","name":"Google OIDC","configured":configured("GOOGLE_CLIENT_ID") and configured("GOOGLE_CLIENT_SECRET"),"mode":"live"},
-            {"id":"microsoft","name":"Microsoft OIDC","configured":configured("MICROSOFT_CLIENT_ID") and configured("MICROSOFT_CLIENT_SECRET"),"mode":"live"},
-            {"id":"ai","name":"AI provider",**ai},
-            {"id":"telegram","name":"Telegram bot","configured":configured("TELEGRAM_BOT_TOKEN"),"mode":"live"},
-            {"id":"storage","name":"S3-compatible evidence","configured":configured("S3_ENDPOINT"),"mode":"local" if os.getenv("SECUREHUB_ENV")=="local" else "live"}]
+@router.get("/api/v1/platform/service-health")
+def platform_service_health(x_demo_user:str|None=Header(None)):
+    # Operational detail about the platform is limited to platform administrators.
+    require_platform_admin(x_demo_user)
+    return service_health()
 
 def register_routes(app):
     """Register this domain's routes on the service application."""

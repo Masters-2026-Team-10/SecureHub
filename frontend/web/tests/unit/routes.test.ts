@@ -14,11 +14,13 @@ describe("SecureHub routes", () => {
       tab: "Scans",
       projectId: "project-1",
     });
-    expect(resolveRoute("/projects/project-1/views/ai-assistant")).toEqual({
-      page: "AI Assistant",
+    expect(resolveRoute("/projects/project-1/views/knowledge-base")).toEqual({
+      page: "Knowledge Base",
       tab: "Overview",
       projectId: "project-1",
     });
+    expect(resolveRoute("/projects/project-1/views/ai-assistant")).toBeNull();
+    expect(resolveRoute("/policies")).toBeNull();
     expect(resolveRoute("/not-a-page")).toBeNull();
   });
 

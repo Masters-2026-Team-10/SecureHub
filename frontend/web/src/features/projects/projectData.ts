@@ -7,7 +7,6 @@ import type {
   Finding,
   GlobalDocuments,
   InsightMetrics,
-  ProjectDashboard,
   ProjectMembers,
   ProjectNotifications,
   Repository,
@@ -15,19 +14,16 @@ import type {
   SecurityDocument,
   TelegramStatus,
 } from "../../types/domain";
-import type { Integration } from "../settings/IntegrationsPage";
 import type { ScanProfile, ScanTypeDefinition } from "../scans/scan.types";
 
 /** Everything the signed-in console can show for one project. */
 export type ProjectData = {
-  dashboard: ProjectDashboard;
   scans: Scan[];
   findings: Finding[];
   repos: Repository[];
   documents: SecurityDocument[];
   globalDocuments: GlobalDocuments;
   members: ProjectMembers;
-  integrations: Integration[];
   notifications: ProjectNotifications;
   telegram: TelegramStatus;
   scanProfiles: ScanProfile[];
@@ -38,14 +34,12 @@ export type ProjectData = {
 export type ResourceKey = keyof ProjectData;
 
 export const EMPTY_PROJECT_DATA: ProjectData = {
-  dashboard: {},
   scans: [],
   findings: [],
   repos: [],
   documents: [],
   globalDocuments: { canManage: false, documents: [] },
   members: { members: [], invitations: [] },
-  integrations: [],
   notifications: { preferences: {}, notifications: [] },
   telegram: { configured: false, connected: false },
   scanProfiles: [],
@@ -57,11 +51,11 @@ export const EMPTY_PROJECT_DATA: ProjectData = {
 export const SHELL_RESOURCES: readonly ResourceKey[] = ["notifications"];
 
 const NO_RESOURCES: readonly ResourceKey[] = [];
-const OVERVIEW_LIVE: readonly ResourceKey[] = ["dashboard", "findings"];
+const OVERVIEW_LIVE: readonly ResourceKey[] = ["findings"];
 const FINDINGS_LIVE: readonly ResourceKey[] = ["findings"];
 
 const PROJECT_TAB_RESOURCES: Record<ProjectTab, readonly ResourceKey[]> = {
-  Overview: ["dashboard", "repos", "scans", "findings", "members", "insights"],
+  Overview: ["repos", "scans", "findings", "members", "insights"],
   Sources: [],
   Scans: ["repos", "scanProfiles", "scanTypes", "scans"],
   Findings: ["findings", "scans", "members"],
@@ -69,9 +63,7 @@ const PROJECT_TAB_RESOURCES: Record<ProjectTab, readonly ResourceKey[]> = {
 };
 
 const PAGE_RESOURCES: Partial<Record<Page, readonly ResourceKey[]>> = {
-  Integrations: ["integrations"],
   "Knowledge Base": ["documents", "globalDocuments"],
-  "AI Assistant": ["findings"],
 };
 
 /** Data a page must have before it renders (on top of SHELL_RESOURCES). */
@@ -123,14 +115,12 @@ export async function fetchResource<K extends ResourceKey>(
   const project = `/v1/projects/${projectId}`;
   const get = <T>(path: string) => apiRequest<T>(path, { signal });
   const loaders: { [R in ResourceKey]: () => Promise<ProjectData[R]> } = {
-    dashboard: () => get(`${project}/dashboard`),
     scans: () => scansApi.list(projectId, signal),
     findings: () => findingsApi.list(projectId, signal),
     repos: () => get(`${project}/repositories`),
     documents: () => get(`${project}/security-documents`),
     globalDocuments: () => get("/v1/security-documents"),
     members: () => get(`${project}/members`).then(normaliseMembers),
-    integrations: () => get(`${project}/integrations`),
     notifications: () => notificationsApi.list(projectId, signal),
     telegram: () => get(`${project}/telegram`),
     scanProfiles: () => get(`${project}/scan-profiles`),

@@ -33,15 +33,19 @@ curl -fsS -H "X-Demo-User: $user" "$base/api/v1/security-documents" | grep -q '"
 curl -fsS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"title":"Blocked local document","url":"https://127.0.0.1/security.txt"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/security-documents" -o /tmp/document-ssrf -w '%{http_code}' | grep -q 400
 curl -fsS -H 'X-Demo-User: invalid-session' -H 'Content-Type: application/json' -d '{"target_type":"SAST","target":"demo/source"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/scans" -o /tmp/viewer -w '%{http_code}' | grep -q 401
 curl -fsS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"target_type":"DAST","target":"http://127.0.0.1"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/scans" -o /tmp/ssrf -w '%{http_code}' | grep -q 400
-ai_settings=$(curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai-settings")
-original_provider=$(printf '%s' "$ai_settings" | sed -n 's/.*"selected":"\([^"]*\)".*/\1/p')
-curl -fsS -X PUT -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"provider":"demo"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai-settings" | grep -q '"selected":"demo"'
-chat=$(curl -fsS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"question":"What should I prioritize?"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai/chat")
-conversation=$(printf '%s' "$chat" | sed -n 's/.*"conversationId":"\([^"]*\)".*/\1/p')
-test -n "$conversation"
-curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai/conversations/$conversation/messages" | grep -q '"role":"assistant"'
-if [ -n "$original_provider" ] && [ "$original_provider" != demo ]; then
-  curl -fsS -X PUT -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d "{\"provider\":\"$original_provider\"}" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai-settings" >/dev/null
+# AI uses the configured OpenAI-compatible endpoint. When it is reachable, exercise chat; otherwise the API must refuse with 503.
+ai_status=$(curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai-status")
+printf '%s' "$ai_status" | grep -q '"model":'
+if printf '%s' "$ai_status" | grep -q '"available":true'; then
+  ai_available=1
+  chat=$(curl -fsS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"question":"What should I prioritize?"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai/chat")
+  conversation=$(printf '%s' "$chat" | sed -n 's/.*"conversationId":"\([^"]*\)".*/\1/p')
+  test -n "$conversation"
+  curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai/conversations/$conversation/messages" | grep -q '"role":"assistant"'
+else
+  ai_available=0
+  curl -sS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"question":"What should I prioritize?"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai/chat" -o /tmp/ai-chat-unavailable -w '%{http_code}' | grep -q 503
+  grep -q 'AI unavailable' /tmp/ai-chat-unavailable
 fi
 finding=$(curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
 if [ -n "$finding" ]; then
@@ -50,16 +54,22 @@ if [ -n "$finding" ]; then
   curl -sS -H "X-Demo-User: $viewer" -H 'Content-Type: application/json' -d '{"title":"Unauthorized global document","url":"https://owasp.org/"}' "$base/api/v1/security-documents" -o /tmp/global-document-viewer -w '%{http_code}' | grep -q 403
   curl -sS -X PATCH -H "X-Demo-User: $viewer" -H 'Content-Type: application/json' -d '{"review_state":"ACCEPTED"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings/$finding" -o /tmp/finding-viewer -w '%{http_code}' | grep -q 403
   curl -fsS -X PATCH -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"review_state":"NEEDS_REVIEW"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings/$finding" | grep -q '"reviewState":"NEEDS_REVIEW"'
-  analysis=$(curl -fsS -X POST -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings/$finding/analysis")
-  printf '%s' "$analysis" | grep -q 'falsePositiveAssessment'
-  analysis_id=$(printf '%s' "$analysis" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
-  reused=$(curl -fsS -X POST -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings/$finding/analysis")
-  reused_id=$(printf '%s' "$reused" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
-  test -n "$analysis_id" && test "$analysis_id" = "$reused_id"
-  curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/analyses?finding_id=$finding" | grep -q 'deterministic-v1'
+  if [ "$ai_available" = 1 ]; then
+    analysis=$(curl -fsS -X POST -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings/$finding/analysis")
+    printf '%s' "$analysis" | grep -q 'falsePositiveAssessment'
+    analysis_id=$(printf '%s' "$analysis" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
+    reused=$(curl -fsS -X POST -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings/$finding/analysis")
+    reused_id=$(printf '%s' "$reused" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
+    test -n "$analysis_id" && test "$analysis_id" = "$reused_id"
+    curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/analyses?finding_id=$finding" | grep -q '"status":"COMPLETED"'
+  else
+    curl -sS -X POST -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings/$finding/analysis?force=true" -o /tmp/ai-analysis-unavailable -w '%{http_code}' | grep -q 503
+    grep -q 'AI unavailable' /tmp/ai-analysis-unavailable
+  fi
 fi
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/members" | grep -q 'viewer@demo.local'
-curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/integrations" | grep -q 'GitHub App'
+# Service health is platform-admin only; the demo owner is a platform admin in the local stack.
+curl -fsS -H "X-Demo-User: $user" "$base/api/v1/platform/service-health" | grep -q '"checkedAt"'
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/notifications" | grep -q 'Welcome to SecureHub'
 telegram_status=$(curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/telegram")
 if [ -n "${TELEGRAM_BOT_TOKEN:-}" ]; then
