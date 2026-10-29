@@ -30,6 +30,7 @@ interface Props {
   onReadAllNotifications: () => void;
   onNotificationSelect: (notification: NotificationItem) => void;
   onChangePassword: () => void;
+  canChangePassword?: boolean;
   onSignOut: () => void;
   signingOut?: boolean;
 }
@@ -64,6 +65,7 @@ export function TopBar({
   onReadAllNotifications,
   onNotificationSelect,
   onChangePassword,
+  canChangePassword = true,
   onSignOut,
   signingOut,
 }: Props) {
@@ -163,9 +165,11 @@ export function TopBar({
             </small>
           </div>
         </div>
-        <IconAction label="Change password" onClick={onChangePassword}>
-          <KeyRound size={18} />
-        </IconAction>
+        {canChangePassword && (
+          <IconAction label="Change password" onClick={onChangePassword}>
+            <KeyRound size={18} />
+          </IconAction>
+        )}
         <IconAction
           className="signout"
           label={signingOut ? "Signing out" : "Sign out"}

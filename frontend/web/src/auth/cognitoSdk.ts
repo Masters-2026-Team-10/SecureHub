@@ -10,5 +10,5 @@ export {
   signIn,
   signOut,
   signUp,
-  updatePassword,
 } from "aws-amplify/auth";
+export { cognitoUserPoolsTokenProvider } from "aws-amplify/auth/cognito";

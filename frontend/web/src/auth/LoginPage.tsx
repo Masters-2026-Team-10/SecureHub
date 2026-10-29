@@ -4,13 +4,18 @@ import {
   authenticationApi,
   type AuthenticationConfig,
 } from "../api/endpoints/authentication";
-import type { AuthChallengeName, SignInResult } from "../api/schemas";
+import type {
+  AuthChallengeName,
+  AuthMfaType,
+  SignInResult,
+} from "../api/schemas";
 import { BrandLogo } from "../components/BrandLogo";
 import { ChallengeForm } from "./ChallengeForm";
 import { LoginStory } from "./LoginStory";
 import { PasswordResetForm } from "./PasswordResetForm";
 import { SignInForm } from "./SignInForm";
 import { SignUpForm } from "./SignUpForm";
+import { isCognitoEnabled } from "./cognito";
 
 /** Providers that accept an email and password on this page. */
 const PASSWORD_PROVIDERS = new Set(["database", "cognito"]);
@@ -22,6 +27,7 @@ type Step =
       challenge: AuthChallengeName;
       destination?: string;
       setupUri?: string;
+      allowedMfaTypes?: AuthMfaType[];
     }
   | { name: "reset" }
   | { name: "sign-up" };
@@ -47,6 +53,15 @@ export function LoginPage({
   }, []);
 
   const passwordReset = config.passwordReset === true;
+  const cognitoConfigured =
+    isCognitoEnabled() || import.meta.env.MODE === "test";
+  const providerMatches =
+    import.meta.env.MODE === "test" ||
+    (config.provider === "cognito") === isCognitoEnabled();
+  const signInEnabled =
+    PASSWORD_PROVIDERS.has(config.provider) &&
+    providerMatches &&
+    (config.provider !== "cognito" || cognitoConfigured);
   const backToSignIn = (notice = "") =>
     setStep({ name: "sign-in", notice, returning: true });
   const handleResult = (result: SignInResult) => {
@@ -57,6 +72,7 @@ export function LoginPage({
         challenge: result.challenge.name,
         destination: result.challenge.destination,
         setupUri: result.challenge.setupUri,
+        allowedMfaTypes: result.challenge.allowedMfaTypes,
       });
   };
 
@@ -76,7 +92,7 @@ export function LoginPage({
           {step.name === "sign-in" && (
             <SignInForm
               initialEmail={email}
-              enabled={PASSWORD_PROVIDERS.has(config.provider)}
+              enabled={signInEnabled}
               provider={config.provider}
               passwordReset={passwordReset}
               signUp={config.signUp === true}
@@ -93,11 +109,26 @@ export function LoginPage({
               onCreateAccount={() => setStep({ name: "sign-up" })}
             />
           )}
+          {config.provider === "cognito" && !cognitoConfigured && (
+            <div className="alert info" role="status">
+              Cognito is selected, but this web build has no user pool
+              configuration. Set the VITE_COGNITO values and rebuild the web
+              app.
+            </div>
+          )}
+          {config.provider !== "cognito" && isCognitoEnabled() && (
+            <div className="alert info" role="status">
+              The web build is set to Cognito, but the backend is configured for
+              database login. Set AUTH_PROVIDER=cognito and rebuild the web
+              app.
+            </div>
+          )}
           {step.name === "challenge" && (
             <ChallengeForm
               challenge={step.challenge}
               destination={step.destination}
               setupUri={step.setupUri}
+              allowedMfaTypes={step.allowedMfaTypes}
               onResult={handleResult}
               onCancel={() => backToSignIn()}
             />

@@ -3,7 +3,11 @@ import {
   authenticationApi,
   type ChallengeAnswer,
 } from "../api/endpoints/authentication";
-import type { AuthChallengeName, SignInResult } from "../api/schemas";
+import type {
+  AuthChallengeName,
+  AuthMfaType,
+  SignInResult,
+} from "../api/schemas";
 import { CodeInput, PasswordInput, errorMessage } from "./LoginFields";
 import { StepHeading } from "./StepHeading";
 import { TotpSetupForm } from "./TotpSetupForm";
@@ -19,12 +23,14 @@ export function ChallengeForm({
   challenge,
   destination,
   setupUri,
+  allowedMfaTypes,
   onResult,
   onCancel,
 }: {
   challenge: AuthChallengeName;
   destination?: string;
   setupUri?: string;
+  allowedMfaTypes?: AuthMfaType[];
   onResult: (result: SignInResult) => void;
   onCancel: () => void;
 }) {
@@ -43,6 +49,71 @@ export function ChallengeForm({
       Back to sign in
     </button>
   );
+
+  const mfaSelection =
+    challenge === "MFA_SELECTION" || challenge === "MFA_SETUP_SELECTION";
+  if (mfaSelection) {
+    const setup = challenge === "MFA_SETUP_SELECTION";
+    const selectFactor = async (factor: AuthMfaType) => {
+      setBusy(true);
+      setError("");
+      try {
+        onResult(
+          await authenticationApi.respondToChallenge({
+            challenge,
+            code: factor,
+          }),
+        );
+      } catch (problem: unknown) {
+        setError(errorMessage(problem, "Verification failed. Please try again."));
+        setBusy(false);
+      }
+    };
+    const labels: Record<AuthMfaType, string> = {
+      TOTP: "Authenticator app",
+      SMS: "Text message",
+      EMAIL: "Email code",
+    };
+
+    return (
+      <>
+        <StepHeading
+          title={setup ? "Choose an MFA method" : "Choose a verification method"}
+          description={
+            setup
+              ? "Choose how to set up multi-factor authentication."
+              : "Choose how you want to verify this sign-in."
+          }
+        />
+        {allowedMfaTypes?.length ? (
+          <div className="login-mfa-options" role="group" aria-label="MFA method">
+            {allowedMfaTypes.map((factor) => (
+              <button
+                key={factor}
+                className="primary login-submit"
+                type="button"
+                onClick={() => void selectFactor(factor)}
+                disabled={busy}
+              >
+                {busy ? "Please wait…" : labels[factor]}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="alert info" role="status">
+            No supported verification methods are available. Contact your
+            SecureHub workspace owner.
+          </div>
+        )}
+        {error && (
+          <div className="alert danger" role="alert">
+            {error}
+          </div>
+        )}
+        {back}
+      </>
+    );
+  }
 
   if (challenge === "MFA_SETUP" && setupUri)
     return (

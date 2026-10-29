@@ -1,14 +1,36 @@
 import type { ChallengeAnswer } from "../api/endpoints/authentication";
 import type {
+  AuthMfaType,
   AuthChallengeName,
   SignInResult,
   SignUpResult,
 } from "../api/schemas";
-import type { LoginSession, SessionUser } from "../types/domain";
+import type { LoginSession } from "../types/domain";
 
 let configuredKey = "";
+let tokenStorageConfigured = false;
+const cognitoTokens = new Map<string, string>();
+
+const memoryTokenStorage = {
+  setItem: async (key: string, value: string) => {
+    cognitoTokens.set(key, value);
+  },
+  getItem: async (key: string) => cognitoTokens.get(key) ?? null,
+  removeItem: async (key: string) => {
+    cognitoTokens.delete(key);
+  },
+  clear: async () => {
+    cognitoTokens.clear();
+  },
+};
 
 function poolConfig(): { userPoolId: string; userPoolClientId: string } | null {
+  if (
+    (import.meta.env.VITE_AUTH_PROVIDER ?? "database").trim().toLowerCase() !==
+    "cognito"
+  ) {
+    return null;
+  }
   if (
     import.meta.env.MODE === "test" &&
     import.meta.env.VITE_COGNITO_FORCE_TEST !== "true"
@@ -45,6 +67,10 @@ async function ensureConfigured() {
   }
   const key = `${cfg.userPoolId}:${cfg.userPoolClientId}`;
   const sdk = await import("./cognitoSdk");
+  if (!tokenStorageConfigured) {
+    sdk.cognitoUserPoolsTokenProvider.setKeyValueStorage(memoryTokenStorage);
+    tokenStorageConfigured = true;
+  }
   if (configuredKey !== key) {
     sdk.Amplify.configure({
       Auth: {
@@ -96,6 +122,7 @@ function mapStepToChallenge(
   step?: {
     signInStep?: string;
     codeDeliveryDetails?: { destination?: string };
+    allowedMFATypes?: AuthMfaType[];
     totpSetupDetails?: {
       getSetupUri: (
         appName: string,
@@ -104,7 +131,12 @@ function mapStepToChallenge(
     };
   },
   username = "",
-): { name: AuthChallengeName; destination?: string; setupUri?: string } {
+): {
+  name: AuthChallengeName;
+  destination?: string;
+  setupUri?: string;
+  allowedMfaTypes?: AuthMfaType[];
+} {
   const signInStep = step?.signInStep;
   const destination = step?.codeDeliveryDetails?.destination;
   if (signInStep === "CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED") {
@@ -119,10 +151,16 @@ function mapStepToChallenge(
   if (signInStep === "CONFIRM_SIGN_IN_WITH_EMAIL_CODE") {
     return { name: "EMAIL_OTP", destination };
   }
-  if (
-    signInStep === "CONTINUE_SIGN_IN_WITH_TOTP_SETUP" ||
-    signInStep === "CONTINUE_SIGN_IN_WITH_MFA_SELECTION"
-  ) {
+  if (signInStep === "CONTINUE_SIGN_IN_WITH_MFA_SELECTION") {
+    return { name: "MFA_SELECTION", allowedMfaTypes: step?.allowedMFATypes };
+  }
+  if (signInStep === "CONTINUE_SIGN_IN_WITH_MFA_SETUP_SELECTION") {
+    return {
+      name: "MFA_SETUP_SELECTION",
+      allowedMfaTypes: step?.allowedMFATypes,
+    };
+  }
+  if (signInStep === "CONTINUE_SIGN_IN_WITH_TOTP_SETUP") {
     return {
       name: "MFA_SETUP",
       setupUri: step?.totpSetupDetails
@@ -181,21 +219,12 @@ export async function cognitoRespondToChallenge(
   };
 }
 
-export async function cognitoCurrentUser(): Promise<SessionUser> {
-  const session = await buildSession();
-  return session.user;
-}
-
-export async function cognitoAccessToken(): Promise<string | null> {
+export async function cognitoIdToken(): Promise<string | null> {
   if (!isCognitoEnabled()) return null;
   try {
     const auth = await ensureConfigured();
     const session = await auth.fetchAuthSession();
-    return (
-      session.tokens?.idToken?.toString() ??
-      session.tokens?.accessToken?.toString() ??
-      null
-    );
+    return session.tokens?.idToken?.toString() ?? null;
   } catch {
     return null;
   }
@@ -221,17 +250,13 @@ export async function cognitoConfirmPasswordReset(
   });
 }
 
-export async function cognitoChangePassword(
-  currentPassword: string,
-  newPassword: string,
-): Promise<void> {
-  const auth = await ensureConfigured();
-  await auth.updatePassword({ oldPassword: currentPassword, newPassword });
-}
-
 export async function cognitoSignOut(): Promise<void> {
   const auth = await ensureConfigured();
-  await auth.signOut();
+  try {
+    await auth.signOut();
+  } finally {
+    await memoryTokenStorage.clear();
+  }
 }
 
 /** Honest sign-up copy: known Cognito failures, else the caller's fallback. */

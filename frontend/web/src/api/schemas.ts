@@ -31,8 +31,12 @@ export const AUTH_CHALLENGE_NAMES = [
   "SMS_MFA",
   "EMAIL_OTP",
   "MFA_SETUP",
+  "MFA_SELECTION",
+  "MFA_SETUP_SELECTION",
 ] as const;
 export type AuthChallengeName = (typeof AUTH_CHALLENGE_NAMES)[number];
+export const AUTH_MFA_TYPES = ["SMS", "TOTP", "EMAIL"] as const;
+export type AuthMfaType = (typeof AUTH_MFA_TYPES)[number];
 
 function isAuthChallengeName(value: unknown): value is AuthChallengeName {
   return AUTH_CHALLENGE_NAMES.some((name) => name === value);
@@ -53,6 +57,8 @@ export type SignInResult =
         destination?: string;
         /** Authenticator enrolment URI (otpauth://) for MFA_SETUP. */
         setupUri?: string;
+        /** Cognito factors the user may select for MFA. */
+        allowedMfaTypes?: AuthMfaType[];
       };
     };
 
@@ -77,6 +83,13 @@ export function parseSignInResult(value: unknown): SignInResult {
           typeof value.destination === "string" ? value.destination : undefined,
         setupUri:
           typeof value.setupUri === "string" ? value.setupUri : undefined,
+        allowedMfaTypes: Array.isArray(value.allowedMfaTypes)
+          ? value.allowedMfaTypes.filter(
+              (type): type is AuthMfaType =>
+                typeof type === "string" &&
+                AUTH_MFA_TYPES.some((allowed) => allowed === type),
+            )
+          : undefined,
       },
     };
   }

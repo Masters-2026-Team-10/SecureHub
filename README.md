@@ -19,7 +19,7 @@ Scanner requests now use PostgreSQL-backed jobs and transactional outbox events 
 - [Windows local setup](#windows-local-setup)
 - [First-time local setup](#first-time-local-setup)
 - [Local database login](#local-database-login)
-- [Optional AWS Cognito sign-in](#optional-aws-cognito-sign-in)
+- [Cognito sign-in with AWS](#cognito-sign-in-with-aws)
 - [Local testing](#local-testing)
 - [Using the current UI](#using-the-current-ui)
 - [Feature catalogue](#feature-catalogue)
@@ -480,7 +480,7 @@ The login page accepts an email address and password. All three seeded accounts 
 
 Successful login creates a random server-side session whose SHA-256 digest, expiry, and last-use timestamp are stored in PostgreSQL. The browser receives an HttpOnly, SameSite=Lax cookie; its login response does not include the raw token. SecureHub's existing command-line acceptance flow may explicitly request a token with the `X-SecureHub-CLI: 1` header when no browser `Origin` header is present. Sign-out revokes the database session. Project APIs resolve the user from that session and enforce project membership and role.
 
-Set `AUTH_PROVIDER=database` for the working local database login. `AUTH_PROVIDER=okta` reserves the external OIDC mode, but the Okta redirect/callback adapter is not implemented yet and must not be selected for a deployment until completed. Legacy `AUTH_PROVIDER=demo` is retained only for isolated development and is rejected by the production profile. For AWS Cognito sign-in, see [Optional AWS Cognito sign-in](#optional-aws-cognito-sign-in).
+Set `AUTH_PROVIDER=database` for the local database login. Set `AUTH_PROVIDER=cognito` to authenticate against the project's AWS Cognito user pool while SecureHub's frontend, backend, and PostgreSQL remain local. `AUTH_PROVIDER=okta` reserves the external OIDC mode, but the Okta redirect/callback adapter is not implemented yet and must not be selected for a deployment until completed. Legacy `AUTH_PROVIDER=demo` is retained only for isolated development and is rejected by the production profile. For Cognito, see [Cognito sign-in with AWS](#cognito-sign-in-with-aws).
 
 ### Project permission matrix
 
@@ -498,32 +498,48 @@ Permissions are evaluated from the current PostgreSQL `project_members` record o
 
 Telegram read commands independently resolve the linked user and enforce the same current membership. The bot currently exposes no Editor or Owner mutation commands.
 
-## Optional AWS Cognito sign-in
+## Cognito sign-in with AWS
 
-The web application can authenticate against an AWS Cognito user pool instead of database sessions. Sign-in, sign-in challenges (authenticator, SMS, or email codes; forced password change), password reset, and — when enabled — self sign-up run in the browser through `aws-amplify`. When the pool requires multi-factor authentication, first sign-in offers authenticator (TOTP) enrolment: a QR code and manual setup key pair the app and a first code confirms it. Every API request then carries the Cognito ID token as a `Bearer` header; the backend verifies its RS256 signature against the pool's JWKS (issuer, expiry, audience) and provisions the matching local user on first sign-in as an Owner of the seeded demo project.
+SecureHub has two selectable identity providers. `AUTH_PROVIDER=database` uses the local PostgreSQL-backed email/password accounts. `AUTH_PROVIDER=cognito` authenticates with the real AWS Cognito user pool while SecureHub's frontend, backend, and PostgreSQL continue to run locally. Only one provider is active at a time.
 
-| Variable | Where it is read | Purpose |
-|---|---|---|
-| `VITE_COGNITO_USER_POOL_ID` | `frontend/web/.env` (vite dev) or web image build arg | User pool ID, e.g. `ap-southeast-2_XXXXXXXXX` |
-| `VITE_COGNITO_USER_POOL_CLIENT_ID` | `frontend/web/.env` (vite dev) or web image build arg | App client ID (the client must have no secret) |
-| `VITE_COGNITO_SIGNUP` | `frontend/web/.env` (vite dev) or web image build arg | `true` shows "Create an account" on the login page; leave unset for invite-only workspaces |
-| `COGNITO_USER_POOL_ID` | root `.env` (backend services) | Enables server-side JWT verification; `VITE_COGNITO_USER_POOL_ID` is accepted as a fallback |
-| `COGNITO_USER_POOL_CLIENT_ID` | root `.env` (backend services) | Checks the token audience; `VITE_COGNITO_USER_POOL_CLIENT_ID` is accepted as a fallback |
+Both providers issue the same SecureHub HttpOnly session cookie. After Cognito sign-in, the browser sends the Cognito ID token once to `/api/v1/auth/cognito/session`; SecureHub validates it against the AWS user pool's issuer and signing keys, then exchanges it for a hashed database session. Later API requests use that cookie and the existing PostgreSQL project membership and role checks.
 
-Keep `AUTH_PROVIDER=database` for database sessions; when the Cognito variables are set, a JWT-shaped credential is verified as Cognito regardless of the provider setting. For the self sign-up flow, the user pool must allow users to sign up, must use email as a required attribute, and its password policy must be at least as strong as the form copy; account creation asks for an emailed confirmation code before the first sign-in. Sign-up and password reset do not exist for database accounts — those remain Owner invitations.
+Cognito users are linked to SecureHub users by verified email. Project roles stay in PostgreSQL. New Cognito users get project access only through an invitation; registration alone never grants Owner access. Invitation email delivery is not implemented, so the Owner must tell the invitee which email address to use.
 
-**Local Docker limitation:** `infrastructure/local/compose.yml` builds the `web` image without the `VITE_…` build args and passes no `COGNITO_…` values to the backend, so the default local container stack signs in with database accounts only. To exercise Cognito against local Docker, add the `COGNITO_…` values to the root `.env` and build the web image with the build args before `local up`:
+### Configure the AWS user pool
 
-```bash
-docker compose -f infrastructure/local/compose.yml --env-file .env build \
-  --build-arg VITE_COGNITO_USER_POOL_ID=ap-southeast-2_XXXXXXXXX \
-  --build-arg VITE_COGNITO_USER_POOL_CLIENT_ID=XXXXXXXXX \
-  --build-arg VITE_COGNITO_SIGNUP=true web
+Set the AWS pool and public app client in the root `.env`:
+
+```dotenv
+AUTH_PROVIDER=cognito
+COGNITO_USER_POOL_ID=ap-southeast-2_XXXXXXXXX
+COGNITO_USER_POOL_CLIENT_ID=your-public-app-client-id
+VITE_COGNITO_SIGNUP=true
 ```
 
-The `local up` workflow does not pass these build args yet.
+Use an app client with no client secret and enable the `ALLOW_USER_SRP_AUTH` flow. Configure email as a required, auto-verified attribute; enable self sign-up if users should see **Create an account**; and enable TOTP MFA in the user pool. Cognito sends confirmation and password-reset codes to real email addresses. The web app uses Amplify's default AWS endpoint and SRP flow.
+
+Then rebuild and start the local app:
+
+```powershell
+.\scripts\local_setup\securehub.ps1 local up
+```
+
+Open <http://localhost:8080>. To exercise the seeded Owner's project access with a real email address, sign in with database auth first and invite that address from project settings. Then switch `AUTH_PROVIDER` to `cognito`, register with the invited email, confirm it from the real inbox, and enroll an authenticator app. On first Cognito sign-in, the pending invitation is accepted and the project role is applied. `owner@demo.local` is a seed-only address and cannot receive AWS confirmation emails.
+
+To use the Vite development server instead of the Docker-built web app, put `VITE_AUTH_PROVIDER=cognito`, `VITE_COGNITO_USER_POOL_ID`, `VITE_COGNITO_USER_POOL_CLIENT_ID`, and `VITE_COGNITO_SIGNUP` in `frontend/web/.env`. The backend still reads `AUTH_PROVIDER`, `COGNITO_USER_POOL_ID`, and `COGNITO_USER_POOL_CLIENT_ID` from the root `.env`.
+
+Set `AUTH_PROVIDER=database` and rebuild/restart to return to database login. Existing database users, sessions, and memberships stay in PostgreSQL.
+
+| Variable | Purpose |
+|---|---|
+| `AUTH_PROVIDER` | Selects local `database` auth or AWS `cognito` auth |
+| `COGNITO_USER_POOL_ID` / `COGNITO_USER_POOL_CLIENT_ID` | AWS user pool and public app client |
+| `VITE_COGNITO_SIGNUP` | Shows account creation when `true`; leave `false` for invite-only workspaces |
 
 ## Local testing
+
+The container acceptance script exercises the seeded database login when `AUTH_PROVIDER=database`. It skips those database-auth checks when another provider is selected. Use the browser steps in [Cognito sign-in with AWS](#cognito-sign-in-with-aws) to test Cognito registration, MFA, and API sessions against the AWS pool.
 
 ### Automated checks (no AWS, no Docker)
 
@@ -542,7 +558,7 @@ Sign-up and authenticator enrolment are covered by mocked-Cognito tests in `test
 
 ### Running the Cognito flows in a browser
 
-The supported combination is the Docker backend plus the Vite development server, because Vite reads `frontend/web/.env` while the stock `web` image builds without Cognito arguments:
+Use either the Docker stack with its web image or the Docker backend with the Vite development server:
 
 ```powershell
 .\scripts\local_setup\securehub.ps1 setup        # once; or: local up
@@ -555,9 +571,9 @@ npm run dev                                      # http://127.0.0.1:5173; /api p
 Two details matter:
 
 - The backend must be running: the login page fetches `/api/v1/auth/config` first and reports "Authentication service is unavailable." without it.
-- Add `COGNITO_USER_POOL_ID` and `COGNITO_USER_POOL_CLIENT_ID` to the root `.env` and rerun `local up`; otherwise every API call after Cognito sign-in fails with 401 while the backend looks for a database session.
+- Set `COGNITO_USER_POOL_ID` and `COGNITO_USER_POOL_CLIENT_ID` in the root `.env`; set the matching `VITE_COGNITO_*` values in `frontend/web/.env` only when running Vite outside Docker. The ID-token exchange returns a SecureHub cookie, so later API requests use the same server-side session path as database login.
 
-To return to database login, comment out the `VITE_COGNITO_*` lines in `frontend/web/.env` and restart the dev server.
+To return to database login, set `AUTH_PROVIDER=database` in the root `.env` and `VITE_AUTH_PROVIDER=database` in `frontend/web/.env`, then restart or rebuild the app.
 
 ### User pool prerequisites
 
@@ -575,13 +591,13 @@ For self sign-up and authenticator enrolment to succeed against a real pool:
 
 | Flow | Steps | Expected |
 |---|---|---|
-| Self sign-up | "Create an account" → email + password twice → emailed code | "Confirm your email"; after the code, the workspace loads with the new user as Owner of the seeded demo project |
+| Self sign-up | Invite a real email from the database-auth Owner first; then "Create an account" → email + password twice → code from the real inbox | Email is confirmed and the invited project role is applied; a signup without an invitation has no project access |
 | Authenticator enrolment | New user, MFA required → password → setup step | QR code and `JBSW…` setup key; after scanning and entering the first code, sign-in completes |
 | Two-factor sign-in | Sign out, then sign in again | Password, then an authenticator code step |
 | Password reset | "Forgot password?" → code → new password | Returns to sign-in with a success notice |
 | Forced password change | Admin-created user with a temporary password | "Set a new password" challenge |
 | Wrong input | Existing email, wrong code, mismatched passwords | Specific honest messages: account exists, code mismatch, passwords do not match |
-| Post-sign-in sanity | Open Projects, Scans, and Findings | All API calls succeed; a 401 means the backend `COGNITO_…` variables are missing |
+| Post-sign-in sanity | Open Projects, Scans, and Findings | API calls succeed; a 401 indicates a token or SecureHub-session validation problem |
 
 ### Regression check
 
@@ -895,7 +911,7 @@ S3-compatible evidence storage is not configured in the environment templates or
 | Variable | Purpose |
 |---|---|
 | `SECUREHUB_ENV` | Runtime profile, normally `local` |
-| `AUTH_PROVIDER` | `database` for the working local login; `okta` is reserved until its OIDC adapter is implemented. Cognito sign-in works alongside either value when the Cognito variables are set |
+| `AUTH_PROVIDER` | `database` for database login or `cognito` to use the configured Cognito pool; only one provider is active at a time |
 | `DEMO_AUTH_ENABLED` | Enables header-based demo identities |
 | `LOCAL_DEMO_PASSWORD` | Initial password assigned to seeded local database users; generated during a new setup |
 | `SESSION_HOURS` | Database-session lifetime in hours |
@@ -942,8 +958,8 @@ S3-compatible evidence storage is not configured in the environment templates or
 | `TELEGRAM_MODE` | `polling` for local use or `webhook` for an HTTPS deployment |
 | `TELEGRAM_WEBHOOK_SECRET` | Random secret verified on every Telegram webhook request |
 | `PUBLIC_URL` | Browser-facing application URL |
-| `COGNITO_USER_POOL_ID` | Cognito user pool whose JWTs the backend verifies on API requests; enables Cognito sign-in (`VITE_COGNITO_USER_POOL_ID` is an accepted fallback) |
-| `COGNITO_USER_POOL_CLIENT_ID` | Cognito app client ID checked against the token audience (`VITE_COGNITO_USER_POOL_CLIENT_ID` is an accepted fallback) |
+| `COGNITO_USER_POOL_ID` | Cognito user pool whose ID tokens the authentication service verifies during session exchange |
+| `COGNITO_USER_POOL_CLIENT_ID` | Cognito app client ID checked against the ID-token audience |
 | `VITE_COGNITO_USER_POOL_ID` | Cognito user pool ID baked into the web build; public build value |
 | `VITE_COGNITO_USER_POOL_CLIENT_ID` | Cognito app client ID baked into the web build; public build value |
 | `VITE_COGNITO_SIGNUP` | `true` shows "Create an account" on the login page; the pool must also allow self sign-up |
