@@ -20,16 +20,9 @@ from backend.shared.securehub.database import connect
 
 CHECK_TIMEOUT_SECONDS = 2.0
 
-# Same env vars and defaults as the API gateway's service map.
+# All domain services are consolidated into the platform process.
 APPLICATION_SERVICES = (
-    ("api-gateway", "API gateway", "API_GATEWAY_URL", "http://api-gateway:8000"),
-    ("authentication", "Authentication", "AUTHENTICATION_SERVICE_URL", "http://authentication:8000"),
-    ("projects", "Projects", "PROJECTS_SERVICE_URL", "http://projects:8000"),
-    ("scans", "Scans", "SCANS_SERVICE_URL", "http://scans:8000"),
-    ("findings", "Findings", "FINDINGS_SERVICE_URL", "http://findings:8000"),
-    ("ai-analysis", "AI analysis", "AI_SERVICE_URL", "http://ai-analysis:8000"),
-    ("notifications", "Notifications", "NOTIFICATIONS_SERVICE_URL", "http://notifications:8000"),
-    ("telegram", "Telegram", "TELEGRAM_SERVICE_URL", "http://telegram:8000"),
+    ("platform", "Platform API", "PLATFORM_URL", "http://platform:8000"),
 )
 
 UP = "up"

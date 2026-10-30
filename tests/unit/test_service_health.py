@@ -38,14 +38,7 @@ def test_reports_every_platform_piece_up_in_display_order(monkeypatch):
     result = service_health.service_health()
 
     assert [item["id"] for item in result["services"]] == [
-        "api-gateway",
-        "authentication",
-        "projects",
-        "scans",
-        "findings",
-        "ai-analysis",
-        "notifications",
-        "telegram",
+        "platform",
         "postgres",
         "rabbitmq",
         "redis",
@@ -54,21 +47,24 @@ def test_reports_every_platform_piece_up_in_display_order(monkeypatch):
     assert result["checkedAt"]
 
 
-def test_platform_health_does_not_probe_object_storage_or_ai(monkeypatch):
+def test_platform_health_does_not_probe_individual_domains(monkeypatch):
     _all_up(monkeypatch)
     ids = set(_by_id(service_health.service_health()))
 
-    assert not ids & {"object-storage", "ai", "integrations"}
+    assert not ids & {"api-gateway", "authentication", "projects", "scans",
+                      "findings", "ai-analysis", "notifications", "telegram",
+                      "object-storage", "ai", "integrations"}
+    assert "platform" in ids
 
 
 def test_one_unresponsive_service_is_down(monkeypatch):
     _all_up(monkeypatch)
-    monkeypatch.setattr(service_health, "check_http", lambda url: "findings" not in url)
+    monkeypatch.setattr(service_health, "check_http", lambda url: False)
     items = _by_id(service_health.service_health())
 
-    assert items["findings"]["status"] == "down"
-    assert items["findings"]["detail"] == "Not responding"
-    assert items["scans"]["status"] == "up"
+    assert items["platform"]["status"] == "down"
+    assert items["platform"]["detail"] == "Not responding"
+    assert items["postgres"]["status"] == "up"
 
 
 def test_optional_redis_is_not_running_rather_than_down(monkeypatch):
