@@ -33,18 +33,6 @@ def create_app() -> FastAPI:
         get_settings.cache_clear()
     settings = get_settings()
 
-    startup_hooks = []
-    shutdown_hooks = []
-
-    for domain in DOMAINS:
-        domain_module = __import__(f"backend.domains.{domain}.routes", fromlist=["register_routes"])
-        if hasattr(domain_module, "register_routes"):
-            try:
-                domain_module.register_routes.__globals__.setdefault("_app_lifecycle_hooks", {})
-                # We'll collect hooks differently - for now just call register_routes
-            except Exception:
-                pass
-
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # Run startup hooks

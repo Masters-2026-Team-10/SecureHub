@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 from fastapi.routing import APIRoute
+from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[2]
 SHARED = ROOT / "backend" / "shared"
@@ -269,20 +270,74 @@ def test_service_entrypoints_use_factory_and_local_registrar():
     assert len(routes) == len(set(routes))
 
 
-def test_authentication_service_initializes_seeded_passwords_on_startup():
+def _record_domain_runtimes(monkeypatch) -> list[str]:
+    """Replace the lifespan's domain runtime calls with recorded events."""
+    from backend.domains.authentication import auth_service
+    from backend.domains.scans import scans_service
+    from backend.domains.telegram import telegram_service
+
+    events: list[str] = []
+
+    def recorder(label: str):
+        def record() -> None:
+            events.append(label)
+
+        return record
+
+    for module, name, label in (
+        (auth_service, "initialize_local_passwords", "start:auth"),
+        (scans_service, "start_scans_runtime", "start:scans"),
+        (telegram_service, "start_telegram_runtime", "start:telegram"),
+        (scans_service, "stop_scans_runtime", "stop:scans"),
+        (telegram_service, "stop_telegram_runtime", "stop:telegram"),
+    ):
+        monkeypatch.setattr(module, name, recorder(label))
+    return events
+
+
+def test_authentication_service_initializes_seeded_passwords_on_startup(monkeypatch):
     from backend.main import app
 
-    startup_handlers = [handler.__name__ for handler in app.router.on_startup]
-    assert startup_handlers.count("_startup_auth") == 1
+    events = _record_domain_runtimes(monkeypatch)
+    with TestClient(app):
+        pass
+
+    assert events[0] == "start:auth"
+    assert events.count("start:auth") == 1
 
 
-def test_background_worker_startup_is_owned_by_scans_and_telegram():
+def test_app_lifespan_starts_and_stops_domain_runtimes_once(monkeypatch):
     from backend.main import app
 
-    startup_handlers = {handler.__name__ for handler in app.router.on_startup}
-    shutdown_handlers = {handler.__name__ for handler in app.router.on_shutdown}
-    assert startup_handlers == {"_startup_auth", "_startup_scans", "_startup_telegram"}
-    assert shutdown_handlers == {"_shutdown_scans", "_shutdown_telegram"}
+    events = _record_domain_runtimes(monkeypatch)
+    with TestClient(app):
+        pass
+
+    assert events == [
+        "start:auth",
+        "start:scans",
+        "start:telegram",
+        "stop:scans",
+        "stop:telegram",
+    ]
+
+
+def test_domain_runtimes_stop_when_the_app_raises(monkeypatch):
+    from backend.main import app
+
+    events = _record_domain_runtimes(monkeypatch)
+    try:
+        with TestClient(app):
+            raise RuntimeError("failure while serving")
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("the serving failure did not propagate")
+
+    assert [event for event in events if event.startswith("stop:")] == [
+        "stop:scans",
+        "stop:telegram",
+    ]
 
 
 def test_compatibility_runtime_is_retired():
