@@ -44,10 +44,3 @@ def telegram_webhook(
 def register_routes(app):
     """Register this domain's routes on the service application."""
     app.include_router(router)
-    @app.on_event("startup")
-    async def _startup_telegram():
-        start_telegram_runtime()
-
-    @app.on_event("shutdown")
-    async def _shutdown_telegram():
-        stop_telegram_runtime()

@@ -172,9 +172,3 @@ def internal_result(job_id:str,payload:dict[str,object],authorization:str|None=H
 def register_routes(app):
     """Register this domain's routes on the service application."""
     app.include_router(router)
-    @app.on_event("startup")
-    async def _startup_scans():
-        start_scans_runtime()
-    @app.on_event("shutdown")
-    async def _shutdown_scans():
-        stop_scans_runtime()

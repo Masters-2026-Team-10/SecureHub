@@ -1,34 +1,22 @@
 """Test that the unified service registers all domain routes."""
 
-import pytest
-
 from backend.main import create_unified_app
 
 
 def get_all_routes(app):
     routes = []
     for route in app.routes:
-        if hasattr(route, "path"):
-            routes.append(route.path)
-        # Check for routes attribute (APIRouter, Mount, etc.)
-        if hasattr(route, 'routes'):
-            try:
-                sub_routes = get_all_routes(route)
-                routes.extend(sub_routes)
-            except Exception:
-                pass
-        # Check for router attribute
-        if hasattr(route, 'router'):
-            try:
-                routes.extend(get_all_routes(route.router))
-            except Exception:
-                pass
-        # Check for _IncludedRouter
-        if type(route).__name__ == '_IncludedRouter' and hasattr(route, 'original_router'):
-            try:
-                routes.extend(get_all_routes(route.original_router))
-            except Exception:
-                pass
+        path = getattr(route, "path", None)
+        if path:
+            routes.append(path)
+        # Recursively walk nested routes
+        for attr in ("routes", "router", "original_router"):
+            nested = getattr(route, attr, None)
+            if nested is not None:
+                try:
+                    routes.extend(get_all_routes(nested))
+                except Exception:
+                    pass
     return routes
 
 

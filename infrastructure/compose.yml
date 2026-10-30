@@ -55,7 +55,7 @@ services:
   scans-outbox-relay:
     <<: *backend
     command: [python, -m, backend.workers.scans.outbox_relay]
-    environment: {SERVICE_NAME: scans-outbox-relay}
+    environment: {SERVICE_NAME: scans-outbox-relay, AI_SERVICE_URL: http://platform:8000, SCANS_SERVICE_URL: http://platform:8000}
     depends_on:
       postgres: {condition: service_healthy}
       rabbitmq: {condition: service_healthy}
@@ -63,13 +63,13 @@ services:
   scans-recovery:
     <<: *backend
     command: [python, -m, backend.workers.scans.recovery]
-    environment: {SERVICE_NAME: scans-recovery}
+    environment: {SERVICE_NAME: scans-recovery, AI_SERVICE_URL: http://platform:8000, SCANS_SERVICE_URL: http://platform:8000}
     depends_on: {postgres: {condition: service_healthy}}
 
   scans-events:
     <<: *backend
     command: [python, -m, backend.workers.scans.events]
-    environment: {SERVICE_NAME: scans-events}
+    environment: {SERVICE_NAME: scans-events, AI_SERVICE_URL: http://platform:8000, SCANS_SERVICE_URL: http://platform:8000}
     depends_on:
       postgres: {condition: service_healthy}
       rabbitmq: {condition: service_healthy}
@@ -77,7 +77,7 @@ services:
   findings-consumer:
     <<: *backend
     command: [python, -m, backend.workers.findings.ingest_consumer]
-    environment: {SERVICE_NAME: findings-consumer}
+    environment: {SERVICE_NAME: findings-consumer, AI_SERVICE_URL: http://platform:8000, SCANS_SERVICE_URL: http://platform:8000}
     depends_on:
       postgres: {condition: service_healthy}
       rabbitmq: {condition: service_healthy}
@@ -93,7 +93,7 @@ services:
   zap-worker:
     environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", RABBITMQ_URL: "${RABBITMQ_URL}", SCAN_SERVICE_URL: "http://platform:8000"}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
-    networks: [scanner-control, scanner-targets]
+    networks: [scanner-control]
     depends_on:
       rabbitmq: {condition: service_healthy}
       platform: {condition: service_healthy}

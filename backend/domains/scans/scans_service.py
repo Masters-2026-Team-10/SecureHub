@@ -254,7 +254,7 @@ def _trigger_ai_analysis(project: str, scan_id: uuid.UUID, findings_present: boo
     if not requester:
         return
     try:
-        service_url = os.getenv("AI_SERVICE_URL", "http://ai-analysis:8000")
+        service_url = os.getenv("AI_SERVICE_URL", "http://platform:8000")
         response = httpx.post(
             service_url.rstrip("/") + f"/api/internal/ai/projects/{project}/scans/{scan_id}",
             headers={"Authorization": "Bearer " + os.environ["INTERNAL_TOKEN"]},
