@@ -10,11 +10,11 @@ Status: decision record for the web client. Checked against the repository on 20
 | Runtime | No SSR or Node server. The `web` image is `nginx:1.27.1-alpine` serving `dist/` | `frontend/web/Dockerfile` |
 | API calls | One client, `src/api/client.ts`, calls relative `"/api" + path` with `credentials: "include"`, timeouts and `AbortSignal` | `src/api/client.ts` |
 | Public config | None. No `VITE_*` variables or `import.meta.env` reads exist | `rg VITE_ src` |
-| Same-origin proxy (local) | Vite dev server proxies `/api` → `127.0.0.1:8080`; nginx proxies `/api/` → `api-gateway:8000` | `vite.config.ts`, `nginx.conf` |
+| Same-origin proxy (local) | Vite dev server proxies `/api` → `127.0.0.1:8080`; nginx proxies `/api/` → `platform:8000` | `vite.config.ts`, `nginx.conf` |
 | SPA fallback | nginx `location / { try_files $uri /index.html; }` | `nginx.conf` |
 | Edge (production) | Caddy 2.8.4 terminates HTTPS for `{$DOMAIN}` and reverse-proxies everything to `web:80`; HSTS, `nosniff`, `X-Frame-Options DENY`, `Referrer-Policy no-referrer` | `infrastructure/digitalocean/Caddyfile` |
 | Session | `securehub_session` cookie: `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` only when `SECUREHUB_ENV=production` | `backend/services/authentication/routes.py`, `auth_service.py:109` |
-| Gateway identity | Gateway maps the cookie to an internal `x-demo-user` header for domain services | `backend/services/api-gateway/main.py` |
+| Session identity | Platform middleware maps the session cookie or bearer token to the established `x-demo-user` route header | `backend/main.py` |
 | CORS | Each domain service allows exactly `PUBLIC_URL` with credentials; the gateway itself has no CORS middleware | `backend/shared/securehub/app_factory.py`, `config.py:61` |
 | Logout | `POST /api/v1/auth/logout` revokes the session and deletes the cookie; the client clears `localStorage` keys `user` and `project` | `routes.py`, `src/auth/AuthProvider.tsx` |
 | Deployment | `04-deploy-digitalocean.yml` builds/pushes images, Trivy-scans, applies Terraform, deploys Compose to one Droplet and smoke-tests `PUBLIC_URL` | `.github/workflows/04-deploy-digitalocean.yml` |

@@ -28,19 +28,13 @@ docker build \
   --build-arg "VITE_COGNITO_USER_POOL_ID=${VITE_COGNITO_USER_POOL_ID:-}" \
   --build-arg "VITE_COGNITO_USER_POOL_CLIENT_ID=${VITE_COGNITO_USER_POOL_CLIENT_ID:-}" \
   -t "${SECUREHUB_REGISTRY}/web:${IMAGE_VERSION}" -f frontend/web/Dockerfile frontend/web
-build api-gateway backend backend/services/api-gateway/Dockerfile
-build authentication backend backend/services/authentication/Dockerfile
-build projects backend backend/services/projects/Dockerfile
-build scans backend backend/services/scans/Dockerfile
-build findings backend backend/services/findings/Dockerfile
-build ai-analysis backend backend/services/ai-analysis/Dockerfile
-build notifications backend backend/services/notifications/Dockerfile
-build telegram backend backend/services/telegram/Dockerfile
+build platform . backend/Dockerfile
 build semgrep-worker services/scanners services/scanners/semgrep/Dockerfile
 build zap-worker services/scanners services/scanners/zap/Dockerfile
 
 echo "==> start stack"
 docker compose \
   --env-file "${SECUREHUB_ENV_FILE:-.env.cloud}" \
+  -f infrastructure/compose.yml \
   -f infrastructure/digitalocean/compose.production.yml \
   up -d --remove-orphans

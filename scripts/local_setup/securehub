@@ -11,7 +11,7 @@ if [ -x /Applications/Docker.app/Contents/Resources/bin/docker ]; then
     DOCKER="$DOCKER_DESKTOP_RESOURCES/bin/docker"
   fi
 fi
-COMPOSE="$DOCKER compose -f $ROOT/infrastructure/local/compose.yml --env-file $ROOT/.env"
+COMPOSE="$DOCKER compose -f $ROOT/infrastructure/compose.yml -f $ROOT/infrastructure/local/compose.yml --env-file $ROOT/.env"
 need_docker() {
   [ -x "$DOCKER" ] || command -v "$DOCKER" >/dev/null 2>&1 || { echo "Docker is required. On macOS install Docker Desktop from https://docs.docker.com/desktop/install/mac-install/" >&2; exit 1; }
   $DOCKER compose version >/dev/null 2>&1 || { echo "Docker Compose v2 is required" >&2; exit 1; }

@@ -1,7 +1,8 @@
 import httpx
 import pytest
 
-from securehub import ai_client
+from backend.shared.securehub import ai_client
+from backend.domains.ai_analysis.schemas import AISettingsIn
 
 
 def test_provider_details_forwards_internal_token(monkeypatch):

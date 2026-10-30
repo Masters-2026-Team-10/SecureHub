@@ -29,9 +29,11 @@ Use the PR template for the initial description. After pushing substantial follo
 Backend changes:
 
 ```bash
-python3.12 -m py_compile backend/services/*/main.py backend/shared/securehub/*.py services/scanners/*/worker.py
+python3.12 -m py_compile backend/main.py backend/app/*.py backend/domains/*/*.py backend/shared/securehub/*.py backend/workers/*/*.py services/scanners/*/worker.py
 python3.12 -m pytest -q tests/unit
 ```
+
+Backend unit tests stay under `tests/unit` while they span multiple backend domains and infrastructure; frontend unit tests remain under `frontend/web/tests/unit`, and running-stack tests under `tests/acceptance`.
 
 Frontend changes:
 

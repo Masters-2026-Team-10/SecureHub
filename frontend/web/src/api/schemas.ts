@@ -1,3 +1,5 @@
+import type { LoginSession } from "../types/domain";
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -45,10 +47,7 @@ function isAuthChallengeName(value: unknown): value is AuthChallengeName {
 export type SignInResult =
   | {
       kind: "session";
-      session: {
-        user: { id: string; email: string; displayName: string };
-        expiresAt: string;
-      };
+      session: LoginSession;
     }
   | {
       kind: "challenge";

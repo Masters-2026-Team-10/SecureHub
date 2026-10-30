@@ -22,7 +22,7 @@ class AiPrReviewTests(unittest.TestCase):
         self.assertTrue(review.skip_diff_path("frontend/web/package-lock.json"))
         self.assertTrue(review.skip_diff_path(".env"))
         self.assertTrue(review.skip_diff_path("docs/logo.png"))
-        self.assertFalse(review.skip_diff_path("backend/services/scans/main.py"))
+        self.assertFalse(review.skip_diff_path("backend/domains/scans/routes.py"))
 
     def test_parse_authors_deduplicates_and_reads_coauthors(self):
         commits = [

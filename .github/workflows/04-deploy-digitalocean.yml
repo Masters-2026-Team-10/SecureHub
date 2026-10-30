@@ -97,14 +97,7 @@ jobs:
             --build-arg "VITE_COGNITO_USER_POOL_CLIENT_ID=${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}" \
             -t "$registry/web:$IMAGE_VERSION" -f frontend/web/Dockerfile frontend/web
           docker push "$registry/web:$IMAGE_VERSION"
-          build_and_push api-gateway backend backend/services/api-gateway/Dockerfile
-          build_and_push authentication backend backend/services/authentication/Dockerfile
-          build_and_push projects backend backend/services/projects/Dockerfile
-          build_and_push scans backend backend/services/scans/Dockerfile
-          build_and_push findings backend backend/services/findings/Dockerfile
-          build_and_push ai-analysis backend backend/services/ai-analysis/Dockerfile
-          build_and_push notifications backend backend/services/notifications/Dockerfile
-          build_and_push telegram backend backend/services/telegram/Dockerfile
+          build_and_push platform . backend/Dockerfile
           build_and_push semgrep-worker services/scanners services/scanners/semgrep/Dockerfile
           build_and_push zap-worker services/scanners services/scanners/zap/Dockerfile
       - name: Record image version
@@ -131,7 +124,7 @@ jobs:
           registry="$REGISTRY/$REGISTRY_NAME"
           version="${{ needs.build-and-push.outputs.image_version }}"
           failed=0
-          for name in web api-gateway authentication projects scans findings ai-analysis notifications telegram semgrep-worker zap-worker; do
+          for name in web platform semgrep-worker zap-worker; do
             image="$registry/$name:$version"
             echo "::group::Trivy scan $image"
             if ! docker run --rm \
@@ -219,10 +212,11 @@ jobs:
         run: |
           set -eu
           target="$SSH_USER@$SSH_HOST"
-          ssh -i ~/.ssh/id_deploy "$target" 'mkdir -p /opt/securehub'
+          ssh -i ~/.ssh/id_deploy "$target" 'mkdir -p /opt/securehub /opt/securehub/infrastructure /opt/securehub/infrastructure/digitalocean'
           scp -i ~/.ssh/id_deploy .env.cloud "$target:/opt/securehub/.env.cloud"
-          scp -i ~/.ssh/id_deploy infrastructure/digitalocean/compose.production.yml "$target:/opt/securehub/compose.production.yml"
-          scp -i ~/.ssh/id_deploy infrastructure/digitalocean/Caddyfile "$target:/opt/securehub/Caddyfile"
+          scp -i ~/.ssh/id_deploy infrastructure/compose.yml "$target:/opt/securehub/infrastructure/compose.yml"
+          scp -i ~/.ssh/id_deploy infrastructure/digitalocean/compose.production.yml "$target:/opt/securehub/infrastructure/digitalocean/compose.production.yml"
+          scp -i ~/.ssh/id_deploy infrastructure/digitalocean/Caddyfile "$target:/opt/securehub/infrastructure/digitalocean/Caddyfile"
           scp -i ~/.ssh/id_deploy -r backend/database/migrations "$target:/opt/securehub/migrations"
       - name: Pull images and start the stack
         env:
@@ -243,8 +237,8 @@ jobs:
              export SECUREHUB_REGISTRY='$REGISTRY/$REGISTRY_NAME' && \
              export SECUREHUB_MIGRATIONS_DIR=/opt/securehub/migrations && \
              export IMAGE_VERSION='${{ needs.build-and-push.outputs.image_version }}' && \
-             docker compose -f compose.production.yml pull && \
-             docker compose -f compose.production.yml up -d --remove-orphans"
+             docker compose -f infrastructure/compose.yml -f infrastructure/digitalocean/compose.production.yml pull && \
+             docker compose -f infrastructure/compose.yml -f infrastructure/digitalocean/compose.production.yml up -d --remove-orphans"
       - name: Smoke test the hosted environment
         env:
           BASE_URL: ${{ vars.PUBLIC_URL }}
@@ -276,13 +270,13 @@ jobs:
                export SECUREHUB_REGISTRY='$REGISTRY/$REGISTRY_NAME' && \
                export SECUREHUB_MIGRATIONS_DIR=/opt/securehub/migrations && \
                export IMAGE_VERSION='$prev' && \
-               docker compose -f compose.production.yml pull && \
-               docker compose -f compose.production.yml up -d --remove-orphans"
+               docker compose -f infrastructure/compose.yml -f infrastructure/digitalocean/compose.production.yml pull && \
+               docker compose -f infrastructure/compose.yml -f infrastructure/digitalocean/compose.production.yml up -d --remove-orphans"
           else
             echo "No previous version recorded; taking the stack down." >&2
             ssh -i ~/.ssh/id_deploy "$target" \
               "cd /opt/securehub && \
                export SECUREHUB_ENV_FILE=/opt/securehub/.env.cloud && \
-               docker compose -f compose.production.yml down --remove-orphans || true"
+               docker compose -f infrastructure/compose.yml -f infrastructure/digitalocean/compose.production.yml down --remove-orphans || true"
           fi
           exit 1

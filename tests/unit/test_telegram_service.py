@@ -11,7 +11,7 @@ TELEGRAM_SERVICE = os.path.join(ROOT, "backend", "services", "telegram")
 sys.path.insert(0, SHARED)
 sys.path.insert(0, TELEGRAM_SERVICE)
 
-import telegram_service
+from backend.domains.telegram import telegram_service
 
 
 class FakeCursor:

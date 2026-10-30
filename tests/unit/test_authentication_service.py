@@ -9,12 +9,12 @@ from fastapi import HTTPException
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 SHARED = os.path.join(ROOT, "backend", "shared")
-AUTH_SERVICE = os.path.join(ROOT, "backend", "services", "authentication")
+AUTH_SERVICE = os.path.join(ROOT, "backend", "domains", "authentication")
 sys.path.insert(0, SHARED)
 sys.path.insert(0, AUTH_SERVICE)
 
-import auth_service
-from securehub.models import LoginIn, PasswordChangeIn
+from backend.domains.authentication import auth_service
+from backend.domains.authentication.schemas import LoginIn, PasswordChangeIn
 
 
 class FakeCursor:

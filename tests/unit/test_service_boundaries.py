@@ -4,10 +4,11 @@ import sys
 from pathlib import Path
 
 from fastapi.routing import APIRoute
+from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[2]
 SHARED = ROOT / "backend" / "shared"
-SERVICES = ROOT / "backend" / "services"
+DOMAINS = ROOT / "backend" / "domains"
 sys.path.insert(0, str(SHARED))
 
 SERVICE_DIRS = {
@@ -15,7 +16,7 @@ SERVICE_DIRS = {
     "projects": "projects",
     "scans": "scans",
     "findings": "findings",
-    "ai-analysis": "ai-analysis",
+    "ai-analysis": "ai_analysis",
     "notifications": "notifications",
     "telegram": "telegram",
 }
@@ -117,7 +118,7 @@ def _load_registrar(service: str):
     from securehub.config import get_settings
 
     get_settings.cache_clear()
-    route_path = SERVICES / SERVICE_DIRS[service] / "routes.py"
+    route_path = DOMAINS / SERVICE_DIRS[service] / "routes.py"
     module_name = f"securehub_test_routes_{service.replace('-', '_')}"
     sys.modules.pop(module_name, None)
     for dependency in (
@@ -152,21 +153,47 @@ def _service_app(service: str):
 
 
 def _route_records(app):
-    return {
-        (method, route.path): route
-        for route in app.routes
-        if isinstance(route, APIRoute)
-        for method in route.methods
-    }
+    records = {}
+    def collect(router):
+        for route in getattr(router, 'routes', []):
+            if isinstance(route, APIRoute):
+                for method in getattr(route, 'methods', set()) or set():
+                    if method in {'HEAD', 'OPTIONS'}:
+                        continue
+                    records[(method, route.path)] = route
+            elif type(route).__name__ == '_IncludedRouter':
+                try:
+                    collect(route.original_router)
+                except Exception:
+                    pass
+            elif hasattr(route, 'routes'):
+                collect(route)
+            elif hasattr(route, 'router'):
+                collect(route.router)
+    collect(app)
+    return records
 
 
 def _route_list(app):
-    return [
-        (method, route.path)
-        for route in app.routes
-        if isinstance(route, APIRoute)
-        for method in route.methods
-    ]
+    routes = []
+    def collect(router):
+        for route in getattr(router, 'routes', []):
+            if isinstance(route, APIRoute):
+                for method in getattr(route, 'methods', set()) or set():
+                    if method in {'HEAD', 'OPTIONS'}:
+                        continue
+                    routes.append((method, route.path))
+            elif type(route).__name__ == '_IncludedRouter':
+                try:
+                    collect(route.original_router)
+                except Exception:
+                    pass
+            elif hasattr(route, 'routes'):
+                collect(route)
+            elif hasattr(route, 'router'):
+                collect(route.router)
+    collect(app)
+    return routes
 
 
 def test_service_factory_exposes_exact_owned_routes():
@@ -234,46 +261,83 @@ def test_unknown_service_is_rejected():
 
 
 def test_service_entrypoints_use_factory_and_local_registrar():
-    for service_dir in SERVICE_DIRS.values():
-        source = (SERVICES / service_dir / "main.py").read_text()
-        assert "create_service_app" in source
-        assert "register_routes" in source
-        assert "from securehub_app import app" not in source
+    from backend.main import app
+
+    expected_routes = set().union(*EXPECTED_DOMAIN_ROUTES.values()) | COMMON_ROUTES
+    assert app.title == "SecureHub platform"
+    assert set(_route_records(app)) == expected_routes
+    routes = _route_list(app)
+    assert len(routes) == len(set(routes))
 
 
-def test_authentication_service_initializes_seeded_passwords_on_startup():
-    app = _service_app("authentication")
-    assert [handler.__name__ for handler in app.router.on_startup] == [
-        "initialize_local_passwords"
+def _record_domain_runtimes(monkeypatch) -> list[str]:
+    """Replace the lifespan's domain runtime calls with recorded events."""
+    from backend.domains.authentication import auth_service
+    from backend.domains.scans import scans_service
+    from backend.domains.telegram import telegram_service
+
+    events: list[str] = []
+
+    def recorder(label: str):
+        def record() -> None:
+            events.append(label)
+
+        return record
+
+    for module, name, label in (
+        (auth_service, "initialize_local_passwords", "start:auth"),
+        (scans_service, "start_scans_runtime", "start:scans"),
+        (telegram_service, "start_telegram_runtime", "start:telegram"),
+        (scans_service, "stop_scans_runtime", "stop:scans"),
+        (telegram_service, "stop_telegram_runtime", "stop:telegram"),
+    ):
+        monkeypatch.setattr(module, name, recorder(label))
+    return events
+
+
+def test_authentication_service_initializes_seeded_passwords_on_startup(monkeypatch):
+    from backend.main import app
+
+    events = _record_domain_runtimes(monkeypatch)
+    with TestClient(app):
+        pass
+
+    assert events[0] == "start:auth"
+    assert events.count("start:auth") == 1
+
+
+def test_app_lifespan_starts_and_stops_domain_runtimes_once(monkeypatch):
+    from backend.main import app
+
+    events = _record_domain_runtimes(monkeypatch)
+    with TestClient(app):
+        pass
+
+    assert events == [
+        "start:auth",
+        "start:scans",
+        "start:telegram",
+        "stop:scans",
+        "stop:telegram",
     ]
 
 
-def test_background_worker_startup_is_owned_by_scans_and_telegram():
-    scans_app = _service_app("scans")
-    telegram_app = _service_app("telegram")
-    authentication_app = _service_app("authentication")
-    passive_services = [
-        _service_app(service)
-        for service in ("projects", "findings", "ai-analysis", "notifications")
-    ]
+def test_domain_runtimes_stop_when_the_app_raises(monkeypatch):
+    from backend.main import app
 
-    assert [handler.__name__ for handler in scans_app.router.on_startup] == [
-        "start_scans_runtime"
+    events = _record_domain_runtimes(monkeypatch)
+    try:
+        with TestClient(app):
+            raise RuntimeError("failure while serving")
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("the serving failure did not propagate")
+
+    assert [event for event in events if event.startswith("stop:")] == [
+        "stop:scans",
+        "stop:telegram",
     ]
-    assert [handler.__name__ for handler in scans_app.router.on_shutdown] == [
-        "stop_scans_runtime"
-    ]
-    assert [handler.__name__ for handler in telegram_app.router.on_startup] == [
-        "start_telegram_runtime"
-    ]
-    assert [handler.__name__ for handler in telegram_app.router.on_shutdown] == [
-        "stop_telegram_runtime"
-    ]
-    assert [handler.__name__ for handler in authentication_app.router.on_startup] == [
-        "initialize_local_passwords"
-    ]
-    assert authentication_app.router.on_shutdown == []
-    assert all(not app.router.on_startup and not app.router.on_shutdown for app in passive_services)
 
 
 def test_compatibility_runtime_is_retired():
@@ -282,7 +346,7 @@ def test_compatibility_runtime_is_retired():
 
 
 def test_service_modules_do_not_reference_compatibility_runtime():
-    files = list(SERVICES.glob("**/*.py")) + list((SHARED / "securehub").glob("*.py"))
+    files = list(DOMAINS.glob("**/*.py")) + list((SHARED / "securehub").glob("*.py"))
     assert all(
         "securehub_app" not in path.read_text(encoding="utf-8")
         and "legacy_app" not in path.read_text(encoding="utf-8")
@@ -291,13 +355,13 @@ def test_service_modules_do_not_reference_compatibility_runtime():
 
 
 def test_ai_internal_contract_requires_authenticated_identity():
-    source = (SERVICES / "ai-analysis" / "routes.py").read_text()
+    source = (DOMAINS / "ai_analysis" / "routes.py").read_text()
     assert "x_internal_user_id" in source
     assert "_require_internal_token" in source
     assert "membership_for_user" in source
 
 
 def test_scans_service_does_not_use_legacy_ai_fallback():
-    source = (SERVICES / "scans" / "scans_service.py").read_text()
+    source = (DOMAINS / "scans" / "scans_service.py").read_text()
     assert "securehub.legacy_app" not in source
     assert "create_analysis" not in source

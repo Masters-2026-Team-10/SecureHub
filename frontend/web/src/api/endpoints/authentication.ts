@@ -60,9 +60,18 @@ async function exchangeCognitoSession(
       parseSignInResult,
     );
     if (session.kind !== "session") {
-      throw new Error("The authentication service returned an invalid session.");
+      throw new Error(
+        "The authentication service returned an invalid session.",
+      );
     }
-    return session;
+    // The session user came from Cognito; /auth/me reports the same provider.
+    return {
+      kind: "session",
+      session: {
+        ...session.session,
+        user: { ...session.session.user, provider: "cognito" },
+      },
+    };
   } finally {
     await cognitoSignOut().catch(() => undefined);
   }
@@ -115,7 +124,9 @@ export const authenticationApi = {
   changePassword: (currentPassword: string, newPassword: string) =>
     isCognitoEnabled()
       ? Promise.reject(
-          new Error("Change this password through your Cognito account settings."),
+          new Error(
+            "Change this password through your Cognito account settings.",
+          ),
         )
       : apiRequest<void>(
           "/v1/auth/password/change",
