@@ -26,5 +26,5 @@ class SessionIdentityMiddleware:
                 credential = routed_headers.get("x-demo-user")
                 if credential:
                     headers.append((b"x-demo-user", credential.encode("latin-1")))
-                    scope = {**scope, "headers": headers}
+                    scope["headers"] = headers
         await self.app(scope, receive, send)

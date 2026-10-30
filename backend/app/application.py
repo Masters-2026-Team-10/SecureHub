@@ -31,6 +31,7 @@ def create_app() -> FastAPI:
         get_settings.cache_clear()
     settings = get_settings()
     app = FastAPI(title="SecureHub platform", version="0.1.0")
+    app.add_middleware(SessionIdentityMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[settings.public_url],
@@ -38,7 +39,6 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    app.add_middleware(SessionIdentityMiddleware)
     install_observability(app)
 
     @app.get("/health")
