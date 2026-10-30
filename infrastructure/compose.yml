@@ -6,6 +6,9 @@ x-backend: &backend
   networks: [control]
   depends_on:
     postgres: {condition: service_healthy}
+  environment:
+    AI_SERVICE_URL: http://platform:8000
+    SCANS_SERVICE_URL: http://platform:8000
 
 x-health: &health
   interval: 5s
