@@ -26,9 +26,9 @@ def create_app() -> FastAPI:
     from backend.shared.securehub.config import get_settings
     from backend.shared.securehub.observability import install_observability
 
-    os.environ.setdefault("SERVICE_NAME", "platform")
-    os.environ["SERVICE_NAME"] = "platform"
-    get_settings.cache_clear()
+    if os.environ.get("SERVICE_NAME") != "platform":
+        os.environ["SERVICE_NAME"] = "platform"
+        get_settings.cache_clear()
     settings = get_settings()
     app = FastAPI(title="SecureHub platform", version="0.1.0")
     app.add_middleware(
