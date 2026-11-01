@@ -57,6 +57,27 @@ describe("Cognito authentication integration", () => {
     expect(isCognitoEnabled()).toBe(true);
   });
 
+  it("keeps older builds working when only the pool IDs are set", () => {
+    vi.stubEnv("VITE_AUTH_PROVIDER", "");
+    expect(isCognitoEnabled()).toBe(true);
+  });
+
+  it("reads the root .env names shared with the backend", () => {
+    vi.stubEnv("VITE_AUTH_PROVIDER", "");
+    vi.stubEnv("VITE_COGNITO_USER_POOL_ID", "");
+    vi.stubEnv("VITE_COGNITO_USER_POOL_CLIENT_ID", "");
+    vi.stubEnv("AUTH_PROVIDER", "cognito");
+    vi.stubEnv("COGNITO_USER_POOL_ID", "ap-southeast-2_RootPool");
+    vi.stubEnv("COGNITO_USER_POOL_CLIENT_ID", "root-client-id");
+
+    expect(isCognitoEnabled()).toBe(true);
+  });
+
+  it("stays on database mode when the build selects it explicitly", () => {
+    vi.stubEnv("VITE_AUTH_PROVIDER", "database");
+    expect(isCognitoEnabled()).toBe(false);
+  });
+
   it("uses the configured AWS pool and the default SRP sign-in flow", async () => {
     sdkMocks.signIn.mockResolvedValue({
       isSignedIn: false,
@@ -311,6 +332,19 @@ describe("Cognito authentication integration", () => {
       username: "alice@example.com",
       password: "Secret123!",
       options: { userAttributes: { email: "alice@example.com" } },
+    });
+
+    await authenticationApi.signUp(
+      "bob@example.com",
+      "Secret123!",
+      "Bob Example",
+    );
+    expect(sdkMocks.signUp).toHaveBeenLastCalledWith({
+      username: "bob@example.com",
+      password: "Secret123!",
+      options: {
+        userAttributes: { email: "bob@example.com", name: "Bob Example" },
+      },
     });
 
     sdkMocks.confirmSignUp.mockResolvedValue({ isSignUpComplete: true });

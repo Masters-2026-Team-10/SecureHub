@@ -24,22 +24,33 @@ const memoryTokenStorage = {
   },
 };
 
+/** The root .env names are the shared backend source; VITE_ wins if both exist. */
 function poolConfig(): { userPoolId: string; userPoolClientId: string } | null {
-  if (
-    (import.meta.env.VITE_AUTH_PROVIDER ?? "database").trim().toLowerCase() !==
-    "cognito"
-  ) {
-    return null;
-  }
   if (
     import.meta.env.MODE === "test" &&
     import.meta.env.VITE_COGNITO_FORCE_TEST !== "true"
   ) {
     return null;
   }
-  const userPoolId = (import.meta.env.VITE_COGNITO_USER_POOL_ID ?? "").trim();
+  const provider = (
+    import.meta.env.VITE_AUTH_PROVIDER ||
+    import.meta.env.AUTH_PROVIDER ||
+    ""
+  )
+    .trim()
+    .toLowerCase();
+  // Older builds only configured the pool IDs. Treat those as Cognito unless
+  // the build explicitly selects database or another provider.
+  if (provider && provider !== "cognito") return null;
+  const userPoolId = (
+    import.meta.env.VITE_COGNITO_USER_POOL_ID ||
+    import.meta.env.COGNITO_USER_POOL_ID ||
+    ""
+  ).trim();
   const userPoolClientId = (
-    import.meta.env.VITE_COGNITO_USER_POOL_CLIENT_ID ?? ""
+    import.meta.env.VITE_COGNITO_USER_POOL_CLIENT_ID ||
+    import.meta.env.COGNITO_USER_POOL_CLIENT_ID ||
+    ""
   ).trim();
   if (!userPoolId || !userPoolClientId) return null;
   return { userPoolId, userPoolClientId };
@@ -51,12 +62,13 @@ export function isCognitoEnabled(): boolean {
 
 /**
  * Self sign-up is opt-in: workspaces stay invite-only unless
- * VITE_COGNITO_SIGNUP explicitly enables account creation.
+ * VITE_COGNITO_SIGNUP explicitly enables account creation. The flag belongs in
+ * the root .env, which Vite and Docker Compose both read.
  */
 export function isCognitoSignUpEnabled(): boolean {
   return (
     isCognitoEnabled() &&
-    (import.meta.env.VITE_COGNITO_SIGNUP ?? "").trim().toLowerCase() === "true"
+    (import.meta.env.VITE_COGNITO_SIGNUP || "").trim().toLowerCase() === "true"
   );
 }
 
@@ -278,14 +290,21 @@ function signUpError(problem: unknown, fallback: string): Error {
 export async function cognitoSignUp(
   email: string,
   password: string,
+  name = "",
 ): Promise<SignUpResult> {
   const auth = await ensureConfigured();
   const trimmed = email.trim();
+  const displayName = name.trim();
   try {
     const result = await auth.signUp({
       username: trimmed,
       password,
-      options: { userAttributes: { email: trimmed } },
+      options: {
+        userAttributes: {
+          email: trimmed,
+          ...(displayName ? { name: displayName } : {}),
+        },
+      },
     });
     if (result.isSignUpComplete) {
       return await cognitoSignIn(trimmed, password);

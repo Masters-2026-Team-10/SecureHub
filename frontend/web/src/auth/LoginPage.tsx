@@ -111,15 +111,16 @@ export function LoginPage({
           )}
           {config.provider === "cognito" && !cognitoConfigured && (
             <div className="alert info" role="status">
-              Cognito is selected, but this web build has no user pool
-              configuration. Set the VITE_COGNITO values and rebuild the web
-              app.
+              Cognito is selected, but the user pool is not configured. Set
+              COGNITO_USER_POOL_ID and COGNITO_USER_POOL_CLIENT_ID in the root
+              .env, then restart Vite or rebuild the web app.
             </div>
           )}
           {config.provider !== "cognito" && isCognitoEnabled() && (
             <div className="alert info" role="status">
-              The web build is set to Cognito, but the backend is configured for
-              database login. Set AUTH_PROVIDER=cognito and rebuild the web app.
+              The web app is set to Cognito, but the backend is still using
+              database login. Set AUTH_PROVIDER=cognito in the root .env, then
+              restart Vite and the backend (or rebuild the web image).
             </div>
           )}
           {step.name === "challenge" && (

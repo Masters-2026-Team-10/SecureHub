@@ -347,6 +347,8 @@ Setup sets `git config --global core.autocrlf input` when Git is still on the Gi
 
 Press `Ctrl+C` to stop following logs; this does not stop the application. Use `.\scripts\local_setup\securehub.ps1 local reset` only when all local database data can be permanently deleted.
 
+The repository root also has two thin shims that forward to that launcher: `securehub.cmd` (runs from `cmd` and supplies the execution-policy bypass itself) and `securehub.ps1` (kept for older instructions and habits). They accept identical arguments, so `.\securehub.cmd local up` is the shortest Windows form. Keep the implementation in `scripts/local_setup/securehub.ps1`; never edit the shims.
+
 ### 4. Optional local AI on Windows
 
 AI is optional. Without an AI endpoint SecureHub still scans and triages, and AI requests report "AI unavailable". To enable local AI, run any OpenAI-compatible model server on the Windows host on port 11434 and make the model named in `AI_MODEL` available on it.
@@ -518,7 +520,7 @@ Then rebuild and start the local app:
 
 Open <http://localhost:8080>. To exercise the seeded Owner's project access with a real email address, sign in with database auth first and invite that address from project settings. Then switch `AUTH_PROVIDER` to `cognito`, register with the invited email, confirm it from the real inbox, and enroll an authenticator app. On first Cognito sign-in, the pending invitation is accepted and the project role is applied. `owner@demo.local` is a seed-only address and cannot receive AWS confirmation emails.
 
-To use the Vite development server instead of the Docker-built web app, put `VITE_AUTH_PROVIDER=cognito`, `VITE_COGNITO_USER_POOL_ID`, `VITE_COGNITO_USER_POOL_CLIENT_ID`, and `VITE_COGNITO_SIGNUP` in `frontend/web/.env`. The backend still reads `AUTH_PROVIDER`, `COGNITO_USER_POOL_ID`, and `COGNITO_USER_POOL_CLIENT_ID` from the root `.env`.
+Both the backend and the Vite development server read the same root `.env`, so there is no second file to keep in sync. To use the Vite development server instead of the Docker-built web app, set `AUTH_PROVIDER=cognito`, `COGNITO_USER_POOL_ID`, `COGNITO_USER_POOL_CLIENT_ID`, and `VITE_COGNITO_SIGNUP` in the root `.env`, then restart `npm run dev`. Docker passes the same values into the web build. `frontend/web/.env` is no longer read; if an older checkout still has one, move its Cognito values to the root `.env`. If `AUTH_PROVIDER` is omitted, the web app selects Cognito whenever both pool IDs are present; set `AUTH_PROVIDER=database` to force local login.
 
 Set `AUTH_PROVIDER=database` and rebuild/restart to return to database login. Existing database users, sessions, and memberships stay in PostgreSQL.
 
@@ -562,9 +564,9 @@ npm run dev                                      # http://127.0.0.1:5173; /api p
 Two details matter:
 
 - The backend must be running: the login page fetches `/api/v1/auth/config` first and reports "Authentication service is unavailable." without it.
-- Set `COGNITO_USER_POOL_ID` and `COGNITO_USER_POOL_CLIENT_ID` in the root `.env`; set the matching `VITE_COGNITO_*` values in `frontend/web/.env` only when running Vite outside Docker. The ID-token exchange returns a SecureHub cookie, so later API requests use the same server-side session path as database login.
+- `AUTH_PROVIDER` and the `COGNITO_*` pool IDs live only in the root `.env`; the backend reads that file directly and Vite reads it in development, while Docker passes the same values into the web build. The ID-token exchange returns a SecureHub cookie, so later API requests use the same server-side session path as database login.
 
-To return to database login, set `AUTH_PROVIDER=database` in the root `.env` and `VITE_AUTH_PROVIDER=database` in `frontend/web/.env`, then restart or rebuild the app.
+To return to database login, set `AUTH_PROVIDER=database` in the root `.env`, then restart or rebuild the app.
 
 ### User pool prerequisites
 
@@ -936,8 +938,8 @@ S3-compatible evidence storage is not configured in the environment templates or
 | `PUBLIC_URL` | Browser-facing application URL |
 | `COGNITO_USER_POOL_ID` | Cognito user pool whose ID tokens the authentication service verifies during session exchange |
 | `COGNITO_USER_POOL_CLIENT_ID` | Cognito app client ID checked against the ID-token audience |
-| `VITE_COGNITO_USER_POOL_ID` | Cognito user pool ID baked into the web build; public build value |
-| `VITE_COGNITO_USER_POOL_CLIENT_ID` | Cognito app client ID baked into the web build; public build value |
+| `VITE_COGNITO_USER_POOL_ID` | Optional build-time override; the web build defaults to `COGNITO_USER_POOL_ID` from the root `.env` |
+| `VITE_COGNITO_USER_POOL_CLIENT_ID` | Optional build-time override; the web build defaults to `COGNITO_USER_POOL_CLIENT_ID` from the root `.env` |
 | `VITE_COGNITO_SIGNUP` | `true` shows "Create an account" on the login page; the pool must also allow self sign-up |
 
 Never commit `.env`, provider credentials, bot tokens, private keys, or secret Terraform variable files.

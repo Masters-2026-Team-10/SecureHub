@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Mail } from "lucide-react";
+import { Mail, User } from "lucide-react";
 import { authenticationApi } from "../api/endpoints/authentication";
 import type { SignInResult, SignUpResult } from "../api/schemas";
 import { CodeInput, PasswordInput, errorMessage } from "./LoginFields";
@@ -15,6 +15,7 @@ export function SignUpForm({
   onCancel: () => void;
 }) {
   const [phase, setPhase] = useState<"create" | "confirm">("create"),
+    [name, setName] = useState(""),
     [email, setEmail] = useState(initialEmail),
     [password, setPassword] = useState(""),
     [confirmPassword, setConfirmPassword] = useState(""),
@@ -47,6 +48,7 @@ export function SignUpForm({
         const result: SignUpResult = await authenticationApi.signUp(
           email,
           password,
+          name,
         );
         if (result.kind === "confirmation") {
           setDestination(result.destination ?? "");
@@ -85,6 +87,25 @@ export function SignUpForm({
       <form onSubmit={submit} aria-busy={busy}>
         {phase === "create" ? (
           <>
+            <label>
+              Full name
+              <div className="login-field">
+                <User
+                  className="login-field-icon"
+                  size={16}
+                  aria-hidden="true"
+                />
+                <input
+                  type="text"
+                  autoComplete="name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="Your name"
+                  required
+                  disabled={busy}
+                />
+              </div>
+            </label>
             <label>
               Email address
               <div className="login-field">

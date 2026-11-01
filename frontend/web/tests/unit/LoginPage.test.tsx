@@ -384,6 +384,7 @@ async function openSignUp() {
   await userEvent.click(
     await screen.findByRole("button", { name: /create an account/i }),
   );
+  await userEvent.type(screen.getByLabelText("Full name"), "Alice Example");
   await userEvent.type(
     screen.getByLabelText("Email address"),
     "alice@example.com",
@@ -436,6 +437,7 @@ it("registers, confirms with an emailed code, and signs in", async () => {
   expect(signUpMocks.signUp).toHaveBeenCalledWith(
     "alice@example.com",
     "Secret123!",
+    "Alice Example",
   );
 
   await userEvent.type(screen.getByLabelText("Verification code"), "123456");

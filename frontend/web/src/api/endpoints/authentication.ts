@@ -141,9 +141,13 @@ export const authenticationApi = {
       }
     }
   },
-  signUp: async (email: string, password: string): Promise<SignUpResult> => {
+  signUp: async (
+    email: string,
+    password: string,
+    name = "",
+  ): Promise<SignUpResult> => {
     if (!isCognitoEnabled()) return noSignUp();
-    const result = await cognitoSignUp(email, password);
+    const result = await cognitoSignUp(email, password, name);
     return result.kind === "confirmation"
       ? result
       : exchangeCognitoSession(result);
