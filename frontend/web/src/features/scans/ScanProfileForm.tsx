@@ -22,6 +22,8 @@ interface Props {
   errors?: DraftFieldErrors;
   editing?: boolean;
   embedded?: boolean;
+  /** Default branch GitHub reported for the draft URL, when known. */
+  detectedBranch?: string;
 }
 
 export function ScanProfileForm({
@@ -36,6 +38,7 @@ export function ScanProfileForm({
   errors = {},
   editing = false,
   embedded = false,
+  detectedBranch = "",
 }: Props) {
   const nameOk =
     draft.name.trim().length >= PROFILE_NAME_MIN &&
@@ -73,6 +76,7 @@ export function ScanProfileForm({
           repositories={repositories}
           disabled={disabled || saving}
           errors={errors}
+          detectedBranch={detectedBranch}
           onChange={onChange}
         />
       ) : (

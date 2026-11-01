@@ -10,7 +10,7 @@ import { useSearchParams } from "react-router";
 import { DetailDrawer } from "../../components/DetailDrawer";
 import { IconAction } from "../../components/IconAction";
 import { StatusBadge } from "../../components/StatusBadge";
-import type { Repository, Scan } from "../../types/domain";
+import type { Repository, Scan, ScannerWarnings } from "../../types/domain";
 
 /** Shows the current sort direction; the column's aria-sort carries it for screen readers. */
 function SortIcon({
@@ -34,8 +34,11 @@ function targetLabel(scan: Scan, repositories: Repository[]) {
   const repository = repositories.find(
     (item) => String(item.id) === String(scan.target),
   );
-  if (!repository) return { label: scan.target, detail: "" };
-  return { label: repository.name, detail: scan.target };
+  // A SAST scan stores its repository id as the target, so every scan of the
+  // same source carries the same UUID. Show the name; keep the clone URL as a
+  // hover hint instead of repeating an internal id under each row.
+  if (!repository) return { label: scan.target, tooltip: "" };
+  return { label: repository.name, tooltip: repository.cloneUrl };
 }
 
 function findingsTotal(scan: Scan) {
@@ -43,7 +46,29 @@ function findingsTotal(scan: Scan) {
 }
 
 function canOpenFindings(scan: Scan) {
-  return scan.status === "SUCCEEDED" && findingsTotal(scan) > 0;
+  return (
+    (scan.status === "SUCCEEDED" || scan.status === "INCOMPLETE") &&
+    findingsTotal(scan) > 0
+  );
+}
+
+/** Describe non-fatal scanner warnings without implying the scan failed. */
+function coverageWarning(warnings: ScannerWarnings) {
+  const parts: string[] = [];
+  if (warnings.syntax)
+    parts.push(
+      `${warnings.syntax} ${warnings.syntax === 1 ? "file" : "files"} could not be fully parsed`,
+    );
+  if (warnings.timeouts)
+    parts.push(
+      `${warnings.timeouts} rule ${warnings.timeouts === 1 ? "timeout" : "timeouts"}`,
+    );
+  if (warnings.other)
+    parts.push(
+      `${warnings.other} other scanner ${warnings.other === 1 ? "warning" : "warnings"}`,
+    );
+  const detail = parts.length ? `: ${parts.join(", ")}` : "";
+  return `${warnings.count} scanner ${warnings.count === 1 ? "warning" : "warnings"}${detail}.`;
 }
 
 export function ScanHistory({
@@ -188,15 +213,10 @@ export function ScanHistory({
                         className="linkbutton"
                         onClick={() => openDetail(s)}
                         aria-label={`${target.label}, inspect scan`}
-                        title={target.detail || undefined}
+                        title={target.tooltip || undefined}
                       >
                         {target.label}
                       </button>
-                      {target.detail && (
-                        <small className="scan-target-id">
-                          {target.detail}
-                        </small>
-                      )}
                     </td>
                     <td data-label="Type">{s.targetType}</td>
                     <td data-label="Status">
@@ -254,9 +274,26 @@ export function ScanHistory({
             <dt>Findings</dt>
             <dd>{findingsTotal(selected)}</dd>
           </dl>
+          {selected.scannerWarnings && (
+            <div className="alert warn" role="status">
+              <b>Completed with scanner warnings</b>
+              <p>
+                {coverageWarning(selected.scannerWarnings)} Findings may not
+                cover those files.
+              </p>
+            </div>
+          )}
           {selected.failureReason && (
-            <div className="alert danger">
-              <b>Scan failed</b>
+            <div
+              className={
+                selected.status === "FAILED" ? "alert danger" : "alert warn"
+              }
+            >
+              <b>
+                {selected.status === "FAILED"
+                  ? "Scan failed"
+                  : "Coverage warning"}
+              </b>
               <p>{selected.failureReason}</p>
             </div>
           )}

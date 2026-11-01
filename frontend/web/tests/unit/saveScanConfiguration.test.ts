@@ -41,6 +41,11 @@ function api(
   return {
     listRepositories: vi.fn().mockResolvedValue([]),
     createRepository: vi.fn().mockResolvedValue(repo),
+    updateRepositoryBranch: vi
+      .fn()
+      .mockImplementation((_projectId: string, id: string, branch: string) =>
+        Promise.resolve({ ...repo, id, defaultBranch: branch }),
+      ),
     listProfiles: vi.fn().mockResolvedValue([]),
     createProfile: vi.fn().mockResolvedValue(profile),
     ...overrides,
@@ -111,7 +116,7 @@ it("does not create a second profile for an existing source", async () => {
   expect(client.createProfile).not.toHaveBeenCalled();
 });
 
-it("explains a stored branch mismatch without registering an alias", async () => {
+it("updates a stored branch mismatch before saving the configuration", async () => {
   const client = api({
     listRepositories: vi
       .fn()
@@ -123,9 +128,21 @@ it("explains a stored branch mismatch without registering an alias", async () =>
     targetKind: "repository",
     api: client,
   });
-  expect(result.status).toBe("branch-mismatch");
+  expect(client.updateRepositoryBranch).toHaveBeenCalledWith(
+    "p1",
+    "repo-1",
+    "main",
+  );
+  expect(result).toMatchObject({
+    status: "saved",
+    repository: { id: "repo-1", defaultBranch: "main" },
+    branchChange: { from: "develop", to: "main" },
+  });
   expect(client.createRepository).not.toHaveBeenCalled();
-  expect(client.createProfile).not.toHaveBeenCalled();
+  expect(client.createProfile).toHaveBeenCalledWith(
+    "p1",
+    expect.objectContaining({ repository_id: "repo-1" }),
+  );
 });
 
 it("keeps a registered repository when profile creation fails", async () => {

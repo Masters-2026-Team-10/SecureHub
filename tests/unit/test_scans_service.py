@@ -193,3 +193,18 @@ def test_scan_runtime_can_restart_scheduler_after_shutdown():
         runtime.stop()
 
     assert all(item.joined for item in created_threads)
+
+
+def test_scanner_warnings_returns_only_bounded_counts():
+    assert scans_service.scanner_warnings(None) is None
+    assert scans_service.scanner_warnings([]) is None
+    assert scans_service.scanner_warnings({"count": 0}) is None
+    assert scans_service.scanner_warnings(
+        {"count": 34, "syntax": 31, "timeouts": 3, "other": 0}
+    ) == {"count": 34, "syntax": 31, "timeouts": 3, "other": 0}
+
+
+def test_scanner_warnings_ignores_untrusted_values():
+    assert scans_service.scanner_warnings(
+        {"count": 2, "syntax": True, "timeouts": -3, "other": "many"}
+    ) == {"count": 2, "syntax": 0, "timeouts": 0, "other": 0}

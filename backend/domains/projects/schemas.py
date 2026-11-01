@@ -18,6 +18,10 @@ class RepositoryIn(BaseModel):
     default_branch: str = Field(default="main", min_length=1, max_length=100)
 
 
+class RepositoryBranchIn(BaseModel):
+    default_branch: str = Field(min_length=1, max_length=100)
+
+
 class RoleIn(BaseModel):
     role: str = Field(pattern="^(OWNER|EDITOR|VIEWER)$")
 

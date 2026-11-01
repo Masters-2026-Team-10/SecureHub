@@ -711,7 +711,7 @@ Open **Sources** inside the active project and enter:
 
 - A display name.
 - A public HTTPS GitHub clone URL ending in `.git`.
-- The branch name, such as `main` or `master`.
+- The branch name. SecureHub fills it with the default branch GitHub reports for that repository, so a `master` repository is not assumed to be `main`; edit it to scan another branch.
 
 Local mode accepts only public `github.com` HTTPS URLs. It does not accept credentials or private repository tokens. The Semgrep worker performs a shallow, single-branch clone into a disposable directory and does not run repository hooks, install commands, build scripts, or tests.
 
@@ -1203,7 +1203,7 @@ docker compose --env-file .env \
   -f infrastructure/compose.yml -f infrastructure/local/compose.yml logs --tail=200 platform semgrep-worker zap-worker
 ```
 
-A failed scan may contain no normalized findings, so there is no result detail to display. SAST accepts approved connected GitHub repositories. DAST accepts saved, explicitly authorized public HTTPS targets and retains the isolated `http://vulnerable-web:3000` fixture for baseline acceptance testing.
+A completed scan may report scanner warnings — files the scanner could not fully parse or rules that timed out. Those stay **Completed** and the scan drawer lists the warning counts, because the scan ran and its findings are usable. `INCOMPLETE` is reserved for error-level scanner problems and says so in the drawer; its findings are still stored. A failed scan may contain no normalized findings, so there is no result detail to display. SAST accepts approved connected GitHub repositories. DAST accepts saved, explicitly authorized public HTTPS targets and retains the isolated `http://vulnerable-web:3000` fixture for baseline acceptance testing.
 
 ### Discard a broken local initialization
 

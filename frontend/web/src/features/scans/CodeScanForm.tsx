@@ -8,17 +8,19 @@ export function CodeScanForm({
   onChange,
   disabled,
   errors = {},
+  detectedBranch = "",
 }: {
   draft: ScanSetupDraft;
   repositories: Repository[];
   onChange: (draft: ScanSetupDraft) => void;
   disabled?: boolean;
   errors?: DraftFieldErrors;
+  /** Default branch GitHub reported for the current URL, once known. */
+  detectedBranch?: string;
 }) {
   const matched = findRepositoryByUrl(repositories, draft.clone_url);
-  const mismatch =
-    matched &&
-    matched.defaultBranch !== (draft.default_branch.trim() || "main");
+  const branch = draft.default_branch.trim() || "main";
+  const mismatch = matched && matched.defaultBranch !== branch;
   return (
     <>
       <label>
@@ -56,8 +58,15 @@ export function CodeScanForm({
           placeholder="main"
         />
         <small>
-          Used when registering a new repository. The default is main.
+          Used when registering a new repository. SecureHub reads the default
+          branch from GitHub for public repositories; edit it to scan another
+          branch.
         </small>
+        {detectedBranch && !errors.default_branch && (
+          <small className="field-hint" role="status">
+            GitHub reports the default branch as {detectedBranch}.
+          </small>
+        )}
         {errors.default_branch && (
           <small className="field-error" role="alert">
             {errors.default_branch}
@@ -65,9 +74,9 @@ export function CodeScanForm({
         )}
       </label>
       {matched && (
-        <p className={mismatch ? "alert danger" : "field-hint"} role="status">
+        <p className={mismatch ? "alert info" : "field-hint"} role="status">
           {mismatch
-            ? `This repository is already connected on branch ${matched.defaultBranch}. The stored branch cannot be changed from here.`
+            ? `This repository is connected on branch ${matched.defaultBranch}. Saving changes the stored branch to ${branch}.`
             : `This repository is already connected on branch ${matched.defaultBranch}.`}
         </p>
       )}

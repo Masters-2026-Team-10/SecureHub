@@ -29,8 +29,11 @@ Action-result messages (saved, created, queued, failed) go through `const notify
 ## Scans (`/projects/:id/scans`)
 
 - SAST takes approved public HTTPS GitHub repositories only; DAST needs an exact authorized HTTPS target. Never relax these in the UI.
+- The default branch is read from GitHub by the API (`repositories/default-branch`), never guessed: a hard-coded `main` fails every clone of a `master` repository. Detection must not overwrite a branch the user typed, and saving a source on another branch must update that source after showing it will change.
+- A scan that finished and imported findings is Completed even when the scanner reports per-file parse warnings or rule timeouts. Show `scannerWarnings` as a coverage note in the scan drawer, never as a failure; `INCOMPLETE` means the scanner reported error-level problems, and its findings stay viewable.
 - `VIEWER` is read-only. After a run, `reload()` page resources and let scan polling take over; do not refetch everything.
 - Scan target links are named `<visible target>, inspect scan`.
+- A SAST scan stores its repository id as the target, so every scan of that source carries the same UUID. Show the repository name, not the raw id; keep the id only as the fallback when the source is no longer in the loaded list.
 - The row's Edit (pencil) action opens the full form for every field, frequency included. Saving a duplicate source switches the form to editing the saved configuration.
 
 ## Findings (`/projects/:id/findings`)

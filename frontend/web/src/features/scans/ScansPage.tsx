@@ -4,7 +4,11 @@ import { IconAction } from "../../components/IconAction";
 import { Modal } from "../../components/Modal";
 import { useToast } from "../../components/Toaster";
 import { ScanProfileForm } from "./ScanProfileForm";
-import { saveScanConfiguration } from "./saveScanConfiguration";
+import {
+  saveScanConfiguration,
+  type BranchChange,
+} from "./saveScanConfiguration";
+import { useDetectedDefaultBranch } from "./useDetectedDefaultBranch";
 import {
   dastPayload,
   draftFieldErrors,
@@ -66,6 +70,9 @@ export function ProjectScans({
   const [fieldErrors, setFieldErrors] = useState<DraftFieldErrors>({});
   const [needsRefresh, setNeedsRefresh] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
+  // The branch for which the user typed their own value; detection must not
+  // overwrite a deliberate choice.
+  const branchEditedFor = useRef<Record<string, string>>({});
   const readOnly = role === "VIEWER";
   const savingRef = useRef(false);
   savingRef.current = saving;
@@ -85,6 +92,7 @@ export function ProjectScans({
     setFieldErrors({});
     setNeedsRefresh(false);
     setFormOpen(false);
+    branchEditedFor.current = {};
   }, [projectId]);
 
   const available = scanTypes.filter((item) => item.id);
@@ -94,6 +102,33 @@ export function ProjectScans({
     available[0];
   const draft =
     (selected && drafts[selected.id]) || emptyDraft(selected?.id || "SAST");
+  const detectedBranch = useDetectedDefaultBranch(
+    projectId,
+    draft.clone_url,
+    selected?.targetKind === "repository" && !readOnly,
+  );
+  useEffect(() => {
+    if (!selected || !detectedBranch) return;
+    setDrafts((current) => {
+      const currentDraft = current[selected.id];
+      if (!currentDraft) return current;
+      if (currentDraft.clone_url.trim() !== detectedBranch.url) return current;
+      if (branchEditedFor.current[selected.id] === detectedBranch.url)
+        return current;
+      if (currentDraft.default_branch.trim() === detectedBranch.branch)
+        return current;
+      return {
+        ...current,
+        [selected.id]: {
+          ...currentDraft,
+          default_branch: detectedBranch.branch,
+        },
+      };
+    });
+    // The draft fields are dependencies because opening the edit form replaces
+    // the draft after detection has already answered; without them the known
+    // branch would never be applied to that draft.
+  }, [detectedBranch, selected, draft.clone_url, draft.default_branch]);
 
   useEffect(() => {
     if (selected && !scanType) setScanType(selected.id);
@@ -103,6 +138,13 @@ export function ProjectScans({
     setScanType(next);
   };
   const changeDraft = (next: ScanSetupDraft) => {
+    const previous = drafts[next.scan_type] ?? emptyDraft(next.scan_type);
+    if (next.clone_url.trim() !== previous.clone_url.trim()) {
+      // A different repository is a fresh detection target.
+      delete branchEditedFor.current[next.scan_type];
+    } else if (next.default_branch !== previous.default_branch) {
+      branchEditedFor.current[next.scan_type] = next.clone_url.trim();
+    }
     if (retainedRepo && next.clone_url.trim() !== retainedRepo.url) {
       setRetainedRepo(null);
     }
@@ -133,6 +175,7 @@ export function ProjectScans({
     setFieldErrors({});
     const originType = selected.id;
     const originProject = projectId;
+    let branchChange: BranchChange | undefined;
     if (editingId) {
       try {
         const current = profiles.find((item) => item.id === editingId);
@@ -142,6 +185,22 @@ export function ProjectScans({
             "danger",
           );
           return;
+        }
+        // The branch belongs to the source, not the profile, so the form's
+        // value is applied through the repository endpoint before the PUT.
+        if (selected.targetKind === "repository") {
+          const repository = repos.find(
+            (item) => String(item.id) === String(current.repositoryId || ""),
+          );
+          const branch = draft.default_branch.trim() || "main";
+          if (repository && repository.defaultBranch !== branch) {
+            branchChange = { from: repository.defaultBranch, to: branch };
+            await projectsApi.updateRepositoryBranch(
+              projectId,
+              repository.id,
+              branch,
+            );
+          }
         }
         const payload =
           selected.targetKind === "repository"
@@ -157,7 +216,12 @@ export function ProjectScans({
         setEditingId("");
         setFormOpen(false);
         setHighlightId(saved.id);
-        notify("Scan configuration updated", "info");
+        notify(
+          branchChange
+            ? `Scan configuration updated. Repository branch changed from ${branchChange.from} to ${branchChange.to}.`
+            : "Scan configuration updated",
+          "info",
+        );
         await reload();
       } catch (error) {
         if (!stillThisProject()) return;
@@ -184,6 +248,7 @@ export function ProjectScans({
         api: {
           listRepositories: projectsApi.repositories,
           createRepository: projectsApi.addRepository,
+          updateRepositoryBranch: projectsApi.updateRepositoryBranch,
           listProfiles: scansApi.profiles,
           createProfile: scansApi.createProfile,
         },
@@ -196,18 +261,15 @@ export function ProjectScans({
         announce(result.error, "danger");
         return;
       }
-      if (result.status === "branch-mismatch") {
-        announce(
-          `This repository is stored on branch ${result.repository.defaultBranch}. There is no repository-update endpoint, so the branch was not changed.`,
-          "danger",
-        );
-        return;
-      }
+      const branchNote =
+        "branchChange" in result && result.branchChange
+          ? `Repository branch changed from ${result.branchChange.from} to ${result.branchChange.to}.`
+          : "";
       if (result.status === "duplicate") {
         // One configuration per source: switch the form to editing the saved one.
         beginEdit(result.profile);
         announce(
-          "This source already has a scan configuration. You are now editing it; save changes to update its frequency.",
+          `This source already has a scan configuration. You are now editing it; save changes to update its frequency.${branchNote ? ` ${branchNote}` : ""}`,
         );
         return;
       }
@@ -226,7 +288,12 @@ export function ProjectScans({
         await reload();
         if (!stillThisProject()) return;
         setFormOpen(false);
-        notify("Scan configuration saved", "info");
+        notify(
+          branchNote
+            ? `Scan configuration saved. ${branchNote}`
+            : "Scan configuration saved",
+          "info",
+        );
         setHighlightId(result.profile.id);
         setDrafts((current) => ({
           ...current,
@@ -520,6 +587,11 @@ export function ProjectScans({
               }
               onSave={() => void save()}
               errors={fieldErrors}
+              detectedBranch={
+                detectedBranch?.url === draft.clone_url.trim()
+                  ? detectedBranch.branch
+                  : ""
+              }
             />
           )}
         </div>

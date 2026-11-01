@@ -314,8 +314,7 @@
   padding-bottom: var(--space-3);
   vertical-align: top;
 }
-.profile-table small,
-.scan-target-id {
+.profile-table small {
   display: block;
   color: var(--text-2);
   overflow-wrap: anywhere;

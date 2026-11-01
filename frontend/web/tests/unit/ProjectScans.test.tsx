@@ -15,6 +15,8 @@ vi.mock("../../src/api/endpoints/projects", () => ({
   projectsApi: {
     repositories: vi.fn(),
     addRepository: vi.fn(),
+    repositoryDefaultBranch: vi.fn(),
+    updateRepositoryBranch: vi.fn(),
   },
 }));
 vi.mock("../../src/api/endpoints/scans", () => ({
@@ -66,6 +68,12 @@ const repo = {
 beforeEach(() => {
   vi.mocked(projectsApi.repositories).mockReset().mockResolvedValue([]);
   vi.mocked(projectsApi.addRepository).mockReset().mockResolvedValue(repo);
+  vi.mocked(projectsApi.repositoryDefaultBranch)
+    .mockReset()
+    .mockResolvedValue({ defaultBranch: "main" });
+  vi.mocked(projectsApi.updateRepositoryBranch)
+    .mockReset()
+    .mockResolvedValue(repo);
   vi.mocked(scansApi.profiles).mockReset().mockResolvedValue([]);
   vi.mocked(scansApi.createProfile).mockReset().mockResolvedValue(profile);
   vi.mocked(scansApi.updateProfile).mockReset().mockResolvedValue(profile);
@@ -131,6 +139,22 @@ it("uses one Scan type dropdown and one save action without a repository picker"
   expect(
     screen.getByRole("button", { name: "Save scan configuration" }),
   ).toBeInTheDocument();
+});
+
+it("fills the branch GitHub reports for a public repository", async () => {
+  vi.mocked(projectsApi.repositoryDefaultBranch).mockResolvedValue({
+    defaultBranch: "master",
+  });
+  renderScans();
+  await openCreateForm();
+  await userEvent.type(
+    screen.getByLabelText("Public GitHub repository URL"),
+    "https://github.com/org/example.git",
+  );
+  expect(
+    await screen.findByText("GitHub reports the default branch as master."),
+  ).toBeInTheDocument();
+  expect(screen.getByLabelText("Default branch")).toHaveValue("master");
 });
 
 it("keeps in-progress values when switching types and resets them on project change", async () => {
@@ -328,6 +352,54 @@ it("applies the PUT response to the saved row after editing the frequency", asyn
   );
   expect(screen.getByRole("cell", { name: "Weekly" })).toBeInTheDocument();
   expect(screen.getByText(/Tuesday · 03:00 UTC/)).toBeInTheDocument();
+});
+
+it("changes the stored branch when the edit form reports another branch", async () => {
+  vi.mocked(projectsApi.repositoryDefaultBranch).mockResolvedValue({
+    defaultBranch: "master",
+  });
+  renderScans({ repos: [repo], profiles: [profile] });
+  await userEvent.click(screen.getByRole("button", { name: "Edit Example" }));
+  const dialog = screen.getByRole("dialog", {
+    name: "Edit scan configuration",
+  });
+  await waitFor(() =>
+    expect(within(dialog).getByLabelText("Default branch")).toHaveValue(
+      "master",
+    ),
+  );
+  await userEvent.click(
+    within(dialog).getByRole("button", { name: "Save changes" }),
+  );
+  expect(projectsApi.updateRepositoryBranch).toHaveBeenCalledWith(
+    "p1",
+    "repo-1",
+    "master",
+  );
+});
+
+it("fills the detected branch again when the edit form is reopened", async () => {
+  vi.mocked(projectsApi.repositoryDefaultBranch).mockResolvedValue({
+    defaultBranch: "master",
+  });
+  renderScans({ repos: [repo], profiles: [profile] });
+  await userEvent.click(screen.getByRole("button", { name: "Edit Example" }));
+  let dialog = screen.getByRole("dialog", {
+    name: "Edit scan configuration",
+  });
+  await waitFor(() =>
+    expect(within(dialog).getByLabelText("Default branch")).toHaveValue(
+      "master",
+    ),
+  );
+  await userEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+  await userEvent.click(screen.getByRole("button", { name: "Edit Example" }));
+  dialog = screen.getByRole("dialog", { name: "Edit scan configuration" });
+  await waitFor(() =>
+    expect(within(dialog).getByLabelText("Default branch")).toHaveValue(
+      "master",
+    ),
+  );
 });
 
 it("reports a saved configuration when the following refresh fails", async () => {

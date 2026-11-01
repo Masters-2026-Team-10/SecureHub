@@ -25,6 +25,28 @@ export const projectsApi = {
       method: "POST",
       body: JSON.stringify(input),
     }),
+  repositoryDefaultBranch: (
+    projectId: string,
+    cloneUrl: string,
+    signal?: AbortSignal,
+  ) =>
+    apiRequest<{ defaultBranch: string }>(
+      `/v1/projects/${projectId}/repositories/default-branch?clone_url=${encodeURIComponent(cloneUrl)}`,
+      {},
+      signal,
+    ),
+  updateRepositoryBranch: (
+    projectId: string,
+    repositoryId: string,
+    defaultBranch: string,
+  ) =>
+    apiRequest<Repository>(
+      `/v1/projects/${projectId}/repositories/${repositoryId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ default_branch: defaultBranch }),
+      },
+    ),
   members: (projectId: string, signal?: AbortSignal) =>
     apiRequest<ProjectMembers>(`/v1/projects/${projectId}/members`, {}, signal),
   updateMember: (projectId: string, userId: string, role: ProjectRole) =>

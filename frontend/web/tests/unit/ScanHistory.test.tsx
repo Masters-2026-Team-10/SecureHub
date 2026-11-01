@@ -31,7 +31,10 @@ it("resolves a SAST repository id from already loaded project data", () => {
     </MemoryRouter>,
   );
   expect(screen.getByText("Example repo")).toBeInTheDocument();
-  expect(screen.getByText("repo-1")).toBeInTheDocument();
+  expect(screen.queryByText("repo-1")).not.toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Example repo, inspect scan" }),
+  ).toHaveAttribute("title", "https://github.com/org/example.git");
   expect(
     screen.getByText(/The server returns at most the latest 100 scans/),
   ).toBeInTheDocument();
@@ -128,4 +131,62 @@ it("shows failed scan diagnostics in a keyboard-closeable detail sheet", async (
   expect(
     screen.getByRole("button", { name: "https://example.test, inspect scan" }),
   ).toHaveFocus();
+});
+
+it("shows coverage warnings without demoting a completed scan", async () => {
+  const scan: Scan = {
+    id: "scan-warn",
+    targetType: "SAST",
+    target: "repo/example",
+    status: "SUCCEEDED",
+    createdAt: "2026-10-02T00:00:00Z",
+    findingCount: 50,
+    scannerWarnings: { count: 34, syntax: 31, timeouts: 3, other: 0 },
+  };
+  const onView = vi.fn();
+  render(
+    <MemoryRouter>
+      <ScanHistory scans={[scan]} onView={onView} />
+    </MemoryRouter>,
+  );
+  expect(screen.getByText("Completed")).toBeInTheDocument();
+  await userEvent.click(
+    screen.getByRole("button", { name: "repo/example, inspect scan" }),
+  );
+  expect(
+    screen.getByText(/34 scanner warnings: 31 files could not be fully parsed/),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(/Findings may not cover those files/),
+  ).toBeInTheDocument();
+  await userEvent.click(
+    screen.getByRole("button", { name: /Open scan results/ }),
+  );
+  expect(onView).toHaveBeenCalledWith(scan);
+});
+
+it("opens results for an incomplete scan and explains its coverage gap", async () => {
+  const scan: Scan = {
+    id: "scan-partial",
+    targetType: "SAST",
+    target: "repo/partial",
+    status: "INCOMPLETE",
+    createdAt: "2026-10-02T00:00:00Z",
+    findingCount: 4,
+    failureReason: "Scanner reported errors; some files were not analyzed.",
+  };
+  const onView = vi.fn();
+  render(
+    <MemoryRouter>
+      <ScanHistory scans={[scan]} onView={onView} />
+    </MemoryRouter>,
+  );
+  await userEvent.click(
+    screen.getByRole("button", { name: "repo/partial, inspect scan" }),
+  );
+  expect(screen.getByText("Coverage warning")).toBeInTheDocument();
+  await userEvent.click(
+    screen.getByRole("button", { name: /Open scan results/ }),
+  );
+  expect(onView).toHaveBeenCalledWith(scan);
 });

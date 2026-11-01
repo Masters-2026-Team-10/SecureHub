@@ -16,6 +16,11 @@ export interface ScanSetupApi {
     projectId: string,
     input: { name: string; clone_url: string; default_branch: string },
   ) => Promise<Repository>;
+  updateRepositoryBranch: (
+    projectId: string,
+    repositoryId: string,
+    defaultBranch: string,
+  ) => Promise<Repository>;
   listProfiles: (projectId: string) => Promise<ScanProfile[]>;
   createProfile: (
     projectId: string,
@@ -23,10 +28,21 @@ export interface ScanSetupApi {
   ) => Promise<ScanProfile>;
 }
 
+export type BranchChange = { from: string; to: string };
+
 export type SaveScanResult =
-  | { status: "saved"; profile: ScanProfile; repository?: Repository }
-  | { status: "duplicate"; profile: ScanProfile; repository?: Repository }
-  | { status: "branch-mismatch"; repository: Repository }
+  | {
+      status: "saved";
+      profile: ScanProfile;
+      repository?: Repository;
+      branchChange?: BranchChange;
+    }
+  | {
+      status: "duplicate";
+      profile: ScanProfile;
+      repository?: Repository;
+      branchChange?: BranchChange;
+    }
   | {
       status: "repo-saved-profile-failed";
       repository: Repository;
@@ -94,31 +110,49 @@ export async function saveScanConfiguration({
 
   const url = draft.clone_url.trim();
   const branch = draft.default_branch.trim() || "main";
+  let branchChange: BranchChange | undefined;
   const retained = repositories.find(
     (item) => String(item.id) === String(retainedRepositoryId || ""),
   );
-  const repository =
+  let repository =
     retained && retained.cloneUrl === url
       ? retained
       : findRepositoryByUrl(repositories, url);
 
   if (repository) {
     if (repository.defaultBranch !== branch) {
-      return { status: "branch-mismatch", repository };
+      branchChange = { from: repository.defaultBranch, to: branch };
+      repository = await api.updateRepositoryBranch(
+        projectId,
+        repository.id,
+        branch,
+      );
     }
     const existing = findSastProfile(profiles, repository.id);
-    if (existing) return { status: "duplicate", profile: existing, repository };
+    if (existing)
+      return {
+        status: "duplicate",
+        profile: existing,
+        repository,
+        branchChange,
+      };
     try {
       const profile = await api.createProfile(
         projectId,
         sastPayload(draft, repository.id),
       );
-      return { status: "saved", profile, repository };
+      return { status: "saved", profile, repository, branchChange };
     } catch (error) {
       if (conflict(error)) {
         const latest = await api.listProfiles(projectId).catch(() => profiles);
         const found = findSastProfile(latest, repository.id);
-        if (found) return { status: "duplicate", profile: found, repository };
+        if (found)
+          return {
+            status: "duplicate",
+            profile: found,
+            repository,
+            branchChange,
+          };
       }
       throw error;
     }
@@ -136,14 +170,20 @@ export async function saveScanConfiguration({
       const latest = await api
         .listRepositories(projectId)
         .catch(() => repositories);
-      const found = findRepositoryByUrl(latest, url);
+      let found = findRepositoryByUrl(latest, url);
       if (!found) throw error;
       if (found.defaultBranch !== branch) {
-        return { status: "branch-mismatch", repository: found };
+        branchChange = { from: found.defaultBranch, to: branch };
+        found = await api.updateRepositoryBranch(projectId, found.id, branch);
       }
       const existing = findSastProfile(profiles, found.id);
       if (existing)
-        return { status: "duplicate", profile: existing, repository: found };
+        return {
+          status: "duplicate",
+          profile: existing,
+          repository: found,
+          branchChange,
+        };
       created = found;
     } else {
       throw error;
@@ -155,7 +195,12 @@ export async function saveScanConfiguration({
       projectId,
       sastPayload(draft, created.id),
     );
-    return { status: "saved", profile, repository: created };
+    return {
+      status: "saved",
+      profile,
+      repository: created,
+      branchChange,
+    };
   } catch (error) {
     if (conflict(error)) {
       const latest = await api.listProfiles(projectId).catch(() => profiles);

@@ -463,9 +463,14 @@ def mark_findings_ingested(event: dict[str, Any]) -> bool:
             return False
         status = "INCOMPLETE" if outcome == "INCOMPLETE" else "SUCCEEDED"
         updated = connection.execute(
-            "update scan_requests set status=%s,completed_at=now(),failure_reason=null "
+            "update scan_requests set status=%s,completed_at=now(),failure_reason=%s "
             "where id=%s and project_id=%s and status='PROCESSING_RESULTS'",
-            (status, scan_id, project_id),
+            (
+                status,
+                "Scanner reported errors; some files were not analyzed." if status == "INCOMPLETE" else None,
+                scan_id,
+                project_id,
+            ),
         ).rowcount
         job_updated = connection.execute(
             "update scan_jobs set state=%s,updated_at=now() where scan_id=%s and state='PROCESSING_RESULTS'",

@@ -26,6 +26,27 @@ from backend.domains.scans.orchestration import enqueue_scan
 db = connect
 
 
+def scanner_warnings(value: Any) -> dict[str, int] | None:
+    """Return the validated coverage-warning summary stored with a scanner result."""
+
+    if not isinstance(value, dict):
+        return None
+
+    def count(key: str) -> int:
+        item = value.get(key)
+        return item if isinstance(item, int) and not isinstance(item, bool) and item >= 0 else 0
+
+    total = count("count")
+    if not total:
+        return None
+    return {
+        "count": total,
+        "syntax": count("syntax"),
+        "timeouts": count("timeouts"),
+        "other": count("other"),
+    }
+
+
 class ScanRuntime:
     """Own the profile scheduler; scan execution is delegated to RabbitMQ workers."""
 

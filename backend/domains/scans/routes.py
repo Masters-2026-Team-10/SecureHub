@@ -16,6 +16,7 @@ from backend.domains.scans.scans_service import (
     queue_profile_scan,
     scan_profile_json,
     scanner_registry,
+    scanner_warnings,
     validate_scan_profile,
     queue_telegram_repository_scan,
     start_scans_runtime,
@@ -115,8 +116,8 @@ def scan(
 @router.get("/api/v1/projects/{project}/scans")
 def scans(project:str,x_demo_user:str|None=Header(None)):
     membership(project,x_demo_user)
-    with db() as c: rows=c.execute("select s.id,s.target_type,s.target,s.status,s.created_at,s.completed_at,s.failure_reason,count(f.id) from scan_requests s left join findings f on f.scan_id=s.id where s.project_id=%s group by s.id order by s.created_at desc limit 100",(project,)).fetchall()
-    return [{"id":r[0],"targetType":r[1],"target":r[2],"status":r[3],"createdAt":r[4],"completedAt":r[5],"failureReason":r[6],"findingCount":r[7]} for r in rows]
+    with db() as c: rows=c.execute("select s.id,s.target_type,s.target,s.status,s.created_at,s.completed_at,s.failure_reason,count(f.id),(select r.normalized_result_json->'warnings' from scan_jobs j join scan_attempt_results r on r.attempt_id=j.current_attempt_id where j.scan_id=s.id) from scan_requests s left join findings f on f.scan_id=s.id where s.project_id=%s group by s.id order by s.created_at desc limit 100",(project,)).fetchall()
+    return [{"id":r[0],"targetType":r[1],"target":r[2],"status":r[3],"createdAt":r[4],"completedAt":r[5],"failureReason":r[6],"findingCount":r[7],"scannerWarnings":scanner_warnings(r[8])} for r in rows]
 
 @router.post("/api/v1/projects/{project}/scans/{scan_id}/cancel")
 def cancel_scan(project:str,scan_id:str,x_demo_user:str|None=Header(None)):

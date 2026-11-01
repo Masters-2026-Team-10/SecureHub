@@ -20,6 +20,42 @@ def _failure(message: str, code: str, raw: dict[str, Any] | None = None) -> tupl
     )
 
 
+def _split_semgrep_errors(errors: list[Any]) -> tuple[dict[str, int], bool]:
+    """Summarize Semgrep's non-fatal warnings and detect fatal errors.
+
+    Semgrep reports per-file syntax problems and rule timeouts at level "warn";
+    the findings it did produce stay usable, so those must not mark the whole
+    scan incomplete. Any other entry (level "error", or no level at all) means
+    the result itself cannot be trusted.
+    """
+
+    summary = {"count": 0, "syntax": 0, "timeouts": 0, "other": 0}
+    has_errors = False
+    for entry in errors:
+        if not isinstance(entry, dict) or str(entry.get("level") or "").lower() != "warn":
+            has_errors = True
+            continue
+        message = str(entry.get("message") or "")
+        summary["count"] += 1
+        if message.startswith("Syntax error"):
+            summary["syntax"] += 1
+        elif message.startswith("Timeout"):
+            summary["timeouts"] += 1
+        else:
+            summary["other"] += 1
+    return summary, has_errors
+
+
+def _scan_outcome(timed_out: bool, has_errors: bool, return_code: int) -> str:
+    """Map the Semgrep run to the worker outcome; warnings keep the scan successful."""
+
+    if timed_out:
+        return "FAILED"
+    if has_errors:
+        return "INCOMPLETE"
+    return "SUCCEEDED" if return_code in (0, 1) else "FAILED"
+
+
 def run_scan(snapshot: dict[str, Any], cancelled: threading.Event) -> tuple[dict[str, Any], dict[str, Any]]:
     """Clone only approved public GitHub sources and return raw plus normalized output."""
 
@@ -72,7 +108,8 @@ def run_scan(snapshot: dict[str, Any], cancelled: threading.Event) -> tuple[dict
 
         errors = raw.get("errors") if isinstance(raw.get("errors"), list) else []
         results = raw.get("results") if isinstance(raw.get("results"), list) else []
-        outcome = "FAILED" if timed_out else ("INCOMPLETE" if errors else ("SUCCEEDED" if code in (0, 1) else "FAILED"))
+        warnings, has_errors = _split_semgrep_errors(errors)
+        outcome = _scan_outcome(timed_out, has_errors, code)
         findings = []
         for finding in results[:10000]:
             if not isinstance(finding, dict):
@@ -94,9 +131,11 @@ def run_scan(snapshot: dict[str, Any], cancelled: threading.Event) -> tuple[dict
             })
         normalized = {
             "outcome": outcome, "scanner": "semgrep", "parserVersion": "2", "findings": findings,
-            "error": "Semgrep timed out" if timed_out else ("Semgrep reported scan errors" if errors else None),
-            "failureCode": "SCANNER_TIMEOUT" if timed_out else ("SCANNER_ERRORS" if errors else None),
+            "error": "Semgrep timed out" if timed_out else ("Semgrep reported scan errors" if has_errors else None),
+            "failureCode": "SCANNER_TIMEOUT" if timed_out else ("SCANNER_ERRORS" if has_errors else None),
         }
+        if outcome == "SUCCEEDED" and warnings["count"]:
+            normalized["warnings"] = warnings
         if work:
             work.cleanup()
         return normalized, raw

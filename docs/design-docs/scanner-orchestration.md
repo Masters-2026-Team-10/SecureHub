@@ -26,13 +26,15 @@ Raw reports are evidence for internal use. They are not included in public API r
 | `RUNNING` | A worker claimed the job. The current attempt and fencing token are recorded, and the worker must keep its lease alive. |
 | `RETRY_WAIT` | An attempt failed or its lease expired, and the next bounded retry is waiting for `next_attempt_at`. |
 | `PROCESSING_RESULTS` | A current attempt submitted an accepted `SUCCEEDED` or `INCOMPLETE` result. The Findings consumer is ingesting normalized findings before the scan is finalized. |
-| `SUCCEEDED` | Findings ingestion completed for a successful scanner result. |
-| `INCOMPLETE` | Findings ingestion completed, but the scanner reported errors or incomplete coverage. |
+| `SUCCEEDED` | Findings ingestion completed for a successful scanner result. The Semgrep worker still succeeds when Semgrep reports only `level: "warn"` entries (per-file parse problems, rule timeouts); its bounded `warnings` summary is shown in the scan drawer. |
+| `INCOMPLETE` | Findings ingestion completed, but the scanner reported `level: "error"` entries or otherwise partial coverage. The scan carries “Scanner reported errors; some files were not analyzed.” |
 | `FAILED` | The scan cannot continue: the worker reported failure on the final attempt, attempts were exhausted, or the hard deadline expired. |
 | `CANCELLATION_REQUESTED` | A running worker has been asked to stop. It checks the flag through heartbeat calls. |
 | `CANCELLED` | A queued job was cancelled before claim, or a running attempt stopped/finalized after a cancellation request. |
 
 The cancellation API does not interrupt `PROCESSING_RESULTS`: at that point a result has already been accepted and findings finalization is in progress. A queued/retry-wait request moves directly to `CANCELLED`; a running request first moves to `CANCELLATION_REQUESTED`.
+
+The worker maps Semgrep's `errors` array by level: `warn` is a coverage warning on an otherwise successful scan, while `error` (or a missing level) makes the result `INCOMPLETE`. A warning summary (`count`, `syntax`, `timeouts`, `other`) travels in the accepted normalized result, and the scan list exposes it as `scannerWarnings` for the drawer. Raw error paths stay in the stored evidence, not the API.
 
 ## Attempt and result statuses
 

@@ -77,6 +77,57 @@ def test_repository_validation_preserves_github_contract():
         project_service.validate_branch_name("feature name")
 
 
+class FakeGithubResponse:
+    def __init__(self, payload, status_code=200):
+        self.payload = payload
+        self.status_code = status_code
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return self.payload
+
+
+def test_github_default_branch_reads_public_repository_metadata():
+    with patch.object(
+        project_service.httpx,
+        "get",
+        return_value=FakeGithubResponse({"default_branch": "master"}),
+    ) as fetched:
+        assert project_service.github_default_branch("https://github.com/ezecto/juice-shop.git") == "master"
+    assert fetched.call_args.args[0] == "https://api.github.com/repos/ezecto/juice-shop"
+
+
+def test_github_default_branch_rejects_urls_outside_the_repository_contract():
+    with patch.object(project_service.httpx, "get") as fetched:
+        with pytest.raises(HTTPException) as unauthorized:
+            project_service.github_default_branch("https://gitlab.com/example/repository.git")
+        with pytest.raises(HTTPException) as nested:
+            project_service.github_default_branch("https://github.com/example/repository/sub.git")
+    assert unauthorized.value.status_code == 400
+    assert nested.value.status_code == 400
+    fetched.assert_not_called()
+
+
+def test_github_default_branch_reports_missing_repository_and_network_failure():
+    request = project_service.httpx.Request("GET", "https://api.github.com/repos/example/missing")
+    missing = project_service.httpx.HTTPStatusError(
+        "not found",
+        request=request,
+        response=project_service.httpx.Response(404, request=request),
+    )
+    with patch.object(project_service.httpx, "get", side_effect=missing):
+        with pytest.raises(HTTPException) as not_found:
+            project_service.github_default_branch("https://github.com/example/missing.git")
+    assert not_found.value.status_code == 404
+
+    with patch.object(project_service.httpx, "get", side_effect=project_service.httpx.ConnectError("offline")):
+        with pytest.raises(HTTPException) as unavailable:
+            project_service.github_default_branch("https://github.com/example/missing.git")
+    assert unavailable.value.status_code == 502
+
+
 def test_database_invitation_creates_user_and_hashes_tokens():
     connection = FakeConnection()
     with patch.dict(os.environ, {"AUTH_PROVIDER": "database"}, clear=False):

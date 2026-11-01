@@ -8,6 +8,7 @@ from fastapi import APIRouter, Header, HTTPException, Response
 from backend.domains.projects.schemas import (
     InviteIn,
     ProjectIn,
+    RepositoryBranchIn,
     RepositoryIn,
     RoleIn,
     SecurityDocumentIn,
@@ -18,6 +19,7 @@ from backend.domains.projects.project_service import (
     create_invitation,
     db,
     fetch_security_document,
+    github_default_branch,
     is_platform_admin,
     membership,
     require_platform_admin,
@@ -100,6 +102,21 @@ def add_repository(project:str,payload:RepositoryIn,x_demo_user:str|None=Header(
         with db() as c: c.execute("insert into repositories(id,project_id,name,clone_url,default_branch,created_by) values(%s,%s,%s,%s,%s,%s)",(rid,project,payload.name.strip(),payload.clone_url,payload.default_branch,u[0]))
     except psycopg.errors.UniqueViolation: raise HTTPException(409,"repository is already connected to this project")
     return {"id":rid,"name":payload.name.strip(),"cloneUrl":payload.clone_url,"defaultBranch":payload.default_branch,"provider":"GITHUB_PUBLIC","approved":True}
+
+@router.get("/api/v1/projects/{project}/repositories/default-branch")
+def repository_default_branch(project:str,clone_url:str,x_demo_user:str|None=Header(None)):
+    membership(project,x_demo_user)
+    return {"defaultBranch":github_default_branch(clone_url)}
+
+@router.patch("/api/v1/projects/{project}/repositories/{repository}")
+def update_repository(project:str,repository:str,payload:RepositoryBranchIn,x_demo_user:str|None=Header(None)):
+    membership(project,x_demo_user,write=True)
+    validate_branch_name(payload.default_branch)
+    try: repository_id=uuid.UUID(repository)
+    except ValueError: raise HTTPException(404,"repository not found")
+    with db() as c: row=c.execute("update repositories set default_branch=%s where id=%s and project_id=%s returning id,name,clone_url,default_branch,provider,approved,created_at",(payload.default_branch,repository_id,project)).fetchone()
+    if not row: raise HTTPException(404,"repository not found")
+    return {"id":row[0],"name":row[1],"cloneUrl":row[2],"defaultBranch":row[3],"provider":row[4],"approved":row[5],"createdAt":row[6]}
 
 @router.get("/api/v1/projects/{project}/security-documents")
 def security_documents(project:str,x_demo_user:str|None=Header(None)):

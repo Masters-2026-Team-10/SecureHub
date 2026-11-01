@@ -18,6 +18,13 @@ export interface Project {
   name: string;
   role: ProjectRole;
 }
+export interface ScannerWarnings {
+  count: number;
+  syntax: number;
+  timeouts: number;
+  other: number;
+}
+
 export interface Scan {
   id: string;
   targetType: string;
@@ -27,6 +34,8 @@ export interface Scan {
   completedAt?: string;
   failureReason?: string;
   findingCount: number;
+  /** Coverage warnings from a scan that still completed and imported findings. */
+  scannerWarnings?: ScannerWarnings;
 }
 export interface Finding {
   id: string;

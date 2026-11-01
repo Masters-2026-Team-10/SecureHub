@@ -97,6 +97,54 @@ def validate_branch_name(value: str) -> None:
         raise HTTPException(400, "invalid branch name")
 
 
+GITHUB_API_TIMEOUT_SECONDS = 5.0
+GITHUB_REPOSITORY_SLUG = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
+
+
+def github_repository_slug(clone_url: str) -> str:
+    """Return the owner/repository path of a validated GitHub clone URL."""
+
+    from urllib.parse import urlparse
+
+    path = urlparse(clone_url).path.strip("/")
+    slug = path[:-4] if path.endswith(".git") else path
+    if not GITHUB_REPOSITORY_SLUG.fullmatch(slug):
+        raise HTTPException(400, "repository URL must name a single GitHub repository")
+    return slug
+
+
+def github_default_branch(clone_url: str) -> str:
+    """Read the default branch GitHub reports for a public repository.
+
+    GitHub is the only authority for a repository's default branch: guessing
+    `main` breaks every clone for repositories that still use `master`.
+    """
+
+    validate_repository_url(clone_url)
+    slug = github_repository_slug(clone_url)
+    try:
+        response = httpx.get(
+            f"https://api.github.com/repos/{slug}",
+            headers={
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "SecureHub-Repository-Metadata/1.0",
+            },
+            timeout=GITHUB_API_TIMEOUT_SECONDS,
+        )
+        response.raise_for_status()
+        branch = str(response.json().get("default_branch") or "").strip()
+    except httpx.HTTPStatusError as error:
+        if error.response.status_code == 404:
+            raise HTTPException(404, "GitHub did not find a public repository at that URL") from error
+        raise HTTPException(502, "GitHub could not report this repository's default branch") from error
+    except (httpx.HTTPError, ValueError) as error:
+        raise HTTPException(502, "GitHub could not report this repository's default branch") from error
+    if not branch:
+        raise HTTPException(502, "GitHub could not report this repository's default branch")
+    validate_branch_name(branch)
+    return branch
+
+
 class TextExtractor(HTMLParser):
     """Extract bounded visible text from security-document HTML."""
 

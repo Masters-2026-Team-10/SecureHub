@@ -31,12 +31,12 @@ The rejected repository dropdown, Plus button, and Add Git repository popup are 
 | Run accepted | `202` queued; that row shows Queuing…; other rows stay usable |
 | History window | Latest 100 scans; filters/counts apply to the loaded list |
 
-Registration records a public GitHub HTTPS `.git` URL. `approved: true` means the row was stored in SecureHub, not that GitHub access was tested.
+Registration records a public GitHub HTTPS `.git` URL. `approved: true` means the row was stored in SecureHub, not that GitHub access was tested. The default branch is read from GitHub by the API and applied to the form; a branch the user typed is never overwritten.
 
 ## Backend / integration gaps (unchanged)
 
 - No GitHub account/organization repository directory and no private-repo OAuth.
-- No repository-update endpoint; branch cannot be changed after registration.
+- The stored branch can be corrected through `PATCH …/repositories/{id}`; renaming a source or pointing it at another URL is still unsupported.
 - URL uniqueness is exact `clone_url` / lowercase trimmed DAST URL — not canonical Git aliases.
 - No scan cancel, progress percent, or scan-by-id endpoint.
 - Monthly short months clamp to the last day (`next_schedule` in `backend/shared/securehub/validation.py`).
@@ -44,7 +44,7 @@ Registration records a public GitHub HTTPS `.git` URL. `approved: true` means th
 
 ## Files
 
-- `frontend/web/src/features/scans/{ScansPage,ScanProfileForm,CodeScanForm,WebsiteScanForm,FrequencyEditor,saveScanConfiguration,scanSetup,ScanHistory}.tsx`
+- `frontend/web/src/features/scans/{ScansPage,ScanProfileForm,CodeScanForm,WebsiteScanForm,FrequencyEditor,saveScanConfiguration,scanSetup,useDetectedDefaultBranch,ScanHistory}.tsx`
 - `frontend/web/src/features/projects/ProjectWorkspace.tsx`
 - `frontend/web/src/api/endpoints/{projects,scans}.ts`
 - Tests under `frontend/web/tests/unit/` for save orchestration, frequency PUT, Overview history

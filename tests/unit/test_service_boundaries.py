@@ -46,6 +46,8 @@ EXPECTED_DOMAIN_ROUTES = {
         ("PUT", "/api/v1/projects/{project}/members/{user_id}"),
         ("GET", "/api/v1/projects/{project}/repositories"),
         ("POST", "/api/v1/projects/{project}/repositories"),
+        ("GET", "/api/v1/projects/{project}/repositories/default-branch"),
+        ("PATCH", "/api/v1/projects/{project}/repositories/{repository}"),
         ("GET", "/api/v1/projects/{project}/security-documents"),
         ("GET", "/api/v1/security-documents"),
         ("POST", "/api/v1/security-documents"),
