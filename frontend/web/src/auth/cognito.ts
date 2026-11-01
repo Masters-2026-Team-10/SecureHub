@@ -24,8 +24,14 @@ const memoryTokenStorage = {
   },
 };
 
-/** The root .env names are the shared backend source; VITE_ wins if both exist. */
-function poolConfig(): { userPoolId: string; userPoolClientId: string } | null {
+/**
+ * The root .env names are the shared backend source; VITE_ wins if both exist.
+ * Exported for the hosted-UI (organization) flow, which runs in its own chunk.
+ */
+export function cognitoPoolConfig(): {
+  userPoolId: string;
+  userPoolClientId: string;
+} | null {
   if (
     import.meta.env.MODE === "test" &&
     import.meta.env.VITE_COGNITO_FORCE_TEST !== "true"
@@ -57,7 +63,19 @@ function poolConfig(): { userPoolId: string; userPoolClientId: string } | null {
 }
 
 export function isCognitoEnabled(): boolean {
-  return poolConfig() !== null;
+  return cognitoPoolConfig() !== null;
+}
+
+/**
+ * Organization (Google) sign-in is opt-in: a pool without the Google identity
+ * provider must not show a button that cannot work.
+ */
+export function isOrganizationSignInEnabled(): boolean {
+  return (
+    isCognitoEnabled() &&
+    (import.meta.env.VITE_COGNITO_GOOGLE_LOGIN || "").trim().toLowerCase() ===
+      "true"
+  );
 }
 
 /**
@@ -73,7 +91,7 @@ export function isCognitoSignUpEnabled(): boolean {
 }
 
 async function ensureConfigured() {
-  const cfg = poolConfig();
+  const cfg = cognitoPoolConfig();
   if (!cfg) {
     throw new Error("Cognito user pool is not configured.");
   }

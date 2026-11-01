@@ -6,6 +6,8 @@ export interface AuthState {
   email: string;
   displayName: string;
   ready: boolean;
+  /** Why the last organization (Google) round trip did not sign the user in. */
+  notice: string;
   acceptLogin: (session: LoginSession) => void;
   signOut: () => Promise<void>;
 }
@@ -15,25 +17,48 @@ export const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [notice, setNotice] = useState("");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let active = true;
-    authenticationApi
-      .currentUser()
-      .then((user) => {
+    const restore = async () => {
+      try {
+        // A Cognito hosted-UI return carries a code; complete it before the
+        // session probe, otherwise the app would bounce to /login first.
+        const completed = await authenticationApi
+          .completeOrganizationSignIn()
+          .catch((problem: unknown) => {
+            if (active) {
+              setNotice(
+                problem instanceof Error && problem.message
+                  ? problem.message
+                  : "Organization sign-in could not be completed. Try again.",
+              );
+            }
+            return null;
+          });
         if (!active) return;
-        setEmail(user.email);
-        setDisplayName(user.displayName);
-      })
-      .catch(() => {
-        if (!active) return;
-        setEmail("");
-        setDisplayName("");
-      })
-      .finally(() => {
+        if (completed) {
+          setEmail(completed.user.email);
+          setDisplayName(completed.user.displayName);
+          return;
+        }
+        try {
+          const user = await authenticationApi.currentUser();
+          if (!active) return;
+          setEmail(user.email);
+          setDisplayName(user.displayName);
+        } catch {
+          if (!active) return;
+          setEmail("");
+          setDisplayName("");
+        }
+      } finally {
         if (active) setReady(true);
-      });
+      }
+    };
+    void restore();
     return () => {
       active = false;
     };
@@ -57,7 +82,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email,
         displayName,
         ready,
+        notice,
         acceptLogin: (session) => {
+          setNotice("");
           setEmail(session.user.email);
           setDisplayName(session.user.displayName);
         },

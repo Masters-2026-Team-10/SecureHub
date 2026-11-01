@@ -15,13 +15,20 @@ import { LoginStory } from "./LoginStory";
 import { PasswordResetForm } from "./PasswordResetForm";
 import { SignInForm } from "./SignInForm";
 import { SignUpForm } from "./SignUpForm";
-import { isCognitoEnabled } from "./cognito";
+import { isCognitoEnabled, isOrganizationSignInEnabled } from "./cognito";
 
 /** Providers that accept an email and password on this page. */
 const PASSWORD_PROVIDERS = new Set(["database", "cognito"]);
 
+type NoticeTone = "success" | "danger";
+
 type Step =
-  | { name: "sign-in"; notice: string; returning: boolean }
+  | {
+      name: "sign-in";
+      notice: string;
+      noticeTone: NoticeTone;
+      returning: boolean;
+    }
   | {
       name: "challenge";
       challenge: AuthChallengeName;
@@ -32,19 +39,31 @@ type Step =
   | { name: "reset" }
   | { name: "sign-up" };
 
-const FIRST_STEP: Step = { name: "sign-in", notice: "", returning: false };
+const FIRST_STEP: Step = {
+  name: "sign-in",
+  notice: "",
+  noticeTone: "success",
+  returning: false,
+};
 
 export function LoginPage({
   onLogin,
+  notice = "",
 }: {
   onLogin: (session: LoginSession) => void;
+  /** A failed organization sign-in, shown once on the first step. */
+  notice?: string;
 }) {
   const [config, setConfig] = useState<AuthenticationConfig>({
       provider: "database",
     }),
     [configError, setConfigError] = useState(""),
     [email, setEmail] = useState(""),
-    [step, setStep] = useState<Step>(FIRST_STEP);
+    [step, setStep] = useState<Step>(
+      notice
+        ? { name: "sign-in", notice, noticeTone: "danger", returning: false }
+        : FIRST_STEP,
+    );
   useEffect(() => {
     authenticationApi
       .configuration()
@@ -58,12 +77,28 @@ export function LoginPage({
   const providerMatches =
     import.meta.env.MODE === "test" ||
     (config.provider === "cognito") === isCognitoEnabled();
+  // Organization (Google) sign-in only for a Cognito workspace that enabled it.
+  const organizationSignIn =
+    config.provider === "cognito" &&
+    providerMatches &&
+    isOrganizationSignInEnabled();
+  const unavailable = [
+    !organizationSignIn && "Single sign-on is not available in this workspace.",
+    !passwordReset && "Password reset is not available in this workspace.",
+  ]
+    .filter(Boolean)
+    .join(" ");
   const signInEnabled =
     PASSWORD_PROVIDERS.has(config.provider) &&
     providerMatches &&
     (config.provider !== "cognito" || cognitoConfigured);
   const backToSignIn = (notice = "") =>
-    setStep({ name: "sign-in", notice, returning: true });
+    setStep({
+      name: "sign-in",
+      notice,
+      noticeTone: "success",
+      returning: true,
+    });
   const handleResult = (result: SignInResult) => {
     if (result.kind === "session") onLogin(result.session);
     else
@@ -96,7 +131,9 @@ export function LoginPage({
               provider={config.provider}
               passwordReset={passwordReset}
               signUp={config.signUp === true}
+              organization={organizationSignIn}
               notice={step.notice}
+              noticeTone={step.noticeTone}
               focusOnMount={step.returning}
               onResult={(result, signedInEmail) => {
                 setEmail(signedInEmail);
@@ -153,10 +190,7 @@ export function LoginPage({
             />
           )}
           <p className="login-help">
-            Need access? Contact your SecureHub workspace owner.{" "}
-            {passwordReset
-              ? "Single sign-on is not available in this workspace."
-              : "Single sign-on and password reset are not available in this workspace."}
+            Need access? Contact your SecureHub workspace owner. {unavailable}
           </p>
         </div>
       </main>

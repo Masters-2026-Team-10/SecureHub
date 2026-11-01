@@ -9,6 +9,10 @@ const signUpMocks = vi.hoisted(() => ({
   resendSignUpCode: vi.fn(),
 }));
 
+const ssoMocks = vi.hoisted(() => ({
+  organizationSignIn: vi.fn(),
+}));
+
 // LoginPage reads its flags from authenticationApi.configuration(), which derives
 // passwordReset/signUp from build-time env. Tests serve the workspace config here
 // instead, so the env gate itself stays covered by cognito.test.ts.
@@ -34,6 +38,7 @@ vi.mock("../../src/api/endpoints/authentication", async (importOriginal) => {
       signUp: signUpMocks.signUp,
       confirmSignUp: signUpMocks.confirmSignUp,
       resendSignUpCode: signUpMocks.resendSignUpCode,
+      organizationSignIn: ssoMocks.organizationSignIn,
     },
   };
 });
@@ -41,6 +46,7 @@ vi.mock("../../src/api/endpoints/authentication", async (importOriginal) => {
 afterEach(() => {
   vi.clearAllMocks();
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   configMocks.configuration.mockImplementation(() =>
     configMocks.passthrough!(),
   );
@@ -194,6 +200,52 @@ it("disables the form for providers without password sign-in", async () => {
   render(<LoginPage onLogin={vi.fn()} />);
   expect(await screen.findByText(/okta authentication/)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Sign in" })).toBeDisabled();
+});
+
+it("keeps organization sign-in hidden until the workspace enables it", async () => {
+  fakeAuthApi({ "/v1/auth/config": { provider: "cognito" } });
+  render(<LoginPage onLogin={vi.fn()} />);
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeEnabled(),
+  );
+  expect(
+    screen.queryByRole("button", { name: "Continue with your organization" }),
+  ).not.toBeInTheDocument();
+});
+
+it("starts Google sign-in from the organization button", async () => {
+  for (const [key, value] of Object.entries({
+    VITE_COGNITO_FORCE_TEST: "true",
+    VITE_COGNITO_USER_POOL_ID: "ap-southeast-2_TestPool",
+    VITE_COGNITO_USER_POOL_CLIENT_ID: "test-client-id",
+    VITE_COGNITO_GOOGLE_LOGIN: "true",
+  }))
+    vi.stubEnv(key, value);
+  fakeAuthApi({ "/v1/auth/config": { provider: "cognito" } });
+  render(<LoginPage onLogin={vi.fn()} />);
+
+  await userEvent.click(
+    await screen.findByRole("button", {
+      name: "Continue with your organization",
+    }),
+  );
+
+  await waitFor(() => expect(ssoMocks.organizationSignIn).toHaveBeenCalled());
+  // Still on the sign-in step: the real call leaves the page for Cognito.
+  expect(screen.getByRole("button", { name: "Sign in" })).toBeEnabled();
+});
+
+it("shows a failed organization sign-in as an error, not a success", async () => {
+  fakeAuthApi({ "/v1/auth/config": { provider: "cognito" } });
+  render(
+    <LoginPage
+      onLogin={vi.fn()}
+      notice="Organization sign-in was cancelled."
+    />,
+  );
+  const alert = await screen.findByRole("alert");
+  expect(alert).toHaveTextContent("Organization sign-in was cancelled.");
+  expect(alert).toHaveClass("alert", "danger");
 });
 
 it("asks for an authenticator code when sign-in returns an MFA challenge", async () => {

@@ -10,9 +10,11 @@ import { gzipSync } from "node:zlib";
 const DIST = "dist";
 const KB = 1024;
 // Budgets (gzip). Baselines at 2026-10-13: initial JS 76.8 KB, CSS 9.5 KB,
-// largest page chunk 17.1 KB (workspace), login photo 43 KB.
+// largest page chunk 17.1 KB (workspace), login photo 43 KB. Initial JS was
+// raised from 80 KB to 82 KB on 2026-11-01 for the organization (Google)
+// sign-in entry point on /login.
 const BUDGET = {
-  initialJs: 80 * KB, // entry + modulepreloaded vendor chunk: what every visit downloads
+  initialJs: 82 * KB, // entry + modulepreloaded vendor chunk: what every visit downloads
   css: 12 * KB,
   pageChunk: 25 * KB, // any single lazily loaded page
   image: 50 * KB, // any single image file (raw)

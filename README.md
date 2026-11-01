@@ -5,7 +5,7 @@ SecureHub is an application-security orchestration capstone for coordinating sta
 
 This repository currently contains a **working local-development baseline**, not a production-ready hosted platform. It includes database authentication, AWS Cognito sign-in, a React interface, a modular control-plane API, PostgreSQL persistence, public GitHub source registration, Semgrep and OWASP ZAP workers, Ollama/Cloudflare Workers AI/Groq-assisted review, security-reference documents, project membership controls, in-app notifications, and a Telegram bot adapter. Initial DigitalOcean definitions are included, but automated deployment is not complete.
 
-Scanner requests now use PostgreSQL-backed jobs and transactional outbox events to reach durable RabbitMQ queues. Workers claim attempts with fencing tokens, renew leases, submit raw JSON evidence and normalized findings, and acknowledge queue messages only after result submission. A recovery role expires abandoned leases and schedules bounded retries; a Findings consumer ingests accepted results idempotently. Raw report JSON is stored in PostgreSQL for now and is not exposed by a public API. MinIO/S3 remains unused pending a team decision. Private GitHub integration, production deployment automation, and non-Cognito identity providers (Google/Microsoft/Okta OIDC) also remain incomplete; AWS Cognito email/password sign-in, sign-in challenges, password reset, and opt-in self sign-up are implemented. Telegram requires administrator-supplied BotFather credentials. Review [Current implementation status](#current-implementation-status) and [docs/acceptance.md](docs/acceptance.md).
+Scanner requests now use PostgreSQL-backed jobs and transactional outbox events to reach durable RabbitMQ queues. Workers claim attempts with fencing tokens, renew leases, submit raw JSON evidence and normalized findings, and acknowledge queue messages only after result submission. A recovery role expires abandoned leases and schedules bounded retries; a Findings consumer ingests accepted results idempotently. Raw report JSON is stored in PostgreSQL for now and is not exposed by a public API. MinIO/S3 remains unused pending a team decision. Private GitHub integration, production deployment automation, and native Google/Microsoft/Okta OIDC redirects also remain incomplete; AWS Cognito email/password sign-in, sign-in challenges, password reset, opt-in self sign-up, and Cognito-hosted Google sign-in are implemented. Telegram requires administrator-supplied BotFather credentials. Review [Current implementation status](#current-implementation-status) and [docs/acceptance.md](docs/acceptance.md).
 
 ## Contents
 
@@ -529,6 +529,31 @@ Set `AUTH_PROVIDER=database` and rebuild/restart to return to database login. Ex
 | `AUTH_PROVIDER` | Selects local `database` auth or AWS `cognito` auth |
 | `COGNITO_USER_POOL_ID` / `COGNITO_USER_POOL_CLIENT_ID` | AWS user pool and public app client |
 | `VITE_COGNITO_SIGNUP` | Shows account creation when `true`; leave `false` for invite-only workspaces |
+| `VITE_COGNITO_GOOGLE_LOGIN` | `true` shows **Continue with your organization** on the login page; requires Google as an identity provider on the pool |
+| `VITE_COGNITO_DOMAIN` | Optional hosted-UI domain override; derived from the pool ID when empty |
+
+### Organization sign-in with Google
+
+When the pool has Google as an identity provider, the login page shows **Continue with your organization** above the email form. It is a real Cognito hosted-UI redirect (`/oauth2/authorize` with `identity_provider=Google`), not a mock: the button leaves SecureHub for Google, and the return trip signs in the same way as email/password.
+
+Set the flag in the root `.env` and rebuild the web image:
+
+```dotenv
+VITE_COGNITO_GOOGLE_LOGIN=true
+```
+
+In the Cognito console:
+
+1. Add Google as an identity provider on the user pool, with the client ID and secret from the Google Cloud OAuth client, and map the `email` and `email_verified` attributes.
+2. Enable **Authorization code grant** on the app client and allow the `openid`, `email`, and `profile` scopes.
+3. Add every callback URL the app uses to the app client, each exactly as the browser will send it, including the trailing slash: `http://localhost:8080/` for the Docker web app and `http://127.0.0.1:5173/` for `npm run dev`. A missing callback URL ends the round trip on Cognito's error page before SecureHub sees it.
+4. Create the hosted-UI domain if the pool does not have one. The app derives `https://<region><pool-id-without-underscore>.auth.<region>.amazoncognito.com` from `COGNITO_USER_POOL_ID`; set `VITE_COGNITO_DOMAIN` to use a custom domain instead.
+
+On return, the browser checks the OAuth `state`, exchanges the authorization code for an ID token using its PKCE verifier, strips the callback from the address bar, and posts the ID token once to `/api/v1/auth/cognito/session`. The backend verifies the signature, issuer, audience, expiry, and verified email exactly as it does for password sign-in, so Google users still need an invitation to reach a project. The hosted-UI round trip needs no backend endpoint or secret; the app client must remain public (no client secret).
+
+The email form stays available next to the button, so password accounts keep working. Failed or cancelled round trips return to the sign-in step with a plain message; the address-bar text is never echoed back.
+
+A first sign-in through Google creates the SecureHub user if that verified email is new. Without an invitation the account has no project: the app opens **Projects** with "No projects assigned" rather than a permission error, and the user can create a project there (becoming its Owner) or wait for an Owner to invite the email. A project selected by a previous account is never reused, so switching users cannot leave the console pointing at a project the new user cannot open.
 
 ## Local testing
 
@@ -547,7 +572,7 @@ npm run build
 npm run budget
 ```
 
-Sign-up and authenticator enrolment are covered by mocked-Cognito tests in `tests/unit/cognito.test.ts` and full login-page tests in `tests/unit/LoginPage.test.tsx`; they need no AWS account.
+Sign-up and authenticator enrolment are covered by mocked-Cognito tests in `tests/unit/cognito.test.ts` and full login-page tests in `tests/unit/LoginPage.test.tsx`; the hosted-UI organization flow is covered by `tests/unit/cognitoOAuth.test.ts`. None of them need an AWS account.
 
 ### Running the Cognito flows in a browser
 
@@ -590,6 +615,7 @@ For self sign-up and authenticator enrolment to succeed against a real pool:
 | Password reset | "Forgot password?" → code → new password | Returns to sign-in with a success notice |
 | Forced password change | Admin-created user with a temporary password | "Set a new password" challenge |
 | Wrong input | Existing email, wrong code, mismatched passwords | Specific honest messages: account exists, code mismatch, passwords do not match |
+| Organization sign-in | `VITE_COGNITO_GOOGLE_LOGIN=true`, then **Continue with your organization** → Google account | Back on SecureHub signed in under the Google email; an invited email gets its project role, an uninvited one has no project access |
 | Post-sign-in sanity | Open Projects, Scans, and Findings | API calls succeed; a 401 indicates a token or SecureHub-session validation problem |
 
 ### Regression check
@@ -604,7 +630,7 @@ For self sign-up and authenticator enrolment to succeed against a real pool:
 
 | Area | Available behaviour | Important boundary |
 |---|---|---|
-| Authentication | Enterprise-styled database or AWS Cognito login (email/password, sign-in challenges, authenticator enrolment, password reset, opt-in self sign-up), session-backed current user, and sign out. | Okta/Google/Microsoft OIDC screens are configuration placeholders; their redirect/callback flows are not implemented. Database sign-up and password reset do not exist. |
+| Authentication | Enterprise-styled database or AWS Cognito login (email/password, sign-in challenges, authenticator enrolment, password reset, opt-in self sign-up, and Cognito-hosted Google sign-in), session-backed current user, and sign out. | Microsoft/Okta OIDC screens are configuration placeholders, and native Google OIDC callbacks are not implemented; Google sign-in goes through the Cognito hosted UI. Database sign-up and password reset do not exist. |
 | Projects and teams | Create/switch projects; Owners can add existing users, create local users, change roles, and remove access. | Invitation email and forced first-password change are not implemented. |
 | Sources | Register approved public GitHub repositories and branches; manage global/project security-reference URLs. | Private Git credentials and GitHub App installation are not implemented. |
 | Scan configuration | Separate repository and website profiles; manual/daily/weekly/monthly frequency; run, edit, pause, and resume. | Scheduler execution is local and not backed by durable queue leases. |
@@ -1217,7 +1243,7 @@ This assessment compares the running repository with `Design_Implementation_Idea
 | Blueprint capability | Status | Repository evidence and remaining work |
 |---|---|---|
 | Project workspaces and project-scoped Owner/Editor/Viewer access | Present | Database-backed projects, memberships, role checks, member management, and Telegram authorization are implemented. Owners can change or remove members, addressing review comment 2. |
-| Google/Microsoft/Okta identity with provider-attested invitations | Partial | Database login and AWS Cognito sign-in (JWT-verified, with challenges, password reset, and opt-in self sign-up) work. Google/Microsoft/Okta OIDC callbacks, verified-email invitation acceptance, account-linking rules, and CSRF hardening are not implemented. This also leaves review comments 0 and 1 unresolved as product decisions. |
+| Google/Microsoft/Okta identity with provider-attested invitations | Partial | Database login and AWS Cognito sign-in (JWT-verified, with challenges, password reset, opt-in self sign-up, and federated Google through the Cognito hosted UI) work. Native Microsoft/Okta OIDC callbacks, verified-email invitation acceptance, account-linking rules, and CSRF hardening are not implemented. This also leaves review comments 0 and 1 unresolved as product decisions. |
 | Public repository registration and Semgrep scanning | Present | A public GitHub HTTPS repository is shallow-cloned into a disposable worker directory and scanned with Semgrep without executing repository code. |
 | GitHub App, private repository access, immutable commit snapshot, and access-revocation handling | Missing | There is no GitHub App installation flow or short-lived installation token exchange. Private repositories and commit-pinned checkout are not supported. |
 | Approved website targets and ZAP baseline scanning | Partial | Saved, explicitly authorized targets and the local fixture can be scanned with ZAP. Public-site HTTP/DNS challenge verification, approval expiry/versioning, redirect revalidation, and active-scan authorization are not complete. Review comment 16 selects localhost-only DAST for the MVP. |
@@ -1241,7 +1267,7 @@ Review comment decisions reflected above are: copy/share invitations for the MVP
 - Fully extracted service-local domain packages and service-owned databases. The current independently deployable services still share a Python application library and PostgreSQL schema.
 - Dead-letter review/replay operations, multi-node production RabbitMQ, and service-owned database schemas.
 - MinIO/S3 evidence storage, immutable finding occurrences, current pointers, and retest semantics. Raw reports currently remain in PostgreSQL pending a team decision.
-- Google/Microsoft/Okta OIDC redirects, CSRF tokens for cookie-based deployment, invitation delivery/acceptance, and GitHub App integration. Database sessions, AWS Cognito sign-in/sign-up, and API authorization are implemented.
+- Microsoft/Okta OIDC redirects, native Google OIDC callbacks outside the Cognito hosted UI, CSRF tokens for cookie-based deployment, invitation delivery/acceptance, and GitHub App integration. Database sessions, AWS Cognito sign-in/sign-up, Cognito-hosted Google sign-in, and API authorization are implemented.
 - Long-term semantic conversation memory and autonomous Agentic AI are intentionally not implemented. The current UI and Telegram chatbot share bounded SecureHub data and model-provider functions, but they are advisory assistants rather than an agent orchestrator: the model cannot discover or independently invoke tools. The intended agent should provide one permission-aware conversation experience to both the web UI and Telegram and connect through approved MCP servers or equivalent typed tool adapters for the Knowledge Base, SecureHub backend, scan management, findings, and notifications/ticketing. It should be able to retrieve authorized project and scan information, compare runs, find applicable security references, explain findings, and propose actions. Before every tool call, the backend—not the model—must revalidate the authenticated user, current project membership, role, target authorization, tool permission, and validated parameters. Read operations may run within policy; starting or cancelling scans, adding targets, changing triage, assigning reviewers, creating tickets, or any other state-changing action must use explicit confirmation or a configured human-approval gate. Before agents are enabled, define an approved tool registry, per-agent least-privilege permissions, MCP/service authentication, plan/approval gates, run state and cancellation, idempotency, token/cost/time limits, human escalation, sandboxing, prompt-injection defenses, audit evidence, and repeatable safety/effectiveness evaluations. Telegram retains only bounded routing context; response usage metadata is stored when supplied.
 - AI-agent observability is not implemented. The recommended self-hosted baseline is OpenTelemetry SDKs plus an OpenTelemetry Collector, Prometheus for metrics, Tempo for traces, Loki for logs, and Grafana for dashboards and alerts. Add Langfuse only when prompt/model/tool tracing, evaluation, and token/cost analytics justify the additional service; it complements rather than replaces OpenTelemetry/Grafana. Required telemetry includes request/project/scan/conversation correlation IDs, model/provider latency and errors, redacted prompt/response metadata, tool calls and approval decisions, token/budget consumption, guardrail outcomes, retries, and agent run state. Never export raw secrets, repository credentials, unrestricted source, or private finding evidence as labels or logs.
 - Email delivery is not implemented. Telegram credentials and link generation have been API-verified; completing a human account link and observing an outbound notification remain manual external checks.

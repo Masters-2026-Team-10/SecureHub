@@ -3,6 +3,7 @@ import { Mail } from "lucide-react";
 import { authenticationApi } from "../api/endpoints/authentication";
 import type { SignInResult } from "../api/schemas";
 import { PasswordInput, errorMessage } from "./LoginFields";
+import { OrganizationSignIn } from "./OrganizationSignIn";
 import { StepHeading } from "./StepHeading";
 
 export function SignInForm({
@@ -11,7 +12,9 @@ export function SignInForm({
   provider,
   passwordReset,
   signUp,
+  organization,
   notice,
+  noticeTone,
   focusOnMount,
   onResult,
   onForgotPassword,
@@ -22,7 +25,11 @@ export function SignInForm({
   provider: string;
   passwordReset: boolean;
   signUp: boolean;
+  /** Cognito workspace with Google sign-in enabled. */
+  organization: boolean;
   notice: string;
+  /** Success styling for a completed reset, danger for a failed SSO return. */
+  noticeTone: "success" | "danger";
   focusOnMount: boolean;
   onResult: (result: SignInResult, email: string) => void;
   onForgotPassword: (email: string) => void;
@@ -50,18 +57,22 @@ export function SignInForm({
         description="Use the account your workspace owner granted."
         focusOnMount={focusOnMount}
       />
+      {!enabled && (
+        <div className="alert info" role="status">
+          This workspace uses {provider} authentication. Email and password
+          sign-in is unavailable here.
+        </div>
+      )}
+      {notice && (
+        <div
+          className={`alert ${noticeTone}`}
+          role={noticeTone === "danger" ? "alert" : "status"}
+        >
+          {notice}
+        </div>
+      )}
+      {organization && <OrganizationSignIn disabled={busy || !enabled} />}
       <form onSubmit={submit} aria-busy={busy}>
-        {!enabled && (
-          <div className="alert info" role="status">
-            This workspace uses {provider} authentication. Email and password
-            sign-in is unavailable here.
-          </div>
-        )}
-        {notice && (
-          <div className="alert success" role="status">
-            {notice}
-          </div>
-        )}
         <label>
           Email address
           <div className="login-field">

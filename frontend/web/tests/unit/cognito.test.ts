@@ -37,6 +37,7 @@ import { authenticationApi } from "../../src/api/endpoints/authentication";
 import {
   isCognitoEnabled,
   isCognitoSignUpEnabled,
+  isOrganizationSignInEnabled,
 } from "../../src/auth/cognito";
 
 describe("Cognito authentication integration", () => {
@@ -71,6 +72,15 @@ describe("Cognito authentication integration", () => {
     vi.stubEnv("COGNITO_USER_POOL_CLIENT_ID", "root-client-id");
 
     expect(isCognitoEnabled()).toBe(true);
+  });
+
+  it("offers organization sign-in only when the workspace enables it", () => {
+    vi.stubEnv("VITE_COGNITO_GOOGLE_LOGIN", "");
+    expect(isOrganizationSignInEnabled()).toBe(false);
+    vi.stubEnv("VITE_COGNITO_GOOGLE_LOGIN", "true");
+    expect(isOrganizationSignInEnabled()).toBe(true);
+    vi.stubEnv("VITE_COGNITO_GOOGLE_LOGIN", "false");
+    expect(isOrganizationSignInEnabled()).toBe(false);
   });
 
   it("stays on database mode when the build selects it explicitly", () => {

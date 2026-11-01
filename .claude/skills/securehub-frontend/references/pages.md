@@ -10,13 +10,15 @@ Action-result messages (saved, created, queued, failed) go through `const notify
 - Logo: `<BrandLogo variant="lockup" height={56} />` on the white form panel, never on the photo. Below 1024 px the photo panel is hidden.
 - Email/password works for providers `database` and `cognito`; any other provider shows a notice and disables the form. Target provider is AWS Cognito; `/v1/auth/challenge`, `/password/forgot` and `/password/reset` are planned, not in the backend yet (`docs/design-docs/frontend/screen-action-api-map.md`).
 - Challenges: `SOFTWARE_TOKEN_MFA`, `SMS_MFA`, `EMAIL_OTP`, `NEW_PASSWORD_REQUIRED`. `MFA_SETUP` with a Cognito `setupUri` shows authenticator enrolment (`TotpSetupForm`: lazy QR via `qrcode.react`, manual setup key, code → `confirmSignIn` verifies the TOTP and signs in); without one it keeps an honest "contact your workspace owner" message. Unknown challenges are rejected by `parseSignInResult`. The challenge session stays in an HttpOnly cookie.
-- "Forgot password?" only when config `passwordReset` is true. "Create an account" only when config `signUp` is true (Cognito self-registration, opt-in via `VITE_COGNITO_SIGNUP`): `SignUpForm` is a login-card step — email, password, an emailed confirmation code, then sign-in. No fake SSO, SAML or remember-me.
+- "Forgot password?" only when config `passwordReset` is true. "Create an account" only when config `signUp` is true (Cognito self-registration, opt-in via `VITE_COGNITO_SIGNUP`): `SignUpForm` is a login-card step — email, password, an emailed confirmation code, then sign-in.
+- "Continue with your organization" is a real Cognito hosted-UI redirect (`identity_provider=Google`), shown only when the backend reports Cognito and `VITE_COGNITO_GOOGLE_LOGIN=true`. The on-demand `cognitoOAuth.ts` builds the request with an OAuth `state` and a PKCE `S256` challenge, checks the state on return, exchanges the code with the verifier, and clears the callback from the address bar; the backend still verifies the token before issuing the session cookie. The app client must list the exact callback URLs (`<origin>/`) and allow the authorization-code grant. No fake SSO, SAML or remember-me.
 - No static `<link rel=preload>` for the photo (`index.html` is shared by every route; measured no LCP gain). No 3D capability or journey images. Originals: `docs/design-docs/frontend/login-brand/source-originals/`.
 
 ## Projects (`/projects`)
 
 - The shell loads the project list once (`projectsApi.list`); this page has no resources. Do not fetch details for every project.
 - No second project switcher; the top bar switch is the shared control.
+- A project id drives API requests only after `projectsApi.list` confirms the account belongs to it. `localStorage.project` is a preference among accessible projects, never a fallback: an id left by a previous account would 403 every shell request on the next sign-in.
 
 ## Overview (`/projects/:id/overview`)
 

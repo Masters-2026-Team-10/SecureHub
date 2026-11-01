@@ -52,8 +52,12 @@ vi.mock("../../src/api/endpoints/notifications", () => ({
     list: () => Promise.resolve({ preferences: {}, notifications: [] }),
   },
 }));
+const apiCalls = vi.hoisted(() => ({ paths: [] as string[] }));
 vi.mock("../../src/api/client", () => ({
-  apiRequest: () => Promise.resolve([]),
+  apiRequest: (path: string) => {
+    apiCalls.paths.push(path);
+    return Promise.resolve([]);
+  },
 }));
 
 function LocationProbe() {
@@ -76,6 +80,7 @@ function LocationProbe() {
 beforeEach(() => {
   session.user = "";
   localStorage.clear();
+  apiCalls.paths = [];
   catalog.projects = [accessibleProject];
 });
 
@@ -234,4 +239,45 @@ it("shows no projects assigned when the account has none", async () => {
     ),
   );
   expect(screen.getAllByText(/No projects assigned/).length).toBeGreaterThan(0);
+});
+
+it("never requests a project this account cannot open", async () => {
+  session.user = "new@example.test";
+  // Left behind by an earlier account; the list below does not include it.
+  localStorage.setItem("project", "stale-project");
+  render(
+    <MemoryRouter initialEntries={["/"]}>
+      <App />
+      <LocationProbe />
+    </MemoryRouter>,
+  );
+  await waitFor(() =>
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/projects/project-1/overview",
+    ),
+  );
+  await waitFor(() => expect(apiCalls.paths.length).toBeGreaterThan(0));
+  expect(
+    apiCalls.paths.filter((path) => path.includes("stale-project")),
+  ).toEqual([]);
+  expect(localStorage.getItem("project")).toBe("project-1");
+});
+
+it("clears a stale project selection when the account has no projects", async () => {
+  session.user = "new@example.test";
+  catalog.projects = [];
+  localStorage.setItem("project", "stale-project");
+  render(
+    <MemoryRouter initialEntries={["/"]}>
+      <App />
+      <LocationProbe />
+    </MemoryRouter>,
+  );
+  await waitFor(() =>
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/projects?notice=no-projects",
+    ),
+  );
+  expect(apiCalls.paths).toEqual([]);
+  expect(localStorage.getItem("project")).toBeNull();
 });

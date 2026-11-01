@@ -835,6 +835,45 @@
   background: var(--accent-hover);
 }
 
+/* Organization (Google) sign-in: secondary action above the email form. */
+.login-sso {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.login-sso-button {
+  width: 100%;
+  min-height: var(--control-height);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.login-sso-button svg {
+  color: var(--accent-strong);
+}
+
+.login-divider {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: "";
+  height: 1px;
+  background: var(--border);
+}
+
+/* The divider already separates the button from the form. */
+.login-sso + form {
+  margin-top: var(--space-2);
+}
+
 .login-help {
   margin-top: var(--space-6);
 }

@@ -55,7 +55,7 @@ Do not rely on a file list here. `frontend/web/src/routes.ts` maps each path to 
 
 - Slow 3G (400 ms RTT, 400 kbit/s, 4x CPU) usable within the `npm run test:perf` budget (6 s guard; 3 s target).
 - CLS <= 0.05 on desktop and mobile; no long task over 200 ms; worst interaction <= 200 ms.
-- `npm run budget`: initial JS <= 80 KB gzip, CSS <= 12 KB, largest page chunk <= 25 KB, each image <= 50 KB, no legacy formats.
+- `npm run budget`: initial JS <= 82 KB gzip, CSS <= 12 KB, largest page chunk <= 25 KB, each image <= 50 KB, no legacy formats.
 - `npm run lighthouse` (CI, `/login`): performance >= 0.9, accessibility >= 0.95, LCP <= 2.5 s, CLS <= 0.1.
 - `npm run test:perf` (local stack): Slow 3G per route, CLS, long tasks, 2,000-finding filtering, brand and theme.
 

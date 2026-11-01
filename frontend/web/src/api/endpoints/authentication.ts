@@ -1,5 +1,5 @@
 import { apiRequest } from "../client";
-import type { SessionUser } from "../../types/domain";
+import type { LoginSession, SessionUser } from "../../types/domain";
 import {
   cognitoConfirmPasswordReset,
   cognitoConfirmSignUp,
@@ -46,6 +46,38 @@ const post = (body: unknown): RequestInit => ({
 const noSignUp = (): Promise<never> =>
   Promise.reject(new Error("Self sign-up is not available in this workspace."));
 
+/** One hosted-UI return per page load, however many effects ask for it. */
+let organizationReturn: Promise<LoginSession | null> | null = null;
+
+async function finishOrganizationSignIn(): Promise<LoginSession | null> {
+  const { completeOrganizationSignIn } =
+    await import("../../auth/cognitoOAuth");
+  const idToken = await completeOrganizationSignIn();
+  if (!idToken) return null;
+  const result = await createCognitoSession(idToken);
+  return result.kind === "session" ? result.session : null;
+}
+
+async function createCognitoSession(idToken: string): Promise<SignInResult> {
+  const session = await apiRequest<SignInResult>(
+    "/v1/auth/cognito/session",
+    post({ idToken }),
+    undefined,
+    parseSignInResult,
+  );
+  if (session.kind !== "session") {
+    throw new Error("The authentication service returned an invalid session.");
+  }
+  // The session user came from Cognito; /auth/me reports the same provider.
+  return {
+    kind: "session",
+    session: {
+      ...session.session,
+      user: { ...session.session.user, provider: "cognito" },
+    },
+  };
+}
+
 async function exchangeCognitoSession(
   result: SignInResult,
 ): Promise<SignInResult> {
@@ -53,25 +85,7 @@ async function exchangeCognitoSession(
   const idToken = await cognitoIdToken();
   if (!idToken) throw new Error("Cognito did not return an identity token.");
   try {
-    const session = await apiRequest<SignInResult>(
-      "/v1/auth/cognito/session",
-      post({ idToken }),
-      undefined,
-      parseSignInResult,
-    );
-    if (session.kind !== "session") {
-      throw new Error(
-        "The authentication service returned an invalid session.",
-      );
-    }
-    // The session user came from Cognito; /auth/me reports the same provider.
-    return {
-      kind: "session",
-      session: {
-        ...session.session,
-        user: { ...session.session.user, provider: "cognito" },
-      },
-    };
+    return await createCognitoSession(idToken);
   } finally {
     await cognitoSignOut().catch(() => undefined);
   }
@@ -164,4 +178,21 @@ export const authenticationApi = {
   },
   resendSignUpCode: (email: string): Promise<void> =>
     isCognitoEnabled() ? cognitoResendSignUpCode(email) : noSignUp(),
+  /** Sends the browser to Cognito's hosted UI with Google as the provider. */
+  organizationSignIn: async (): Promise<void> => {
+    const { beginOrganizationSignIn } = await import("../../auth/cognitoOAuth");
+    await beginOrganizationSignIn();
+  },
+  /**
+   * Completes a hosted-UI return when the URL carries a code or an error.
+   * Returns null on a normal page load, before the OAuth chunk is downloaded.
+   */
+  completeOrganizationSignIn: (): Promise<LoginSession | null> => {
+    const query = new URLSearchParams(window.location.search);
+    if (!query.has("code") && !query.has("error")) return Promise.resolve(null);
+    // StrictMode mounts the restore effect twice in development; one code must
+    // be exchanged once.
+    organizationReturn ??= finishOrganizationSignIn();
+    return organizationReturn;
+  },
 };

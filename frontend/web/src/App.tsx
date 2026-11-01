@@ -125,13 +125,14 @@ export default function App() {
     email: user,
     displayName,
     ready: sessionReady,
+    notice: loginNotice,
     acceptLogin,
     signOut,
   } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const route = resolveRoute(location.pathname);
-  const projectId = route?.projectId || localStorage.getItem("project") || "";
+  const routeProjectId = route?.projectId || "";
   const page = route?.page || "Not Found";
   const projectTab = route?.tab || "Overview";
   useEffect(() => {
@@ -157,15 +158,13 @@ export default function App() {
   const closeMobileNav = useCallback(() => setMobileNavOpen(false), []);
   const { scans, findings, notifications } = data;
   const api = apiRequest;
-  const activeProjectId = useRef(projectId);
-  activeProjectId.current = projectId;
   const profileEpoch = useRef(0);
   const rankedProjects = useMemo(
     () => sortProjects(projects, "name"),
     [projects],
   );
   const accessibleProject = rankedProjects.find(
-    (item) => String(item.id) === String(projectId),
+    (item) => String(item.id) === String(routeProjectId),
   );
   const workspaceProject =
     accessibleProject ||
@@ -177,6 +176,17 @@ export default function App() {
   const workspaceProjectId = workspaceProject
     ? String(workspaceProject.id)
     : "";
+  // Requests may only target a project this account belongs to. Until the list
+  // arrives, only the route's project is a legitimate target; an id left in
+  // localStorage by a previous account must never reach the API.
+  const projectId =
+    projectsStatus === "ready"
+      ? accessibleProject
+        ? String(accessibleProject.id)
+        : workspaceProjectId
+      : routeProjectId;
+  const activeProjectId = useRef(projectId);
+  activeProjectId.current = projectId;
   const navigateSidebar = (next: string) => {
     closeMobileNav();
     const targetId = workspaceProject ? String(workspaceProject.id) : "";
@@ -197,7 +207,9 @@ export default function App() {
   };
   useEffect(() => {
     if (workspaceProjectId) localStorage.setItem("project", workspaceProjectId);
-  }, [workspaceProjectId]);
+    // Drop a selection this account cannot open, so the next sign-in starts clean.
+    else if (projectsStatus === "ready") localStorage.removeItem("project");
+  }, [workspaceProjectId, projectsStatus]);
   useEffect(() => {
     const scanId = new URLSearchParams(location.search).get("scan");
     if (route?.page === "Project" && route.tab === "Findings") {
@@ -319,8 +331,9 @@ export default function App() {
   }, []);
   useEffect(() => {
     if (!user) return;
+    // The catalogue does not depend on the selected project: one load per sign-in.
     void loadProjects().catch(() => undefined);
-  }, [user, loadProjects, projectId]);
+  }, [user, loadProjects]);
   useEffect(() => {
     if (!user || !projectId) return;
     const controller = new AbortController();
@@ -527,6 +540,7 @@ export default function App() {
   if (!user)
     return (
       <LoginPage
+        notice={loginNotice}
         onLogin={(session) => {
           acceptLogin(session);
           void PAGE_LOADERS.workspace().catch(() => undefined);
