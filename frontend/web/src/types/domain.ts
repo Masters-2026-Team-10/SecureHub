@@ -1,6 +1,14 @@
 export type ProjectRole = "OWNER" | "EDITOR" | "VIEWER";
 export type ScanStatus =
-  "QUEUED" | "RUNNING" | "SUCCEEDED" | "INCOMPLETE" | "FAILED";
+  | "QUEUED"
+  | "RUNNING"
+  | "RETRY_WAIT"
+  | "PROCESSING_RESULTS"
+  | "CANCELLATION_REQUESTED"
+  | "SUCCEEDED"
+  | "INCOMPLETE"
+  | "FAILED"
+  | "CANCELLED";
 export type FindingReviewState = "NEEDS_REVIEW" | "TO_FIX" | "ACCEPTED";
 
 export interface SessionUser {
@@ -17,6 +25,15 @@ export interface Project {
   id: string;
   name: string;
   role: ProjectRole;
+}
+export interface ProjectDashboard {
+  role?: ProjectRole;
+  scanCount: number;
+  scanStatusCounts: Record<string, number>;
+  activeScanCount: number;
+  failedScansLast30Days: number;
+  severityCounts: Record<string, number>;
+  limitations: string[];
 }
 export interface ScannerWarnings {
   count: number;
@@ -49,6 +66,9 @@ export interface Finding {
   assignee?: string | null;
   evidence: Record<string, unknown>;
 }
+export type PriorityFinding = Omit<Finding, "evidence"> & {
+  targetType: string;
+};
 export interface SecurityDocument {
   id: string;
   title: string;
@@ -92,10 +112,12 @@ export interface Repository {
   cloneUrl: string;
 }
 export interface InsightMetrics {
-  needsReview?: number;
-  highPriority?: number;
-  reopened?: number;
-  meanTimeToRemediateHours?: number;
-  recurring?: { ruleId: string; title: string; scanCount: number }[];
-  sourceRisk?: { source: string; highPriority: number; findings: number }[];
+  total: number;
+  needsReview: number;
+  highPriority: number;
+  reopened: number;
+  meanTimeToRemediateHours: number | null;
+  recurring: { ruleId: string; title: string; scanCount: number }[];
+  sourceRisk: { source: string; highPriority: number; findings: number }[];
+  priorityFindings: PriorityFinding[];
 }

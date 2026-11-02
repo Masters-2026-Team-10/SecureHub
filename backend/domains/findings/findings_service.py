@@ -115,7 +115,7 @@ def project_insights(project: str, credential: str | None) -> dict[str, Any]:
     with db() as connection:
         counts = connection.execute(
             "select count(*),count(*) filter(where review_state='NEEDS_REVIEW'),"
-            "count(*) filter(where severity in ('CRITICAL','HIGH','ERROR')),"
+            "count(*) filter(where upper(severity) in ('CRITICAL','HIGH','ERROR')),"
             "avg(extract(epoch from (resolved_at-created_at))/3600) "
             "filter(where resolved_at is not null) from findings where project_id=%s",
             (project,),
@@ -133,10 +133,24 @@ def project_insights(project: str, credential: str | None) -> dict[str, Any]:
         ).fetchall()
         source_risk = connection.execute(
             "select coalesce(r.name,s.target),count(f.id),"
-            "count(f.id) filter(where f.severity in ('CRITICAL','HIGH','ERROR')) "
+            "count(f.id) filter(where upper(f.severity) in ('CRITICAL','HIGH','ERROR')) "
             "from scan_requests s left join repositories r on r.id::text=s.target "
             "left join findings f on f.scan_id=s.id where s.project_id=%s "
             "group by coalesce(r.name,s.target) order by 3 desc,2 desc limit 20",
+            (project,),
+        ).fetchall()
+        priority_findings = connection.execute(
+            "select f.id,f.scan_id,s.target_type,f.scanner,f.rule_id,f.title,f.severity,"
+            "f.location,f.review_state,f.assignee "
+            "from findings f join scan_requests s on s.id=f.scan_id "
+            "where f.project_id=%s "
+            "order by case upper(f.severity) "
+            "when 'CRITICAL' then 0 when 'HIGH' then 1 when 'ERROR' then 1 "
+            "when 'MEDIUM' then 2 when 'WARNING' then 2 when 'LOW' then 3 "
+            "when 'INFO' then 4 when 'INFORMATIONAL' then 4 else 5 end, "
+            "case f.review_state when 'NEEDS_REVIEW' then 0 when 'TO_FIX' then 1 "
+            "when 'ACCEPTED' then 2 else 3 end, f.created_at desc, f.id "
+            "limit 4",
             (project,),
         ).fetchall()
     return {
@@ -152,6 +166,21 @@ def project_insights(project: str, credential: str | None) -> dict[str, Any]:
         "sourceRisk": [
             {"source": row[0], "findings": row[1], "highPriority": row[2]}
             for row in source_risk
+        ],
+        "priorityFindings": [
+            {
+                "id": row[0],
+                "scanId": row[1],
+                "targetType": row[2],
+                "scanner": row[3],
+                "ruleId": row[4],
+                "title": row[5],
+                "severity": row[6],
+                "location": row[7],
+                "reviewState": row[8],
+                "assignee": row[9],
+            }
+            for row in priority_findings
         ],
     }
 

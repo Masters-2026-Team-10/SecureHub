@@ -26,6 +26,14 @@ const baseProps = {
     },
   ],
   scans: [scan],
+  dashboard: {
+    scanCount: 1,
+    scanStatusCounts: {},
+    activeScanCount: 0,
+    failedScansLast30Days: 0,
+    severityCounts: {},
+    limitations: [],
+  },
   scanProfiles: [],
   scanTypes: [
     {
@@ -66,13 +74,13 @@ it("keeps Overview summary actions without scan history", async () => {
   );
   expect(setTab).toHaveBeenCalledWith("Scans");
   expect(
-    screen.getByRole("heading", { name: "Recurring rules" }),
+    screen.getByRole("heading", { name: "Rules seen in multiple scans" }),
   ).toBeInTheDocument();
   expect(
-    screen.getByRole("heading", { name: "Attention required" }),
+    screen.getByRole("heading", { name: "Project findings by severity" }),
   ).toBeInTheDocument();
   expect(
-    screen.getByRole("heading", { name: "Recommended next actions" }),
+    screen.getByRole("heading", { name: "No findings waiting for review" }),
   ).toBeInTheDocument();
   expect(screen.queryByText("Reopened")).not.toBeInTheDocument();
   expect(screen.queryByText("Mean time to remediate")).not.toBeInTheDocument();
@@ -109,7 +117,7 @@ it("shows scan history on the Scans tab", () => {
     </MemoryRouter>,
   );
   expect(
-    screen.getByRole("button", { name: "Add scan configuration" }),
+    screen.getByRole("button", { name: "Add configuration" }),
   ).toBeInTheDocument();
   expect(screen.queryByLabelText("Scan type")).not.toBeInTheDocument();
   expect(

@@ -1,22 +1,17 @@
-import {
-  useEffect,
-  useRef,
-  type Dispatch,
-  type Ref,
-  type SetStateAction,
-} from "react";
+import { useEffect, useRef, type Dispatch, type SetStateAction } from "react";
 import { useLocation, useNavigate } from "react-router";
 import type { apiRequest } from "../../api/client";
 import type {
   Finding,
   InsightMetrics,
   Project,
+  ProjectDashboard,
   ProjectMembers,
   Repository,
   Scan,
 } from "../../types/domain";
 import type { ScanProfile, ScanTypeDefinition } from "../scans/scan.types";
-import { Kpi } from "./DashboardPage";
+import { ProjectOverview } from "./ProjectOverview";
 import { ProjectScans } from "../scans/ScansPage";
 import { ScanHistory } from "../scans/ScanHistory";
 import { Findings } from "../findings/FindingsPage";
@@ -32,6 +27,7 @@ interface WorkspaceProps {
   scanTypes: ScanTypeDefinition[];
   findings: Finding[];
   members: ProjectMembers;
+  dashboard: ProjectDashboard;
   selectedScan: Scan | null;
   setSelectedScan: Dispatch<SetStateAction<Scan | null>>;
   onViewScan: (scan: Scan) => void;
@@ -54,11 +50,21 @@ export function ProjectWorkspace({
   scanTypes,
   findings,
   members,
+  dashboard,
   selectedScan,
   setSelectedScan,
   onViewScan,
   findingsCapped = false,
-  insights = {},
+  insights = {
+    total: 0,
+    needsReview: 0,
+    highPriority: 0,
+    reopened: 0,
+    meanTimeToRemediateHours: null,
+    recurring: [],
+    sourceRisk: [],
+    priorityFindings: [],
+  },
   api,
   reload,
   reloadProfiles,
@@ -81,16 +87,23 @@ export function ProjectWorkspace({
           headingRef={headingRef}
           repos={repos}
           scans={scans}
-          findings={findings}
           members={members}
           insights={insights}
+          dashboard={dashboard}
           onConfigureScan={() => setTab("Scans")}
           onViewFindings={() => setTab("Findings")}
           onViewScans={() => setTab("Scans")}
+          onViewScan={onViewScan}
         />
       )}
       {tab === "Scans" && (
         <>
+          <div className="pagehead scan-pagehead">
+            <div>
+              <h1>Scans</h1>
+              <p>Manage scan configurations and review recent runs.</p>
+            </div>
+          </div>
           <ProjectScans
             projectId={projectId}
             repos={repos}
@@ -101,13 +114,7 @@ export function ProjectWorkspace({
             reloadProfiles={reloadProfiles}
             onProfileUpdated={onProfileUpdated}
           />
-          <section className="card" id="scan-history">
-            <div className="cardtitle">
-              <div>
-                <h2 className="card-heading">Scan history</h2>
-                <p>Recent SAST and DAST executions for this project.</p>
-              </div>
-            </div>
+          <section className="card scan-history-card" id="scan-history">
             <ScanHistory
               scans={scans}
               repositories={repos}
@@ -133,163 +140,6 @@ export function ProjectWorkspace({
           reload={reload}
         />
       )}
-    </>
-  );
-}
-
-function ProjectOverview({
-  project,
-  headingRef,
-  repos,
-  scans,
-  findings,
-  members,
-  insights,
-  onConfigureScan,
-  onViewFindings,
-  onViewScans,
-}: {
-  project: Project;
-  headingRef: Ref<HTMLHeadingElement>;
-  repos: Repository[];
-  scans: Scan[];
-  findings: Finding[];
-  members: ProjectMembers;
-  insights: InsightMetrics;
-  onConfigureScan: () => void;
-  onViewFindings: () => void;
-  onViewScans: () => void;
-}) {
-  const needsReview = findings.filter(
-    (finding) => finding.reviewState === "NEEDS_REVIEW",
-  ).length;
-  const highRisk = findings.filter((finding) =>
-    ["CRITICAL", "HIGH", "ERROR"].includes(finding.severity),
-  ).length;
-  const activeScans = scans.filter((scan) =>
-    ["QUEUED", "RUNNING"].includes(scan.status),
-  ).length;
-  const failures = scans.filter((scan) => scan.status === "FAILED").length;
-  return (
-    <>
-      <div className="pagehead">
-        <div>
-          <h1 ref={headingRef} tabIndex={-1}>
-            {project.name}
-          </h1>
-          <p>Summary and recent scan activity.</p>
-        </div>
-        <button className="primary" type="button" onClick={onConfigureScan}>
-          Configure a scan
-        </button>
-      </div>
-      <div className="kpis">
-        <Kpi
-          label="Needs review"
-          value={needsReview}
-          hint="Open the review queue"
-          onClick={onViewFindings}
-        />
-        <Kpi
-          label="Critical or high"
-          value={highRisk}
-          hint="Highest severity in this project"
-          onClick={onViewFindings}
-        />
-        <Kpi
-          label="Scans in progress"
-          value={activeScans}
-          hint="Queued or running"
-          onClick={onViewScans}
-        />
-        <Kpi
-          label="Failed scans"
-          value={failures}
-          hint="Read the failure reason"
-          onClick={onViewScans}
-        />
-      </div>
-      <div className="kpis">
-        <Kpi
-          label="Repositories"
-          value={repos.length}
-          hint="Connected GitHub repositories"
-        />
-        <Kpi
-          label="Recorded scans"
-          value={scans.length}
-          hint="Latest 100 returned"
-        />
-        <Kpi
-          label="Loaded findings"
-          value={findings.length}
-          hint="Current findings page"
-        />
-        <Kpi
-          label="Members"
-          value={members.members?.length || 0}
-          hint="People with project access"
-        />
-      </div>
-      <div className="grid2">
-        <section className="card">
-          <h2 className="card-heading">Attention required</h2>
-          {highRisk ? (
-            <div className="alert warn">
-              {highRisk} high-priority finding(s) need validation and ownership.
-            </div>
-          ) : (
-            <div className="alert success">
-              No high-priority findings are currently recorded.
-            </div>
-          )}
-          {failures > 0 && (
-            <div className="alert danger">
-              {failures} scan(s) failed. Review their diagnostic details before
-              rerunning.
-            </div>
-          )}
-        </section>
-        <section className="card">
-          <h2 className="card-heading">Recommended next actions</h2>
-          <ol>
-            <li>Review unassigned and high-severity findings.</li>
-            <li>Validate AI assessments against scanner evidence.</li>
-            <li>Rerun scans after fixes using the same source and scope.</li>
-          </ol>
-        </section>
-      </div>
-      <div className="grid2">
-        <section className="card">
-          <h2 className="card-heading">Recurring rules</h2>
-          {(insights.recurring || []).map((item) => (
-            <div className="policyline" key={item.ruleId}>
-              <span>
-                {item.title}
-                <small className="cellsub">{item.ruleId}</small>
-              </span>
-              <b>{item.scanCount} scans</b>
-            </div>
-          ))}
-          {!(insights.recurring || []).length && (
-            <div className="empty">No recurring rules detected.</div>
-          )}
-        </section>
-        <section className="card">
-          <h2 className="card-heading">Risk by source</h2>
-          {(insights.sourceRisk || []).map((item) => (
-            <div className="policyline" key={item.source}>
-              <span>{item.source}</span>
-              <b>
-                {item.highPriority} high · {item.findings} total
-              </b>
-            </div>
-          ))}
-          {!(insights.sourceRisk || []).length && (
-            <div className="empty">No source-risk rows in this snapshot.</div>
-          )}
-        </section>
-      </div>
     </>
   );
 }

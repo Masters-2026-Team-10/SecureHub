@@ -12,10 +12,22 @@ import { elapsed, titleCase } from "../lib/format";
 const STATUS: Record<string, [string, string, LucideIcon]> = {
   QUEUED: ["Queued", "neutral", Clock],
   RUNNING: ["Running", "info", LoaderCircle],
+  RETRY_WAIT: ["Retrying", "warning", Clock],
+  PROCESSING_RESULTS: ["Processing results", "info", LoaderCircle],
+  CANCELLATION_REQUESTED: ["Cancelling", "warning", CircleAlert],
   SUCCEEDED: ["Completed", "success", CircleCheck],
   INCOMPLETE: ["Incomplete", "warning", CircleAlert],
   FAILED: ["Failed", "danger", CircleX],
+  CANCELLED: ["Cancelled", "neutral", CircleDot],
 };
+
+const ACTIVE_STATUSES = new Set([
+  "QUEUED",
+  "RUNNING",
+  "RETRY_WAIT",
+  "PROCESSING_RESULTS",
+  "CANCELLATION_REQUESTED",
+]);
 
 export function StatusBadge({
   status,
@@ -29,10 +41,7 @@ export function StatusBadge({
     "neutral",
     CircleDot,
   ];
-  const age =
-    since && (status === "QUEUED" || status === "RUNNING")
-      ? elapsed(since)
-      : "";
+  const age = since && ACTIVE_STATUSES.has(status) ? elapsed(since) : "";
   return (
     <span className={`status tone-${tone} status-${status.toLowerCase()}`}>
       <Icon size={14} aria-hidden="true" />

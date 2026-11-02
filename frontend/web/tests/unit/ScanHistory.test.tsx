@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router";
@@ -95,10 +95,75 @@ it("hides the findings button until a completed scan has results", () => {
     </MemoryRouter>,
   );
   expect(screen.getAllByText("0")).toHaveLength(2);
-  expect(screen.getByText("3")).toBeInTheDocument();
+  const failedScanLink = screen.getByRole("button", {
+    name: "https://example.test, inspect scan",
+  });
+  expect(
+    within(failedScanLink.closest("tr")!).getByText("3"),
+  ).toBeInTheDocument();
   expect(
     screen.queryByRole("button", { name: /View results/ }),
   ).not.toBeInTheDocument();
+});
+
+it("filters every server-reported active scan state as active", async () => {
+  const statuses = [
+    "QUEUED",
+    "RUNNING",
+    "RETRY_WAIT",
+    "PROCESSING_RESULTS",
+    "CANCELLATION_REQUESTED",
+    "SUCCEEDED",
+    "CANCELLED",
+    "FAILED",
+    "INCOMPLETE",
+  ] as const;
+  const scans: Scan[] = statuses.map((status) => ({
+    id: `scan-${status}`,
+    targetType: "SAST",
+    target: `repo/${status.toLowerCase()}`,
+    status,
+    createdAt: "2026-10-02T00:00:00Z",
+    findingCount: 0,
+  }));
+
+  render(
+    <MemoryRouter>
+      <ScanHistory scans={scans} onView={vi.fn()} />
+    </MemoryRouter>,
+  );
+
+  const filters = screen.getByRole("group", {
+    name: "Filter scans by status",
+  });
+  await userEvent.click(screen.getByRole("button", { name: /Active/ }));
+
+  expect(screen.getByText("5 of 9 loaded")).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", {
+      name: "repo/retry_wait, inspect scan",
+    }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", {
+      name: "repo/processing_results, inspect scan",
+    }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", {
+      name: "repo/cancellation_requested, inspect scan",
+    }),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "repo/cancelled, inspect scan" }),
+  ).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole("button", { name: /Completed/ }));
+  expect(screen.getByText("2 of 9 loaded")).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "repo/cancelled, inspect scan" }),
+  ).toBeInTheDocument();
+  expect(filters).toBeInTheDocument();
 });
 
 it("shows failed scan diagnostics in a keyboard-closeable detail sheet", async () => {
@@ -149,10 +214,13 @@ it("shows coverage warnings without demoting a completed scan", async () => {
       <ScanHistory scans={[scan]} onView={onView} />
     </MemoryRouter>,
   );
-  expect(screen.getByText("Completed")).toBeInTheDocument();
-  await userEvent.click(
-    screen.getByRole("button", { name: "repo/example, inspect scan" }),
-  );
+  const scanLink = screen.getByRole("button", {
+    name: "repo/example, inspect scan",
+  });
+  expect(
+    within(scanLink.closest("tr")!).getByText("Completed"),
+  ).toBeInTheDocument();
+  await userEvent.click(scanLink);
   expect(
     screen.getByText(/34 scanner warnings: 31 files could not be fully parsed/),
   ).toBeInTheDocument();

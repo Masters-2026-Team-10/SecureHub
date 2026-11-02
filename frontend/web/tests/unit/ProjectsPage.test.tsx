@@ -14,6 +14,7 @@ vi.mock("../../src/api/endpoints/projects", () => ({
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.clearAllMocks();
 });
 
 const sample: Project[] = [

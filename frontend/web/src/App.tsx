@@ -713,6 +713,7 @@ export default function App() {
                   scanTypes={data.scanTypes}
                   findings={findings}
                   members={data.members}
+                  dashboard={data.dashboard}
                   selectedScan={selectedScan}
                   setSelectedScan={setSelectedScan}
                   onViewScan={viewScan}

@@ -29,6 +29,7 @@ import type {
   ScanTypeDefinition,
 } from "./scan.types";
 import type { ProjectRole, Repository } from "../../types/domain";
+import "./Scans.css";
 
 interface ProjectScansProps {
   projectId: string;
@@ -402,9 +403,19 @@ export function ProjectScans({
       const repo = repos.find(
         (item) => String(item.id) === String(profile.repositoryId),
       );
-      return repo?.cloneUrl || profile.repositoryId;
+      return repo?.name || profile.repositoryId;
     }
     return profile.targetUrl || "Website target";
+  };
+  const profileSchedule = (profile: ScanProfile) => {
+    if (profile.frequency === "MANUAL") return "On demand";
+    const summary = scheduleSummary(profile);
+    if (!profile.enabled) return summary;
+    return summary
+      .toLowerCase()
+      .startsWith(frequencyLabel(profile.frequency).toLowerCase())
+      ? summary
+      : `${frequencyLabel(profile.frequency)} · ${summary}`;
   };
 
   return (
@@ -412,7 +423,7 @@ export function ProjectScans({
       <section className="card savedprofiles">
         <div className="cardtitle">
           <div>
-            <h3>Saved scan configurations</h3>
+            <h2 className="card-heading">Saved scan configurations</h2>
             <p>
               Reusable SAST and DAST sources. Each row is a configuration, not a
               run.
@@ -429,9 +440,14 @@ export function ProjectScans({
               <option value="DAST">DAST</option>
             </select>
             {!readOnly && (
-              <IconAction label="Add scan configuration" onClick={openCreate}>
-                <Plus size={18} />
-              </IconAction>
+              <button
+                className="primary page-action savedprofiles-add"
+                type="button"
+                onClick={openCreate}
+              >
+                <Plus size={16} aria-hidden="true" />
+                Add configuration
+              </button>
             )}
           </div>
         </div>
@@ -456,70 +472,76 @@ export function ProjectScans({
               <tr>
                 <th>Name / target</th>
                 <th>Scan type</th>
-                <th>Frequency</th>
-                <th>Schedule</th>
-                <th>Action</th>
+                <th>Run schedule</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {visible.length ? (
-                visible.map((profile) => (
-                  <tr
-                    key={profile.id}
-                    id={`scan-profile-${profile.id}`}
-                    className={
-                      highlightId === profile.id ? "profile-row-current" : ""
-                    }
-                  >
-                    <td data-label="Name / target">
-                      <b>{profile.name}</b>
-                      <small>{sourceLabel(profile)}</small>
-                    </td>
-                    <td data-label="Scan type">
-                      {typeLabel(profile.scanType)}
-                    </td>
-                    <td data-label="Frequency">
-                      {frequencyLabel(profile.frequency)}
-                    </td>
-                    <td data-label="Schedule">{scheduleSummary(profile)}</td>
-                    <td data-label="Action">
-                      <div className="profile-actions">
-                        <IconAction
-                          label={`Edit ${profile.name}`}
-                          disabled={readOnly}
-                          onClick={() => beginEdit(profile)}
-                        >
-                          <Pencil size={16} />
-                        </IconAction>
-                        <IconAction
-                          label={
-                            runningId === profile.id ? "Queuing…" : "Run now"
-                          }
-                          disabled={readOnly || runningId === profile.id}
-                          onClick={() => void run(profile)}
-                        >
-                          <Play size={16} />
-                        </IconAction>
-                        {profile.frequency !== "MANUAL" && (
+                visible.map((profile) => {
+                  const source = sourceLabel(profile);
+                  return (
+                    <tr
+                      key={profile.id}
+                      id={`scan-profile-${profile.id}`}
+                      className={
+                        highlightId === profile.id ? "profile-row-current" : ""
+                      }
+                    >
+                      <td data-label="Name / target">
+                        <b>{profile.name}</b>
+                        {source !== profile.name && <small>{source}</small>}
+                      </td>
+                      <td data-label="Scan type">
+                        {typeLabel(profile.scanType)}
+                      </td>
+                      <td data-label="Run schedule">
+                        {profileSchedule(profile)}
+                      </td>
+                      <td data-label="Actions">
+                        <div className="profile-actions">
                           <IconAction
-                            label={
-                              profile.enabled
-                                ? `Stop future scans for ${profile.name}`
-                                : `Resume ${profile.name}`
-                            }
-                            disabled={readOnly || pausingId === profile.id}
-                            onClick={() => void updateEnabled(profile)}
+                            label={`Edit ${profile.name}`}
+                            disabled={readOnly}
+                            onClick={() => beginEdit(profile)}
                           >
-                            <Square size={14} />
+                            <Pencil size={16} />
                           </IconAction>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                          <button
+                            className="secondary profile-run-button"
+                            type="button"
+                            aria-label={
+                              runningId === profile.id
+                                ? `Queuing scan for ${profile.name}`
+                                : `Run now for ${profile.name}`
+                            }
+                            disabled={readOnly || runningId === profile.id}
+                            onClick={() => void run(profile)}
+                          >
+                            <Play size={14} aria-hidden="true" />
+                            {runningId === profile.id ? "Queuing…" : "Run now"}
+                          </button>
+                          {profile.frequency !== "MANUAL" && (
+                            <IconAction
+                              label={
+                                profile.enabled
+                                  ? `Stop future scans for ${profile.name}`
+                                  : `Resume ${profile.name}`
+                              }
+                              disabled={readOnly || pausingId === profile.id}
+                              onClick={() => void updateEnabled(profile)}
+                            >
+                              <Square size={14} />
+                            </IconAction>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               ) : (
                 <tr>
-                  <td className="emptycell" colSpan={5}>
+                  <td className="emptycell" colSpan={4}>
                     No saved configurations
                     {listFilter === "ALL" ? "" : ` for ${listFilter}`}.
                   </td>

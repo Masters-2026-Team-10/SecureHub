@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -10,7 +10,33 @@ import { useSearchParams } from "react-router";
 import { DetailDrawer } from "../../components/DetailDrawer";
 import { IconAction } from "../../components/IconAction";
 import { StatusBadge } from "../../components/StatusBadge";
-import type { Repository, Scan, ScannerWarnings } from "../../types/domain";
+import type {
+  Repository,
+  Scan,
+  ScanStatus,
+  ScannerWarnings,
+} from "../../types/domain";
+import "./Scans.css";
+
+const scanDateFormatter = new Intl.DateTimeFormat(undefined, {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+const ACTIVE_STATUSES: ReadonlySet<ScanStatus> = new Set([
+  "QUEUED",
+  "RUNNING",
+  "RETRY_WAIT",
+  "PROCESSING_RESULTS",
+  "CANCELLATION_REQUESTED",
+]);
+const COMPLETED_STATUSES: ReadonlySet<ScanStatus> = new Set([
+  "SUCCEEDED",
+  "CANCELLED",
+]);
 
 /** Shows the current sort direction; the column's aria-sort carries it for screen readers. */
 function SortIcon({
@@ -83,6 +109,9 @@ export function ScanHistory({
   compact?: boolean;
 }) {
   const [query, setQuery] = useState(""),
+    [statusFilter, setStatusFilter] = useState<
+      "ALL" | "ACTIVE" | "ATTENTION" | "COMPLETED"
+    >("ALL"),
     [sortKey, setSortKey] = useState<keyof Scan>("createdAt"),
     [descending, setDescending] = useState(true),
     [searchParams, setSearchParams] = useSearchParams();
@@ -104,12 +133,30 @@ export function ScanHistory({
       next.set("scanDetail", scan.id);
       return next;
     });
+  const statusCounts = useMemo(
+    () => ({
+      active: scans.filter((scan) => ACTIVE_STATUSES.has(scan.status)).length,
+      attention: scans.filter(
+        (scan) => scan.status === "FAILED" || scan.status === "INCOMPLETE",
+      ).length,
+      completed: scans.filter((scan) => COMPLETED_STATUSES.has(scan.status))
+        .length,
+    }),
+    [scans],
+  );
   const rows = [...scans]
-    .filter((s) =>
-      `${s.target} ${s.targetType} ${s.status}`
+    .filter((scan) => {
+      const matchesQuery = `${scan.target} ${scan.targetType} ${scan.status}`
         .toLowerCase()
-        .includes(query.toLowerCase()),
-    )
+        .includes(query.toLowerCase());
+      const matchesStatus =
+        statusFilter === "ALL" ||
+        (statusFilter === "ACTIVE" && ACTIVE_STATUSES.has(scan.status)) ||
+        (statusFilter === "ATTENTION" &&
+          (scan.status === "FAILED" || scan.status === "INCOMPLETE")) ||
+        (statusFilter === "COMPLETED" && COMPLETED_STATUSES.has(scan.status));
+      return matchesQuery && matchesStatus;
+    })
     .sort((a, b) => {
       const value = String(a[sortKey] ?? "").localeCompare(
         String(b[sortKey] ?? ""),
@@ -129,6 +176,54 @@ export function ScanHistory({
   };
   return (
     <>
+      {!compact && (
+        <div className="scan-history-header">
+          <div>
+            <h2 className="card-heading">Scan history</h2>
+            <p>Recent SAST and DAST executions for this project.</p>
+          </div>
+          <div
+            className="scan-history-filters"
+            role="group"
+            aria-label="Filter scans by status"
+          >
+            <button
+              type="button"
+              className={statusFilter === "ALL" ? "active" : ""}
+              aria-pressed={statusFilter === "ALL"}
+              onClick={() => setStatusFilter("ALL")}
+            >
+              All scans <span>{scans.length}</span>
+            </button>
+            <button
+              type="button"
+              className={statusFilter === "ACTIVE" ? "active" : ""}
+              aria-pressed={statusFilter === "ACTIVE"}
+              onClick={() => setStatusFilter("ACTIVE")}
+            >
+              Active <span>{statusCounts.active}</span>
+            </button>
+            <button
+              type="button"
+              className={
+                statusFilter === "ATTENTION" ? "active attention" : "attention"
+              }
+              aria-pressed={statusFilter === "ATTENTION"}
+              onClick={() => setStatusFilter("ATTENTION")}
+            >
+              Needs attention <span>{statusCounts.attention}</span>
+            </button>
+            <button
+              type="button"
+              className={statusFilter === "COMPLETED" ? "active" : ""}
+              aria-pressed={statusFilter === "COMPLETED"}
+              onClick={() => setStatusFilter("COMPLETED")}
+            >
+              Completed <span>{statusCounts.completed}</span>
+            </button>
+          </div>
+        </div>
+      )}
       <div className="tabletools">
         <input
           aria-label="Filter scans"
@@ -136,22 +231,32 @@ export function ScanHistory({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Filter scans…"
         />
-        <span>
+        <span aria-live="polite" aria-atomic="true">
           {rows.length} of {scans.length} loaded
           {scans.length >= 100 ? " (latest 100 returned)" : ""}
         </span>
       </div>
-      <p className="field-hint">
+      <p className={compact ? "field-hint" : "field-hint scan-history-hint"}>
         The server returns at most the latest 100 scans. Counts and filters
         apply to this loaded list, not an all-time total.
       </p>
-      <div className="table-scroll">
-        <table className={`scantable stacktable${compact ? " compact" : ""}`}>
+      <div
+        className="table-scroll"
+        role="region"
+        aria-label="Scan history results"
+        // The labelled scroll region is focusable so keyboard users can scroll it.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+      >
+        <table
+          className={`scantable stacktable${compact ? " compact" : ""}`}
+          aria-label="Scan history"
+        >
           <thead>
             <tr>
               <th aria-sort={ariaSort("createdAt")}>
                 <button className="sorthead" onClick={() => sort("createdAt")}>
-                  Date
+                  Date &amp; time
                   <SortIcon
                     active={sortKey === "createdAt"}
                     descending={descending}
@@ -205,8 +310,8 @@ export function ScanHistory({
                 const target = targetLabel(s, repositories);
                 return (
                   <tr key={s.id}>
-                    <td data-label="Date">
-                      {new Date(s.createdAt).toLocaleString()}
+                    <td data-label="Date & time">
+                      {scanDateFormatter.format(new Date(s.createdAt))}
                     </td>
                     <td className="clip" data-label="Target">
                       <button
@@ -220,7 +325,25 @@ export function ScanHistory({
                     </td>
                     <td data-label="Type">{s.targetType}</td>
                     <td data-label="Status">
-                      <StatusBadge status={s.status} since={s.createdAt} />
+                      <div className="scan-status-cell">
+                        <StatusBadge status={s.status} since={s.createdAt} />
+                        {!compact &&
+                          (s.status === "INCOMPLETE" ||
+                            s.status === "FAILED") && (
+                            <button
+                              type="button"
+                              className="scan-details-link"
+                              aria-label={`Details for ${
+                                s.status === "INCOMPLETE"
+                                  ? "incomplete"
+                                  : "failed"
+                              } ${target.label} scan`}
+                              onClick={() => openDetail(s)}
+                            >
+                              Details
+                            </button>
+                          )}
+                      </div>
                     </td>
                     <td data-label="Findings">
                       <div className="findings-cell">
