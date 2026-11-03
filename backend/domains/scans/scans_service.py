@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import threading
@@ -192,24 +193,85 @@ def queue_profile_scan(project: str, profile_id: str) -> uuid.UUID:
         profile = connection.execute(
             "select p.scan_type,p.repository_id,p.target_url,r.clone_url,r.default_branch "
             "from scan_profiles p left join repositories r on r.id=p.repository_id "
-            "where p.id=%s and p.project_id=%s",
+            "where p.id=%s and p.project_id=%s for update of p",
             (profile_id, project),
         ).fetchone()
-    if not profile:
-        raise HTTPException(404, "scan configuration not found")
+        if not profile:
+            raise HTTPException(404, "scan configuration not found")
 
-    scan_type, repository_id, target_url, clone_url, branch = profile
-    scanner = scanner_registry().get(scan_type)
-    if not scanner or scan_type not in {"SAST", "DAST"}:
-        raise HTTPException(400, "scan type is no longer registered")
-    target = str(repository_id) if scanner["targetKind"] == "repository" else target_url
-    with db() as connection:
+        scan_type, repository_id, target_url, clone_url, branch = profile
+        scanner = scanner_registry().get(scan_type)
+        if not scanner or scan_type not in {"SAST", "DAST"}:
+            raise HTTPException(400, "scan type is no longer registered")
+        target = str(repository_id) if scanner["targetKind"] == "repository" else target_url
         snapshot = (
             {"targetKind": "repository", "repoUrl": clone_url, "branch": branch or "main", "path": "/fixtures/source"}
             if scanner["targetKind"] == "repository"
             else {"targetKind": "url", "target": target}
         )
-        return enqueue_scan(connection, project, scan_type, target, snapshot)
+        return enqueue_scan(connection, project, scan_type, target, snapshot, source_profile_id=profile_id)
+
+
+def delete_scan_profile(project: str, profile_id: str, user: Any) -> dict[str, int]:
+    """Delete a profile and cancel active work that originated from it."""
+
+    try:
+        profile_uuid = uuid.UUID(profile_id)
+    except ValueError as exc:
+        raise HTTPException(404, "scan configuration not found") from exc
+
+    with db() as connection:
+        profile = connection.execute(
+            "select id from scan_profiles where id=%s and project_id=%s for update",
+            (profile_uuid, project),
+        ).fetchone()
+        if not profile:
+            raise HTTPException(404, "scan configuration not found")
+
+        rows = connection.execute(
+            "select s.id,s.status,j.state from scan_requests s "
+            "join scan_jobs j on j.scan_id=s.id "
+            "where s.source_profile_id=%s and s.project_id=%s "
+            "and s.status not in ('SUCCEEDED','INCOMPLETE','FAILED','CANCELLED','PROCESSING_RESULTS') "
+            "for update of s,j",
+            (profile_uuid, project),
+        ).fetchall()
+        cancelled = 0
+        cancellation_requested = 0
+        for scan_id, _status, state in rows:
+            if state in {"QUEUED", "RETRY_WAIT"}:
+                connection.execute(
+                    "update scan_jobs set state='CANCELLED',cancel_requested_at=coalesce(cancel_requested_at,now()),updated_at=now() where scan_id=%s",
+                    (scan_id,),
+                )
+                connection.execute(
+                    "update scan_requests set status='CANCELLED',completed_at=now() where id=%s",
+                    (scan_id,),
+                )
+                cancelled += 1
+            else:
+                connection.execute(
+                    "update scan_jobs set state='CANCELLATION_REQUESTED',cancel_requested_at=coalesce(cancel_requested_at,now()),updated_at=now() where scan_id=%s",
+                    (scan_id,),
+                )
+                connection.execute(
+                    "update scan_requests set status='CANCELLATION_REQUESTED' where id=%s",
+                    (scan_id,),
+                )
+                cancellation_requested += 1
+
+        connection.execute("delete from scan_profiles where id=%s and project_id=%s", (profile_uuid, project))
+        connection.execute(
+            "insert into audit_logs(project_id,actor_id,action,resource_type,resource_id,metadata) "
+            "values(%s,%s,'SCAN_PROFILE_DELETED','scan_profile',%s,%s::jsonb)",
+            (
+                project,
+                user[0] if user else None,
+                str(profile_uuid),
+                json.dumps({"cancelled": cancelled, "cancellationRequested": cancellation_requested}),
+            ),
+        )
+    return {"cancelled": cancelled, "cancellationRequested": cancellation_requested}
 
 
 def queue_telegram_repository_scan(project: str, payload: TelegramScanIn) -> dict[str, Any]:
@@ -320,7 +382,7 @@ def scan_scheduler(stop_event: threading.Event) -> None:
                         if scanner["targetKind"] == "repository"
                         else {"targetKind": "url", "target": target_url}
                     )
-                    enqueue_scan(connection, project, scan_type, target, snapshot)
+                    enqueue_scan(connection, project, scan_type, target, snapshot, source_profile_id=profile_id)
                     connection.execute(
                         "update scan_profiles set next_run_at=%s,updated_at=now() where id=%s",
                         (calculate_next_schedule(frequency, hour, day), profile_id),

@@ -46,6 +46,19 @@ class FakeConnection:
         return self.cursor.fetchone()
 
 
+class DeleteProfileCursor(FakeCursor):
+    def fetchall(self):
+        return [
+            (uuid.uuid4(), "QUEUED", "QUEUED"),
+            (uuid.uuid4(), "RUNNING", "RUNNING"),
+        ]
+
+
+class DeleteProfileConnection(FakeConnection):
+    def __init__(self):
+        self.cursor = DeleteProfileCursor((uuid.uuid4(),))
+
+
 def test_scan_profile_json_preserves_public_field_names():
     value = uuid.uuid4()
     result = scans_service.scan_profile_json(
@@ -67,6 +80,30 @@ def test_scan_profile_json_preserves_public_field_names():
         "updatedAt": None,
         "repositoryName": None,
     }
+
+
+def test_delete_scan_profile_cancels_active_work_and_audits_deletion():
+    connection = DeleteProfileConnection()
+    profile_id = uuid.uuid4()
+
+    with patch.object(scans_service, "db", return_value=connection):
+        result = scans_service.delete_scan_profile(
+            "project-id", str(profile_id), (uuid.uuid4(), "OWNER")
+        )
+
+    assert result == {"cancelled": 1, "cancellationRequested": 1}
+    statements = [query.lower() for query, _ in connection.cursor.statements]
+    assert any("update scan_jobs set state='cancelled'" in query for query in statements)
+    assert any("update scan_jobs set state='cancellation_requested'" in query for query in statements)
+    assert any("delete from scan_profiles" in query for query in statements)
+    assert any("insert into audit_logs" in query for query in statements)
+
+
+def test_delete_scan_profile_rejects_invalid_profile_id():
+    with pytest.raises(HTTPException) as error:
+        scans_service.delete_scan_profile("project-id", "not-a-uuid", None)
+
+    assert error.value.status_code == 404
 
 
 def test_validate_repository_scan_profile_requires_approved_repository():

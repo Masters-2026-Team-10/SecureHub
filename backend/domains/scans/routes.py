@@ -10,6 +10,7 @@ from fastapi import APIRouter, Header, HTTPException
 from backend.domains.scans.schemas import ScanIn, ScanProfileIn, TelegramScanIn
 from backend.domains.scans.scans_service import (
     db,
+    delete_scan_profile,
     is_local_dast_fixture,
     membership,
     profile_next,
@@ -73,6 +74,11 @@ def update_scan_profile(project:str,profile_id:str,payload:ScanProfileIn,x_demo_
     except psycopg.errors.UniqueViolation: raise HTTPException(409,"this source already has another scan configuration")
     if not row: raise HTTPException(404,"scan configuration not found")
     return scan_profile_json((*row,None))
+
+@router.delete("/api/v1/projects/{project}/scan-profiles/{profile_id}", status_code=204)
+def remove_scan_profile(project:str,profile_id:str,x_demo_user:str|None=Header(None)):
+    user,_=membership(project,x_demo_user,write=True)
+    delete_scan_profile(project,profile_id,user)
 
 @router.post("/api/v1/projects/{project}/scan-profiles/{profile_id}/run",status_code=202)
 def run_scan_profile(project:str,profile_id:str,x_demo_user:str|None=Header(None)):
