@@ -62,6 +62,7 @@ EXPECTED_DOMAIN_ROUTES = {
         ("GET", "/api/v1/projects/{project}/scan-profiles"),
         ("POST", "/api/v1/projects/{project}/scan-profiles"),
         ("PUT", "/api/v1/projects/{project}/scan-profiles/{profile_id}"),
+        ("DELETE", "/api/v1/projects/{project}/scan-profiles/{profile_id}"),
         ("POST", "/api/v1/projects/{project}/scan-profiles/{profile_id}/run"),
         ("POST", "/api/v1/projects/{project}/scans"),
         ("GET", "/api/v1/projects/{project}/scans"),
@@ -109,6 +110,7 @@ EXPECTED_DOMAIN_ROUTES = {
         ("GET", "/api/v1/projects/{project}/telegram"),
         ("POST", "/api/v1/projects/{project}/telegram/link"),
         ("DELETE", "/api/v1/projects/{project}/telegram"),
+        ("DELETE", "/api/v1/projects/{project}/scan-profiles/{profile_id}"),
         ("POST", "/api/v1/telegram/webhook"),
     },
 }
@@ -239,6 +241,7 @@ def test_route_status_codes_match_contract():
         ("DELETE", "/api/v1/security-documents/{document_id}"),
         ("DELETE", "/api/v1/projects/{project}/security-documents/{document_id}"),
         ("DELETE", "/api/v1/projects/{project}/telegram"),
+        ("DELETE", "/api/v1/projects/{project}/scan-profiles/{profile_id}"),
         ("POST", "/api/v1/telegram/webhook"),
     }
     for service in EXPECTED_DOMAIN_ROUTES:

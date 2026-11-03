@@ -72,6 +72,7 @@ def enqueue_scan(
     target: str,
     target_snapshot: dict[str, Any],
     idempotency_key: str | None = None,
+    source_profile_id: str | uuid.UUID | None = None,
 ) -> uuid.UUID:
     """Atomically create the scan, durable job, and first outbox event."""
 
@@ -82,10 +83,10 @@ def enqueue_scan(
     scan_id, job_id, correlation_id = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
     if idempotency_key:
         inserted = connection.execute(
-            "insert into scan_requests(id,project_id,target_type,target,status,idempotency_key,request_hash,correlation_id) "
-            "values(%s,%s,%s,%s,'QUEUED',%s,%s,%s) "
+            "insert into scan_requests(id,project_id,target_type,target,status,idempotency_key,request_hash,correlation_id,source_profile_id) "
+            "values(%s,%s,%s,%s,'QUEUED',%s,%s,%s,%s) "
             "on conflict(project_id,idempotency_key) where idempotency_key is not null do nothing returning id",
-            (scan_id, project_uuid, scan_type, target, idempotency_key, request_hash, str(correlation_id)),
+            (scan_id, project_uuid, scan_type, target, idempotency_key, request_hash, str(correlation_id), source_profile_id),
         ).fetchone()
         if not inserted:
             existing = connection.execute(
@@ -97,9 +98,9 @@ def enqueue_scan(
             return existing[0]
     else:
         connection.execute(
-            "insert into scan_requests(id,project_id,target_type,target,status,request_hash,correlation_id) "
-            "values(%s,%s,%s,%s,'QUEUED',%s,%s)",
-            (scan_id, project_uuid, scan_type, target, request_hash, str(correlation_id)),
+            "insert into scan_requests(id,project_id,target_type,target,status,request_hash,correlation_id,source_profile_id) "
+            "values(%s,%s,%s,%s,'QUEUED',%s,%s,%s)",
+            (scan_id, project_uuid, scan_type, target, request_hash, str(correlation_id), source_profile_id),
         )
     connection.execute(
         "insert into scan_jobs(id,scan_id,job_type,target_snapshot,max_attempts,hard_deadline_at,next_attempt_at) "

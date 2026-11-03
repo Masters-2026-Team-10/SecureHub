@@ -24,6 +24,7 @@ vi.mock("../../src/api/endpoints/scans", () => ({
     profiles: vi.fn(),
     createProfile: vi.fn(),
     updateProfile: vi.fn(),
+    deleteProfile: vi.fn(),
     runProfile: vi.fn(),
   },
 }));
@@ -77,6 +78,7 @@ beforeEach(() => {
   vi.mocked(scansApi.profiles).mockReset().mockResolvedValue([]);
   vi.mocked(scansApi.createProfile).mockReset().mockResolvedValue(profile);
   vi.mocked(scansApi.updateProfile).mockReset().mockResolvedValue(profile);
+  vi.mocked(scansApi.deleteProfile).mockReset().mockResolvedValue(undefined);
   vi.mocked(scansApi.runProfile).mockReset().mockResolvedValue({
     requestId: "req-1",
     status: "QUEUED",
@@ -302,6 +304,51 @@ it("offers one edit action per row; frequency is changed in the edit form", asyn
     name: "Edit scan configuration",
   });
   expect(within(dialog).getByLabelText("Frequency")).toHaveValue("DAILY");
+});
+
+it("confirms and deletes a saved scan configuration", async () => {
+  const reload = vi.fn().mockResolvedValue(undefined);
+  renderScans({ profiles: [profile], repos: [repo], reload });
+
+  await userEvent.click(screen.getByRole("button", { name: "Delete Example" }));
+  expect(
+    screen.getByRole("dialog", { name: "Delete scan configuration" }),
+  ).toBeInTheDocument();
+  expect(scansApi.deleteProfile).not.toHaveBeenCalled();
+
+  await userEvent.click(
+    screen.getByRole("button", { name: "Delete configuration" }),
+  );
+
+  await waitFor(() =>
+    expect(scansApi.deleteProfile).toHaveBeenCalledWith("p1", "prof-1"),
+  );
+  expect(reload).toHaveBeenCalled();
+  expect(screen.getByText("Scan configuration deleted")).toBeInTheDocument();
+});
+
+it("does not expose deletion to viewers", () => {
+  renderScans({ profiles: [profile], role: "VIEWER" });
+  expect(
+    screen.queryByRole("button", { name: "Delete Example" }),
+  ).not.toBeInTheDocument();
+});
+
+it("keeps the configuration visible when deletion fails", async () => {
+  vi.mocked(scansApi.deleteProfile).mockRejectedValueOnce(
+    new Error("delete failed"),
+  );
+  renderScans({ profiles: [profile] });
+
+  await userEvent.click(screen.getByRole("button", { name: "Delete Example" }));
+  await userEvent.click(
+    screen.getByRole("button", { name: "Delete configuration" }),
+  );
+
+  expect(await screen.findByText("delete failed")).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Delete Example" }),
+  ).toBeInTheDocument();
 });
 
 it("applies the PUT response to the saved row after editing the frequency", async () => {
