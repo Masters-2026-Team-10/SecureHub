@@ -454,6 +454,50 @@ def telegram_start_repository_scan(user_id: Any, text: str) -> str | None:
     return f"Done — I connected {name} to {project[1]} and queued a code security scan on the {branch} branch. I'll send the result when it finishes. You can also ask “show me the latest scan”."
 
 
+CONNECTED_WELCOME = (
+    "You're connected to SecureHub. You can talk to me normally — for example, "
+    "“show my latest scan”, “explain the findings”, or "
+    "“scan https://github.com/owner/repo in Project Name”. "
+    "Use /help to see more examples."
+)
+INVALID_LINK_MESSAGE = (
+    "This SecureHub linking link is invalid or expired. Generate a new link in SecureHub Settings."
+)
+UNLINKED_MESSAGE = (
+    "This Telegram account is not linked. Sign in to SecureHub and use Settings → Connect Telegram."
+)
+
+
+def _chat_user_id(connection: Any, chat_id: Any) -> Any | None:
+    """Return the SecureHub user id linked to a Telegram chat, if any."""
+
+    row = connection.execute(
+        "select user_id from telegram_connections where chat_id=%s",
+        (chat_id,),
+    ).fetchone()
+    return row[0] if row else None
+
+
+def _link_chat(
+    connection: Any,
+    user_id: Any,
+    chat_id: Any,
+    telegram_user_id: Any,
+    username: Any,
+) -> None:
+    """Replace any prior Telegram mapping and link this chat to the user."""
+
+    connection.execute(
+        "delete from telegram_connections where chat_id=%s or user_id=%s",
+        (chat_id, user_id),
+    )
+    connection.execute(
+        "insert into telegram_connections(user_id,chat_id,telegram_user_id,username) "
+        "values(%s,%s,%s,%s)",
+        (user_id, chat_id, telegram_user_id, username),
+    )
+
+
 def telegram_process(update: dict[str, Any]) -> None:
     """Process one Telegram update after validating its linked account."""
 
@@ -470,27 +514,39 @@ def telegram_process(update: dict[str, Any]) -> None:
         token_hash = hashlib.sha256(argument.encode()).hexdigest()
         with db() as connection:
             row = connection.execute(
-                "select user_id from telegram_link_tokens where token_hash=%s and used_at is null "
+                "select user_id, used_at from telegram_link_tokens where token_hash=%s "
                 "and expires_at>now() for update",
                 (token_hash,),
             ).fetchone()
             if not row:
-                telegram_send(chat_id, "This SecureHub linking link is invalid or expired. Generate a new link in SecureHub Settings.")
+                # Already-linked chats should not see a scary expired-link error when
+                # Telegram redelivers an old /start payload after a successful link.
+                if _chat_user_id(connection, chat_id) is not None:
+                    telegram_send(chat_id, CONNECTED_WELCOME)
+                else:
+                    telegram_send(chat_id, INVALID_LINK_MESSAGE)
                 return
-            connection.execute(
-                "delete from telegram_connections where chat_id=%s or user_id=%s",
-                (chat_id, row[0]),
-            )
-            connection.execute(
-                "insert into telegram_connections(user_id,chat_id,telegram_user_id,username) "
-                "values(%s,%s,%s,%s)",
-                (row[0], chat_id, sender.get("id", chat_id), sender.get("username")),
+            user_id, used_at = row[0], row[1]
+            linked_user_id = _chat_user_id(connection, chat_id)
+            if used_at is not None:
+                # Idempotent redelivery after a successful link (worker restart, etc.).
+                telegram_send(
+                    chat_id,
+                    CONNECTED_WELCOME if linked_user_id is not None else INVALID_LINK_MESSAGE,
+                )
+                return
+            _link_chat(
+                connection,
+                user_id,
+                chat_id,
+                sender.get("id", chat_id),
+                sender.get("username"),
             )
             connection.execute(
                 "update telegram_link_tokens set used_at=now() where token_hash=%s",
                 (token_hash,),
             )
-        telegram_send(chat_id, "You're connected to SecureHub. You can talk to me normally — for example, “show my latest scan”, “explain the findings”, or “scan https://github.com/owner/repo in Project Name”. Use /help to see more examples.")
+        telegram_send(chat_id, CONNECTED_WELCOME)
         return
     with db() as connection:
         connection_row = connection.execute(
@@ -498,9 +554,12 @@ def telegram_process(update: dict[str, Any]) -> None:
             (chat_id,),
         ).fetchone()
     if not connection_row:
-        telegram_send(chat_id, "This Telegram account is not linked. Sign in to SecureHub and use Settings → Connect Telegram.")
+        telegram_send(chat_id, UNLINKED_MESSAGE)
         return
     user_id = connection_row[0]
+    if command == "/start":
+        telegram_send(chat_id, CONNECTED_WELCOME)
+        return
     if command == "/stop":
         with db() as connection:
             connection.execute("delete from telegram_connections where user_id=%s", (user_id,))
