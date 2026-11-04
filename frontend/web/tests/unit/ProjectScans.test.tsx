@@ -265,8 +265,13 @@ it("does not block an unrelated profile while another run is queuing", async () 
     }),
   );
   renderScans({ profiles: [profile, other] });
+  const runButton = screen.getByRole("button", {
+    name: "Run now for Example",
+  });
+  expect(runButton).toHaveAttribute("title", "Run now for Example");
+  expect(runButton).not.toHaveTextContent("Run now");
   await userEvent.click(
-    screen.getByRole("button", { name: "Run now for Example" }),
+    runButton,
   );
   expect(
     screen.getByRole("button", { name: "Queuing scan for Example" }),

@@ -547,20 +547,18 @@ export function ProjectScans({
                           >
                             <Pencil size={16} />
                           </IconAction>
-                          <button
-                            className="secondary profile-run-button"
-                            type="button"
-                            aria-label={
+                          <IconAction
+                            label={
                               runningId === profile.id
                                 ? `Queuing scan for ${profile.name}`
                                 : `Run now for ${profile.name}`
                             }
+                            aria-busy={runningId === profile.id}
                             disabled={readOnly || runningId === profile.id}
                             onClick={() => void run(profile)}
                           >
-                            <Play size={14} aria-hidden="true" />
-                            {runningId === profile.id ? "Queuing…" : "Run now"}
-                          </button>
+                            <Play size={14} />
+                          </IconAction>
                           {profile.frequency !== "MANUAL" && (
                             <IconAction
                               label={
@@ -577,7 +575,6 @@ export function ProjectScans({
                           {!readOnly && (
                             <IconAction
                               label={`Delete ${profile.name}`}
-                              tone="danger"
                               disabled={Boolean(deletingId)}
                               onClick={() => setDeleteCandidate(profile)}
                             >

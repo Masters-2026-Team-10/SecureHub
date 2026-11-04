@@ -33,23 +33,6 @@
   white-space: nowrap;
 }
 
-.savedprofiles .profile-run-button {
-  min-height: 40px;
-  padding-inline: var(--space-3);
-  border-color: var(--accent-border);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: none;
-}
-
-.savedprofiles .profile-run-button:hover:not(:disabled) {
-  border-color: var(--accent-border);
-  background: var(--accent-soft-hover);
-  color: var(--accent-text);
-}
-
 .savedprofiles .profile-table td {
   vertical-align: middle;
 }
@@ -85,8 +68,9 @@
 
 .profile-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--space-2);
+  white-space: nowrap;
 }
 
 .profile-row-current td {
@@ -193,7 +177,6 @@
 
 @media (pointer: coarse) {
   .scan-history-filters button,
-  .savedprofiles .profile-run-button,
   .scan-details-link {
     min-height: 44px;
   }
