@@ -187,6 +187,18 @@ button.primary:hover:not(:disabled) {
   background: var(--accent-hover);
 }
 
+button.primary.danger {
+  border-color: var(--danger-icon);
+  background: var(--danger-icon);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgb(206 44 49 / 0.22);
+}
+
+button.primary.danger:hover:not(:disabled) {
+  border-color: var(--danger-text);
+  background: var(--danger-text);
+}
+
 button.secondary {
   border-color: var(--border-control);
   background: var(--surface);

@@ -24,6 +24,11 @@ export const scansApi = {
       `/v1/projects/${projectId}/scan-profiles/${profileId}`,
       { method: "PUT", body: JSON.stringify(input) },
     ),
+  deleteProfile: (projectId: string, profileId: string) =>
+    apiRequest<void>(
+      `/v1/projects/${projectId}/scan-profiles/${profileId}`,
+      { method: "DELETE" },
+    ),
   runProfile: (projectId: string, profileId: string) =>
     apiRequest<{ requestId: string; status: string }>(
       `/v1/projects/${projectId}/scan-profiles/${profileId}/run`,

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pencil, Play, Plus, RefreshCw, Square } from "lucide-react";
+import { Pencil, Play, Plus, RefreshCw, Square, Trash2 } from "lucide-react";
 import { IconAction } from "../../components/IconAction";
 import { Modal } from "../../components/Modal";
 import { useToast } from "../../components/Toaster";
@@ -62,6 +62,10 @@ export function ProjectScans({
   const [saving, setSaving] = useState(false);
   const [runningId, setRunningId] = useState<string | null>(null);
   const [pausingId, setPausingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteCandidate, setDeleteCandidate] = useState<ScanProfile | null>(
+    null,
+  );
   const [retainedRepo, setRetainedRepo] = useState<{
     id: string;
     url: string;
@@ -82,6 +86,9 @@ export function ProjectScans({
     setFormOpen(false);
     setEditingId("");
   }, []);
+  const closeDelete = useCallback(() => {
+    if (!deletingId) setDeleteCandidate(null);
+  }, [deletingId]);
 
   useEffect(() => {
     setDrafts({});
@@ -90,6 +97,8 @@ export function ProjectScans({
     setHighlightId("");
     setEditingId("");
     setSaving(false);
+    setDeletingId(null);
+    setDeleteCandidate(null);
     setFieldErrors({});
     setNeedsRefresh(false);
     setFormOpen(false);
@@ -354,6 +363,37 @@ export function ProjectScans({
     }
   };
 
+  const deleteProfile = async () => {
+    if (readOnly || !deleteCandidate || deletingId) return;
+    const profileToDelete = deleteCandidate;
+    setDeletingId(profileToDelete.id);
+    try {
+      await scansApi.deleteProfile(projectId, profileToDelete.id);
+      if (!stillThisProject()) return;
+      setDeleteCandidate(null);
+      notify("Scan configuration deleted", "info");
+      try {
+        await reload();
+      } catch {
+        setNeedsRefresh(true);
+        notify(
+          "Scan configuration deleted; couldn't refresh the list. Retry refresh to confirm.",
+          "danger",
+        );
+      }
+    } catch (error) {
+      if (!stillThisProject()) return;
+      announce(
+        error instanceof Error
+          ? error.message
+          : "Could not delete the scan configuration.",
+        "danger",
+      );
+    } finally {
+      if (stillThisProject()) setDeletingId(null);
+    }
+  };
+
   const beginEdit = (profile: ScanProfile) => {
     const repository = repos.find(
       (item) => String(item.id) === String(profile.repositoryId || ""),
@@ -507,20 +547,18 @@ export function ProjectScans({
                           >
                             <Pencil size={16} />
                           </IconAction>
-                          <button
-                            className="secondary profile-run-button"
-                            type="button"
-                            aria-label={
+                          <IconAction
+                            label={
                               runningId === profile.id
                                 ? `Queuing scan for ${profile.name}`
                                 : `Run now for ${profile.name}`
                             }
+                            aria-busy={runningId === profile.id}
                             disabled={readOnly || runningId === profile.id}
                             onClick={() => void run(profile)}
                           >
-                            <Play size={14} aria-hidden="true" />
-                            {runningId === profile.id ? "Queuing…" : "Run now"}
-                          </button>
+                            <Play size={14} />
+                          </IconAction>
                           {profile.frequency !== "MANUAL" && (
                             <IconAction
                               label={
@@ -532,6 +570,15 @@ export function ProjectScans({
                               onClick={() => void updateEnabled(profile)}
                             >
                               <Square size={14} />
+                            </IconAction>
+                          )}
+                          {!readOnly && (
+                            <IconAction
+                              label={`Delete ${profile.name}`}
+                              disabled={Boolean(deletingId)}
+                              onClick={() => setDeleteCandidate(profile)}
+                            >
+                              <Trash2 size={16} />
                             </IconAction>
                           )}
                         </div>
@@ -616,6 +663,37 @@ export function ProjectScans({
               }
             />
           )}
+        </div>
+      </Modal>
+      <Modal
+        title="Delete scan configuration"
+        open={Boolean(deleteCandidate)}
+        onClose={closeDelete}
+      >
+        <div className="scan-setup">
+          <p>
+            Delete <b>{deleteCandidate?.name}</b>? This removes the saved
+            configuration, cancels its queued scans, and asks running scans to
+            stop. Scan history and findings are kept.
+          </p>
+          <div className="modal-actions">
+            <button
+              type="button"
+              onClick={closeDelete}
+              disabled={Boolean(deletingId)}
+              data-autofocus
+            >
+              Cancel
+            </button>
+            <button
+              className="primary danger"
+              type="button"
+              onClick={() => void deleteProfile()}
+              disabled={Boolean(deletingId)}
+            >
+              {deletingId ? "Deleting…" : "Delete configuration"}
+            </button>
+          </div>
         </div>
       </Modal>
     </>

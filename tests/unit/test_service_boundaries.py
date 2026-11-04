@@ -62,6 +62,7 @@ EXPECTED_DOMAIN_ROUTES = {
         ("GET", "/api/v1/projects/{project}/scan-profiles"),
         ("POST", "/api/v1/projects/{project}/scan-profiles"),
         ("PUT", "/api/v1/projects/{project}/scan-profiles/{profile_id}"),
+        ("DELETE", "/api/v1/projects/{project}/scan-profiles/{profile_id}"),
         ("POST", "/api/v1/projects/{project}/scan-profiles/{profile_id}/run"),
         ("POST", "/api/v1/projects/{project}/scans"),
         ("GET", "/api/v1/projects/{project}/scans"),
