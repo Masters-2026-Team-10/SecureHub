@@ -143,3 +143,109 @@ def test_telegram_worker_stops_before_polling_when_signalled():
         telegram_service.telegram_worker(stop_event)
 
     telegram_call.assert_not_called()
+
+
+class RoutingCursor:
+    """Return rows by SQL keyword so telegram_process can be exercised end to end."""
+
+    def __init__(self, responses):
+        self.responses = list(responses)
+        self.statements = []
+        self._result = None
+
+    def execute(self, query, params=()):
+        self.statements.append((query, params))
+        self._result = self.responses.pop(0) if self.responses else None
+        return self
+
+    def fetchone(self):
+        return self._result
+
+    def fetchall(self):
+        return self._result or []
+
+
+def _start_update(text: str, chat_id: int = 42) -> dict:
+    return {
+        "message": {
+            "chat": {"id": chat_id},
+            "from": {"id": chat_id, "username": "tester"},
+            "text": text,
+        }
+    }
+
+
+def test_telegram_process_start_token_is_idempotent_after_use():
+    user_id = "11111111-1111-1111-1111-111111111111"
+    cursor = RoutingCursor(
+        responses=[
+            (user_id, "already-used"),
+            (user_id,),
+        ]
+    )
+    connection = FakeConnection(cursor)
+
+    with patch.object(telegram_service, "db", return_value=connection):
+        with patch.object(telegram_service, "telegram_send") as send:
+            telegram_service.telegram_process(_start_update("/start used-token"))
+
+    send.assert_called_once_with(42, telegram_service.CONNECTED_WELCOME)
+    assert not any("insert into telegram_connections" in query for query, _ in cursor.statements)
+
+
+def test_telegram_process_start_without_token_welcomes_linked_chat():
+    cursor = RoutingCursor(responses=[("11111111-1111-1111-1111-111111111111",)])
+    connection = FakeConnection(cursor)
+
+    with patch.object(telegram_service, "db", return_value=connection):
+        with patch.object(telegram_service, "telegram_send") as send:
+            telegram_service.telegram_process(_start_update("/start"))
+
+    send.assert_called_once_with(42, telegram_service.CONNECTED_WELCOME)
+
+
+def test_telegram_process_unknown_token_stays_invalid_when_unlinked():
+    cursor = RoutingCursor(responses=[None, None])
+    connection = FakeConnection(cursor)
+
+    with patch.object(telegram_service, "db", return_value=connection):
+        with patch.object(telegram_service, "telegram_send") as send:
+            telegram_service.telegram_process(_start_update("/start missing-token"))
+
+    send.assert_called_once_with(42, telegram_service.INVALID_LINK_MESSAGE)
+
+
+def test_telegram_process_unknown_token_welcomes_when_already_linked():
+    user_id = "11111111-1111-1111-1111-111111111111"
+    cursor = RoutingCursor(responses=[None, (user_id,)])
+    connection = FakeConnection(cursor)
+
+    with patch.object(telegram_service, "db", return_value=connection):
+        with patch.object(telegram_service, "telegram_send") as send:
+            telegram_service.telegram_process(_start_update("/start expired-token"))
+
+    send.assert_called_once_with(42, telegram_service.CONNECTED_WELCOME)
+
+
+def test_telegram_process_start_token_links_fresh_token():
+    user_id = "11111111-1111-1111-1111-111111111111"
+    cursor = RoutingCursor(
+        responses=[
+            (user_id, None),
+            None,
+            None,
+            None,
+            None,
+        ]
+    )
+    connection = FakeConnection(cursor)
+
+    with patch.object(telegram_service, "db", return_value=connection):
+        with patch.object(telegram_service, "telegram_send") as send:
+            telegram_service.telegram_process(_start_update("/start fresh-token"))
+
+    send.assert_called_once_with(42, telegram_service.CONNECTED_WELCOME)
+    assert any("insert into telegram_connections" in query for query, _ in cursor.statements)
+    assert any(
+        "update telegram_link_tokens set used_at=now()" in query for query, _ in cursor.statements
+    )
