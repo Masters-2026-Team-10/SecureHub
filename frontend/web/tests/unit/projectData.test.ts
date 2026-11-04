@@ -51,7 +51,11 @@ describe("resourcesFor", () => {
 
 describe("liveResourcesFor", () => {
   it("polls only the data the visible page treats as live", () => {
-    expect(liveResourcesFor("Project", "Overview")).toEqual(["findings"]);
+    expect(liveResourcesFor("Project", "Overview")).toEqual([
+      "scans",
+      "insights",
+      "dashboard",
+    ]);
     expect(liveResourcesFor("Project", "Findings")).toEqual(["findings"]);
     expect(liveResourcesFor("Project", "Scans")).toEqual([]);
     expect(liveResourcesFor("Knowledge Base", "Overview")).toEqual([]);

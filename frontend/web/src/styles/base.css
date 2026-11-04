@@ -177,6 +177,11 @@ button.primary {
   box-shadow: 0 8px 24px rgb(37 99 235 / 0.22);
 }
 
+button.primary.page-action {
+  width: 11.25rem;
+  justify-content: center;
+}
+
 button.primary:hover:not(:disabled) {
   border-color: var(--accent-hover);
   background: var(--accent-hover);

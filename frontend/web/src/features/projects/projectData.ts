@@ -7,6 +7,7 @@ import type {
   Finding,
   GlobalDocuments,
   InsightMetrics,
+  ProjectDashboard,
   ProjectMembers,
   ProjectNotifications,
   Repository,
@@ -28,6 +29,7 @@ export type ProjectData = {
   telegram: TelegramStatus;
   scanProfiles: ScanProfile[];
   insights: InsightMetrics;
+  dashboard: ProjectDashboard;
   scanTypes: ScanTypeDefinition[];
 };
 
@@ -43,7 +45,24 @@ export const EMPTY_PROJECT_DATA: ProjectData = {
   notifications: { preferences: {}, notifications: [] },
   telegram: { configured: false, connected: false },
   scanProfiles: [],
-  insights: {},
+  insights: {
+    total: 0,
+    needsReview: 0,
+    highPriority: 0,
+    reopened: 0,
+    meanTimeToRemediateHours: null,
+    recurring: [],
+    sourceRisk: [],
+    priorityFindings: [],
+  },
+  dashboard: {
+    scanCount: 0,
+    scanStatusCounts: {},
+    activeScanCount: 0,
+    failedScansLast30Days: 0,
+    severityCounts: {},
+    limitations: [],
+  },
   scanTypes: [],
 };
 
@@ -51,11 +70,15 @@ export const EMPTY_PROJECT_DATA: ProjectData = {
 export const SHELL_RESOURCES: readonly ResourceKey[] = ["notifications"];
 
 const NO_RESOURCES: readonly ResourceKey[] = [];
-const OVERVIEW_LIVE: readonly ResourceKey[] = ["findings"];
+const OVERVIEW_LIVE: readonly ResourceKey[] = [
+  "scans",
+  "insights",
+  "dashboard",
+];
 const FINDINGS_LIVE: readonly ResourceKey[] = ["findings"];
 
 const PROJECT_TAB_RESOURCES: Record<ProjectTab, readonly ResourceKey[]> = {
-  Overview: ["repos", "scans", "findings", "members", "insights"],
+  Overview: ["repos", "scans", "members", "insights", "dashboard"],
   Sources: [],
   Scans: ["repos", "scanProfiles", "scanTypes", "scans"],
   Findings: ["findings", "scans", "members"],
@@ -125,6 +148,7 @@ export async function fetchResource<K extends ResourceKey>(
     telegram: () => get(`${project}/telegram`),
     scanProfiles: () => get(`${project}/scan-profiles`),
     insights: () => get(`${project}/insights`),
+    dashboard: () => get(`${project}/dashboard`),
     scanTypes: () => get(`${project}/scan-types`),
   };
   return loaders[key]();

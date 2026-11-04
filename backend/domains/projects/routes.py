@@ -46,12 +46,54 @@ def create_project(payload:ProjectIn,x_demo_user:str|None=Header(None)):
     return {"id":pid,"name":payload.name.strip(),"role":"OWNER"}
 
 @router.get("/api/v1/projects/{project}/dashboard")
-def dashboard(project:str,x_demo_user:str|None=Header(None)):
-    _,role=membership(project,x_demo_user)
-    with db() as c:
-        scans=c.execute("select count(*) from scan_requests where project_id=%s",(project,)).fetchone()[0]
-        counts=dict(c.execute("select severity,count(*) from findings where project_id=%s group by severity",(project,)).fetchall())
-    return {"role":role,"scanCount":scans,"severityCounts":counts,"limitations":["DAST baseline coverage is discovery-dependent"]}
+def dashboard(project: str, x_demo_user: str | None = Header(None)):
+    _, role = membership(project, x_demo_user)
+    with db() as connection:
+        scans = connection.execute(
+            "select count(*) from scan_requests where project_id=%s",
+            (project,),
+        ).fetchone()[0]
+        scan_status_counts = dict(
+            connection.execute(
+                "select status,count(*) from scan_requests "
+                "where project_id=%s group by status",
+                (project,),
+            ).fetchall()
+        )
+        failed_last_30_days = connection.execute(
+            "select count(*) from scan_requests where project_id=%s "
+            "and status='FAILED' "
+            "and coalesce(completed_at,created_at) >= now() - interval '30 days'",
+            (project,),
+        ).fetchone()[0]
+        severity_counts = dict(
+            connection.execute(
+                "select severity,count(*) from findings "
+                "where project_id=%s group by severity",
+                (project,),
+            ).fetchall()
+        )
+    active_scan_count = sum(
+        count
+        for status, count in scan_status_counts.items()
+        if status
+        in {
+            "QUEUED",
+            "RUNNING",
+            "RETRY_WAIT",
+            "PROCESSING_RESULTS",
+            "CANCELLATION_REQUESTED",
+        }
+    )
+    return {
+        "role": role,
+        "scanCount": scans,
+        "scanStatusCounts": scan_status_counts,
+        "activeScanCount": active_scan_count,
+        "failedScansLast30Days": failed_last_30_days,
+        "severityCounts": severity_counts,
+        "limitations": ["DAST baseline coverage is discovery-dependent"],
+    }
 
 @router.get("/api/v1/projects/{project}/members")
 def members(project:str,x_demo_user:str|None=Header(None)):

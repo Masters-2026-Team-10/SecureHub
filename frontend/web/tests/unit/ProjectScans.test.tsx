@@ -102,7 +102,7 @@ function renderScans(
 
 async function openCreateForm() {
   await userEvent.click(
-    screen.getByRole("button", { name: "Add scan configuration" }),
+    screen.getByRole("button", { name: "Add configuration" }),
   );
 }
 
@@ -263,9 +263,15 @@ it("does not block an unrelated profile while another run is queuing", async () 
     }),
   );
   renderScans({ profiles: [profile, other] });
-  await userEvent.click(screen.getAllByRole("button", { name: "Run now" })[0]);
-  expect(screen.getByRole("button", { name: "Queuing…" })).toBeDisabled();
-  expect(screen.getByRole("button", { name: "Run now" })).toBeEnabled();
+  await userEvent.click(
+    screen.getByRole("button", { name: "Run now for Example" }),
+  );
+  expect(
+    screen.getByRole("button", { name: "Queuing scan for Example" }),
+  ).toBeDisabled();
+  expect(
+    screen.getByRole("button", { name: "Run now for Other" }),
+  ).toBeEnabled();
   finish({ requestId: "req-1", status: "QUEUED" });
   await waitFor(() =>
     expect(screen.getByText(/Scan queued/)).toBeInTheDocument(),
@@ -275,12 +281,14 @@ it("does not block an unrelated profile while another run is queuing", async () 
 it("keeps Viewers from mutating a schedule", async () => {
   renderScans({ role: "VIEWER", profiles: [profile] });
   expect(
-    screen.queryByRole("button", { name: "Add scan configuration" }),
+    screen.queryByRole("button", { name: "Add configuration" }),
   ).not.toBeInTheDocument();
   expect(
     screen.queryByRole("button", { name: "Save scan configuration" }),
   ).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Run now" })).toBeDisabled();
+  expect(
+    screen.getByRole("button", { name: "Run now for Example" }),
+  ).toBeDisabled();
   expect(screen.getByRole("button", { name: "Edit Example" })).toBeDisabled();
 });
 
@@ -310,7 +318,7 @@ it("applies the PUT response to the saved row after editing the frequency", asyn
     profiles: [profile],
     onProfileUpdated,
   });
-  expect(screen.getByRole("cell", { name: "Daily" })).toBeInTheDocument();
+  expect(screen.getByRole("cell", { name: "Paused" })).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Edit Example" }));
   const dialog = screen.getByRole("dialog", {
     name: "Edit scan configuration",
@@ -350,7 +358,7 @@ it("applies the PUT response to the saved row after editing the frequency", asyn
       onProfileUpdated={onProfileUpdated}
     />,
   );
-  expect(screen.getByRole("cell", { name: "Weekly" })).toBeInTheDocument();
+  expect(screen.getByRole("cell", { name: /Weekly/ })).toBeInTheDocument();
   expect(screen.getByText(/Tuesday · 03:00 UTC/)).toBeInTheDocument();
 });
 
@@ -429,7 +437,9 @@ it("hides the run confirmation after one minute", async () => {
   try {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     renderScans({ profiles: [profile] });
-    await user.click(screen.getByRole("button", { name: "Run now" }));
+    await user.click(
+      screen.getByRole("button", { name: "Run now for Example" }),
+    );
     expect(await screen.findByText(/Scan queued/)).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(60_000));
     expect(screen.queryByText(/Scan queued/)).not.toBeInTheDocument();
