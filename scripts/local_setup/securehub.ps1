@@ -60,6 +60,15 @@ function Invoke-ApmInstall {
     finally { Pop-Location }
 }
 
+function Assert-Openspec {
+    # apm.yml deploys the Fission-AI/OpenSpec skills, but they shell out to the
+    # openspec CLI, which apm install does not provide.
+    $ErrorActionPreference = "Continue"
+    if (-not (Get-Command openspec -ErrorAction SilentlyContinue)) {
+        throw "OpenSpec CLI is required for the spec-driven workflow skills. Install it following the instructions at https://github.com/Fission-AI/OpenSpec, then rerun setup."
+    }
+}
+
 function New-HexSecret([int]$Bytes = 32) {
     $buffer = New-Object byte[] $Bytes
     [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($buffer)
@@ -208,6 +217,11 @@ function Show-Doctor {
         & graphify --version
         if ($LASTEXITCODE -ne 0) { Write-Warning "graphify CLI found, but its version check failed." }
     } else { Write-Warning "graphify CLI is not installed. Install it with 'apm install' or see docs/design-docs/frontend/agent-tooling-setup.md." }
+    # The Fission-AI/OpenSpec skills deployed by apm.yml shell out to the openspec CLI.
+    if (Get-Command openspec -ErrorAction SilentlyContinue) {
+        & openspec --version
+        if ($LASTEXITCODE -ne 0) { Write-Warning "openspec CLI found, but its version check failed." }
+    } else { Write-Warning "openspec CLI is not installed. The OpenSpec skills need it; install it from https://github.com/Fission-AI/OpenSpec." }
     $drive = Get-PSDrive -Name ([IO.Path]::GetPathRoot($Root).TrimEnd('\').TrimEnd(':'))
     Write-Host ("Free disk: {0:N1} GB" -f ($drive.Free / 1GB))
 }
@@ -218,7 +232,7 @@ function Confirm-Destructive([string]$Prompt) {
 
 switch ("$Command`:$Action") {
     "setup:" {
-        Assert-Docker; Set-GitLineEndings; Initialize-Environment; Invoke-ApmInstall
+        Assert-Docker; Set-GitLineEndings; Initialize-Environment; Invoke-ApmInstall; Assert-Openspec
         Invoke-Compose -ComposeCommand @("up", "-d", "postgres")
         Invoke-Migrations
         Invoke-Compose -ComposeCommand @("up", "-d", "--build", "--remove-orphans")

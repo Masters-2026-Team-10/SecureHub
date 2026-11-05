@@ -24,6 +24,14 @@ apm_install() {
   fi
   apm install
 }
+# apm.yml deploys the Fission-AI/OpenSpec skills, but they shell out to the
+# openspec CLI, which apm install does not provide.
+need_openspec() {
+  if ! command -v openspec >/dev/null 2>&1; then
+    echo "[missing] openspec CLI is required for the spec-driven workflow skills. Install it following the instructions at https://github.com/Fission-AI/OpenSpec, then rerun setup." >&2
+    exit 1
+  fi
+}
 generate_env() {
   [ -f "$ROOT/.env" ] && return
   umask 077
@@ -89,12 +97,18 @@ doctor() {
   else
     echo "[missing] graphify CLI. Install with 'apm install' or see docs/design-docs/frontend/agent-tooling-setup.md."
   fi
+  # The Fission-AI/OpenSpec skills deployed by apm.yml shell out to the openspec CLI.
+  if command -v openspec >/dev/null 2>&1; then
+    echo "[ok] openspec"
+  else
+    echo "[missing] openspec CLI. The OpenSpec skills need it; install it from https://github.com/Fission-AI/OpenSpec."
+  fi
   df -h "$ROOT" | tail -1
 }
 confirm() { printf '%s [type yes]: ' "$1"; read answer; [ "$answer" = yes ] || { echo cancelled; exit 1; }; }
 cmd=${1:-help}; sub=${2:-}
 case "$cmd:$sub" in
-  setup:) need_docker; generate_env; apm_install; $COMPOSE up -d postgres; migrate_local; $COMPOSE up -d --build --remove-orphans; "$0" local test ;;
+  setup:) need_docker; generate_env; apm_install; need_openspec; $COMPOSE up -d postgres; migrate_local; $COMPOSE up -d --build --remove-orphans; "$0" local test ;;
   doctor:) doctor ;;
   local:up) need_docker; generate_env; $COMPOSE up -d postgres; migrate_local; $COMPOSE up -d --build --remove-orphans ;;
   local:down) need_docker; $COMPOSE down ;;
