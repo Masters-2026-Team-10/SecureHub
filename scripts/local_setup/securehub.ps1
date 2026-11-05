@@ -69,6 +69,15 @@ function Assert-Openspec {
     }
 }
 
+function Assert-Graphify {
+    # apm.yml deploys the Graphify-Labs/graphify skill, but it shells out to the
+    # graphify CLI, which apm install does not provide.
+    $ErrorActionPreference = "Continue"
+    if (-not (Get-Command graphify -ErrorAction SilentlyContinue)) {
+        throw "graphify CLI is required for the graphify skill. Install it following the instructions at https://github.com/Graphify-Labs/graphify, then rerun setup."
+    }
+}
+
 function New-HexSecret([int]$Bytes = 32) {
     $buffer = New-Object byte[] $Bytes
     [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($buffer)
@@ -216,7 +225,7 @@ function Show-Doctor {
     if ($null -ne $graphifyCommand) {
         & graphify --version
         if ($LASTEXITCODE -ne 0) { Write-Warning "graphify CLI found, but its version check failed." }
-    } else { Write-Warning "graphify CLI is not installed. Install it with 'apm install' or see docs/design-docs/frontend/agent-tooling-setup.md." }
+    } else { Write-Warning "graphify CLI is not installed. The graphify skill needs it; install it following the instructions at https://github.com/Graphify-Labs/graphify." }
     # The Fission-AI/OpenSpec skills deployed by apm.yml shell out to the openspec CLI.
     if (Get-Command openspec -ErrorAction SilentlyContinue) {
         & openspec --version
@@ -232,7 +241,7 @@ function Confirm-Destructive([string]$Prompt) {
 
 switch ("$Command`:$Action") {
     "setup:" {
-        Assert-Docker; Set-GitLineEndings; Initialize-Environment; Invoke-ApmInstall; Assert-Openspec
+        Assert-Docker; Set-GitLineEndings; Initialize-Environment; Invoke-ApmInstall; Assert-Openspec; Assert-Graphify
         Invoke-Compose -ComposeCommand @("up", "-d", "postgres")
         Invoke-Migrations
         Invoke-Compose -ComposeCommand @("up", "-d", "--build", "--remove-orphans")

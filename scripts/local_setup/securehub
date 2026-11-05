@@ -32,6 +32,14 @@ need_openspec() {
     exit 1
   fi
 }
+# apm.yml deploys the Graphify-Labs/graphify skill, but it shells out to the
+# graphify CLI, which apm install does not provide.
+need_graphify() {
+  if ! command -v graphify >/dev/null 2>&1; then
+    echo "[missing] graphify CLI is required for the graphify skill. Install it following the instructions at https://github.com/Graphify-Labs/graphify, then rerun setup." >&2
+    exit 1
+  fi
+}
 generate_env() {
   [ -f "$ROOT/.env" ] && return
   umask 077
@@ -95,7 +103,7 @@ doctor() {
   if command -v graphify >/dev/null 2>&1; then
     echo "[ok] graphify"
   else
-    echo "[missing] graphify CLI. Install with 'apm install' or see docs/design-docs/frontend/agent-tooling-setup.md."
+    echo "[missing] graphify CLI. The graphify skill needs it; install it following the instructions at https://github.com/Graphify-Labs/graphify."
   fi
   # The Fission-AI/OpenSpec skills deployed by apm.yml shell out to the openspec CLI.
   if command -v openspec >/dev/null 2>&1; then
@@ -108,7 +116,7 @@ doctor() {
 confirm() { printf '%s [type yes]: ' "$1"; read answer; [ "$answer" = yes ] || { echo cancelled; exit 1; }; }
 cmd=${1:-help}; sub=${2:-}
 case "$cmd:$sub" in
-  setup:) need_docker; generate_env; apm_install; need_openspec; $COMPOSE up -d postgres; migrate_local; $COMPOSE up -d --build --remove-orphans; "$0" local test ;;
+  setup:) need_docker; generate_env; apm_install; need_openspec; need_graphify; $COMPOSE up -d postgres; migrate_local; $COMPOSE up -d --build --remove-orphans; "$0" local test ;;
   doctor:) doctor ;;
   local:up) need_docker; generate_env; $COMPOSE up -d postgres; migrate_local; $COMPOSE up -d --build --remove-orphans ;;
   local:down) need_docker; $COMPOSE down ;;
