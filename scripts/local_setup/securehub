@@ -17,6 +17,13 @@ need_docker() {
   $DOCKER compose version >/dev/null 2>&1 || { echo "Docker Compose v2 is required" >&2; exit 1; }
   $DOCKER info >/dev/null 2>&1 || { echo "Docker Desktop is installed but its engine is not ready. Open /Applications/Docker.app and wait until Docker reports that it is running, then retry." >&2; exit 1; }
 }
+apm_install() {
+  if ! command -v apm >/dev/null 2>&1; then
+    echo "[missing] apm (Agent Package Manager) is required to deploy agent skills. Install it following the instructions at https://microsoft.github.io/apm/quickstart/, then rerun setup." >&2
+    exit 1
+  fi
+  apm install
+}
 generate_env() {
   [ -f "$ROOT/.env" ] && return
   umask 077
@@ -77,12 +84,17 @@ doctor() {
   else
     echo "[optional] No AI endpoint at $ai_url; AI features stay unavailable until AI_BASE_URL points at an OpenAI-compatible server"
   fi
+  if command -v graphify >/dev/null 2>&1; then
+    echo "[ok] graphify"
+  else
+    echo "[missing] graphify CLI. Install with 'apm install' or see docs/design-docs/frontend/agent-tooling-setup.md."
+  fi
   df -h "$ROOT" | tail -1
 }
 confirm() { printf '%s [type yes]: ' "$1"; read answer; [ "$answer" = yes ] || { echo cancelled; exit 1; }; }
 cmd=${1:-help}; sub=${2:-}
 case "$cmd:$sub" in
-  setup:) need_docker; generate_env; $COMPOSE up -d postgres; migrate_local; $COMPOSE up -d --build --remove-orphans; "$0" local test ;;
+  setup:) need_docker; generate_env; apm_install; $COMPOSE up -d postgres; migrate_local; $COMPOSE up -d --build --remove-orphans; "$0" local test ;;
   doctor:) doctor ;;
   local:up) need_docker; generate_env; $COMPOSE up -d postgres; migrate_local; $COMPOSE up -d --build --remove-orphans ;;
   local:down) need_docker; $COMPOSE down ;;

@@ -45,6 +45,21 @@ function Assert-Docker {
     if ($LASTEXITCODE -ne 0) { throw "Docker Desktop is installed, but its Linux container engine is not ready." }
 }
 
+function Invoke-ApmInstall {
+    # Deploys the APM-managed agent skills from apm.yml / apm.lock.yaml into the
+    # tool folders such as .claude/skills, .agents/skills, .kiro/skills and .opencode.
+    $ErrorActionPreference = "Continue"
+    if (-not (Get-Command apm -ErrorAction SilentlyContinue)) {
+        throw "Agent Package Manager (apm) is required. Install it following the instructions at https://microsoft.github.io/apm/quickstart/, then rerun setup."
+    }
+    Push-Location $Root
+    try {
+        & apm install
+        if ($LASTEXITCODE -ne 0) { throw "apm install failed with exit code $LASTEXITCODE." }
+    }
+    finally { Pop-Location }
+}
+
 function New-HexSecret([int]$Bytes = 32) {
     $buffer = New-Object byte[] $Bytes
     [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($buffer)
@@ -187,6 +202,12 @@ function Show-Doctor {
     if ($null -eq $autoCrlf) { Write-Warning "Git is missing." }
     elseif ($autoCrlf -eq "true") { Write-Warning "git core.autocrlf=true makes apm install fail with a content hash mismatch. Run setup, or: git config --global core.autocrlf input" }
     else { Write-Host "[ok] git core.autocrlf=$(if ($autoCrlf) { $autoCrlf } else { 'unset' })" }
+    # The Graphify-Labs/graphify graphify skill queries the project knowledge graph via the CLI.
+    $graphifyCommand = Get-Command graphify -ErrorAction SilentlyContinue
+    if ($null -ne $graphifyCommand) {
+        & graphify --version
+        if ($LASTEXITCODE -ne 0) { Write-Warning "graphify CLI found, but its version check failed." }
+    } else { Write-Warning "graphify CLI is not installed. Install it with 'apm install' or see docs/design-docs/frontend/agent-tooling-setup.md." }
     $drive = Get-PSDrive -Name ([IO.Path]::GetPathRoot($Root).TrimEnd('\').TrimEnd(':'))
     Write-Host ("Free disk: {0:N1} GB" -f ($drive.Free / 1GB))
 }
@@ -197,7 +218,7 @@ function Confirm-Destructive([string]$Prompt) {
 
 switch ("$Command`:$Action") {
     "setup:" {
-        Assert-Docker; Set-GitLineEndings; Initialize-Environment
+        Assert-Docker; Set-GitLineEndings; Initialize-Environment; Invoke-ApmInstall
         Invoke-Compose -ComposeCommand @("up", "-d", "postgres")
         Invoke-Migrations
         Invoke-Compose -ComposeCommand @("up", "-d", "--build", "--remove-orphans")
