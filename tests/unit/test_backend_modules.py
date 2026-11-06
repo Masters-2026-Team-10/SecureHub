@@ -7,7 +7,6 @@ import psycopg
 import pytest
 
 from backend.shared.securehub import database
-from backend.shared.securehub import database
 from backend.shared.securehub.redaction import redact
 from backend.shared.securehub.routing import owner
 from backend.shared.securehub.scanners import scanner_registry
