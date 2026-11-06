@@ -4305,8 +4305,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: claude
@@ -4314,8 +4314,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:40fc0655ae650213a130f376eed1475527d6c65cdc32973754449776a3227152
 - kind: project-relative
   target: claude
@@ -4323,8 +4323,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: claude
@@ -4332,8 +4332,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:b080e65449e9895fb63964c811168943bf99cb131a378b6a9937ed519ae4d37f
 - kind: project-relative
   target: claude
@@ -4341,8 +4341,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: claude
@@ -4350,8 +4350,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:cf2d41a55e4edc805ae9da48b418c8da3055e0ffd4824070a501b3dd840a5484
 - kind: project-relative
   target: claude
@@ -4359,8 +4359,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: claude
@@ -4368,8 +4368,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:2c63e2828d784d0d4eaa94211421b329875fde290503b7823c93518735f60cec
 - kind: project-relative
   target: claude
@@ -4377,8 +4377,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: claude
@@ -4386,8 +4386,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:e9fe2acf923d5f9376c5e198df235d7cc531913ba3d760faff867f9c60dbfebb
 - kind: project-relative
   target: claude
@@ -4395,8 +4395,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: claude
@@ -4404,8 +4404,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:8532ec76a78ef0754de03525b0706ed470cecff397558a4496da3fcc28db603b
 - kind: project-relative
   target: claude
@@ -4413,8 +4413,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: claude
@@ -4422,8 +4422,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:5b28565b38e7cb46c4895c0b190ed1dd896da3853c38a96065b3101604f9ba24
 - kind: project-relative
   target: claude
@@ -4431,8 +4431,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: claude
@@ -4440,8 +4440,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:3418d949ea0c49de6110e6d9bbe714799517b0f159804647931fcc23dfedfcd1
 - kind: project-relative
   target: claude
@@ -4449,8 +4449,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: claude
@@ -4458,8 +4458,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:e9f4baa05e9fdbc969fcbdb8b13b4795c19640cc920999cf06c30a1a1934bb5c
 - kind: project-relative
   target: claude
@@ -4467,8 +4467,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: claude
@@ -4476,8 +4476,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:474952afb40497c5cb756e5654ddc901619de6b3bd57aaa03fb11d2611a99da3
 - kind: project-relative
   target: claude
@@ -4485,8 +4485,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: claude
@@ -4494,8 +4494,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:9ca71b1ec6252e743028e561d73df32678e4486f80d2cb63887aa8648dc3a5cb
 - kind: project-relative
   target: claude
@@ -4503,8 +4503,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: claude
@@ -4512,8 +4512,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:f06dfdd46d810b3db1e900044542fe89864578bd43b6705faff67e8f39bce97b
 - kind: project-relative
   target: claude
@@ -4604,7 +4604,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:ef799c576a4975d1ec3efd9ca932dec8792fd86e9ce33f5f17221c57e9f96636
+  content_hash: sha256:0b16c71270da95ae882c0d8d6b85aa3ee89a30f4099ae6e80a93a2827341dcee
 - kind: project-relative
   target: claude
   value: .claude/skills/securehub-engineering-standards/references/services-security-testing.md
@@ -4676,6 +4676,7 @@ deployments:
   owners:
   - .
   active_owner: .
+  content_hash: sha256:64d64378c11725b96dcbdee022cac2f627eba9c6c3ba1f6ddfe059f369260988
   content_hash: sha256:64d64378c11725b96dcbdee022cac2f627eba9c6c3ba1f6ddfe059f369260988
 - kind: project-relative
   target: claude
@@ -7563,8 +7564,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: codex
@@ -7572,8 +7573,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:40fc0655ae650213a130f376eed1475527d6c65cdc32973754449776a3227152
 - kind: project-relative
   target: codex
@@ -7581,8 +7582,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: codex
@@ -7590,8 +7591,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:b080e65449e9895fb63964c811168943bf99cb131a378b6a9937ed519ae4d37f
 - kind: project-relative
   target: codex
@@ -7599,8 +7600,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: codex
@@ -7608,8 +7609,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:cf2d41a55e4edc805ae9da48b418c8da3055e0ffd4824070a501b3dd840a5484
 - kind: project-relative
   target: codex
@@ -7617,8 +7618,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: codex
@@ -7626,8 +7627,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:2c63e2828d784d0d4eaa94211421b329875fde290503b7823c93518735f60cec
 - kind: project-relative
   target: codex
@@ -7635,8 +7636,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: codex
@@ -7644,8 +7645,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:e9fe2acf923d5f9376c5e198df235d7cc531913ba3d760faff867f9c60dbfebb
 - kind: project-relative
   target: codex
@@ -7653,8 +7654,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: codex
@@ -7662,8 +7663,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:8532ec76a78ef0754de03525b0706ed470cecff397558a4496da3fcc28db603b
 - kind: project-relative
   target: codex
@@ -7671,8 +7672,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: codex
@@ -7680,8 +7681,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:5b28565b38e7cb46c4895c0b190ed1dd896da3853c38a96065b3101604f9ba24
 - kind: project-relative
   target: codex
@@ -7689,8 +7690,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: codex
@@ -7698,8 +7699,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:3418d949ea0c49de6110e6d9bbe714799517b0f159804647931fcc23dfedfcd1
 - kind: project-relative
   target: codex
@@ -7707,8 +7708,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: codex
@@ -7716,8 +7717,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:e9f4baa05e9fdbc969fcbdb8b13b4795c19640cc920999cf06c30a1a1934bb5c
 - kind: project-relative
   target: codex
@@ -7725,8 +7726,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: codex
@@ -7734,8 +7735,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:474952afb40497c5cb756e5654ddc901619de6b3bd57aaa03fb11d2611a99da3
 - kind: project-relative
   target: codex
@@ -7743,8 +7744,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: codex
@@ -7752,8 +7753,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:9ca71b1ec6252e743028e561d73df32678e4486f80d2cb63887aa8648dc3a5cb
 - kind: project-relative
   target: codex
@@ -7761,8 +7762,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: codex
@@ -7770,8 +7771,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:f06dfdd46d810b3db1e900044542fe89864578bd43b6705faff67e8f39bce97b
 - kind: project-relative
   target: codex
@@ -7862,7 +7863,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:ef799c576a4975d1ec3efd9ca932dec8792fd86e9ce33f5f17221c57e9f96636
+  content_hash: sha256:0b16c71270da95ae882c0d8d6b85aa3ee89a30f4099ae6e80a93a2827341dcee
 - kind: project-relative
   target: codex
   value: .agents/skills/securehub-engineering-standards/references/services-security-testing.md
@@ -7934,6 +7935,7 @@ deployments:
   owners:
   - .
   active_owner: .
+  content_hash: sha256:64d64378c11725b96dcbdee022cac2f627eba9c6c3ba1f6ddfe059f369260988
   content_hash: sha256:64d64378c11725b96dcbdee022cac2f627eba9c6c3ba1f6ddfe059f369260988
 - kind: project-relative
   target: codex
@@ -10821,8 +10823,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: kiro
@@ -10830,8 +10832,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:40fc0655ae650213a130f376eed1475527d6c65cdc32973754449776a3227152
 - kind: project-relative
   target: kiro
@@ -10839,8 +10841,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: kiro
@@ -10848,8 +10850,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:b080e65449e9895fb63964c811168943bf99cb131a378b6a9937ed519ae4d37f
 - kind: project-relative
   target: kiro
@@ -10857,8 +10859,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: kiro
@@ -10866,8 +10868,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:cf2d41a55e4edc805ae9da48b418c8da3055e0ffd4824070a501b3dd840a5484
 - kind: project-relative
   target: kiro
@@ -10875,8 +10877,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: kiro
@@ -10884,8 +10886,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:2c63e2828d784d0d4eaa94211421b329875fde290503b7823c93518735f60cec
 - kind: project-relative
   target: kiro
@@ -10893,8 +10895,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: kiro
@@ -10902,8 +10904,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:e9fe2acf923d5f9376c5e198df235d7cc531913ba3d760faff867f9c60dbfebb
 - kind: project-relative
   target: kiro
@@ -10911,8 +10913,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: kiro
@@ -10920,8 +10922,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:8532ec76a78ef0754de03525b0706ed470cecff397558a4496da3fcc28db603b
 - kind: project-relative
   target: kiro
@@ -10929,8 +10931,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: kiro
@@ -10938,8 +10940,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:5b28565b38e7cb46c4895c0b190ed1dd896da3853c38a96065b3101604f9ba24
 - kind: project-relative
   target: kiro
@@ -10947,8 +10949,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: kiro
@@ -10956,8 +10958,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:3418d949ea0c49de6110e6d9bbe714799517b0f159804647931fcc23dfedfcd1
 - kind: project-relative
   target: kiro
@@ -10965,8 +10967,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: kiro
@@ -10974,8 +10976,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:e9f4baa05e9fdbc969fcbdb8b13b4795c19640cc920999cf06c30a1a1934bb5c
 - kind: project-relative
   target: kiro
@@ -10983,8 +10985,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: kiro
@@ -10992,8 +10994,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:474952afb40497c5cb756e5654ddc901619de6b3bd57aaa03fb11d2611a99da3
 - kind: project-relative
   target: kiro
@@ -11001,8 +11003,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: kiro
@@ -11010,8 +11012,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:9ca71b1ec6252e743028e561d73df32678e4486f80d2cb63887aa8648dc3a5cb
 - kind: project-relative
   target: kiro
@@ -11019,8 +11021,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: null
 - kind: project-relative
   target: kiro
@@ -11028,8 +11030,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - fission-ai/openspec
-  active_owner: fission-ai/openspec
+  - .
+  active_owner: .
   content_hash: sha256:f06dfdd46d810b3db1e900044542fe89864578bd43b6705faff67e8f39bce97b
 - kind: project-relative
   target: kiro
@@ -11120,7 +11122,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:ef799c576a4975d1ec3efd9ca932dec8792fd86e9ce33f5f17221c57e9f96636
+  content_hash: sha256:0b16c71270da95ae882c0d8d6b85aa3ee89a30f4099ae6e80a93a2827341dcee
 - kind: project-relative
   target: kiro
   value: .kiro/skills/securehub-engineering-standards/references/services-security-testing.md
@@ -11192,6 +11194,7 @@ deployments:
   owners:
   - .
   active_owner: .
+  content_hash: sha256:64d64378c11725b96dcbdee022cac2f627eba9c6c3ba1f6ddfe059f369260988
   content_hash: sha256:64d64378c11725b96dcbdee022cac2f627eba9c6c3ba1f6ddfe059f369260988
 - kind: project-relative
   target: kiro
@@ -12175,6 +12178,30 @@ deployments:
   active_owner: .
   content_hash: sha256:ed30242221ce55533fb9d96095d4e07785829e1cae816083a20f5adc4c5b1dac
 local_deployed_files:
+- .agents/skills/openspec-apply-change
+- .agents/skills/openspec-apply-change/SKILL.md
+- .agents/skills/openspec-archive-change
+- .agents/skills/openspec-archive-change/SKILL.md
+- .agents/skills/openspec-bulk-archive-change
+- .agents/skills/openspec-bulk-archive-change/SKILL.md
+- .agents/skills/openspec-continue-change
+- .agents/skills/openspec-continue-change/SKILL.md
+- .agents/skills/openspec-explore
+- .agents/skills/openspec-explore/SKILL.md
+- .agents/skills/openspec-ff-change
+- .agents/skills/openspec-ff-change/SKILL.md
+- .agents/skills/openspec-new-change
+- .agents/skills/openspec-new-change/SKILL.md
+- .agents/skills/openspec-onboard
+- .agents/skills/openspec-onboard/SKILL.md
+- .agents/skills/openspec-propose
+- .agents/skills/openspec-propose/SKILL.md
+- .agents/skills/openspec-sync-specs
+- .agents/skills/openspec-sync-specs/SKILL.md
+- .agents/skills/openspec-update-change
+- .agents/skills/openspec-update-change/SKILL.md
+- .agents/skills/openspec-verify-change
+- .agents/skills/openspec-verify-change/SKILL.md
 - .agents/skills/securehub-engineering-standards
 - .agents/skills/securehub-engineering-standards/SKILL.md
 - .agents/skills/securehub-engineering-standards/agents/openai.yaml
@@ -12227,6 +12254,30 @@ local_deployed_files:
 - .agents/skills/securehub-visual-design/SKILL.md
 - .agents/skills/securehub-visual-design/agents/openai.yaml
 - .agents/skills/securehub-visual-design/login-source.md
+- .claude/skills/openspec-apply-change
+- .claude/skills/openspec-apply-change/SKILL.md
+- .claude/skills/openspec-archive-change
+- .claude/skills/openspec-archive-change/SKILL.md
+- .claude/skills/openspec-bulk-archive-change
+- .claude/skills/openspec-bulk-archive-change/SKILL.md
+- .claude/skills/openspec-continue-change
+- .claude/skills/openspec-continue-change/SKILL.md
+- .claude/skills/openspec-explore
+- .claude/skills/openspec-explore/SKILL.md
+- .claude/skills/openspec-ff-change
+- .claude/skills/openspec-ff-change/SKILL.md
+- .claude/skills/openspec-new-change
+- .claude/skills/openspec-new-change/SKILL.md
+- .claude/skills/openspec-onboard
+- .claude/skills/openspec-onboard/SKILL.md
+- .claude/skills/openspec-propose
+- .claude/skills/openspec-propose/SKILL.md
+- .claude/skills/openspec-sync-specs
+- .claude/skills/openspec-sync-specs/SKILL.md
+- .claude/skills/openspec-update-change
+- .claude/skills/openspec-update-change/SKILL.md
+- .claude/skills/openspec-verify-change
+- .claude/skills/openspec-verify-change/SKILL.md
 - .claude/skills/securehub-engineering-standards
 - .claude/skills/securehub-engineering-standards/SKILL.md
 - .claude/skills/securehub-engineering-standards/agents/openai.yaml
@@ -12243,6 +12294,30 @@ local_deployed_files:
 - .claude/skills/securehub-visual-design/SKILL.md
 - .claude/skills/securehub-visual-design/agents/openai.yaml
 - .claude/skills/securehub-visual-design/login-source.md
+- .kiro/skills/openspec-apply-change
+- .kiro/skills/openspec-apply-change/SKILL.md
+- .kiro/skills/openspec-archive-change
+- .kiro/skills/openspec-archive-change/SKILL.md
+- .kiro/skills/openspec-bulk-archive-change
+- .kiro/skills/openspec-bulk-archive-change/SKILL.md
+- .kiro/skills/openspec-continue-change
+- .kiro/skills/openspec-continue-change/SKILL.md
+- .kiro/skills/openspec-explore
+- .kiro/skills/openspec-explore/SKILL.md
+- .kiro/skills/openspec-ff-change
+- .kiro/skills/openspec-ff-change/SKILL.md
+- .kiro/skills/openspec-new-change
+- .kiro/skills/openspec-new-change/SKILL.md
+- .kiro/skills/openspec-onboard
+- .kiro/skills/openspec-onboard/SKILL.md
+- .kiro/skills/openspec-propose
+- .kiro/skills/openspec-propose/SKILL.md
+- .kiro/skills/openspec-sync-specs
+- .kiro/skills/openspec-sync-specs/SKILL.md
+- .kiro/skills/openspec-update-change
+- .kiro/skills/openspec-update-change/SKILL.md
+- .kiro/skills/openspec-verify-change
+- .kiro/skills/openspec-verify-change/SKILL.md
 - .kiro/skills/securehub-engineering-standards
 - .kiro/skills/securehub-engineering-standards/SKILL.md
 - .kiro/skills/securehub-engineering-standards/agents/openai.yaml
@@ -12260,11 +12335,23 @@ local_deployed_files:
 - .kiro/skills/securehub-visual-design/agents/openai.yaml
 - .kiro/skills/securehub-visual-design/login-source.md
 local_deployed_file_hashes:
+  .agents/skills/openspec-apply-change/SKILL.md: sha256:40fc0655ae650213a130f376eed1475527d6c65cdc32973754449776a3227152
+  .agents/skills/openspec-archive-change/SKILL.md: sha256:b080e65449e9895fb63964c811168943bf99cb131a378b6a9937ed519ae4d37f
+  .agents/skills/openspec-bulk-archive-change/SKILL.md: sha256:cf2d41a55e4edc805ae9da48b418c8da3055e0ffd4824070a501b3dd840a5484
+  .agents/skills/openspec-continue-change/SKILL.md: sha256:2c63e2828d784d0d4eaa94211421b329875fde290503b7823c93518735f60cec
+  .agents/skills/openspec-explore/SKILL.md: sha256:e9fe2acf923d5f9376c5e198df235d7cc531913ba3d760faff867f9c60dbfebb
+  .agents/skills/openspec-ff-change/SKILL.md: sha256:8532ec76a78ef0754de03525b0706ed470cecff397558a4496da3fcc28db603b
+  .agents/skills/openspec-new-change/SKILL.md: sha256:5b28565b38e7cb46c4895c0b190ed1dd896da3853c38a96065b3101604f9ba24
+  .agents/skills/openspec-onboard/SKILL.md: sha256:3418d949ea0c49de6110e6d9bbe714799517b0f159804647931fcc23dfedfcd1
+  .agents/skills/openspec-propose/SKILL.md: sha256:e9f4baa05e9fdbc969fcbdb8b13b4795c19640cc920999cf06c30a1a1934bb5c
+  .agents/skills/openspec-sync-specs/SKILL.md: sha256:474952afb40497c5cb756e5654ddc901619de6b3bd57aaa03fb11d2611a99da3
+  .agents/skills/openspec-update-change/SKILL.md: sha256:9ca71b1ec6252e743028e561d73df32678e4486f80d2cb63887aa8648dc3a5cb
+  .agents/skills/openspec-verify-change/SKILL.md: sha256:f06dfdd46d810b3db1e900044542fe89864578bd43b6705faff67e8f39bce97b
   .agents/skills/securehub-engineering-standards/SKILL.md: sha256:d449585ce57e25c95f3344398982197005511f5ec025a4f859e6a1af12976004
   .agents/skills/securehub-engineering-standards/agents/openai.yaml: sha256:d5b558cd29e7d405a0f4b36bc7f9037346203e9b3e138e75ee600b5ff78cd425
   .agents/skills/securehub-engineering-standards/references/object-oriented-design.md: sha256:6ce839e228196601bde679904d7679e205e94c268aa23903114bfe57b4b8aa9f
   .agents/skills/securehub-engineering-standards/references/pull-request-handoff.md: sha256:238d4980da285e2b7ee762c64258d1abe7d3d721561fcf5b8def25beff08756c
-  .agents/skills/securehub-engineering-standards/references/python-backend.md: sha256:ef799c576a4975d1ec3efd9ca932dec8792fd86e9ce33f5f17221c57e9f96636
+  .agents/skills/securehub-engineering-standards/references/python-backend.md: sha256:0b16c71270da95ae882c0d8d6b85aa3ee89a30f4099ae6e80a93a2827341dcee
   .agents/skills/securehub-engineering-standards/references/services-security-testing.md: sha256:c4a2921eaa41d472c0c9aea83d1ad711012ed5d6bf78c0532a4ceb76e2e088fd
   .agents/skills/securehub-engineering-standards/references/typescript-react.md: sha256:584b7db6db4585d28f7629cf7158150c0c3f46058b828438aad8846e1474bed7
   .agents/skills/securehub-frontend-shared/SKILL.md: sha256:3ce5f39290bb879a2c4bddf2a6220ba769f06806247a27cd87ffd32f16567096
@@ -12295,31 +12382,56 @@ local_deployed_file_hashes:
   .agents/skills/securehub-page-scans/SKILL.md: sha256:0f938bd39c1b856ab44efc4053503716fa0e31fa584993374d09c5b921fa7ca7
   .agents/skills/securehub-page-scans/agents/openai.yaml: sha256:ed30242221ce55533fb9d96095d4e07785829e1cae816083a20f5adc4c5b1dac
   .agents/skills/securehub-visual-design/SKILL.md: sha256:64d64378c11725b96dcbdee022cac2f627eba9c6c3ba1f6ddfe059f369260988
+  .agents/skills/securehub-visual-design/SKILL.md: sha256:64d64378c11725b96dcbdee022cac2f627eba9c6c3ba1f6ddfe059f369260988
   .agents/skills/securehub-visual-design/agents/openai.yaml: sha256:c7f0cb9d14e790904505def8d3de7706a8b89d7c7bd62ba93f7b77fa298c53e2
   .agents/skills/securehub-visual-design/login-source.md: sha256:85f28c456a730e4def881a84210490f81be37c3d42163ec9a7261385afa474a9
+  .claude/skills/openspec-apply-change/SKILL.md: sha256:40fc0655ae650213a130f376eed1475527d6c65cdc32973754449776a3227152
+  .claude/skills/openspec-archive-change/SKILL.md: sha256:b080e65449e9895fb63964c811168943bf99cb131a378b6a9937ed519ae4d37f
+  .claude/skills/openspec-bulk-archive-change/SKILL.md: sha256:cf2d41a55e4edc805ae9da48b418c8da3055e0ffd4824070a501b3dd840a5484
+  .claude/skills/openspec-continue-change/SKILL.md: sha256:2c63e2828d784d0d4eaa94211421b329875fde290503b7823c93518735f60cec
+  .claude/skills/openspec-explore/SKILL.md: sha256:e9fe2acf923d5f9376c5e198df235d7cc531913ba3d760faff867f9c60dbfebb
+  .claude/skills/openspec-ff-change/SKILL.md: sha256:8532ec76a78ef0754de03525b0706ed470cecff397558a4496da3fcc28db603b
+  .claude/skills/openspec-new-change/SKILL.md: sha256:5b28565b38e7cb46c4895c0b190ed1dd896da3853c38a96065b3101604f9ba24
+  .claude/skills/openspec-onboard/SKILL.md: sha256:3418d949ea0c49de6110e6d9bbe714799517b0f159804647931fcc23dfedfcd1
+  .claude/skills/openspec-propose/SKILL.md: sha256:e9f4baa05e9fdbc969fcbdb8b13b4795c19640cc920999cf06c30a1a1934bb5c
+  .claude/skills/openspec-sync-specs/SKILL.md: sha256:474952afb40497c5cb756e5654ddc901619de6b3bd57aaa03fb11d2611a99da3
+  .claude/skills/openspec-update-change/SKILL.md: sha256:9ca71b1ec6252e743028e561d73df32678e4486f80d2cb63887aa8648dc3a5cb
+  .claude/skills/openspec-verify-change/SKILL.md: sha256:f06dfdd46d810b3db1e900044542fe89864578bd43b6705faff67e8f39bce97b
   .claude/skills/securehub-engineering-standards/SKILL.md: sha256:d449585ce57e25c95f3344398982197005511f5ec025a4f859e6a1af12976004
   .claude/skills/securehub-engineering-standards/agents/openai.yaml: sha256:d5b558cd29e7d405a0f4b36bc7f9037346203e9b3e138e75ee600b5ff78cd425
   .claude/skills/securehub-engineering-standards/references/object-oriented-design.md: sha256:6ce839e228196601bde679904d7679e205e94c268aa23903114bfe57b4b8aa9f
   .claude/skills/securehub-engineering-standards/references/pull-request-handoff.md: sha256:238d4980da285e2b7ee762c64258d1abe7d3d721561fcf5b8def25beff08756c
-  .claude/skills/securehub-engineering-standards/references/python-backend.md: sha256:ef799c576a4975d1ec3efd9ca932dec8792fd86e9ce33f5f17221c57e9f96636
+  .claude/skills/securehub-engineering-standards/references/python-backend.md: sha256:0b16c71270da95ae882c0d8d6b85aa3ee89a30f4099ae6e80a93a2827341dcee
   .claude/skills/securehub-engineering-standards/references/services-security-testing.md: sha256:c4a2921eaa41d472c0c9aea83d1ad711012ed5d6bf78c0532a4ceb76e2e088fd
   .claude/skills/securehub-engineering-standards/references/typescript-react.md: sha256:584b7db6db4585d28f7629cf7158150c0c3f46058b828438aad8846e1474bed7
   .claude/skills/securehub-frontend/SKILL.md: sha256:fa680aef73f4525f074c35b2d889934003b960ff1d3f83dfd1c508e7d43983b6
   .claude/skills/securehub-frontend/agents/openai.yaml: sha256:e24dbf52c882254d684bca35d7ef444489d88c5fc8d8553391f9582a2d0860c3
-  .claude/skills/securehub-frontend/references/pages.md: sha256:99eec7171afd9ad58fbeb6b3b689d7dbf751edfab7dc9047a3576013bdb15afa
+  .claude/skills/securehub-frontend/references/pages.md: sha256:20231d1ea30142962607edf5434dcce23903a198715f8553b62784c48f35e633
   .claude/skills/securehub-visual-design/SKILL.md: sha256:64d64378c11725b96dcbdee022cac2f627eba9c6c3ba1f6ddfe059f369260988
   .claude/skills/securehub-visual-design/agents/openai.yaml: sha256:c7f0cb9d14e790904505def8d3de7706a8b89d7c7bd62ba93f7b77fa298c53e2
   .claude/skills/securehub-visual-design/login-source.md: sha256:85f28c456a730e4def881a84210490f81be37c3d42163ec9a7261385afa474a9
+  .kiro/skills/openspec-apply-change/SKILL.md: sha256:40fc0655ae650213a130f376eed1475527d6c65cdc32973754449776a3227152
+  .kiro/skills/openspec-archive-change/SKILL.md: sha256:b080e65449e9895fb63964c811168943bf99cb131a378b6a9937ed519ae4d37f
+  .kiro/skills/openspec-bulk-archive-change/SKILL.md: sha256:cf2d41a55e4edc805ae9da48b418c8da3055e0ffd4824070a501b3dd840a5484
+  .kiro/skills/openspec-continue-change/SKILL.md: sha256:2c63e2828d784d0d4eaa94211421b329875fde290503b7823c93518735f60cec
+  .kiro/skills/openspec-explore/SKILL.md: sha256:e9fe2acf923d5f9376c5e198df235d7cc531913ba3d760faff867f9c60dbfebb
+  .kiro/skills/openspec-ff-change/SKILL.md: sha256:8532ec76a78ef0754de03525b0706ed470cecff397558a4496da3fcc28db603b
+  .kiro/skills/openspec-new-change/SKILL.md: sha256:5b28565b38e7cb46c4895c0b190ed1dd896da3853c38a96065b3101604f9ba24
+  .kiro/skills/openspec-onboard/SKILL.md: sha256:3418d949ea0c49de6110e6d9bbe714799517b0f159804647931fcc23dfedfcd1
+  .kiro/skills/openspec-propose/SKILL.md: sha256:e9f4baa05e9fdbc969fcbdb8b13b4795c19640cc920999cf06c30a1a1934bb5c
+  .kiro/skills/openspec-sync-specs/SKILL.md: sha256:474952afb40497c5cb756e5654ddc901619de6b3bd57aaa03fb11d2611a99da3
+  .kiro/skills/openspec-update-change/SKILL.md: sha256:9ca71b1ec6252e743028e561d73df32678e4486f80d2cb63887aa8648dc3a5cb
+  .kiro/skills/openspec-verify-change/SKILL.md: sha256:f06dfdd46d810b3db1e900044542fe89864578bd43b6705faff67e8f39bce97b
   .kiro/skills/securehub-engineering-standards/SKILL.md: sha256:d449585ce57e25c95f3344398982197005511f5ec025a4f859e6a1af12976004
   .kiro/skills/securehub-engineering-standards/agents/openai.yaml: sha256:d5b558cd29e7d405a0f4b36bc7f9037346203e9b3e138e75ee600b5ff78cd425
   .kiro/skills/securehub-engineering-standards/references/object-oriented-design.md: sha256:6ce839e228196601bde679904d7679e205e94c268aa23903114bfe57b4b8aa9f
   .kiro/skills/securehub-engineering-standards/references/pull-request-handoff.md: sha256:238d4980da285e2b7ee762c64258d1abe7d3d721561fcf5b8def25beff08756c
-  .kiro/skills/securehub-engineering-standards/references/python-backend.md: sha256:ef799c576a4975d1ec3efd9ca932dec8792fd86e9ce33f5f17221c57e9f96636
+  .kiro/skills/securehub-engineering-standards/references/python-backend.md: sha256:0b16c71270da95ae882c0d8d6b85aa3ee89a30f4099ae6e80a93a2827341dcee
   .kiro/skills/securehub-engineering-standards/references/services-security-testing.md: sha256:c4a2921eaa41d472c0c9aea83d1ad711012ed5d6bf78c0532a4ceb76e2e088fd
   .kiro/skills/securehub-engineering-standards/references/typescript-react.md: sha256:584b7db6db4585d28f7629cf7158150c0c3f46058b828438aad8846e1474bed7
   .kiro/skills/securehub-frontend/SKILL.md: sha256:fa680aef73f4525f074c35b2d889934003b960ff1d3f83dfd1c508e7d43983b6
   .kiro/skills/securehub-frontend/agents/openai.yaml: sha256:e24dbf52c882254d684bca35d7ef444489d88c5fc8d8553391f9582a2d0860c3
-  .kiro/skills/securehub-frontend/references/pages.md: sha256:99eec7171afd9ad58fbeb6b3b689d7dbf751edfab7dc9047a3576013bdb15afa
+  .kiro/skills/securehub-frontend/references/pages.md: sha256:20231d1ea30142962607edf5434dcce23903a198715f8553b62784c48f35e633
   .kiro/skills/securehub-visual-design/SKILL.md: sha256:64d64378c11725b96dcbdee022cac2f627eba9c6c3ba1f6ddfe059f369260988
   .kiro/skills/securehub-visual-design/agents/openai.yaml: sha256:c7f0cb9d14e790904505def8d3de7706a8b89d7c7bd62ba93f7b77fa298c53e2
   .kiro/skills/securehub-visual-design/login-source.md: sha256:85f28c456a730e4def881a84210490f81be37c3d42163ec9a7261385afa474a9
