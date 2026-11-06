@@ -3,6 +3,7 @@
 import os
 import secrets
 import uuid
+from collections import namedtuple
 
 import psycopg
 from fastapi import APIRouter, Header, HTTPException
@@ -27,6 +28,9 @@ from backend.domains.scans.orchestration import accept_result, claim_job, enqueu
 
 SERVICE = 'scans'
 router = APIRouter()
+ProfileRow = namedtuple("ProfileRow", "id scan_type name repository_id target_url frequency"
+                       " schedule_hour schedule_day enabled authorization_confirmed next_run_at"
+                       " updated_at repository_name")
 
 
 def _require_internal_token(authorization: str | None) -> None:
@@ -55,16 +59,16 @@ def scan_types(project:str,x_demo_user:str|None=Header(None)):
 @router.get("/api/v1/projects/{project}/scan-profiles")
 def scan_profiles(project:str,x_demo_user:str|None=Header(None)):
     membership(project,x_demo_user)
-    with db() as c: rows=c.execute("select p.id,p.scan_type,p.name,p.repository_id,p.target_url,p.frequency,p.schedule_hour,p.schedule_day,p.enabled,p.authorization_confirmed,p.next_run_at,p.updated_at,r.name from scan_profiles p left join repositories r on r.id=p.repository_id where p.project_id=%s order by p.scan_type,p.name",(project,)).fetchall()
+    with db() as c: rows=c.execute("select p.id,p.scan_type,p.name,p.repository_id,p.target_url,p.frequency,p.schedule_hour,p.schedule_day,p.enabled,p.authorization_confirmed,p.next_run_at,p.updated_at,r.name as repository_name from scan_profiles p left join repositories r on r.id=p.repository_id where p.project_id=%s order by p.scan_type,p.name",(project,)).fetchall()
     return [scan_profile_json(r) for r in rows]
 
 @router.post("/api/v1/projects/{project}/scan-profiles",status_code=201)
 def add_scan_profile(project:str,payload:ScanProfileIn,x_demo_user:str|None=Header(None)):
     u,_=membership(project,x_demo_user,write=True); rid,url=validate_scan_profile(project,payload); pid=uuid.uuid4(); nxt=profile_next(payload)
     try:
-        with db() as c: row=c.execute("insert into scan_profiles(id,project_id,scan_type,name,repository_id,target_url,frequency,schedule_hour,schedule_day,enabled,authorization_confirmed,next_run_at,created_by) values(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) returning id,scan_type,name,repository_id,target_url,frequency,schedule_hour,schedule_day,enabled,authorization_confirmed,next_run_at,updated_at",(pid,project,payload.scan_type,payload.name.strip(),rid,url,payload.frequency,payload.schedule_hour,payload.schedule_day,payload.enabled,payload.authorization_confirmed,nxt,u[0])).fetchone()
+        with db() as c: row=c.execute("insert into scan_profiles(id,project_id,scan_type,name,repository_id,target_url,frequency,schedule_hour,schedule_day,enabled,authorization_confirmed,next_run_at,created_by) values(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) returning id,scan_type,name,repository_id,target_url,frequency,schedule_hour,schedule_day,enabled,authorization_confirmed,next_run_at,updated_at",(pid,project,payload.scan_type,payload.name.strip(),rid,url,payload.frequency,payload.schedule_hour,payload.schedule_day,payload.enabled,payload.authorization_confirmed,nxt,u.id)).fetchone()
     except psycopg.errors.UniqueViolation: raise HTTPException(409,"this source already has a scan configuration in the project")
-    return scan_profile_json((*row,None))
+    return scan_profile_json(ProfileRow(*row, None))
 
 @router.put("/api/v1/projects/{project}/scan-profiles/{profile_id}")
 def update_scan_profile(project:str,profile_id:str,payload:ScanProfileIn,x_demo_user:str|None=Header(None)):
@@ -73,7 +77,7 @@ def update_scan_profile(project:str,profile_id:str,payload:ScanProfileIn,x_demo_
         with db() as c: row=c.execute("update scan_profiles set scan_type=%s,name=%s,repository_id=%s,target_url=%s,frequency=%s,schedule_hour=%s,schedule_day=%s,enabled=%s,authorization_confirmed=%s,next_run_at=%s,updated_at=now() where id=%s and project_id=%s returning id,scan_type,name,repository_id,target_url,frequency,schedule_hour,schedule_day,enabled,authorization_confirmed,next_run_at,updated_at",(payload.scan_type,payload.name.strip(),rid,url,payload.frequency,payload.schedule_hour,payload.schedule_day,payload.enabled,payload.authorization_confirmed,nxt,profile_id,project)).fetchone()
     except psycopg.errors.UniqueViolation: raise HTTPException(409,"this source already has another scan configuration")
     if not row: raise HTTPException(404,"scan configuration not found")
-    return scan_profile_json((*row,None))
+    return scan_profile_json(ProfileRow(*row, None))
 
 @router.delete("/api/v1/projects/{project}/scan-profiles/{profile_id}", status_code=204)
 def remove_scan_profile(project:str,profile_id:str,x_demo_user:str|None=Header(None)):
@@ -107,7 +111,7 @@ def scan(
         except ValueError: raise HTTPException(400,"repository target must be demo/source or a connected repository ID")
         with db() as c: repo=c.execute("select clone_url,default_branch from repositories where id=%s and project_id=%s and approved=true",(repository_id,project)).fetchone()
         if not repo: raise HTTPException(404,"approved repository not found")
-        repo_url,branch=repo
+        repo_url,branch=repo.clone_url,repo.default_branch
     snapshot = (
         {"targetKind":"repository","repoUrl":repo_url,"branch":branch,"path":"/fixtures/source"}
         if scanner["targetKind"]=="repository"
@@ -115,15 +119,15 @@ def scan(
     )
     with db() as c:
         sid=enqueue_scan(c,project,payload.target_type,payload.target,snapshot,idempotency_key)
-        current_status=c.execute("select status from scan_requests where id=%s",(sid,)).fetchone()[0]
-        job_id=c.execute("select id from scan_jobs where scan_id=%s",(sid,)).fetchone()[0]
+        current_status=c.execute("select status from scan_requests where id=%s",(sid,)).fetchone().status
+        job_id=c.execute("select id from scan_jobs where scan_id=%s",(sid,)).fetchone().id
     return {"requestId":sid,"jobIds":[job_id],"status":current_status}
 
 @router.get("/api/v1/projects/{project}/scans")
 def scans(project:str,x_demo_user:str|None=Header(None)):
     membership(project,x_demo_user)
-    with db() as c: rows=c.execute("select s.id,s.target_type,s.target,s.status,s.created_at,s.completed_at,s.failure_reason,count(f.id),(select r.normalized_result_json->'warnings' from scan_jobs j join scan_attempt_results r on r.attempt_id=j.current_attempt_id where j.scan_id=s.id) from scan_requests s left join findings f on f.scan_id=s.id where s.project_id=%s group by s.id order by s.created_at desc limit 100",(project,)).fetchall()
-    return [{"id":r[0],"targetType":r[1],"target":r[2],"status":r[3],"createdAt":r[4],"completedAt":r[5],"failureReason":r[6],"findingCount":r[7],"scannerWarnings":scanner_warnings(r[8])} for r in rows]
+    with db() as c: rows=c.execute("select s.id,s.target_type,s.target,s.status,s.created_at,s.completed_at,s.failure_reason,count(f.id) as finding_count,(select r.normalized_result_json->'warnings' from scan_jobs j join scan_attempt_results r on r.attempt_id=j.current_attempt_id where j.scan_id=s.id) as scanner_warnings from scan_requests s left join findings f on f.scan_id=s.id where s.project_id=%s group by s.id order by s.created_at desc limit 100",(project,)).fetchall()
+    return [{"id":r.id,"targetType":r.target_type,"target":r.target,"status":r.status,"createdAt":r.created_at,"completedAt":r.completed_at,"failureReason":r.failure_reason,"findingCount":r.finding_count,"scannerWarnings":scanner_warnings(r.scanner_warnings)} for r in rows]
 
 @router.post("/api/v1/projects/{project}/scans/{scan_id}/cancel")
 def cancel_scan(project:str,scan_id:str,x_demo_user:str|None=Header(None)):
