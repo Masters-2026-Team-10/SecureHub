@@ -1,5 +1,9 @@
 import sys
+import uuid
+from collections import namedtuple
+from datetime import datetime, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -9,6 +13,88 @@ sys.path.insert(0, str(ROOT / "backend" / "domains" / "ai_analysis"))
 
 from backend.domains.ai_analysis import ai_service
 from backend.domains.ai_analysis.schemas import ChatIn
+
+
+class _FakeCursor:
+    def __init__(self, row=None, rows=None):
+        self.row = row
+        self.rows = rows if rows is not None else []
+        self.statements = []
+
+    def execute(self, query, params=()):
+        self.statements.append((query, params))
+        return self
+
+    def fetchone(self):
+        return self.row
+
+    def fetchall(self):
+        return self.rows
+
+
+class _FakeConnection:
+    def __init__(self, *cursors):
+        self.cursors = list(cursors)
+        self.cursor = self.cursors[0] if self.cursors else _FakeCursor()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def execute(self, query, params=()):
+        cursor = self.cursors[0] if self.cursors else self.cursor
+        if len(self.cursors) > 1:
+            self.cursors.pop(0)
+        self.cursor = cursor
+        return cursor.execute(query, params)
+
+
+def _row(**fields):
+    """Build a psycopg-style named row whose fields mirror the SQL column aliases."""
+    return namedtuple("Row", fields)(*fields.values())
+
+
+class _FakeCursor:
+    def __init__(self, row=None, rows=None):
+        self.row = row
+        self.rows = rows if rows is not None else []
+        self.statements = []
+
+    def execute(self, query, params=()):
+        self.statements.append((query, params))
+        return self
+
+    def fetchone(self):
+        return self.row
+
+    def fetchall(self):
+        return self.rows
+
+
+class _FakeConnection:
+    def __init__(self, *cursors):
+        self.cursors = list(cursors)
+        self.cursor = self.cursors[0] if self.cursors else _FakeCursor()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def execute(self, query, params=()):
+        cursor = self.cursors[0] if self.cursors else self.cursor
+        if len(self.cursors) > 1:
+            self.cursors.pop(0)
+        self.cursor = cursor
+        return cursor.execute(query, params)
+
+
+def _row(**fields):
+    """Build a psycopg-style named row whose fields mirror the SQL column aliases."""
+    return namedtuple("Row", fields)(*fields.values())
 
 
 class _ModelsResponse:
@@ -266,6 +352,154 @@ def test_chat_completion_refuses_without_a_model(monkeypatch):
     with pytest.raises(ai_service.HTTPException) as error:
         ai_service.run_security_chat([{"role": "user", "content": "hi"}], {})
     assert error.value.status_code == 503
+
+
+def test_analysis_items_projects_every_column_by_name():
+    finding_id = uuid.uuid4()
+    scan_id = uuid.uuid4()
+    row = _row(
+        id=finding_id,
+        scan_id=scan_id,
+        scanner="semgrep",
+        rule_id="python.lang.security.sqli",
+        title="SQL injection",
+        severity="HIGH",
+        location="app.py:4",
+        evidence="cursor.execute(query)",
+    )
+    connection = _FakeConnection(_FakeCursor(rows=[row]))
+    with patch.object(ai_service, "db", return_value=connection):
+        items = ai_service.analysis_items("project-1")
+
+    assert items == [
+        {
+            "id": str(finding_id),
+            "scanId": str(scan_id),
+            "scanner": "semgrep",
+            "ruleId": "python.lang.security.sqli",
+            "title": "SQL injection",
+            "severity": "HIGH",
+            "location": "app.py:4",
+            "evidence": "cursor.execute(query)",
+        }
+    ]
+
+
+def test_existing_analysis_projects_every_column_by_name():
+    analysis_id = uuid.uuid4()
+    created = datetime(2026, 11, 1, tzinfo=timezone.utc)
+    row = _row(
+        id=analysis_id,
+        scan_id=None,
+        finding_id="finding-1",
+        provider="configured",
+        model="security-model",
+        status="COMPLETED",
+        result={"summary": "ok"},
+        usage={"total_tokens": 20},
+        error=None,
+        created_at=created,
+    )
+    connection = _FakeConnection(_FakeCursor(row=row))
+    with patch.object(ai_service, "db", return_value=connection):
+        result = ai_service.existing_analysis("project-1", finding_id="finding-1")
+
+    assert result == {
+        "id": analysis_id,
+        "scanId": None,
+        "findingId": "finding-1",
+        "provider": "configured",
+        "model": "security-model",
+        "status": "COMPLETED",
+        "result": {"summary": "ok"},
+        "usage": {"total_tokens": 20},
+        "error": None,
+        "createdAt": created,
+        "reused": True,
+    }
+
+
+def test_analyses_for_user_projects_every_column_by_name():
+    row = _row(
+        id="a1",
+        scan_id="s1",
+        finding_id="f1",
+        provider="configured",
+        model="security-model",
+        status="COMPLETED",
+        result={"summary": "ok"},
+        usage={"total_tokens": 20},
+        error=None,
+        created_at="2026-11-01",
+    )
+    connection = _FakeConnection(_FakeCursor(rows=[row]))
+    with patch.object(ai_service, "db", return_value=connection):
+        result = ai_service.analyses_for_user("project-1", None, None)
+
+    assert result == [
+        {
+            "id": "a1",
+            "scanId": "s1",
+            "findingId": "f1",
+            "provider": "configured",
+            "model": "security-model",
+            "status": "COMPLETED",
+            "result": {"summary": "ok"},
+            "usage": {"total_tokens": 20},
+            "error": None,
+            "createdAt": "2026-11-01",
+        }
+    ]
+
+
+def test_conversations_and_messages_project_columns_by_name():
+    user = _row(id="user-1", email="owner@demo.local", display_name="Owner")
+    conversations = _FakeConnection(
+        _FakeCursor(rows=[_row(id="c1", title="Hi", created_at="2026-11-01", updated_at="2026-11-02")])
+    )
+    with patch.object(ai_service, "db", return_value=conversations):
+        result = ai_service.conversations_for_user("project-1", user)
+    assert result == [{"id": "c1", "title": "Hi", "createdAt": "2026-11-01", "updatedAt": "2026-11-02"}]
+
+    messages = _FakeConnection(
+        _FakeCursor(row=_row(one=1)),
+        _FakeCursor(
+            rows=[
+                _row(
+                    id="m1",
+                    role="assistant",
+                    content="answer",
+                    provider="configured",
+                    model="security-model",
+                    citations=[],
+                    usage={"total_tokens": 5},
+                    created_at="2026-11-02",
+                )
+            ]
+        ),
+    )
+    with patch.object(ai_service, "db", return_value=messages):
+        result = ai_service.conversation_messages_for_user("project-1", "c1", user)
+    assert result == [
+        {
+            "id": "m1",
+            "role": "assistant",
+            "content": "answer",
+            "provider": "configured",
+            "model": "security-model",
+            "citations": [],
+            "usage": {"total_tokens": 5},
+            "createdAt": "2026-11-02",
+        }
+    ]
+
+
+def test_monthly_ai_usage_sums_named_usage_columns():
+    primary = _FakeCursor(rows=[_row(usage={"total_tokens": 20}), _row(usage={"total_tokens": 30})])
+    chat = _FakeCursor(rows=[_row(usage={"input_tokens": 5, "output_tokens": 5})])
+    connection = _FakeConnection(primary, chat)
+    with patch.object(ai_service, "db", return_value=connection):
+        assert ai_service.monthly_ai_usage("project-1") == 60
 
 
 class _RecordingConnection:
