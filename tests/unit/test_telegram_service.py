@@ -1,5 +1,6 @@
 import os
 import sys
+from collections import namedtuple
 from unittest.mock import patch
 
 import pytest
@@ -12,6 +13,15 @@ sys.path.insert(0, SHARED)
 sys.path.insert(0, TELEGRAM_SERVICE)
 
 from backend.domains.telegram import telegram_service
+
+
+def named(**fields):
+    """A psycopg-style named row whose fields mirror the SQL column names."""
+    return namedtuple("Row", fields)(*fields.values())
+
+
+def actor_row(user_id: str):
+    return namedtuple("Actor", "id email display_name")(user_id, "owner@demo.local", "Owner")
 
 
 class FakeCursor:
@@ -46,8 +56,8 @@ class FakeConnection:
 
 
 def test_project_status_maps_connection_state():
-    connection = FakeConnection(FakeCursor(row=("secure-bot", "linked")))
-    with patch.object(telegram_service, "membership", return_value=(("user-id",), "VIEWER")):
+    connection = FakeConnection(FakeCursor(row=named(username="secure-bot", linked_at="linked")))
+    with patch.object(telegram_service, "membership", return_value=(actor_row("user-id"), "VIEWER")):
         with patch.object(telegram_service, "db", return_value=connection):
             with patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "configured"}):
                 result = telegram_service.project_status("project-id", "credential")
@@ -83,7 +93,7 @@ def test_handle_webhook_rejects_wrong_secret_without_processing():
 
 
 def test_telegram_start_repository_scan_uses_scans_service_boundary():
-    project = ("project-id", "Project")
+    project = named(id="project-id", name="Project", role="OWNER")
     with patch.object(telegram_service, "telegram_project_from_text", return_value=project):
         with patch.object(telegram_service, "_internal_post", return_value={"status": "QUEUED"}) as post:
             result = telegram_service.telegram_start_repository_scan(
@@ -179,8 +189,8 @@ def test_telegram_process_start_token_is_idempotent_after_use():
     user_id = "11111111-1111-1111-1111-111111111111"
     cursor = RoutingCursor(
         responses=[
-            (user_id, "already-used"),
-            (user_id,),
+            named(user_id=user_id, used_at="already-used"),
+            named(user_id=user_id),
         ]
     )
     connection = FakeConnection(cursor)
@@ -194,7 +204,7 @@ def test_telegram_process_start_token_is_idempotent_after_use():
 
 
 def test_telegram_process_start_without_token_welcomes_linked_chat():
-    cursor = RoutingCursor(responses=[("11111111-1111-1111-1111-111111111111",)])
+    cursor = RoutingCursor(responses=[named(user_id="11111111-1111-1111-1111-111111111111")])
     connection = FakeConnection(cursor)
 
     with patch.object(telegram_service, "db", return_value=connection):
@@ -217,7 +227,7 @@ def test_telegram_process_unknown_token_stays_invalid_when_unlinked():
 
 def test_telegram_process_unknown_token_welcomes_when_already_linked():
     user_id = "11111111-1111-1111-1111-111111111111"
-    cursor = RoutingCursor(responses=[None, (user_id,)])
+    cursor = RoutingCursor(responses=[None, named(user_id=user_id)])
     connection = FakeConnection(cursor)
 
     with patch.object(telegram_service, "db", return_value=connection):
@@ -231,7 +241,7 @@ def test_telegram_process_start_token_links_fresh_token():
     user_id = "11111111-1111-1111-1111-111111111111"
     cursor = RoutingCursor(
         responses=[
-            (user_id, None),
+            named(user_id=user_id, used_at=None),
             None,
             None,
             None,
