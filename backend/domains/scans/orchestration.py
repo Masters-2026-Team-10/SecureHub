@@ -95,9 +95,9 @@ def enqueue_scan(
                 "select id,request_hash from scan_requests where project_id=%s and idempotency_key=%s",
                 (project_uuid, idempotency_key),
             ).fetchone()
-            if not existing or existing[1] != request_hash:
+            if not existing or existing.request_hash != request_hash:
                 raise HTTPException(409, "Idempotency-Key was already used for a different scan request")
-            return existing[0]
+            return existing.id
     else:
         connection.execute(
             "insert into scan_requests(id,project_id,target_type,target,status,request_hash,correlation_id,source_profile_id) "
@@ -139,7 +139,7 @@ def request_cancel(project_id: str, scan_id: str) -> str:
         ).fetchone()
         if not row:
             raise HTTPException(404, "scan not found")
-        status, job_id, state = row
+        status, job_id, state = row.status, row.id, row.state
         if status in {"SUCCEEDED", "INCOMPLETE", "FAILED", "CANCELLED"}:
             return status
         if status == "PROCESSING_RESULTS":
@@ -190,7 +190,10 @@ def _claim_job(job_id: str, worker_id: str, scan_type: str) -> dict[str, Any]:
         if not job:
             raise HTTPException(404, "scan job not found")
         (job_uuid, scan_id, actual_type, snapshot, attempts, max_attempts,
-         fence, deadline, state, scan_status) = job
+         fence, deadline, state, scan_status) = (
+            job.id, job.scan_id, job.job_type, job.target_snapshot, job.attempt_count,
+            job.max_attempts, job.fencing_counter, job.hard_deadline_at, job.state, job.status,
+        )
         if actual_type != scan_type:
             raise HTTPException(403, "worker type does not match scanner job")
         if deadline and deadline <= datetime.now(timezone.utc):
@@ -235,14 +238,18 @@ def heartbeat(job_id: str, attempt_id: str, fencing_token: int) -> dict[str, Any
 
     with db() as connection:
         row = connection.execute(
-            "select j.state,j.current_attempt_id,j.fencing_counter,j.cancel_requested_at,j.hard_deadline_at,"
-            "a.state,a.lease_expires_at from scan_jobs j join scan_attempts a on a.job_id=j.id "
+            "select j.state as job_state,j.current_attempt_id,j.fencing_counter,j.cancel_requested_at,j.hard_deadline_at,"
+            "a.state as attempt_state,a.lease_expires_at from scan_jobs j join scan_attempts a on a.job_id=j.id "
             "where j.id=%s and a.id=%s for update of j,a",
             (job_id, attempt_id),
         ).fetchone()
         if not row:
             return {"active": False, "cancellationRequested": True}
-        job_state, current_attempt, current_fence, cancel_at, hard_deadline, attempt_state, lease_expiry = row
+        (job_state, current_attempt, current_fence, cancel_at, hard_deadline, attempt_state,
+         lease_expiry) = (
+            row.job_state, row.current_attempt_id, row.fencing_counter, row.cancel_requested_at,
+            row.hard_deadline_at, row.attempt_state, row.lease_expires_at,
+        )
         if current_attempt != uuid.UUID(attempt_id) or current_fence != fencing_token:
             return {"active": False, "cancellationRequested": True}
         now = datetime.now(timezone.utc)
@@ -299,11 +306,11 @@ def accept_result(
             (attempt_id,),
         ).fetchone()
         if existing:
-            return {"accepted": existing[0] == "ACCEPTED", "acceptanceStatus": existing[0], "duplicate": True}
+            return {"accepted": existing.acceptance_status == "ACCEPTED", "acceptanceStatus": existing.acceptance_status, "duplicate": True}
 
         row = connection.execute(
-            "select j.id,j.scan_id,j.state,j.current_attempt_id,j.fencing_counter,j.attempt_count,"
-            "j.max_attempts,j.hard_deadline_at,j.cancel_requested_at,s.project_id,a.state,a.lease_expires_at "
+            "select j.id,j.scan_id,j.state as job_state,j.current_attempt_id,j.fencing_counter,j.attempt_count,"
+            "j.max_attempts,j.hard_deadline_at,j.cancel_requested_at,s.project_id,a.state as attempt_state,a.lease_expires_at "
             "from scan_jobs j join scan_requests s on s.id=j.scan_id join scan_attempts a on a.job_id=j.id "
             "where j.id=%s and a.id=%s for update of j,s,a",
             (job_id, attempt_id),
@@ -315,9 +322,13 @@ def accept_result(
             (attempt_id,),
         ).fetchone()
         if existing:
-            return {"accepted": existing[0] == "ACCEPTED", "acceptanceStatus": existing[0], "duplicate": True}
+            return {"accepted": existing.acceptance_status == "ACCEPTED", "acceptanceStatus": existing.acceptance_status, "duplicate": True}
         (job_uuid, scan_id, job_state, current_attempt, current_fence, attempts,
-         max_attempts, hard_deadline, cancel_at, project_id, attempt_state, lease_expiry) = row
+         max_attempts, hard_deadline, cancel_at, project_id, attempt_state, lease_expiry) = (
+            row.id, row.scan_id, row.job_state, row.current_attempt_id, row.fencing_counter,
+            row.attempt_count, row.max_attempts, row.hard_deadline_at, row.cancel_requested_at,
+            row.project_id, row.attempt_state, row.lease_expires_at,
+        )
         current = (
             current_attempt == uuid.UUID(attempt_id)
             and current_fence == fencing_token
@@ -454,7 +465,7 @@ def mark_findings_ingested(event: dict[str, Any]) -> bool:
             (event_id,),
         ).fetchone()
         if previous:
-            if previous[0] and previous[0].strip() != payload_digest:
+            if previous.payload_sha256 and previous.payload_sha256.strip() != payload_digest:
                 raise ValueError("event ID was reused with a different payload")
             return False
 
@@ -468,7 +479,9 @@ def mark_findings_ingested(event: dict[str, Any]) -> bool:
         ).fetchone()
         if not result:
             raise ValueError("FindingsIngested event does not match a scan attempt")
-        scan_status, job_state, result_outcome, acceptance = result
+        scan_status, job_state, result_outcome, acceptance = (
+            result.status, result.state, result.outcome, result.acceptance_status
+        )
         if (scan_status, job_state, result_outcome, acceptance) != (
             "PROCESSING_RESULTS", "PROCESSING_RESULTS", outcome, "ACCEPTED"
         ):
@@ -520,7 +533,8 @@ def recover_expired_attempts(limit: int = 100) -> int:
             "order by j.hard_deadline_at limit %s for update of j,s skip locked",
             (limit,),
         ).fetchall()
-        for job_id, scan_id, project_id in overdue:
+        for item in overdue:
+            job_id, scan_id, project_id = item.id, item.scan_id, item.project_id
             connection.execute("update scan_jobs set state='FAILED',updated_at=now() where id=%s", (job_id,))
             connection.execute(
                 "update scan_requests set status='FAILED',completed_at=now(),failure_reason='scan hard deadline expired' where id=%s",
@@ -546,8 +560,12 @@ def recover_expired_attempts(limit: int = 100) -> int:
             "order by a.lease_expires_at limit %s for update of a,j,s skip locked",
             (limit,),
         ).fetchall()
-        for (attempt_id, job_id, scan_id, job_state, attempts, max_attempts,
-             deadline, cancel_at, project_id) in rows:
+        for item in rows:
+            (attempt_id, job_id, scan_id, job_state, attempts, max_attempts,
+             deadline, cancel_at, project_id) = (
+                item.id, item.job_id, item.scan_id, item.state, item.attempt_count,
+                item.max_attempts, item.hard_deadline_at, item.cancel_requested_at, item.project_id,
+            )
             hard_deadline_expired = deadline is not None and deadline <= datetime.now(timezone.utc)
             was_cancelled = cancel_at is not None or job_state == "CANCELLATION_REQUESTED"
             attempt_state = "CANCELLED" if was_cancelled else "TIMED_OUT"
@@ -606,7 +624,8 @@ def recover_expired_attempts(limit: int = 100) -> int:
             "order by o.published_at limit %s for update of o skip locked",
             (EVENT_REDRIVE_SECONDS, limit),
         ).fetchall()
-        for event_id, _event_type in unprocessed_events:
+        for item in unprocessed_events:
+            event_id = item.id
             connection.execute(
                 "update outbox_events set status='PENDING',published_at=null,available_at=now(),last_error=null "
                 "where id=%s and status='PUBLISHED'",
@@ -622,14 +641,17 @@ def recover_expired_attempts(limit: int = 100) -> int:
             "order by coalesce(j.next_attempt_at,j.created_at) limit %s for update of j skip locked",
             (limit,),
         ).fetchall()
-        for job_id, scan_id, scan_type, correlation_id in due:
+        for item in due:
+            job_id, scan_id, scan_type, correlation_id = (
+                item.id, item.scan_id, item.job_type, item.correlation_id
+            )
             routing_key = "scanner.sast.v1" if scan_type == "SAST" else "scanner.dast.v1"
             payload = _job_payload(job_id, scan_id, scan_type)
             payload["correlationId"] = correlation_id
             dispatch_number = int(connection.execute(
-                "select count(*) from outbox_events where aggregate_id=%s and event_type='ScannerJobRequested'",
+                "select count(*) as dispatch_count from outbox_events where aggregate_id=%s and event_type='ScannerJobRequested'",
                 (job_id,),
-            ).fetchone()[0]) + 1
+            ).fetchone().dispatch_count) + 1
             _insert_outbox(
                 connection,
                 aggregate_id=job_id,
@@ -664,12 +686,14 @@ def scan_attempts(project_id: str, scan_id: str) -> list[dict[str, Any]]:
         ).fetchall()
     return [
         {
-            "id": row[0], "attemptNumber": row[1], "workerId": row[2], "fencingToken": row[3],
-            "status": row[4], "leaseExpiresAt": row[5], "startedAt": row[6],
-            "lastHeartbeatAt": row[7], "finishedAt": row[8], "failureCode": row[9],
-            "failureReason": row[10], "outcome": row[11], "acceptanceStatus": row[12],
-            "rawReportSha256": row[13].strip() if row[13] else None,
-            "rawReportSizeBytes": row[14], "resultReceivedAt": row[15],
+            "id": row.id, "attemptNumber": row.attempt_number, "workerId": row.worker_id,
+            "fencingToken": row.fencing_token, "status": row.state,
+            "leaseExpiresAt": row.lease_expires_at, "startedAt": row.started_at,
+            "lastHeartbeatAt": row.last_heartbeat_at, "finishedAt": row.finished_at,
+            "failureCode": row.failure_code, "failureReason": row.failure_reason,
+            "outcome": row.outcome, "acceptanceStatus": row.acceptance_status,
+            "rawReportSha256": row.sha256.strip() if row.sha256 else None,
+            "rawReportSizeBytes": row.size_bytes, "resultReceivedAt": row.received_at,
         }
         for row in rows
     ]
