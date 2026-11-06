@@ -48,20 +48,20 @@ def list_notifications(project: str, credential: str | None) -> dict[str, Any]:
         preference = connection.execute(
             "select in_app,telegram,scan_completed,high_findings "
             "from notification_preferences where project_id=%s and user_id=%s",
-            (project, user[0]),
+            (project, user.id),
         ).fetchone()
         rows = connection.execute(
             "select id,kind,title,body,link,read_at,created_at from notifications "
             "where project_id=%s and user_id=%s order by created_at desc limit 100",
-            (project, user[0]),
+            (project, user.id),
         ).fetchall()
     return {
         "preferences": (
             {
-                "inApp": preference[0],
-                "telegram": preference[1],
-                "scanCompleted": preference[2],
-                "highFindings": preference[3],
+                "inApp": preference.in_app,
+                "telegram": preference.telegram,
+                "scanCompleted": preference.scan_completed,
+                "highFindings": preference.high_findings,
             }
             if preference
             else {
@@ -73,13 +73,13 @@ def list_notifications(project: str, credential: str | None) -> dict[str, Any]:
         ),
         "notifications": [
             {
-                "id": row[0],
-                "kind": row[1],
-                "title": row[2],
-                "body": row[3],
-                "link": row[4],
-                "readAt": row[5],
-                "createdAt": row[6],
+                "id": row.id,
+                "kind": row.kind,
+                "title": row.title,
+                "body": row.body,
+                "link": row.link,
+                "readAt": row.read_at,
+                "createdAt": row.created_at,
             }
             for row in rows
         ],
@@ -98,11 +98,11 @@ def read_notification(
         row = connection.execute(
             "update notifications set read_at=coalesce(read_at,now()) "
             "where id=%s and project_id=%s and user_id=%s returning read_at",
-            (notification_id, project, user[0]),
+            (notification_id, project, user.id),
         ).fetchone()
     if not row:
         raise HTTPException(404, "notification not found")
-    return {"readAt": row[0]}
+    return {"readAt": row.read_at}
 
 
 def read_all_notifications(project: str, credential: str | None) -> dict[str, int]:
@@ -113,7 +113,7 @@ def read_all_notifications(project: str, credential: str | None) -> dict[str, in
         result = connection.execute(
             "update notifications set read_at=now() where project_id=%s "
             "and user_id=%s and read_at is null",
-            (project, user[0]),
+            (project, user.id),
         )
     return {"updated": result.rowcount}
 
@@ -132,7 +132,7 @@ def save_preferences(
         with db() as connection:
             linked = connection.execute(
                 "select 1 from telegram_connections where user_id=%s",
-                (user[0],),
+                (user.id,),
             ).fetchone()
         if not linked:
             raise HTTPException(
@@ -149,7 +149,7 @@ def save_preferences(
             "high_findings=excluded.high_findings,updated_at=now()",
             (
                 project,
-                user[0],
+                user.id,
                 payload.in_app,
                 payload.telegram,
                 payload.scan_completed,
