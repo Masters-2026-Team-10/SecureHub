@@ -121,10 +121,13 @@ def test_tcp_check_parses_host_and_port(monkeypatch):
 
 
 def _route_as(monkeypatch, email):
+    from collections import namedtuple
+
     from backend.domains.projects import project_service, routes
 
     monkeypatch.setenv("PLATFORM_ADMIN_EMAILS", "admin@example.test")
-    monkeypatch.setattr(project_service, "actor", lambda credential: ("user-1", email, "User"))
+    actor_row = namedtuple("Row", "id email display_name")("user-1", email, "User")
+    monkeypatch.setattr(project_service, "actor", lambda credential: actor_row)
     return routes.platform_service_health
 
 
