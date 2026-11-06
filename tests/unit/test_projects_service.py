@@ -1,6 +1,7 @@
 import hashlib
 import os
 import sys
+from collections import namedtuple
 from unittest.mock import patch
 
 import pytest
@@ -14,6 +15,13 @@ sys.path.insert(0, PROJECT_SERVICE)
 
 from backend.domains.projects import project_service
 from backend.domains.projects.schemas import InviteIn
+
+
+def named(**fields):
+    return namedtuple("Row", fields.keys())(*fields.values())
+
+
+ACTOR = named(id="owner-id", email="owner@example.com", display_name="Owner")
 
 
 class FakeCursor:
@@ -185,7 +193,7 @@ def test_database_invitation_creates_user_and_hashes_tokens():
                         result = project_service.create_invitation(
                             "project-id",
                             InviteIn(email="new@example.com", role="EDITOR"),
-                            ("owner-id", "owner@example.com", "Owner"),
+                            ACTOR,
                         )
     assert result["accepted"] is True
     assert result["acceptanceToken"] is None
@@ -205,7 +213,7 @@ def test_non_database_invitation_returns_acceptance_token_without_user_creation(
                 result = project_service.create_invitation(
                     "project-id",
                     InviteIn(email="new@example.com", role="VIEWER"),
-                    ("owner-id", "owner@example.com", "Owner"),
+                    ACTOR,
                 )
     assert result["accepted"] is False
     assert result["temporaryPassword"] is None
@@ -213,15 +221,15 @@ def test_non_database_invitation_returns_acceptance_token_without_user_creation(
     assert not any(query.startswith("insert into users") for query, _ in connection.cursor.statements)
 
 
-def test_cognito_invitation_for_unknown_email_waits_for_verified_sign_in():
-    connection = FakeConnection(None)
+def test_cognito_invitation_waits_for_verified_sign_in_and_hides_unused_token():
+    connection = FakeConnection(named(id="invitee-id", cognito_sub=None))
     with patch.object(project_service, "db", return_value=connection):
         with patch.object(project_service, "auth_provider", return_value="cognito"):
             with patch.object(project_service.secrets, "token_urlsafe", return_value="invite-token"):
                 result = project_service.create_invitation(
                     "project-id",
                     InviteIn(email=" Invitee@example.com ", role="EDITOR"),
-                    ("owner-id", "owner@example.com", "Owner"),
+                    ACTOR,
                 )
 
     assert result["accepted"] is False
@@ -273,14 +281,14 @@ def test_owner_cannot_change_own_access_by_invitation(provider):
 
 
 def test_cognito_invitation_grants_role_to_an_already_linked_identity():
-    connection = FakeConnection(("invitee-id", "cognito-sub"))
+    connection = FakeConnection(named(id="invitee-id", cognito_sub="cognito-sub"))
     with patch.object(project_service, "db", return_value=connection):
         with patch.object(project_service, "auth_provider", return_value="cognito"):
             with patch.object(project_service.secrets, "token_urlsafe", return_value="invite-token"):
                 result = project_service.create_invitation(
                     "project-id",
                     InviteIn(email="invitee@example.com", role="VIEWER"),
-                    ("owner-id", "owner@example.com", "Owner"),
+                    ACTOR,
                 )
 
     assert result["accepted"] is True
