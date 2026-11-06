@@ -7,6 +7,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 import psycopg
+from psycopg.rows import namedtuple_row
 
 
 def connect() -> psycopg.Connection:
@@ -15,7 +16,7 @@ def connect() -> psycopg.Connection:
     database_url = os.environ.get("DATABASE_URL")
     if not database_url:
         raise RuntimeError("DATABASE_URL is required")
-    return psycopg.connect(database_url)
+    return psycopg.connect(database_url, row_factory=namedtuple_row)
 
 
 @contextmanager
