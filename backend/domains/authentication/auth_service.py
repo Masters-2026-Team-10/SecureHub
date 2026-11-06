@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import os
 import secrets
+from collections import namedtuple
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -16,6 +17,9 @@ from backend.domains.authentication.schemas import CognitoSessionIn, LoginIn, Pa
 from backend.shared.securehub.security import actor as resolve_actor
 from backend.shared.securehub.security import password_hash, password_valid
 from backend.shared.securehub.security import verify_cognito_token
+
+
+AuthUser = namedtuple("AuthUser", "id email display_name")
 
 
 def auth_provider() -> str:
@@ -79,10 +83,10 @@ def authenticate_user(payload: LoginIn) -> tuple[str, datetime, Any]:
             "where lower(email)=lower(%s)",
             (payload.email.strip(),),
         ).fetchone()
-    if not row or not row[3] or not password_valid(payload.password, row[3]):
+    if not row or not row.password_hash or not password_valid(payload.password, row.password_hash):
         raise HTTPException(401, "invalid email or password")
 
-    token, expires = create_session(row[0])
+    token, expires = create_session(row.id)
     return token, expires, row
 
 
@@ -134,23 +138,23 @@ def cognito_user(claims: dict[str, Any]) -> Any:
             (sub,),
         ).fetchone()
         if row:
-            user = row[:3]
+            user = AuthUser(row.id, row.email, row.display_name)
         else:
             row = connection.execute(
                 "select id,email,display_name,cognito_sub from users "
                 "where lower(email)=lower(%s)",
                 (email,),
             ).fetchone()
-            if row and row[3] and row[3] != sub:
+            if row and row.cognito_sub and row.cognito_sub != sub:
                 raise HTTPException(
                     409, "This email is linked to a different Cognito account."
                 )
             if row:
                 connection.execute(
                     "update users set cognito_sub=%s where id=%s",
-                    (sub, row[0]),
+                    (sub, row.id),
                 )
-                user = row[:3]
+                user = AuthUser(row.id, row.email, row.display_name)
             else:
                 user = connection.execute(
                     "insert into users(email,display_name,cognito_sub) "
@@ -172,7 +176,7 @@ def cognito_user(claims: dict[str, Any]) -> Any:
             "where excluded.role='OWNER' or project_members.role<>'OWNER' "
             "or exists(select 1 from project_members o where o.project_id=excluded.project_id "
             "and o.role='OWNER' and o.user_id<>excluded.user_id)",
-            (user[0], email, user[0]),
+            (user.id, email),
         )
         connection.execute(
             "insert into notification_preferences(project_id,user_id) "
@@ -180,7 +184,7 @@ def cognito_user(claims: dict[str, Any]) -> Any:
             "where lower(email)=lower(%s) and accepted_at is null and expires_at>now() "
             "and invited_by<>%s "
             "on conflict do nothing",
-            (user[0], email, user[0]),
+            (user.id, email),
         )
         connection.execute(
             "update invitations set accepted_at=now() "
@@ -199,7 +203,7 @@ def cognito_session(payload: CognitoSessionIn) -> tuple[str, datetime, Any]:
             f"Cognito sign-in is unavailable with provider {auth_provider()}.",
         )
     user = cognito_user(verify_cognito_id_token(payload.id_token))
-    token, expires = create_session(user[0])
+    token, expires = create_session(user.id)
     return token, expires, user
 
 
@@ -217,18 +221,18 @@ def change_password(credential: str | None, payload: PasswordChangeIn) -> None:
     with connect() as connection:
         row = connection.execute(
             "select password_hash from users where id=%s",
-            (user[0],),
+            (user.id,),
         ).fetchone()
         # 400, not 401: a mistyped current password must not end the session.
-        if not row or not row[0] or not password_valid(payload.current_password, row[0]):
+        if not row or not row.password_hash or not password_valid(payload.current_password, row.password_hash):
             raise HTTPException(400, "Current password is incorrect.")
         connection.execute(
             "update users set password_hash=%s where id=%s",
-            (password_hash(payload.new_password), user[0]),
+            (password_hash(payload.new_password), user.id),
         )
         connection.execute(
             "delete from auth_sessions where user_id=%s and token_hash<>%s",
-            (user[0], hashlib.sha256(str(credential).encode()).hexdigest()),
+            (user.id, hashlib.sha256(str(credential).encode()).hexdigest()),
         )
 
 

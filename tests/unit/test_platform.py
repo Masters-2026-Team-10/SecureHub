@@ -1,5 +1,6 @@
 import asyncio
 import os
+from collections import namedtuple
 from datetime import datetime, timezone
 from unittest.mock import patch
 
@@ -189,7 +190,7 @@ def test_login_response_omits_token_for_browser_requests():
 
     fake_token = "super-secret-session-token"
     fake_expires = "2026-12-01T00:00:00Z"
-    fake_row = ("user-1", "owner@demo.local", "Owner")
+    fake_row = namedtuple("Row", "id email display_name")("user-1", "owner@demo.local", "Owner")
 
     with patch.object(auth_routes, "authenticate_user", return_value=(fake_token, fake_expires, fake_row)), \
          patch.object(auth_routes, "session_cookie_options", return_value=(False, 3600)):
@@ -220,7 +221,7 @@ def test_login_response_includes_token_for_cli_requests():
 
     fake_token = "super-secret-session-token"
     fake_expires = "2026-12-01T00:00:00Z"
-    fake_row = ("user-1", "owner@demo.local", "Owner")
+    fake_row = namedtuple("Row", "id email display_name")("user-1", "owner@demo.local", "Owner")
 
     with patch.object(auth_routes, "authenticate_user", return_value=(fake_token, fake_expires, fake_row)), \
          patch.object(auth_routes, "session_cookie_options", return_value=(False, 3600)):

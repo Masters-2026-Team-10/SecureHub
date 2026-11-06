@@ -172,10 +172,10 @@ def membership(project: str, credential: str | None, db_factory: DatabaseFactory
 
     user = actor_fn(credential)
     with db_factory() as connection:
-        row = connection.execute("select role from project_members where project_id=%s and user_id=%s", (project, user[0])).fetchone()
-    if not row or (write and row[0] == "VIEWER") or (owner and row[0] != "OWNER"):
+        row = connection.execute("select role from project_members where project_id=%s and user_id=%s", (project, user.id)).fetchone()
+    if not row or (write and row.role == "VIEWER") or (owner and row.role != "OWNER"):
         raise HTTPException(403, "current project membership does not permit this action")
-    return user, row[0]
+    return user, row.role
 
 
 def is_platform_admin(user: Any) -> bool:
@@ -183,4 +183,4 @@ def is_platform_admin(user: Any) -> bool:
 
     default = "owner@demo.local" if os.getenv("SECUREHUB_ENV", "local") == "local" else ""
     allowed = {value.strip().lower() for value in os.getenv("PLATFORM_ADMIN_EMAILS", default).split(",") if value.strip()}
-    return user[1].lower() in allowed
+    return user.email.lower() in allowed
