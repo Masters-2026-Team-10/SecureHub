@@ -29,7 +29,7 @@ Dependencies: 1 must complete before any file in group 2, because the row factor
 
 ## 4. Integration verification
 
-- [ ] 4.1 Run `./scripts/validate-engineering-standards.sh` and `pytest -q tests/unit` and verify zero positional row reads remain across the 15 files, cross-checking with `grep -E "\b(row|rows|counts|previous)\[[0-9]+\]" backend`
+- [x] 4.1 Run `./scripts/validate-engineering-standards.sh` and `pytest -q tests/unit` and verify zero positional row reads remain across the 15 files, cross-checking with `grep -E "\b(row|rows|counts|previous)\[[0-9]+\]" backend` (178 tests pass, grep returns nothing, `validate-row-access.sh` passes; `validate-engineering-standards.sh` fails only on the git-ignored `openspec-*` skill folders the OpenSpec CLI installed into `.apm/skills` in this worktree, never on a `securehub-*` skill, and the same checks pass when restricted to the tracked skills)
 - [ ] 4.2 Bring up the local stack and exercise the converted read paths end to end (`GET /api/v1/projects/{project}/dashboard`, the findings list, insights and governance endpoints) and verify each response is field-for-field identical to a baseline captured before task 2.1 started
 - [ ] 4.3 Run `tests/acceptance/run.sh` against the local stack and verify the demo sign-in, project, scan and findings flows still pass
 
