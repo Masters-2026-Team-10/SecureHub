@@ -51,8 +51,8 @@ class FakeConnection:
 class DeleteProfileCursor(FakeCursor):
     def fetchall(self):
         return [
-            (uuid.uuid4(), "QUEUED", "QUEUED"),
-            (uuid.uuid4(), "RUNNING", "RUNNING"),
+            _named(id=uuid.uuid4(), status="QUEUED", state="QUEUED"),
+            _named(id=uuid.uuid4(), status="RUNNING", state="RUNNING"),
         ]
 
 
@@ -64,7 +64,12 @@ class DeleteProfileConnection(FakeConnection):
 def test_scan_profile_json_preserves_public_field_names():
     value = uuid.uuid4()
     result = scans_service.scan_profile_json(
-        (value, "SAST", "Repository", None, None, "MANUAL", 2, 1, True, False, None, None, None)
+        _named(
+            id=value, scan_type="SAST", name="Repository", repository_id=None,
+            target_url=None, frequency="MANUAL", schedule_hour=2, schedule_day=1,
+            enabled=True, authorization_confirmed=False, next_run_at=None,
+            updated_at=None, repository_name=None,
+        )
     )
 
     assert result == {
@@ -90,7 +95,7 @@ def test_delete_scan_profile_cancels_active_work_and_audits_deletion():
 
     with patch.object(scans_service, "db", return_value=connection):
         result = scans_service.delete_scan_profile(
-            "project-id", str(profile_id), (uuid.uuid4(), "OWNER")
+            "project-id", str(profile_id), _named(id=uuid.uuid4(), email="owner@example.com", display_name="Owner")
         )
 
     assert result == {"cancelled": 1, "cancellationRequested": 1}
