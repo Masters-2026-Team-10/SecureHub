@@ -2,6 +2,9 @@ import sys
 import uuid
 from collections import namedtuple
 from datetime import datetime, timezone
+import uuid
+from collections import namedtuple
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -13,6 +16,88 @@ sys.path.insert(0, str(ROOT / "backend" / "domains" / "ai_analysis"))
 
 from backend.domains.ai_analysis import ai_service
 from backend.domains.ai_analysis.schemas import ChatIn
+
+
+class _FakeCursor:
+    def __init__(self, row=None, rows=None):
+        self.row = row
+        self.rows = rows if rows is not None else []
+        self.statements = []
+
+    def execute(self, query, params=()):
+        self.statements.append((query, params))
+        return self
+
+    def fetchone(self):
+        return self.row
+
+    def fetchall(self):
+        return self.rows
+
+
+class _FakeConnection:
+    def __init__(self, *cursors):
+        self.cursors = list(cursors)
+        self.cursor = self.cursors[0] if self.cursors else _FakeCursor()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def execute(self, query, params=()):
+        cursor = self.cursors[0] if self.cursors else self.cursor
+        if len(self.cursors) > 1:
+            self.cursors.pop(0)
+        self.cursor = cursor
+        return cursor.execute(query, params)
+
+
+def _row(**fields):
+    """Build a psycopg-style named row whose fields mirror the SQL column aliases."""
+    return namedtuple("Row", fields)(*fields.values())
+
+
+class _FakeCursor:
+    def __init__(self, row=None, rows=None):
+        self.row = row
+        self.rows = rows if rows is not None else []
+        self.statements = []
+
+    def execute(self, query, params=()):
+        self.statements.append((query, params))
+        return self
+
+    def fetchone(self):
+        return self.row
+
+    def fetchall(self):
+        return self.rows
+
+
+class _FakeConnection:
+    def __init__(self, *cursors):
+        self.cursors = list(cursors)
+        self.cursor = self.cursors[0] if self.cursors else _FakeCursor()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def execute(self, query, params=()):
+        cursor = self.cursors[0] if self.cursors else self.cursor
+        if len(self.cursors) > 1:
+            self.cursors.pop(0)
+        self.cursor = cursor
+        return cursor.execute(query, params)
+
+
+def _row(**fields):
+    """Build a psycopg-style named row whose fields mirror the SQL column aliases."""
+    return namedtuple("Row", fields)(*fields.values())
 
 
 class _FakeCursor:
