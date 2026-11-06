@@ -28,6 +28,8 @@ jobs:
           pytest -q tests/unit
       - name: Validate contributor engineering standards
         run: ./scripts/validate-engineering-standards.sh
+      - name: Validate named row access convention
+        run: ./scripts/validate-row-access.sh
       - name: Validate POSIX launcher syntax
         run: sh -n scripts/local_setup/securehub
       - name: Validate Windows PowerShell launcher
