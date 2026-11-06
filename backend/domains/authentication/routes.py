@@ -39,7 +39,7 @@ def login(payload: LoginIn, request: Request, response: Response):
     )
     result = {
         "expiresAt": expires,
-        "user": {"id": row[0], "email": row[1], "displayName": row[2]},
+        "user": {"id": row.id, "email": row.email, "displayName": row.display_name},
     }
     if request.headers.get("x-securehub-cli") == "1" and not request.headers.get("origin"):
         result["token"] = token
@@ -61,7 +61,7 @@ def cognito_login(payload: CognitoSessionIn, response: Response):
     )
     return {
         "expiresAt": expires,
-        "user": {"id": row[0], "email": row[1], "displayName": row[2]},
+        "user": {"id": row.id, "email": row.email, "displayName": row.display_name},
     }
 
 
@@ -86,9 +86,9 @@ def password_change(
 def me(x_demo_user: str | None = Header(None)):
     user = current_user(x_demo_user)
     return {
-        "id": user[0],
-        "email": user[1],
-        "displayName": user[2],
+        "id": user.id,
+        "email": user.email,
+        "displayName": user.display_name,
         "provider": auth_provider(),
     }
 

@@ -1,5 +1,6 @@
 import os
 import sys
+from collections import namedtuple
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
@@ -26,7 +27,8 @@ CLAIMS = {
     "token_use": "id",
     "aud": CLIENT,
 }
-USER = ("user-1", "dev@example.com", "Dev User")
+USER = namedtuple("Row", "id email display_name")("user-1", "dev@example.com", "Dev User")
+USER_ROW = namedtuple("Row", "id email display_name cognito_sub")
 
 
 class QueuedConnection:
@@ -66,7 +68,7 @@ def test_cognito_exchange_issues_a_server_session():
             CognitoSessionIn(idToken="a.valid.jwt.token.value")
         )
 
-    create.assert_called_once_with(USER[0])
+    create.assert_called_once_with(USER.id)
     assert token == "raw-session-cookie"
     assert actual_expiry is expires
     assert user == USER
@@ -125,14 +127,14 @@ def test_cognito_exchange_requires_backend_pool_configuration():
 
 
 def test_cognito_identity_links_a_verified_existing_user_once():
-    connection = QueuedConnection([None, ("user-1", "dev@example.com", "Dev User", None)])
+    connection = QueuedConnection([None, USER_ROW("user-1", "dev@example.com", "Dev User", None)])
     with patch.object(auth_service, "connect", return_value=connection):
         user = auth_service.cognito_user(CLAIMS)
 
     assert user == USER
     assert (
         "update users set cognito_sub=%s where id=%s",
-        (CLAIMS["sub"], USER[0]),
+        (CLAIMS["sub"], USER.id),
     ) in connection.statements
     membership_insert = next(
         query for query, _ in connection.statements if "insert into project_members" in query
@@ -145,7 +147,7 @@ def test_cognito_identity_links_a_verified_existing_user_once():
 
 def test_cognito_identity_refuses_an_email_linked_to_a_different_subject():
     connection = QueuedConnection(
-        [None, ("user-1", "dev@example.com", "Dev User", "another-sub")]
+        [None, USER_ROW("user-1", "dev@example.com", "Dev User", "another-sub")]
     )
     with patch.object(auth_service, "connect", return_value=connection):
         with pytest.raises(HTTPException) as error:
