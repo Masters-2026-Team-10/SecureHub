@@ -1,5 +1,6 @@
 import os
 import sys
+from collections import namedtuple
 from unittest.mock import patch
 
 import pytest
@@ -56,14 +57,19 @@ class FakeConnection:
         return self.cursor.execute(query, params)
 
 
+def named(**fields):
+    return namedtuple("Row", fields.keys())(*fields.values())
+
+
 def test_list_notifications_maps_preferences_and_rows():
     connection = FakeConnection(
         SequenceCursor(
-            [(True, True, False, True)],
-            rows=[("id", "SCAN_COMPLETED", "Title", "Body", "/scans/id", None, "created")],
+            [named(in_app=True, telegram=True, scan_completed=False, high_findings=True)],
+            rows=[named(id="id", kind="SCAN_COMPLETED", title="Title", body="Body",
+                        link="/scans/id", read_at=None, created_at="created")],
         )
     )
-    with patch.object(notifications_service, "membership", return_value=(("user-id",), "VIEWER")):
+    with patch.object(notifications_service, "membership", return_value=(named(id="user-id"), "VIEWER")):
         with patch.object(notifications_service, "db", return_value=connection):
             result = notifications_service.list_notifications("project-id", "credential")
 
@@ -91,7 +97,7 @@ def test_list_notifications_maps_preferences_and_rows():
 
 def test_read_notification_rejects_unknown_project_notification():
     connection = FakeConnection(FakeCursor(row=None))
-    with patch.object(notifications_service, "membership", return_value=(("user-id",), "VIEWER")):
+    with patch.object(notifications_service, "membership", return_value=(named(id="user-id"), "VIEWER")):
         with patch.object(notifications_service, "db", return_value=connection):
             with pytest.raises(HTTPException) as error:
                 notifications_service.read_notification(
@@ -103,7 +109,7 @@ def test_read_notification_rejects_unknown_project_notification():
 
 def test_read_all_notifications_returns_updated_count():
     connection = FakeConnection(FakeCursor(rowcount=4))
-    with patch.object(notifications_service, "membership", return_value=(("user-id",), "VIEWER")):
+    with patch.object(notifications_service, "membership", return_value=(named(id="user-id"), "VIEWER")):
         with patch.object(notifications_service, "db", return_value=connection):
             result = notifications_service.read_all_notifications("project-id", "credential")
 
@@ -113,7 +119,7 @@ def test_read_all_notifications_returns_updated_count():
 
 def test_save_preferences_requires_telegram_configuration():
     payload = PreferenceIn(telegram=True)
-    with patch.object(notifications_service, "membership", return_value=(("user-id",), "EDITOR")):
+    with patch.object(notifications_service, "membership", return_value=(named(id="user-id"), "EDITOR")):
         with patch.dict(os.environ, {}, clear=True):
             with pytest.raises(HTTPException) as error:
                 notifications_service.save_preferences("project-id", payload, "credential")
@@ -125,7 +131,7 @@ def test_save_preferences_requires_telegram_configuration():
 def test_save_preferences_persists_valid_in_app_preferences():
     connection = FakeConnection(FakeCursor())
     payload = PreferenceIn(in_app=False, scan_completed=False, high_findings=True)
-    with patch.object(notifications_service, "membership", return_value=(("user-id",), "EDITOR")):
+    with patch.object(notifications_service, "membership", return_value=(named(id="user-id"), "EDITOR")):
         with patch.object(notifications_service, "db", return_value=connection):
             result = notifications_service.save_preferences("project-id", payload, "credential")
 
