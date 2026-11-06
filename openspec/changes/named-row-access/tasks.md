@@ -19,7 +19,7 @@ Dependencies: 1 must complete before any file in group 2, because the row factor
 - [x] 2.6 Convert `backend/domains/scans/scans_service.py` (8 fetch, 16 positional reads, 13 mapping sites) and verify with `pytest -q tests/unit/test_scans_service.py`
 - [x] 2.7 Convert `backend/domains/notifications/notifications_service.py` (4 fetch, 18 positional reads, 12 mapping sites) and verify by giving its four positional fixtures names, then `pytest -q tests/unit/test_notifications_service.py`
 - [x] 2.8 Convert the coupled authentication path in one commit — `backend/domains/authentication/auth_service.py` (14 positional reads), `backend/domains/authentication/routes.py` (9), `backend/shared/securehub/security.py` (3 fetch, 8) — and verify with `pytest -q tests/unit/test_authentication_service.py`, keeping the `tuple[Any, str]` actor/membership contract its callers depend on
-- [ ] 2.9 Convert the remaining sites — `scans/routes.py`, `projects/project_service.py`, `findings/findings_consumer.py`, `ai_analysis/routes.py`, `scans/workers/outbox_relay.py`, `shared/securehub/validation.py` — and verify with `pytest -q tests/unit`
+- [x] 2.9 Convert the remaining sites — `scans/routes.py`, `projects/project_service.py`, `findings/findings_consumer.py`, `ai_analysis/routes.py`, `scans/workers/outbox_relay.py`, `shared/securehub/validation.py` — and verify with `pytest -q tests/unit`
 
 ## 3. Guard the convention
 

@@ -48,9 +48,9 @@ def process_event(event: dict[str, Any]) -> None:
         ).fetchone()
         if not accepted_result:
             raise ValueError("accepted scan result was not found for FindingsIngestRequested")
-        if accepted_result[2] != scan_id or accepted_result[3] != project_id or accepted_result[1] != outcome:
+        if accepted_result.id != scan_id or accepted_result.project_id != project_id or accepted_result.outcome != outcome:
             raise ValueError("findings event does not match its accepted scan result")
-        normalized = accepted_result[0] or {}
+        normalized = accepted_result.normalized_result_json or {}
         if normalized.get("outcome") != outcome:
             raise ValueError("accepted normalized result has a mismatched outcome")
         findings = normalized.get("findings")
@@ -69,7 +69,7 @@ def process_event(event: dict[str, Any]) -> None:
                 "select payload_sha256 from inbox_events where event_id=%s and consumer_name='findings-ingest-v1'",
                 (event_id,),
             ).fetchone()
-            if previous and previous[0] and previous[0].strip() != payload_sha:
+            if previous and previous.payload_sha256 and previous.payload_sha256.strip() != payload_sha:
                 raise ValueError("event ID was reused with a different payload")
             return
 

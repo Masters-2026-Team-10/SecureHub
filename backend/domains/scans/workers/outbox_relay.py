@@ -82,7 +82,7 @@ def run() -> None:
                             database.execute(
                                 "update outbox_events set status='PUBLISHED',published_at=now(),"
                                 "publish_attempts=publish_attempts+1,last_error=null where id=%s",
-                                (event_id,),
+                                (row.id,),
                             )
                             outbox_publishes.add(1, {"routing_key": routing_key, "outcome": "published"})
                             published += 1
@@ -91,7 +91,13 @@ def run() -> None:
                                 "update outbox_events set publish_attempts=publish_attempts+1,last_error=%s,"
                                 "available_at=now()+(least(300,power(2,least(publish_attempts,8))) * interval '1 second') "
                                 "where id=%s",
-                                (type(exc).__name__[:200], event_id),
+                                (type(exc).__name__[:200], row.id),
+                            )
+                            outbox_publishes.add(1, {"routing_key": routing_key, "outcome": "failed"})
+                            logger.warning(
+                                "outbox publish failed; retry scheduled",
+                                extra={"event_id": str(event_id), "routing_key": routing_key,
+                                       "error_type": type(exc).__name__},
                             )
                             outbox_publishes.add(1, {"routing_key": routing_key, "outcome": "failed"})
                             logger.warning(

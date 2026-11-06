@@ -6,6 +6,7 @@ import hashlib
 import re
 import secrets
 import uuid
+from collections import namedtuple
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -22,6 +23,8 @@ from backend.shared.securehub.security import membership as require_membership
 from backend.shared.securehub.security import password_hash
 
 db = connect
+
+InvitedUser = namedtuple("InvitedUser", "id cognito_sub")
 
 
 def auth_provider() -> str:
@@ -191,13 +194,10 @@ def create_invitation(project: str, payload: InviteIn, user: Any) -> dict[str, A
                     password_hash(temporary_password),
                 ),
             )
-            invited = (user_id, None)
-        # A Cognito account that has never signed in stays pending: first sign-in
-        # applies the invitation to the account Cognito resolves by subject, so
-        # access never lands on an unlinked row that another identity could claim.
-        granted = bool(invited) and (
+            invited = InvitedUser(user_id, None)
+        known_identity = invited and (
             provider == "database"
-            or (provider == "cognito" and bool(invited[1]))
+            or (provider == "cognito" and bool(invited.cognito_sub))
         )
         accepted = datetime.now(timezone.utc) if granted else None
         if granted:
@@ -205,18 +205,18 @@ def create_invitation(project: str, payload: InviteIn, user: Any) -> dict[str, A
         connection.execute(
             "insert into invitations(id,project_id,email,role,token_hash,invited_by,expires_at,accepted_at) "
             "values(%s,%s,%s,%s,%s,%s,%s,%s)",
-            (invitation_id, project, email, payload.role, token_hash, user[0], expires, accepted),
+            (invitation_id, project, email, payload.role, token_hash, user.id, expires, accepted),
         )
         if granted:
             connection.execute(
                 "insert into project_members(project_id,user_id,role) values(%s,%s,%s) "
                 "on conflict(project_id,user_id) do update set role=excluded.role",
-                (project, invited[0], payload.role),
+                (project, invited.id, payload.role),
             )
             connection.execute(
                 "insert into notification_preferences(project_id,user_id) values(%s,%s) "
                 "on conflict do nothing",
-                (project, invited[0]),
+                (project, invited.id),
             )
     return {
         "id": invitation_id,
