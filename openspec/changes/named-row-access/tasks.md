@@ -23,7 +23,7 @@ Dependencies: 1 must complete before any file in group 2, because the row factor
 
 ## 3. Guard the convention
 
-- [ ] 3.1 Add `scripts/validate-row-access.sh` in the idiom of `scripts/validate-engineering-standards.sh`, rejecting a numeric subscript applied to a `fetchone()`/`fetchall()` result and flagging a projected column with a mangled name; verify it fails against a deliberately reintroduced `row[0]` and passes against the converted tree
+- [x] 3.1 Add `scripts/validate-row-access.sh` in the idiom of `scripts/validate-engineering-standards.sh`, rejecting a numeric subscript applied to a `fetchone()`/`fetchall()` result and flagging a projected column with a mangled name; verify it fails against a deliberately reintroduced `row[0]` and passes against the converted tree
 - [ ] 3.2 Wire the new check into `.github/workflows/01-backend-validation.yml` next to the existing `pytest` and `validate-engineering-standards.sh` steps, and verify it executes in a dry-run of that job's step list
 - [ ] 3.3 Record the named-row-access convention in the skill source `.apm/skills/securehub-engineering-standards/references/python-backend.md` beside the existing parameterised-SQL rule, then run `~/.local/bin/apm install` and verify `apm audit` reports no drift, committing source and deployed copies together per `AGENTS.md`
 
