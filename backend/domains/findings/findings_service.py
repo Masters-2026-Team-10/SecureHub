@@ -58,7 +58,7 @@ def audit(
             "values(%s,%s,%s,%s,%s,%s)",
             (
                 project,
-                user[0] if user else None,
+                user.id if user else None,
                 action,
                 resource_type,
                 str(resource_id) if resource_id else None,
@@ -92,16 +92,16 @@ def list_findings(
         rows = connection.execute(query, args).fetchall()
     return [
         {
-            "id": row[0],
-            "scanId": row[1],
-            "scanner": row[2],
-            "ruleId": row[3],
-            "title": row[4],
-            "severity": row[5],
-            "location": row[6],
-            "reviewState": row[7],
-            "assignee": row[8],
-            "evidence": row[9],
+            "id": row.id,
+            "scanId": row.scan_id,
+            "scanner": row.scanner,
+            "ruleId": row.rule_id,
+            "title": row.title,
+            "severity": row.severity,
+            "location": row.location,
+            "reviewState": row.review_state,
+            "assignee": row.assignee,
+            "evidence": row.evidence,
         }
         for row in rows
     ]
@@ -113,17 +113,19 @@ def project_insights(project: str, credential: str | None) -> dict[str, Any]:
     membership(project, credential)
     with db() as connection:
         counts = connection.execute(
-            "select count(*),count(*) filter(where review_state='NEEDS_REVIEW'),"
-            "count(*) filter(where upper(severity) in ('CRITICAL','HIGH','ERROR')),"
+            "select count(*) as total,"
+            "count(*) filter(where review_state='NEEDS_REVIEW') as needs_review,"
+            "count(*) filter(where upper(severity) in ('CRITICAL','HIGH','ERROR')) as high_priority,"
             "avg(extract(epoch from (resolved_at-created_at))/3600) "
-            "filter(where resolved_at is not null) from findings where project_id=%s",
+            "filter(where resolved_at is not null) as mean_time_to_remediate_hours "
+            "from findings where project_id=%s",
             (project,),
         ).fetchone()
         reopened = connection.execute(
-            "select count(*) from finding_events where project_id=%s "
+            "select count(*) as reopened from finding_events where project_id=%s "
             "and previous_state='ACCEPTED' and new_state='NEEDS_REVIEW'",
             (project,),
-        ).fetchone()[0]
+        ).fetchone().reopened
         recurring = connection.execute(
             "select rule_id,title,count(distinct scan_id) runs from findings "
             "where project_id=%s group by rule_id,title having count(distinct scan_id)>1 "
@@ -131,8 +133,8 @@ def project_insights(project: str, credential: str | None) -> dict[str, Any]:
             (project,),
         ).fetchall()
         source_risk = connection.execute(
-            "select coalesce(r.name,s.target),count(f.id),"
-            "count(f.id) filter(where upper(f.severity) in ('CRITICAL','HIGH','ERROR')) "
+            "select coalesce(r.name,s.target) as source,count(f.id) as findings,"
+            "count(f.id) filter(where upper(f.severity) in ('CRITICAL','HIGH','ERROR')) as high_priority "
             "from scan_requests s left join repositories r on r.id::text=s.target "
             "left join findings f on f.scan_id=s.id where s.project_id=%s "
             "group by coalesce(r.name,s.target) order by 3 desc,2 desc limit 20",
@@ -153,31 +155,35 @@ def project_insights(project: str, credential: str | None) -> dict[str, Any]:
             (project,),
         ).fetchall()
     return {
-        "total": counts[0],
-        "needsReview": counts[1],
-        "highPriority": counts[2],
-        "meanTimeToRemediateHours": round(float(counts[3]), 1) if counts[3] is not None else None,
+        "total": counts.total,
+        "needsReview": counts.needs_review,
+        "highPriority": counts.high_priority,
+        "meanTimeToRemediateHours": (
+            round(float(counts.mean_time_to_remediate_hours), 1)
+            if counts.mean_time_to_remediate_hours is not None
+            else None
+        ),
         "reopened": reopened,
         "recurring": [
-            {"ruleId": row[0], "title": row[1], "scanCount": row[2]}
+            {"ruleId": row.rule_id, "title": row.title, "scanCount": row.runs}
             for row in recurring
         ],
         "sourceRisk": [
-            {"source": row[0], "findings": row[1], "highPriority": row[2]}
+            {"source": row.source, "findings": row.findings, "highPriority": row.high_priority}
             for row in source_risk
         ],
         "priorityFindings": [
             {
-                "id": row[0],
-                "scanId": row[1],
-                "targetType": row[2],
-                "scanner": row[3],
-                "ruleId": row[4],
-                "title": row[5],
-                "severity": row[6],
-                "location": row[7],
-                "reviewState": row[8],
-                "assignee": row[9],
+                "id": row.id,
+                "scanId": row.scan_id,
+                "targetType": row.target_type,
+                "scanner": row.scanner,
+                "ruleId": row.rule_id,
+                "title": row.title,
+                "severity": row.severity,
+                "location": row.location,
+                "reviewState": row.review_state,
+                "assignee": row.assignee,
             }
             for row in priority_findings
         ],
@@ -191,11 +197,11 @@ def governance(project: str, credential: str | None) -> dict[str, Any]:
     details = get_ai_provider_details(project)
     with db() as connection:
         counts = connection.execute(
-            "select (select count(*) from repositories where project_id=%s),"
-            "(select count(*) from scan_profiles where project_id=%s),"
-            "(select count(*) from scan_requests where project_id=%s),"
-            "(select count(*) from findings where project_id=%s),"
-            "(select count(*) from ai_analyses where project_id=%s)",
+            "select (select count(*) from repositories where project_id=%s) as repositories,"
+            "(select count(*) from scan_profiles where project_id=%s) as scan_configurations,"
+            "(select count(*) from scan_requests where project_id=%s) as scans,"
+            "(select count(*) from findings where project_id=%s) as findings,"
+            "(select count(*) from ai_analyses where project_id=%s) as analyses",
             (project, project, project, project, project),
         ).fetchone()
         audits = connection.execute(
@@ -207,22 +213,22 @@ def governance(project: str, credential: str | None) -> dict[str, Any]:
     return {
         "aiInventory": details,
         "lineage": {
-            "repositories": counts[0],
-            "scanConfigurations": counts[1],
-            "scans": counts[2],
-            "findings": counts[3],
-            "analyses": counts[4],
+            "repositories": counts.repositories,
+            "scanConfigurations": counts.scan_configurations,
+            "scans": counts.scans,
+            "findings": counts.findings,
+            "analyses": counts.analyses,
         },
         "guardrails": get_ai_guardrails(project),
         "auditLogs": [
             {
-                "id": row[0],
-                "action": row[1],
-                "resourceType": row[2],
-                "resourceId": row[3],
-                "metadata": row[4],
-                "createdAt": row[5],
-                "actor": row[6],
+                "id": row.id,
+                "action": row.action,
+                "resourceType": row.resource_type,
+                "resourceId": row.resource_id,
+                "metadata": row.metadata,
+                "createdAt": row.created_at,
+                "actor": row.email,
             }
             for row in audits
         ],
@@ -271,11 +277,11 @@ def update_finding(
         ).fetchone()
         if not row:
             raise HTTPException(404, "finding not found")
-        if payload.review_state and previous and previous[0] != payload.review_state:
+        if payload.review_state and previous and previous.review_state != payload.review_state:
             connection.execute(
                 "insert into finding_events(project_id,finding_id,actor_id,previous_state,new_state) "
                 "values(%s,%s,%s,%s,%s)",
-                (project, finding, user[0], previous[0], payload.review_state),
+                (project, finding, user.id, previous.review_state, payload.review_state),
             )
     audit(
         project,
@@ -285,7 +291,7 @@ def update_finding(
         finding,
         {"reviewState": payload.review_state, "assignee": assignee},
     )
-    return {"id": row[0], "reviewState": row[1], "assignee": row[2]}
+    return {"id": row.id, "reviewState": row.review_state, "assignee": row.assignee}
 
 
 def add_comment(
@@ -307,6 +313,6 @@ def add_comment(
         comment_id = uuid.uuid4()
         connection.execute(
             "insert into comments(id,finding_id,author_id,body) values(%s,%s,%s,%s)",
-            (comment_id, finding, user[0], payload.body),
+            (comment_id, finding, user.id, payload.body),
         )
     return {"id": comment_id}
