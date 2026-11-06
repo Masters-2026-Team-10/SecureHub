@@ -3,6 +3,10 @@ from datetime import datetime, timezone
 import psycopg
 import pytest
 
+import psycopg
+import pytest
+
+from backend.shared.securehub import database
 from backend.shared.securehub import database
 from backend.shared.securehub.redaction import redact
 from backend.shared.securehub.routing import owner
