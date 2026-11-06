@@ -1,6 +1,8 @@
 import os
 import sys
 import uuid
+from collections import namedtuple
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
 import pytest
@@ -12,7 +14,7 @@ SCANS_SERVICE = os.path.join(ROOT, "backend", "domains", "scans")
 sys.path.insert(0, SHARED)
 sys.path.insert(0, SCANS_SERVICE)
 
-from backend.domains.scans import scans_service
+from backend.domains.scans import orchestration, scans_service
 from backend.domains.scans.schemas import ScanProfileIn
 
 
@@ -245,3 +247,193 @@ def test_scanner_warnings_ignores_untrusted_values():
     assert scans_service.scanner_warnings(
         {"count": 2, "syntax": True, "timeouts": -3, "other": "many"}
     ) == {"count": 2, "syntax": 0, "timeouts": 0, "other": 0}
+
+
+def _named(**fields):
+    return namedtuple("Row", fields.keys())(*fields.values())
+
+
+class RecordingCursor:
+    def __init__(self, results):
+        self.results = list(results)
+        self.statements = []
+        self.rowcount = 1
+        self._current = None
+
+    def execute(self, query, params=()):
+        self.statements.append(query)
+        self._current = self.results.pop(0) if self.results else None
+        return self
+
+    def fetchone(self):
+        return self._current
+
+    def fetchall(self):
+        return self._current or []
+
+
+class RecordingConnection:
+    def __init__(self, results):
+        self.cursor = RecordingCursor(results)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        return False
+
+    def execute(self, query, params=()):
+        return self.cursor.execute(query, params)
+
+    def fetchone(self):
+        return self.cursor.fetchone()
+
+    def fetchall(self):
+        return self.cursor.fetchall()
+
+
+def _future():
+    return datetime.now(timezone.utc) + timedelta(seconds=60)
+
+
+def test_claim_job_locks_job_and_scan_rows():
+    job_id, scan_id, attempt_id = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    job = _named(
+        id=job_id, scan_id=scan_id, job_type="SAST", target_snapshot={"branch": "main"},
+        attempt_count=0, max_attempts=3, fencing_counter=4, hard_deadline_at=_future(),
+        state="QUEUED", status="QUEUED",
+    )
+    connection = RecordingConnection([job, None, None, None])
+    with patch.object(orchestration, "db", return_value=connection):
+        result = orchestration.claim_job(str(job_id), "worker-1", "SAST")
+
+    assert result["fencingToken"] == 5
+    assert result["attemptNumber"] == 1
+    assert result["jobId"] == str(job_id)
+    assert result["scanId"] == str(scan_id)
+    assert connection.cursor.statements[0].endswith("for update of j,s")
+
+
+def test_heartbeat_locks_job_and_attempt_rows_with_aliased_states():
+    job_id, attempt_id = uuid.uuid4(), uuid.uuid4()
+    row = _named(
+        job_state="RUNNING", current_attempt_id=attempt_id, fencing_counter=2,
+        cancel_requested_at=None, hard_deadline_at=_future(), attempt_state="RUNNING",
+        lease_expires_at=_future(),
+    )
+    connection = RecordingConnection([row, None])
+    with patch.object(orchestration, "db", return_value=connection):
+        result = orchestration.heartbeat(str(job_id), str(attempt_id), 2)
+
+    assert result == {"active": True, "cancellationRequested": False, "deadlineExceeded": False}
+    statement = connection.cursor.statements[0]
+    assert "j.state as job_state" in statement
+    assert "a.state as attempt_state" in statement
+    assert statement.endswith("for update of j,a")
+
+
+def test_accept_result_locks_rows_and_outbox_deduplication():
+    job_id, scan_id, project_id = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    attempt_id = uuid.uuid4()
+    row = _named(
+        id=job_id, scan_id=scan_id, job_state="RUNNING", current_attempt_id=attempt_id,
+        fencing_counter=2, attempt_count=1, max_attempts=3, hard_deadline_at=_future(),
+        cancel_requested_at=None, project_id=project_id, attempt_state="RUNNING",
+        lease_expires_at=_future(),
+    )
+    connection = RecordingConnection([None, row, None, None, None, None, None, None])
+    with patch.object(orchestration, "db", return_value=connection):
+        result = orchestration.accept_result(
+            str(job_id),
+            str(attempt_id),
+            2,
+            "SUCCEEDED",
+            {"outcome": "SUCCEEDED", "findings": [], "scanner": "semgrep", "parserVersion": "v1"},
+            {"ok": True},
+        )
+
+    assert result == {"accepted": True, "acceptanceStatus": "ACCEPTED", "duplicate": False}
+    job_statement = connection.cursor.statements[1]
+    assert "j.state as job_state" in job_statement
+    assert "a.state as attempt_state" in job_statement
+    assert job_statement.endswith("for update of j,s,a")
+    assert "on conflict(deduplication_key) do nothing" in connection.cursor.statements[-1]
+
+
+def test_request_cancel_locks_scan_and_job_rows():
+    job_id = uuid.uuid4()
+    row = _named(status="RUNNING", id=job_id, state="RUNNING")
+    connection = RecordingConnection([row, None, None])
+    with patch.object(orchestration, "db", return_value=connection):
+        status = orchestration.request_cancel(str(uuid.uuid4()), str(uuid.uuid4()))
+
+    assert status == "CANCELLATION_REQUESTED"
+    assert connection.cursor.statements[0].endswith("for update of s,j")
+
+
+def test_mark_findings_ingested_locks_state_and_uses_inbox_returning():
+    event_id, scan_id, project_id, attempt_id = uuid.uuid4(), uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    event = {
+        "eventId": str(event_id),
+        "eventType": "FindingsIngested",
+        "eventVersion": 1,
+        "projectId": str(project_id),
+        "scanId": str(scan_id),
+        "attemptId": str(attempt_id),
+        "outcome": "SUCCEEDED",
+        "findingCount": 3,
+    }
+    result_row = _named(
+        status="PROCESSING_RESULTS", state="PROCESSING_RESULTS",
+        outcome="SUCCEEDED", acceptance_status="ACCEPTED",
+    )
+    connection = RecordingConnection([None, result_row, _named(event_id=event_id), None, None, None])
+    with patch.object(orchestration, "db", return_value=connection):
+        assert orchestration.mark_findings_ingested(event) is True
+
+    statements = connection.cursor.statements
+    assert statements[1].endswith("for update of s,j")
+    assert "on conflict do nothing returning event_id" in statements[2]
+
+
+def test_recover_expired_attempts_locks_each_skip_locked_sweep():
+    overdue_row = _named(id=uuid.uuid4(), scan_id=uuid.uuid4(), project_id=uuid.uuid4())
+    due_row = _named(
+        id=uuid.uuid4(), scan_id=uuid.uuid4(), job_type="DAST", correlation_id="correlation-1",
+    )
+    connection = RecordingConnection([
+        [overdue_row], None, None, None,
+        [],
+        [],
+        [due_row],
+        _named(dispatch_count=1),
+        None, None, None,
+    ])
+    with patch.object(orchestration, "db", return_value=connection):
+        recovered = orchestration.recover_expired_attempts()
+
+    assert recovered == 2
+    statements = connection.cursor.statements
+    assert statements[0].endswith("for update of j,s skip locked")
+    assert statements[4].endswith("for update of a,j,s skip locked")
+    assert statements[5].endswith("for update of o skip locked")
+    assert statements[6].endswith("for update of j skip locked")
+    assert "select count(*) as dispatch_count" in statements[7]
+
+
+def test_scan_attempts_maps_named_columns():
+    attempt_id = uuid.uuid4()
+    row = _named(
+        id=attempt_id, attempt_number=1, worker_id="worker-1", fencing_token=3,
+        state="SUCCEEDED", lease_expires_at=None, started_at=None, last_heartbeat_at=None,
+        finished_at=None, failure_code=None, failure_reason=None, outcome="SUCCEEDED",
+        acceptance_status="ACCEPTED", sha256=" abc ", size_bytes=12, received_at=None,
+    )
+    connection = RecordingConnection([[row]])
+    with patch.object(orchestration, "db", return_value=connection):
+        result = orchestration.scan_attempts(str(uuid.uuid4()), str(uuid.uuid4()))
+
+    assert result[0]["id"] == attempt_id
+    assert result[0]["status"] == "SUCCEEDED"
+    assert result[0]["rawReportSha256"] == "abc"
+    assert result[0]["rawReportSizeBytes"] == 12
