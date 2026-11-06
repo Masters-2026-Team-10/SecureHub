@@ -1,6 +1,7 @@
 import hashlib
 import os
 import sys
+from collections import namedtuple
 from datetime import timezone
 from unittest.mock import patch
 
@@ -86,7 +87,9 @@ def test_authenticate_user_rejects_non_database_provider():
 
 
 def test_authenticate_user_hashes_token_and_persists_session():
-    row = ("user-id", "owner@example.com", "Owner", auth_service.password_hash("password123"))
+    row = namedtuple("Row", "id email display_name password_hash")(
+        "user-id", "owner@example.com", "Owner", auth_service.password_hash("password123")
+    )
     lookup = FakeConnection(row)
     insert = FakeConnection()
     connections = iter((lookup, insert))
@@ -106,7 +109,8 @@ def test_authenticate_user_hashes_token_and_persists_session():
 
 
 def test_authenticate_user_rejects_invalid_credentials():
-    lookup = FakeConnection(("user-id", "owner@example.com", "Owner", "not-a-valid-hash"))
+    Row = namedtuple("Row", "id email display_name password_hash")
+    lookup = FakeConnection(Row("user-id", "owner@example.com", "Owner", "not-a-valid-hash"))
     with patch.dict(os.environ, {"AUTH_PROVIDER": "database"}, clear=False):
         auth_service.get_settings.cache_clear()
         with patch.object(auth_service, "connect", return_value=lookup):
@@ -141,7 +145,7 @@ def test_initialize_local_passwords_requires_configured_password():
             auth_service.initialize_local_passwords()
 
 
-USER = ("user-id", "owner@example.com", "Owner")
+USER = namedtuple("Row", "id email display_name")("user-id", "owner@example.com", "Owner")
 
 
 def password_change(current="old-password", new="new-password"):
@@ -149,7 +153,7 @@ def password_change(current="old-password", new="new-password"):
 
 
 def change_with_stored_hash(stored_hash, payload):
-    connection = FakeConnection((stored_hash,))
+    connection = FakeConnection(namedtuple("Row", "password_hash")(stored_hash))
     with patch.dict(os.environ, {"AUTH_PROVIDER": "database"}, clear=False):
         auth_service.get_settings.cache_clear()
         with patch.object(auth_service, "current_user", return_value=USER), patch.object(
