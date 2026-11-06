@@ -25,13 +25,13 @@ def run() -> None:
                         "and published_at is null and available_at<=now() order by created_at "
                         "limit 50 for update skip locked"
                     ).fetchall()
-                    for event_id, routing_key, payload in rows:
+                    for row in rows:
                         try:
-                            publish_confirmed(channel, routing_key, payload)
+                            publish_confirmed(channel, row.routing_key, row.payload)
                             database.execute(
                                 "update outbox_events set status='PUBLISHED',published_at=now(),"
                                 "publish_attempts=publish_attempts+1,last_error=null where id=%s",
-                                (event_id,),
+                                (row.id,),
                             )
                             published += 1
                         except Exception as exc:
@@ -39,7 +39,7 @@ def run() -> None:
                                 "update outbox_events set publish_attempts=publish_attempts+1,last_error=%s,"
                                 "available_at=now()+(least(300,power(2,least(publish_attempts,8))) * interval '1 second') "
                                 "where id=%s",
-                                (type(exc).__name__[:200], event_id),
+                                (type(exc).__name__[:200], row.id),
                             )
                 if not published:
                     time.sleep(1)
