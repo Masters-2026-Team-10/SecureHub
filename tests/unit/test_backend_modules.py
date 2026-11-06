@@ -2,6 +2,10 @@ import os
 from datetime import datetime, timezone
 from unittest.mock import patch
 
+import psycopg
+import pytest
+
+from backend.shared.securehub import database
 from backend.shared.securehub.config import Settings
 from backend.shared.securehub.redaction import redact
 from backend.shared.securehub.routing import owner
@@ -57,3 +61,21 @@ def test_correlation_id_rejects_unbounded_or_unsafe_client_values():
     generated = request_correlation_id("\n" + ("x" * 200))
     assert generated != "\n" + ("x" * 200)
     assert len(generated) == 36
+
+
+def _local_database_url() -> str:
+    return os.environ.get(
+        "SECUREHUB_LOCAL_DATABASE_URL",
+        "postgresql://securehub:securehub-local@localhost:5432/securehub",
+    )
+
+
+def test_connect_returns_rows_supporting_named_and_positional_access():
+    try:
+        with patch.dict(os.environ, {"DATABASE_URL": _local_database_url()}):
+            with database.connect() as connection:
+                row = connection.execute("select 'HIGH' as severity").fetchone()
+    except psycopg.OperationalError as exc:
+        pytest.skip(f"local PostgreSQL unavailable: {exc}")
+    assert row.severity == "HIGH"
+    assert row[0] == "HIGH"
