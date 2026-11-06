@@ -163,18 +163,18 @@ def update_repository(project:str,repository:str,payload:RepositoryBranchIn,x_de
 def security_documents(project:str,x_demo_user:str|None=Header(None)):
     membership(project,x_demo_user)
     with db() as c: rows=c.execute("select p.id,p.title,p.url,p.content_type,p.content_sha256,p.fetched_at,p.created_at from security_documents p where p.project_id=%s and not exists(select 1 from global_security_documents g where g.content_sha256=p.content_sha256 or lower(trim(trailing '/' from g.url))=lower(trim(trailing '/' from p.url))) order by p.created_at desc",(project,)).fetchall()
-    return [{"id":r[0],"title":r[1],"url":r[2],"contentType":r[3],"sha256":r[4],"fetchedAt":r[5],"createdAt":r[6]} for r in rows]
+    return [{"id":r.id,"title":r.title,"url":r.url,"contentType":r.content_type,"sha256":r.content_sha256,"fetchedAt":r.fetched_at,"createdAt":r.created_at} for r in rows]
 
 @router.get("/api/v1/security-documents")
 def global_security_documents(x_demo_user:str|None=Header(None)):
     u=actor(x_demo_user)
     with db() as c: rows=c.execute("select id,title,url,content_type,content_sha256,fetched_at,created_at from global_security_documents order by created_at desc").fetchall()
-    return {"canManage":is_platform_admin(u),"documents":[{"id":r[0],"scope":"global","title":r[1],"url":r[2],"contentType":r[3],"sha256":r[4],"fetchedAt":r[5],"createdAt":r[6]} for r in rows]}
+    return {"canManage":is_platform_admin(u),"documents":[{"id":r.id,"scope":"global","title":r.title,"url":r.url,"contentType":r.content_type,"sha256":r.content_sha256,"fetchedAt":r.fetched_at,"createdAt":r.created_at} for r in rows]}
 
 @router.post("/api/v1/security-documents",status_code=201)
 def add_global_security_document(payload:SecurityDocumentIn,x_demo_user:str|None=Header(None)):
     u=require_platform_admin(x_demo_user)
-    with db() as c: count=c.execute("select count(*) from global_security_documents").fetchone()[0]
+    with db() as c: count=c.execute("select count(*) as document_count from global_security_documents").fetchone().document_count
     if count>=5: raise HTTPException(409,"the global reference library can have at most 5 documents")
     try: final_url,content_type,text_content,digest=fetch_security_document(payload.url)
     except HTTPException: raise
@@ -183,7 +183,7 @@ def add_global_security_document(payload:SecurityDocumentIn,x_demo_user:str|None
     did=uuid.uuid4()
     try:
         with db() as c:
-            c.execute("insert into global_security_documents(id,title,url,content_type,content_text,content_sha256,created_by) values(%s,%s,%s,%s,%s,%s,%s)",(did,payload.title.strip(),final_url,content_type,text_content,digest,u[0]))
+            c.execute("insert into global_security_documents(id,title,url,content_type,content_text,content_sha256,created_by) values(%s,%s,%s,%s,%s,%s,%s)",(did,payload.title.strip(),final_url,content_type,text_content,digest,u.id))
             c.execute("delete from security_documents where content_sha256=%s or lower(trim(trailing '/' from url))=lower(trim(trailing '/' from %s))",(digest,final_url))
     except psycopg.errors.UniqueViolation: raise HTTPException(409,"this document is already in the global reference library")
     return {"id":did,"scope":"global","title":payload.title.strip(),"url":final_url,"contentType":content_type,"sha256":digest,"characters":len(text_content)}
@@ -199,7 +199,7 @@ def delete_global_security_document(document_id:str,x_demo_user:str|None=Header(
 @router.post("/api/v1/projects/{project}/security-documents",status_code=201)
 def add_security_document(project:str,payload:SecurityDocumentIn,x_demo_user:str|None=Header(None)):
     u,_=membership(project,x_demo_user,write=True)
-    with db() as c: count=c.execute("select count(*) from security_documents where project_id=%s",(project,)).fetchone()[0]
+    with db() as c: count=c.execute("select count(*) as document_count from security_documents where project_id=%s",(project,)).fetchone().document_count
     if count>=10: raise HTTPException(409,"a project can have at most 10 security reference documents")
     try: final_url,content_type,text_content,digest=fetch_security_document(payload.url)
     except HTTPException: raise
@@ -209,7 +209,7 @@ def add_security_document(project:str,payload:SecurityDocumentIn,x_demo_user:str
     with db() as c:
         if c.execute("select 1 from global_security_documents where content_sha256=%s or lower(trim(trailing '/' from url))=lower(trim(trailing '/' from %s))",(digest,final_url)).fetchone(): raise HTTPException(409,"this reference already exists globally; the global document applies to this project")
     try:
-        with db() as c: c.execute("insert into security_documents(id,project_id,title,url,content_type,content_text,content_sha256,created_by) values(%s,%s,%s,%s,%s,%s,%s,%s)",(did,project,payload.title.strip(),final_url,content_type,text_content,digest,u[0]))
+        with db() as c: c.execute("insert into security_documents(id,project_id,title,url,content_type,content_text,content_sha256,created_by) values(%s,%s,%s,%s,%s,%s,%s,%s)",(did,project,payload.title.strip(),final_url,content_type,text_content,digest,u.id))
     except psycopg.errors.UniqueViolation: raise HTTPException(409,"this security document is already registered for the project")
     return {"id":did,"title":payload.title.strip(),"url":final_url,"contentType":content_type,"sha256":digest,"characters":len(text_content)}
 
