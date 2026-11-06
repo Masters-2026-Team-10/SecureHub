@@ -122,19 +122,19 @@ def scan_profile_json(row: Any) -> dict[str, Any]:
     """Map a scan-profile database row to the public response shape."""
 
     return {
-        "id": row[0],
-        "scanType": row[1],
-        "name": row[2],
-        "repositoryId": row[3],
-        "targetUrl": row[4],
-        "frequency": row[5],
-        "scheduleHour": row[6],
-        "scheduleDay": row[7],
-        "enabled": row[8],
-        "authorizationConfirmed": row[9],
-        "nextRunAt": row[10],
-        "updatedAt": row[11],
-        "repositoryName": row[12],
+        "id": row.id,
+        "scanType": row.scan_type,
+        "name": row.name,
+        "repositoryId": row.repository_id,
+        "targetUrl": row.target_url,
+        "frequency": row.frequency,
+        "scheduleHour": row.schedule_hour,
+        "scheduleDay": row.schedule_day,
+        "enabled": row.enabled,
+        "authorizationConfirmed": row.authorization_confirmed,
+        "nextRunAt": row.next_run_at,
+        "updatedAt": row.updated_at,
+        "repositoryName": row.repository_name,
     }
 
 
@@ -198,7 +198,10 @@ def queue_profile_scan(project: str, profile_id: str) -> uuid.UUID:
         if not profile:
             raise HTTPException(404, "scan configuration not found")
 
-        scan_type, repository_id, target_url, clone_url, branch = profile
+        scan_type, repository_id, target_url, clone_url, branch = (
+            profile.scan_type, profile.repository_id, profile.target_url,
+            profile.clone_url, profile.default_branch,
+        )
         scanner = scanner_registry().get(scan_type)
         if not scanner or scan_type not in {"SAST", "DAST"}:
             raise HTTPException(400, "scan type is no longer registered")
@@ -237,7 +240,8 @@ def delete_scan_profile(project: str, profile_id: str, user: Any) -> dict[str, i
         ).fetchall()
         cancelled = 0
         cancellation_requested = 0
-        for scan_id, _status, state in rows:
+        for item in rows:
+            scan_id, state = item.id, item.state
             if state in {"QUEUED", "RETRY_WAIT"}:
                 connection.execute(
                     "update scan_jobs set state='CANCELLED',cancel_requested_at=coalesce(cancel_requested_at,now()),updated_at=now() where scan_id=%s",
@@ -265,7 +269,7 @@ def delete_scan_profile(project: str, profile_id: str, user: Any) -> dict[str, i
             "values(%s,%s,'SCAN_PROFILE_DELETED','scan_profile',%s,%s::jsonb)",
             (
                 project,
-                user[0] if user else None,
+                user.id if user else None,
                 str(profile_uuid),
                 json.dumps({"cancelled": cancelled, "cancellationRequested": cancellation_requested}),
             ),
@@ -287,7 +291,7 @@ def queue_telegram_repository_scan(project: str, payload: TelegramScanIn) -> dic
             "select role from project_members where project_id=%s and user_id=%s",
             (project, user_id),
         ).fetchone()
-        if not member or member[0] not in ("EDITOR", "OWNER"):
+        if not member or member.role not in ("EDITOR", "OWNER"):
             raise HTTPException(403, "current project membership does not permit this action")
         existing = connection.execute(
             "select id,default_branch from repositories "
@@ -295,7 +299,7 @@ def queue_telegram_repository_scan(project: str, payload: TelegramScanIn) -> dic
             (project, payload.repository_url),
         ).fetchone()
         if existing:
-            repository_id, branch = existing
+            repository_id, branch = existing.id, existing.default_branch
         else:
             repository_id = uuid.uuid4()
             connection.execute(
@@ -348,7 +352,7 @@ def _trigger_ai_analysis(project: str, scan_id: uuid.UUID, findings_present: boo
             connection.execute(
                 "insert into notifications(project_id,user_id,kind,title,body,link) "
                 "values(%s,%s,'AI_ANALYSIS_FAILED','AI analysis failed',%s,%s)",
-                (project, requester[0], str(exc)[:500], f"/scans/{scan_id}"),
+                (project, requester.id, str(exc)[:500], f"/scans/{scan_id}"),
             )
 
 
@@ -365,8 +369,13 @@ def scan_scheduler(stop_event: threading.Event) -> None:
                     "where p.enabled=true and p.frequency<>'MANUAL' and p.next_run_at<=now() "
                     "order by p.next_run_at limit 10 for update of p skip locked"
                 ).fetchall()
-                for (profile_id, project, frequency, hour, day, scan_type, repository_id,
-                     target_url, clone_url, branch) in rows:
+                for item in rows:
+                    (profile_id, project, frequency, hour, day, scan_type, repository_id,
+                     target_url, clone_url, branch) = (
+                        item.id, item.project_id, item.frequency, item.schedule_hour,
+                        item.schedule_day, item.scan_type, item.repository_id,
+                        item.target_url, item.clone_url, item.default_branch,
+                    )
                     scanner = scanner_registry().get(scan_type)
                     if not scanner or scan_type not in {"SAST", "DAST"}:
                         connection.execute(
