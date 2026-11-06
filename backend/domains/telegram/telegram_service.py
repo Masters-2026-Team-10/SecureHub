@@ -119,13 +119,13 @@ def project_status(project: str, credential: str | None) -> dict[str, Any]:
     with db() as connection:
         row = connection.execute(
             "select username,linked_at from telegram_connections where user_id=%s",
-            (user[0],),
+            (user.id,),
         ).fetchone()
     return {
         "configured": bool(os.getenv("TELEGRAM_BOT_TOKEN")),
         "connected": bool(row),
-        "username": row[0] if row else None,
-        "linkedAt": row[1] if row else None,
+        "username": row.username if row else None,
+        "linkedAt": row.linked_at if row else None,
     }
 
 
@@ -146,12 +146,12 @@ def create_link(project: str, credential: str | None) -> dict[str, Any]:
     with db() as connection:
         connection.execute(
             "delete from telegram_link_tokens where user_id=%s or expires_at<=now()",
-            (user[0],),
+            (user.id,),
         )
         connection.execute(
             "insert into telegram_link_tokens(token_hash,user_id,expires_at) "
             "values(%s,%s,now()+interval '10 minutes')",
-            (token_hash, user[0]),
+            (token_hash, user.id),
         )
     return {"url": f"https://t.me/{bot_username}?start={raw}", "expiresInSeconds": 600}
 
@@ -161,10 +161,10 @@ def disconnect(project: str, credential: str | None) -> None:
 
     user, _ = membership(project, credential)
     with db() as connection:
-        connection.execute("delete from telegram_connections where user_id=%s", (user[0],))
+        connection.execute("delete from telegram_connections where user_id=%s", (user.id,))
         connection.execute(
             "update notification_preferences set telegram=false where user_id=%s",
-            (user[0],),
+            (user.id,),
         )
 
 
@@ -181,9 +181,9 @@ def telegram_project_role(user_id: Any, project_id: Any, required: str = "VIEWER
             "select role from project_members where project_id=%s and user_id=%s",
             (normalized_project, user_id),
         ).fetchone()
-    if not row or ranks.get(row[0], 0) < ranks[required]:
+    if not row or ranks.get(row.role, 0) < ranks[required]:
         return None
-    return row[0]
+    return row.role
 
 
 def telegram_projects(user_id: Any) -> list[Any]:
@@ -205,13 +205,13 @@ def telegram_project_from_text(user_id: Any, text: str, required: str = "VIEWER"
     mentioned = [
         project
         for project in projects
-        if project[1].lower() in lowered or str(project[0]).lower() in lowered
+        if project.name.lower() in lowered or str(project.id).lower() in lowered
     ]
-    if len(mentioned) == 1 and telegram_project_role(user_id, mentioned[0][0], required):
+    if len(mentioned) == 1 and telegram_project_role(user_id, mentioned[0].id, required):
         with db() as connection:
             connection.execute(
                 "update telegram_connections set current_project_id=%s where user_id=%s",
-                (mentioned[0][0], user_id),
+                (mentioned[0].id, user_id),
             )
         return mentioned[0]
     with db() as connection:
@@ -219,11 +219,13 @@ def telegram_project_from_text(user_id: Any, text: str, required: str = "VIEWER"
             "select current_project_id from telegram_connections where user_id=%s",
             (user_id,),
         ).fetchone()
-    if current and current[0]:
-        remembered = next((project for project in projects if project[0] == current[0]), None)
-        if remembered and telegram_project_role(user_id, remembered[0], required):
+    if current and current.current_project_id:
+        remembered = next(
+            (project for project in projects if project.id == current.current_project_id), None
+        )
+        if remembered and telegram_project_role(user_id, remembered.id, required):
             return remembered
-    if len(projects) == 1 and telegram_project_role(user_id, projects[0][0], required):
+    if len(projects) == 1 and telegram_project_role(user_id, projects[0].id, required):
         return projects[0]
     return None
 
@@ -235,14 +237,14 @@ def telegram_latest_scan(user_id: Any, project_id: Any = None) -> Any:
         if project_id:
             return connection.execute(
                 "select s.id,p.name,s.target_type,s.target,s.status,s.created_at,"
-                "s.completed_at,s.failure_reason,count(f.id) from scan_requests s "
+                "s.completed_at,s.failure_reason,count(f.id) as finding_count from scan_requests s "
                 "join projects p on p.id=s.project_id left join findings f on f.scan_id=s.id "
                 "where s.project_id=%s group by s.id,p.name order by s.created_at desc limit 1",
                 (project_id,),
             ).fetchone()
         return connection.execute(
             "select s.id,p.name,s.target_type,s.target,s.status,s.created_at,"
-            "s.completed_at,s.failure_reason,count(f.id) from scan_requests s "
+            "s.completed_at,s.failure_reason,count(f.id) as finding_count from scan_requests s "
             "join projects p on p.id=s.project_id join project_members m on m.project_id=p.id "
             "left join findings f on f.scan_id=s.id where m.user_id=%s "
             "group by s.id,p.name order by s.created_at desc limit 1",
@@ -255,7 +257,12 @@ def telegram_scan_summary(scan: Any, detailed: bool = False) -> str:
 
     if not scan:
         return "I couldn't find a scan you can access yet. You can ask me to start a code scan for a public GitHub repository."
-    scan_id, name, kind, target, status, created, completed, failure, count = scan
+    name = scan.name
+    kind = scan.target_type
+    status = scan.status
+    created = scan.created_at
+    failure = scan.failure_reason
+    count = scan.finding_count
     message = (
         f"The latest scan for {name} is a {kind} scan. It is {status.lower()} and found "
         f"{count} finding(s).\nStarted: {created:%d %b %Y, %H:%M}."
@@ -267,10 +274,10 @@ def telegram_scan_summary(scan: Any, detailed: bool = False) -> str:
             rows = connection.execute(
                 "select severity,title,location,review_state from findings "
                 "where scan_id=%s order by severity,title limit 10",
-                (scan_id,),
+                (scan.id,),
             ).fetchall()
         message += "\n\nFindings:\n" + "\n".join(
-            f"• {row[0]} — {row[1]}\n  {row[2] or 'Location unavailable'} · {row[3].replace('_', ' ').lower()}"
+            f"• {row.severity} — {row.title}\n  {row.location or 'Location unavailable'} · {row.review_state.replace('_', ' ').lower()}"
             for row in rows
         )
     elif detailed and status == "SUCCEEDED":
@@ -281,18 +288,18 @@ def telegram_scan_summary(scan: Any, detailed: bool = False) -> str:
 def telegram_scan_history_summary(user_id: Any, project: Any = None) -> str:
     """Render bounded scan history and risk counts for an accessible scope."""
 
-    project_id = project[0] if project else None
+    project_id = project.id if project else None
     with db() as connection:
         if project_id:
             scans = connection.execute(
-                "select s.id,s.target_type,s.status,s.created_at,s.failure_reason,count(f.id) "
+                "select s.id,s.target_type,s.status,s.created_at,s.failure_reason,count(f.id) as finding_count "
                 "from scan_requests s left join findings f on f.scan_id=s.id where s.project_id=%s "
                 "group by s.id order by s.created_at desc limit 20",
                 (project_id,),
             ).fetchall()
             finding_counts = connection.execute(
-                "select count(*) filter(where severity in ('CRITICAL','HIGH','ERROR')),"
-                "count(*),count(*) filter(where review_state='NEEDS_REVIEW') "
+                "select count(*) filter(where severity in ('CRITICAL','HIGH','ERROR')) as high_priority,"
+                "count(*) as total,count(*) filter(where review_state='NEEDS_REVIEW') as needs_review "
                 "from findings where project_id=%s",
                 (project_id,),
             ).fetchone()
@@ -303,15 +310,15 @@ def telegram_scan_history_summary(user_id: Any, project: Any = None) -> str:
             ).fetchall()
         else:
             scans = connection.execute(
-                "select s.id,s.target_type,s.status,s.created_at,s.failure_reason,count(f.id) "
+                "select s.id,s.target_type,s.status,s.created_at,s.failure_reason,count(f.id) as finding_count "
                 "from scan_requests s join project_members m on m.project_id=s.project_id "
                 "left join findings f on f.scan_id=s.id where m.user_id=%s "
                 "group by s.id order by s.created_at desc limit 20",
                 (user_id,),
             ).fetchall()
             finding_counts = connection.execute(
-                "select count(*) filter(where f.severity in ('CRITICAL','HIGH','ERROR')),"
-                "count(*),count(*) filter(where f.review_state='NEEDS_REVIEW') from findings f "
+                "select count(*) filter(where f.severity in ('CRITICAL','HIGH','ERROR')) as high_priority,"
+                "count(*) as total,count(*) filter(where f.review_state='NEEDS_REVIEW') as needs_review from findings f "
                 "join project_members m on m.project_id=f.project_id where m.user_id=%s",
                 (user_id,),
             ).fetchone()
@@ -321,12 +328,12 @@ def telegram_scan_history_summary(user_id: Any, project: Any = None) -> str:
                 "and f.severity in ('CRITICAL','HIGH','ERROR') order by f.id desc limit 5",
                 (user_id,),
             ).fetchall()
-    scope = project[1] if project else "your accessible projects"
+    scope = project.name if project else "your accessible projects"
     if not scans:
         return f"I couldn't find any scans for {scope}."
-    failed = [scan for scan in scans if scan[2] in ("FAILED", "INCOMPLETE")]
-    running = [scan for scan in scans if scan[2] in ("QUEUED", "RUNNING")]
-    high, total, needs_review = finding_counts
+    failed = [scan for scan in scans if scan.status in ("FAILED", "INCOMPLETE")]
+    running = [scan for scan in scans if scan.status in ("QUEUED", "RUNNING")]
+    high, total, needs_review = finding_counts.high_priority, finding_counts.total, finding_counts.needs_review
     answer = (
         f"I checked the last {len(scans)} scan(s) for {scope}.\n\n• {len(failed)} failed or incomplete\n"
         f"• {len(running)} still running or queued\n• {total} security finding(s) in total\n"
@@ -334,14 +341,14 @@ def telegram_scan_history_summary(user_id: Any, project: Any = None) -> str:
     )
     if failed:
         answer += "\n\nScan errors:\n" + "\n".join(
-            f"• {scan[1]} on {scan[3]:%d %b, %H:%M}: "
-            f"{(scan[4] or 'The scanner did not provide a reason')[:300]}"
+            f"• {scan.target_type} on {scan.created_at:%d %b, %H:%M}: "
+            f"{(scan.failure_reason or 'The scanner did not provide a reason')[:300]}"
             for scan in failed[:5]
         )
     if important:
         answer += "\n\nImportant security findings:\n" + "\n".join(
-            f"• {finding[0]} — {finding[1]}\n  {finding[2] or 'Location unavailable'} · "
-            f"{finding[3].replace('_', ' ').lower()}"
+            f"• {finding.severity} — {finding.title}\n  {finding.location or 'Location unavailable'} · "
+            f"{finding.review_state.replace('_', ' ').lower()}"
             for finding in important
         )
     if not failed and not important:
@@ -375,44 +382,44 @@ def _internal_post(service_url_env: str, path: str, payload: dict[str, Any], tim
 def telegram_ai_answer(user_id: Any, question: str, project: Any = None) -> str:
     """Request a bounded answer from the AI service using accessible scan evidence."""
 
-    scan = telegram_latest_scan(user_id, project[0] if project else None)
+    scan = telegram_latest_scan(user_id, project.id if project else None)
     if not scan:
         return telegram_scan_summary(None)
     with db() as connection:
         findings = connection.execute(
             "select id,severity,title,location,review_state,evidence from findings "
             "where scan_id=%s order by severity,title limit 20",
-            (scan[0],),
+            (scan.id,),
         ).fetchall()
     context = {
-        "project": scan[1],
+        "project": scan.name,
         "scan": {
-            "id": str(scan[0]),
-            "type": scan[2],
-            "target": scan[3],
-            "status": scan[4],
-            "findingCount": scan[8],
-            "failureReason": scan[7],
+            "id": str(scan.id),
+            "type": scan.target_type,
+            "target": scan.target,
+            "status": scan.status,
+            "findingCount": scan.finding_count,
+            "failureReason": scan.failure_reason,
         },
         "findings": [
             {
-                "id": str(item[0]),
-                "severity": item[1],
-                "title": item[2],
-                "location": item[3],
-                "reviewState": item[4],
-                "evidence": item[5],
+                "id": str(item.id),
+                "severity": item.severity,
+                "title": item.title,
+                "location": item.location,
+                "reviewState": item.review_state,
+                "evidence": item.evidence,
             }
             for item in findings
         ],
     }
-    project_id = project[0] if project else None
+    project_id = project.id if project else None
     if not project_id:
         with db() as connection:
             project_id = connection.execute(
                 "select project_id from scan_requests where id=%s",
-                (scan[0],),
-            ).fetchone()[0]
+                (scan.id,),
+            ).fetchone().project_id
     try:
         result = _internal_post(
             "AI_SERVICE_URL",
@@ -437,7 +444,7 @@ def telegram_start_repository_scan(user_id: Any, text: str) -> str | None:
         return None
     project = telegram_project_from_text(user_id, text, "EDITOR")
     if not project:
-        names = ", ".join(item[1] for item in telegram_projects(user_id))
+        names = ", ".join(item.name for item in telegram_projects(user_id))
         return "Which project should I use? Please include its name in your message. Your projects are: " + (names or "none")
     url = match.group(0).rstrip(".,)")
     if not url.endswith(".git"):
@@ -447,11 +454,11 @@ def telegram_start_repository_scan(user_id: Any, text: str) -> str | None:
     branch = branch_match.group(1) if branch_match else "main"
     _internal_post(
         "SCANS_SERVICE_URL",
-        f"/api/internal/scans/projects/{project[0]}/telegram",
+        f"/api/internal/scans/projects/{project.id}/telegram",
         {"user_id": str(user_id), "repository_url": url, "branch": branch},
         30,
     )
-    return f"Done — I connected {name} to {project[1]} and queued a code security scan on the {branch} branch. I'll send the result when it finishes. You can also ask “show me the latest scan”."
+    return f"Done — I connected {name} to {project.name} and queued a code security scan on the {branch} branch. I'll send the result when it finishes. You can also ask “show me the latest scan”."
 
 
 CONNECTED_WELCOME = (
@@ -475,7 +482,7 @@ def _chat_user_id(connection: Any, chat_id: Any) -> Any | None:
         "select user_id from telegram_connections where chat_id=%s",
         (chat_id,),
     ).fetchone()
-    return row[0] if row else None
+    return row.user_id if row else None
 
 
 def _link_chat(
@@ -526,7 +533,7 @@ def telegram_process(update: dict[str, Any]) -> None:
                 else:
                     telegram_send(chat_id, INVALID_LINK_MESSAGE)
                 return
-            user_id, used_at = row[0], row[1]
+            user_id, used_at = row.user_id, row.used_at
             linked_user_id = _chat_user_id(connection, chat_id)
             if used_at is not None:
                 # Idempotent redelivery after a successful link (worker restart, etc.).
@@ -556,7 +563,7 @@ def telegram_process(update: dict[str, Any]) -> None:
     if not connection_row:
         telegram_send(chat_id, UNLINKED_MESSAGE)
         return
-    user_id = connection_row[0]
+    user_id = connection_row.user_id
     if command == "/start":
         telegram_send(chat_id, CONNECTED_WELCOME)
         return
@@ -567,7 +574,7 @@ def telegram_process(update: dict[str, Any]) -> None:
         return
     if command == "/projects":
         rows = telegram_projects(user_id)
-        telegram_send(chat_id, "Your SecureHub projects:\n" + ("\n".join(f"• {row[1]} ({row[2].lower()})" for row in rows) or "No projects are assigned."))
+        telegram_send(chat_id, "Your SecureHub projects:\n" + ("\n".join(f"• {row.name} ({row.role.lower()})" for row in rows) or "No projects are assigned."))
         return
     if command == "/scans":
         project_id = argument or None
@@ -589,7 +596,7 @@ def telegram_process(update: dict[str, Any]) -> None:
                     "where m.user_id=%s order by s.created_at desc limit 10",
                     (user_id,),
                 ).fetchall()
-        telegram_send(chat_id, "Recent SecureHub scans:\n" + ("\n".join(f"• {row[0]} — {row[1]} {row[2]}" for row in rows) or "No scans are available."))
+        telegram_send(chat_id, "Recent SecureHub scans:\n" + ("\n".join(f"• {row.name} — {row.target_type} {row.status}" for row in rows) or "No scans are available."))
         return
     if command == "/help":
         telegram_send(chat_id, "You can talk to me normally. Try:\n• Show me my latest scan\n• Explain the findings in Local Repository Testing\n• Is the last finding likely a false positive?\n• How should I fix the latest findings?\n• Scan https://github.com/owner/repo in Project Name\n\nI check your project access every time. Starting scans and adding repositories requires Editor or Owner access.\n\nCommands: /projects, /scans, /help, /stop")
@@ -604,7 +611,7 @@ def telegram_process(update: dict[str, Any]) -> None:
         telegram_send(chat_id, telegram_scan_history_summary(user_id, project))
         return
     if any(item in lowered for item in ("latest scan", "last scan", "last run", "scan result", "detailed scan", "show results")):
-        telegram_send(chat_id, telegram_scan_summary(telegram_latest_scan(user_id, project[0] if project else None), True))
+        telegram_send(chat_id, telegram_scan_summary(telegram_latest_scan(user_id, project.id if project else None), True))
         return
     if any(item in lowered for item in ("finding", "false positive", "remediation", "fix", "risk", "explain", "summary", "security")):
         telegram_send(chat_id, telegram_ai_answer(user_id, text, project))
@@ -652,20 +659,20 @@ def telegram_worker(stop_event: threading.Event | None = None) -> None:
                 if delivery:
                     connection.execute(
                         "update telegram_deliveries set status='SENDING',attempts=attempts+1 where id=%s",
-                        (delivery[0],),
+                        (delivery.id,),
                     )
             if delivery:
-                link = (os.getenv("PUBLIC_URL", "").rstrip("/") + (delivery[4] or "")) if delivery[4] else ""
+                link = (os.getenv("PUBLIC_URL", "").rstrip("/") + (delivery.link or "")) if delivery.link else ""
                 try:
                     sent = telegram_send(
-                        delivery[1],
-                        f"SecureHub\n\n{delivery[2]}\n{delivery[3]}" + (f"\n\nOpen: {link}" if link else ""),
+                        delivery.chat_id,
+                        f"SecureHub\n\n{delivery.title}\n{delivery.body}" + (f"\n\nOpen: {link}" if link else ""),
                     )
                     with db() as connection:
                         connection.execute(
                             "update telegram_deliveries set status='SENT',telegram_message_id=%s,"
                             "sent_at=now(),last_error=null where id=%s",
-                            (sent.get("message_id"), delivery[0]),
+                            (sent.get("message_id"), delivery.id),
                         )
                 except Exception as exc:
                     with db() as connection:
@@ -673,7 +680,7 @@ def telegram_worker(stop_event: threading.Event | None = None) -> None:
                             "update telegram_deliveries set status='FAILED',last_error=%s,"
                             "next_attempt_at=now()+make_interval(secs => least(300,power(2,attempts)::int*5)) "
                             "where id=%s",
-                            (str(exc)[:500], delivery[0]),
+                            (str(exc)[:500], delivery.id),
                         )
             if os.getenv("TELEGRAM_MODE", "polling") != "polling" or not delivery:
                 stop_event.wait(2)
