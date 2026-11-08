@@ -1,4 +1,9 @@
-import type { Project, ProjectMember, ProjectRole } from "../../types/domain";
+import type {
+  Project,
+  ProjectInvitation,
+  ProjectMember,
+  ProjectRole,
+} from "../../types/domain";
 
 export interface VisibleProjectAccess {
   projectId: string;
@@ -6,6 +11,8 @@ export interface VisibleProjectAccess {
   role: ProjectRole;
   canEdit: boolean;
   userId?: string;
+  /** Invited but not yet a member; access starts after first sign-in. */
+  pending?: boolean;
 }
 
 export interface VisiblePerson {
@@ -17,11 +24,30 @@ export interface VisiblePerson {
 
 export async function loadVisiblePeople(
   projects: Project[],
-  loadMembers: (projectId: string) => Promise<{ members: ProjectMember[] }>,
+  loadMembers: (projectId: string) => Promise<{
+    members: ProjectMember[];
+    invitations?: ProjectInvitation[];
+  }>,
   concurrency = 3,
+  now = Date.now(),
 ): Promise<{ people: VisiblePerson[]; failed: string[] }> {
   const failed: string[] = [];
   const byKey = new Map<string, VisiblePerson>();
+  const personFor = (email: string, displayName?: string) => {
+    const key = email.toLowerCase();
+    const person = byKey.get(key) || {
+      key,
+      displayName: displayName || email,
+      email,
+      projects: [],
+    };
+    // A pending invite only knows the email; prefer a member's real name.
+    if (displayName && person.displayName === person.email) {
+      person.displayName = displayName;
+    }
+    byKey.set(key, person);
+    return person;
+  };
   const queue = [...projects];
   const workers = Array.from(
     { length: Math.min(concurrency, queue.length) },
@@ -31,22 +57,37 @@ export async function loadVisiblePeople(
         if (!project) return;
         try {
           const result = await loadMembers(project.id);
+          const memberEmails = new Set<string>();
           for (const member of result.members || []) {
-            const key = String(member.id || member.email);
-            const current = byKey.get(key) || {
-              key,
-              displayName: member.displayName || member.email,
-              email: member.email,
-              projects: [],
-            };
-            current.projects.push({
+            memberEmails.add(member.email.toLowerCase());
+            personFor(member.email, member.displayName).projects.push({
               projectId: project.id,
               projectName: project.name,
               role: member.role,
               canEdit: project.role === "OWNER" && Boolean(member.id),
               userId: member.id,
             });
-            byKey.set(key, current);
+          }
+          const pendingEmails = new Set<string>();
+          for (const invitation of result.invitations || []) {
+            const email = invitation.email.toLowerCase();
+            if (
+              invitation.acceptedAt ||
+              Date.parse(invitation.expiresAt) <= now ||
+              memberEmails.has(email) ||
+              pendingEmails.has(email)
+            ) {
+              continue;
+            }
+            // Invitations are newest first, so the first one per email wins.
+            pendingEmails.add(email);
+            personFor(invitation.email).projects.push({
+              projectId: project.id,
+              projectName: project.name,
+              role: invitation.role,
+              canEdit: false,
+              pending: true,
+            });
           }
         } catch {
           failed.push(project.name);

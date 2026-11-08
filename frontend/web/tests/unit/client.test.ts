@@ -32,6 +32,25 @@ describe("apiRequest", () => {
     );
   });
 
+  it("shows the first validation message instead of the status text", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          detail: [{ loc: ["body", "email"], msg: "String too short" }],
+        }),
+        {
+          status: 422,
+          statusText: "Unprocessable Entity",
+          headers: { "Content-Type": "application/json" },
+        },
+      ),
+    );
+    await expect(apiRequest("/v1/example")).rejects.toMatchObject({
+      message: "String too short",
+      status: 422,
+    });
+  });
+
   it("classifies network and rate-limit failures", async () => {
     vi.spyOn(globalThis, "fetch")
       .mockRejectedValueOnce(new TypeError("offline"))

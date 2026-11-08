@@ -88,10 +88,16 @@ export async function apiRequest<T = unknown>(
     const body = (await response.json().catch(() => null)) as {
       detail?: unknown;
     } | null;
+    const detail = body?.detail;
+    const firstIssue = Array.isArray(detail)
+      ? (detail[0] as { msg?: unknown } | undefined)?.msg
+      : undefined;
     const message =
-      typeof body?.detail === "string"
-        ? body.detail
-        : response.statusText || "Request failed";
+      typeof detail === "string"
+        ? detail
+        : typeof firstIssue === "string"
+          ? firstIssue
+          : response.statusText || "Request failed";
     throw new ApiError(message, response.status);
   }
 

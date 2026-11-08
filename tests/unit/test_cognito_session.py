@@ -154,6 +154,49 @@ def test_cognito_identity_refuses_an_email_linked_to_a_different_subject():
     assert error.value.status_code == 409
 
 
+def test_pending_invite_goes_to_the_subject_account_not_an_unlinked_row_with_that_email():
+    # Linked account A changed its Cognito email to one that an unlinked legacy
+    # row B also uses. The pending invitation must be applied to A only.
+    claims = CLAIMS | {"email": "shared@example.com"}
+    linked_a = ("linked-a", "a@example.com", "Account A", claims["sub"])
+    connection = QueuedConnection([linked_a])
+    with patch.object(auth_service, "connect", return_value=connection):
+        user = auth_service.cognito_user(claims)
+
+    assert user == linked_a[:3]
+    assert not any(query.startswith("update users") for query, _ in connection.statements)
+    membership_params = next(
+        params for query, params in connection.statements if "insert into project_members" in query
+    )
+    assert membership_params == ("linked-a", "shared@example.com", "linked-a")
+    assert not any("unlinked-b" in map(str, params) for _, params in connection.statements)
+
+
+def test_sign_in_never_applies_an_invitation_to_its_own_inviter():
+    # An Owner invited their new Cognito email before users.email caught up.
+    # Their own pending invitation must not change their role on sign-in.
+    claims = CLAIMS | {"email": "new@example.com"}
+    owner = ("owner-id", "old@example.com", "Owner", claims["sub"])
+    connection = QueuedConnection([owner])
+    with patch.object(auth_service, "connect", return_value=connection):
+        auth_service.cognito_user(claims)
+
+    membership_query, membership_params = next(
+        (query, params) for query, params in connection.statements if "insert into project_members" in query
+    )
+    assert "invited_by<>%s" in membership_query
+    assert membership_params == ("owner-id", "new@example.com", "owner-id")
+    preferences_query, preferences_params = next(
+        (query, params)
+        for query, params in connection.statements
+        if "insert into notification_preferences" in query
+    )
+    assert "invited_by<>%s" in preferences_query
+    assert preferences_params == ("owner-id", "new@example.com", "owner-id")
+    # The self-issued invitation is still closed rather than left pending.
+    assert any(query.startswith("update invitations set accepted_at") for query, _ in connection.statements)
+
+
 def test_cognito_provider_accepts_its_hashed_securehub_session():
     connection = QueuedConnection([USER])
     with patch.dict(
