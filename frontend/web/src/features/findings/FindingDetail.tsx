@@ -34,7 +34,6 @@ interface Analysis {
   reused?: boolean;
 }
 const AI_UNAVAILABLE = "AI analysis unavailable.";
-const AI_HISTORY_FAILED = "AI analysis unavailable.";
 
 interface FindingDetailProps {
   projectId: string;
@@ -88,7 +87,7 @@ export function FindingDetail({
           );
       })
       .catch(() => {
-        if (active) notify(AI_HISTORY_FAILED, "danger");
+        if (active) notify(AI_UNAVAILABLE, "danger");
       })
       .finally(() => {
         if (active) setHistoryFor(findingId);

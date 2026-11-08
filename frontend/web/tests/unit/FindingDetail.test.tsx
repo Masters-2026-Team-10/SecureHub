@@ -183,3 +183,23 @@ it("reports a failed review-state save as a toast", async () => {
     "Could not save the review state.",
   );
 });
+
+it("shows the same generic toast, not the backend detail, when stored analyses fail to load", async () => {
+  const api = vi.fn(() =>
+    Promise.reject(
+      new ApiError(
+        "AI unavailable: Model security-model is not available.",
+        503,
+      ),
+    ),
+  );
+  renderDetail(api);
+
+  const toast = await screen.findByRole("alert");
+  expect(toast).toHaveTextContent("AI analysis unavailable.");
+  expect(toast).not.toHaveTextContent("security-model");
+  expect(screen.queryByText("AI advisory")).not.toBeInTheDocument();
+  expect(
+    await screen.findByRole("button", { name: "Explain with AI" }),
+  ).toBeEnabled();
+});
