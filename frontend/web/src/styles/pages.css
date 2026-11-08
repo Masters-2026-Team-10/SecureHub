@@ -358,6 +358,24 @@
 .project-create {
   display: grid;
 }
+.invite-projects {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.invite-projects legend {
+  padding: 0 var(--space-1);
+  color: var(--text-2);
+}
+.invite-projects label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 400;
+}
 .field-hint,
 .member-note {
   margin: 0;

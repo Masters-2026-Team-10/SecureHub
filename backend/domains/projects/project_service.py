@@ -235,6 +235,8 @@ def create_invitation(project: str, payload: InviteIn, user: Any) -> dict[str, A
             "select id,cognito_sub from users where lower(email)=lower(%s)",
             (email,),
         ).fetchone()
+        if invited and str(invited[0]) == str(user[0]):
+            raise HTTPException(400, "owners cannot change their own access by invitation")
         if not invited and provider == "database":
             temporary_password = secrets.token_urlsafe(12)
             user_id = uuid.uuid4()
@@ -248,10 +250,9 @@ def create_invitation(project: str, payload: InviteIn, user: Any) -> dict[str, A
                 ),
             )
             invited = (user_id, None)
-        known_identity = invited and (
-            provider in ("database", "demo")
-            or (provider == "cognito" and bool(invited[1]))
-        )
+        # Cognito sign-in links an existing account by verified email, so an
+        # existing user can be granted access before their first Cognito login.
+        known_identity = bool(invited) and provider in ("database", "demo", "cognito")
         accepted = datetime.now(timezone.utc) if known_identity else None
         connection.execute(
             "insert into invitations(id,project_id,email,role,token_hash,invited_by,expires_at,accepted_at) "

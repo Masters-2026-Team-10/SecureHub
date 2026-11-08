@@ -4,6 +4,8 @@ import { expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router";
 import { Settings } from "../../src/features/settings/SettingsPage";
 import { projectsApi } from "../../src/api/endpoints/projects";
+import { ToastProvider } from "../../src/components/Toaster";
+import type { Project } from "../../src/types/domain";
 
 vi.mock("../../src/api/endpoints/projects", () => ({
   projectsApi: {
@@ -165,4 +167,129 @@ it("reloads notification preferences when the project scope changes", async () =
     "p2",
   );
   expect(onChooseProject).toHaveBeenCalledWith("p2");
+});
+
+function renderUsers(project: Project, visibleProjects: Project[]) {
+  return render(
+    <ToastProvider>
+      <MemoryRouter initialEntries={[`/projects/${project.id}/settings`]}>
+        <Settings
+          projectId={project.id}
+          project={project}
+          projects={visibleProjects}
+          notifications={{ preferences: {}, notifications: [] }}
+          telegram={{ configured: true, connected: false }}
+          callerEmail="owner@example.test"
+          api={vi.fn()}
+          reload={vi.fn().mockResolvedValue(undefined)}
+          onChooseProject={vi.fn()}
+        />
+      </MemoryRouter>
+    </ToastProvider>,
+  );
+}
+
+it("lets an owner add someone to an owned project while viewing another one", async () => {
+  vi.mocked(projectsApi.members).mockResolvedValue({
+    members: [],
+    invitations: [],
+  });
+  vi.mocked(projectsApi.invite).mockReset().mockResolvedValue({
+    accepted: true,
+  });
+  renderUsers(projects[1], projects);
+  await userEvent.click(screen.getByRole("button", { name: "Add person" }));
+  expect(screen.getByRole("checkbox", { name: "Alpha" })).toBeChecked();
+  expect(
+    screen.queryByRole("checkbox", { name: "Beta" }),
+  ).not.toBeInTheDocument();
+  await userEvent.type(screen.getByLabelText("Email"), "ada@example.test");
+  await userEvent.click(screen.getByRole("button", { name: "Add to project" }));
+  await waitFor(() =>
+    expect(projectsApi.invite).toHaveBeenCalledWith("p1", {
+      email: "ada@example.test",
+      role: "VIEWER",
+    }),
+  );
+  expect(projectsApi.invite).toHaveBeenCalledTimes(1);
+});
+
+it("adds one person to several owned projects and reports pending access", async () => {
+  const owned: Project[] = [
+    { id: "p1", name: "Alpha", role: "OWNER" },
+    { id: "p3", name: "Gamma", role: "OWNER" },
+  ];
+  vi.mocked(projectsApi.members).mockResolvedValue({
+    members: [],
+    invitations: [],
+  });
+  vi.mocked(projectsApi.invite)
+    .mockReset()
+    .mockImplementation(async (projectId) =>
+      projectId === "p1"
+        ? { accepted: true }
+        : { accepted: false, warning: "Access starts after sign-in." },
+    );
+  renderUsers(owned[0], owned);
+  await userEvent.click(screen.getByRole("button", { name: "Add person" }));
+  await userEvent.click(screen.getByRole("checkbox", { name: "Gamma" }));
+  await userEvent.type(screen.getByLabelText("Email"), "ada@example.test");
+  await userEvent.click(screen.getByRole("button", { name: "Add to project" }));
+  await waitFor(() => expect(projectsApi.invite).toHaveBeenCalledTimes(2));
+  expect(projectsApi.invite).toHaveBeenCalledWith("p3", {
+    email: "ada@example.test",
+    role: "VIEWER",
+  });
+  expect(
+    await screen.findByText(/ada@example.test now has VIEWER access on Alpha/),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(/Invitation pending for ada@example.test on Gamma/),
+  ).toBeInTheDocument();
+});
+
+it("hides Add person when the caller owns no projects", async () => {
+  const viewerOnly: Project[] = [{ id: "p2", name: "Beta", role: "VIEWER" }];
+  vi.mocked(projectsApi.members).mockResolvedValue({
+    members: [],
+    invitations: [],
+  });
+  renderUsers(viewerOnly[0], viewerOnly);
+  expect(
+    screen.queryByRole("button", { name: "Add person" }),
+  ).not.toBeInTheDocument();
+  expect(screen.getByText(/You do not own any projects/)).toBeInTheDocument();
+});
+
+it("shows invited people as pending and offers their missing owned projects", async () => {
+  const owned: Project[] = [
+    { id: "p1", name: "Alpha", role: "OWNER" },
+    { id: "p3", name: "Gamma", role: "OWNER" },
+  ];
+  vi.mocked(projectsApi.members).mockImplementation(async (id: string) => ({
+    members: [],
+    invitations:
+      id === "p1"
+        ? [
+            {
+              id: "i1",
+              email: "new@example.test",
+              role: "EDITOR" as const,
+              expiresAt: "2999-01-01T00:00:00Z",
+              acceptedAt: null,
+            },
+          ]
+        : [],
+  }));
+  renderUsers(owned[0], owned);
+  await userEvent.click(
+    await screen.findByRole("button", { name: "new@example.test" }),
+  );
+  expect(screen.getByText("EDITOR (pending)")).toBeInTheDocument();
+  await userEvent.click(
+    screen.getByRole("button", { name: "Add to another project" }),
+  );
+  expect(screen.getByLabelText("Email")).toHaveValue("new@example.test");
+  expect(screen.getByRole("checkbox", { name: "Gamma" })).toBeChecked();
+  expect(screen.getByRole("checkbox", { name: "Alpha" })).not.toBeChecked();
 });
