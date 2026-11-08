@@ -77,7 +77,7 @@ it("shows a generic toast, not the backend detail, when AI is unavailable", asyn
   await userEvent.click(explain);
 
   const toast = await screen.findByRole("alert");
-  expect(toast).toHaveTextContent("AI analysis is unavailable right now.");
+  expect(toast).toHaveTextContent("AI analysis is unavailable.");
   expect(toast).not.toHaveTextContent("AI_BASE_URL");
   expect(screen.queryByText("AI advisory")).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Explain with AI" })).toBeEnabled();
