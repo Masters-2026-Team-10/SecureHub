@@ -57,12 +57,12 @@ function renderDetail(
   );
 }
 
-it("keeps Explain with AI enabled and shows AI unavailable as a toast when pressed", async () => {
+it("shows a generic toast, not the backend detail, when AI is unavailable", async () => {
   const api = vi.fn((_path: string, init?: { method?: string }) =>
     init?.method === "POST"
       ? Promise.reject(
           new ApiError(
-            "AI unavailable: The AI service could not be reached.",
+            "AI unavailable: AI is not configured (set AI_BASE_URL, AI_MODEL and AI_PROBE_TIMEOUT_SECONDS).",
             503,
           ),
         )
@@ -77,9 +77,9 @@ it("keeps Explain with AI enabled and shows AI unavailable as a toast when press
   await userEvent.click(explain);
 
   const toast = await screen.findByRole("alert");
-  expect(toast).toHaveTextContent(
-    "AI unavailable: The AI service could not be reached.",
-  );
+  expect(toast).toHaveTextContent("AI analysis is unavailable right now.");
+  expect(toast).not.toHaveTextContent("AI_BASE_URL");
+  expect(screen.queryByText("AI advisory")).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Explain with AI" })).toBeEnabled();
   await userEvent.click(
     screen.getByRole("button", { name: "Dismiss notification" }),
@@ -103,9 +103,7 @@ it("does not show AI loading or refetch AI history when the review state changes
   expect(
     screen.getByRole("button", { name: "Explain with AI" }),
   ).toBeInTheDocument();
-  expect(
-    screen.queryByText("Loading AI recommendation…"),
-  ).not.toBeInTheDocument();
+  expect(screen.queryByText("Analyzing…")).not.toBeInTheDocument();
   finishSave({});
   await waitFor(() => expect(reload).toHaveBeenCalled());
   view.rerender(
@@ -138,13 +136,38 @@ it("shows a stored advisory with its model and without flashing the AI request b
       }),
   );
   renderDetail(api);
-  expect(screen.queryByText("Loading AI recommendation…")).toBeNull();
+  expect(screen.queryByText("Analyzing…")).toBeNull();
   expect(screen.queryByRole("button", { name: "Explain with AI" })).toBeNull();
   finishHistory([storedAnalysis]);
   expect(await screen.findByText("Stored summary")).toBeInTheDocument();
   expect(screen.getByText("Model: security-model")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Explain with AI" })).toBeNull();
-  expect(screen.queryByText("Loading AI recommendation…")).toBeNull();
+  expect(screen.queryByText("Analyzing…")).toBeNull();
+});
+
+it("shows the AI advisory only after Explain with AI returns one", async () => {
+  let finishAnalysis: (value: unknown) => void = () => undefined;
+  const api = vi.fn((_path: string, init?: { method?: string }) =>
+    init?.method === "POST"
+      ? new Promise((resolve) => {
+          finishAnalysis = resolve;
+        })
+      : Promise.resolve([]),
+  );
+  renderDetail(api);
+  const explain = await screen.findByRole("button", {
+    name: "Explain with AI",
+  });
+  expect(screen.queryByText("AI advisory")).not.toBeInTheDocument();
+
+  await userEvent.click(explain);
+
+  expect(screen.getByRole("button", { name: "Analyzing…" })).toBeDisabled();
+  expect(screen.queryByText("AI advisory")).not.toBeInTheDocument();
+  finishAnalysis(storedAnalysis);
+  expect(await screen.findByText("AI advisory")).toBeInTheDocument();
+  expect(screen.getByText("Stored summary")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Explain with AI" })).toBeNull();
 });
 
 it("reports a failed review-state save as a toast", async () => {
