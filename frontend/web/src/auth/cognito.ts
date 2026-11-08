@@ -25,7 +25,7 @@ const memoryTokenStorage = {
 };
 
 /**
- * The root .env names are the shared backend source; VITE_ wins if both exist.
+ * The root .env names are shared by the backend and the web build.
  * Exported for the hosted-UI (organization) flow, which runs in its own chunk.
  */
 export function cognitoPoolConfig(): {
@@ -38,25 +38,12 @@ export function cognitoPoolConfig(): {
   ) {
     return null;
   }
-  const provider = (
-    import.meta.env.VITE_AUTH_PROVIDER ||
-    import.meta.env.AUTH_PROVIDER ||
-    ""
-  )
-    .trim()
-    .toLowerCase();
-  // Older builds only configured the pool IDs. Treat those as Cognito unless
-  // the build explicitly selects database or another provider.
+  const provider = (import.meta.env.AUTH_PROVIDER || "").trim().toLowerCase();
+  // An omitted provider still selects Cognito when both pool IDs are present.
   if (provider && provider !== "cognito") return null;
-  const userPoolId = (
-    import.meta.env.VITE_COGNITO_USER_POOL_ID ||
-    import.meta.env.COGNITO_USER_POOL_ID ||
-    ""
-  ).trim();
+  const userPoolId = (import.meta.env.COGNITO_USER_POOL_ID || "").trim();
   const userPoolClientId = (
-    import.meta.env.VITE_COGNITO_USER_POOL_CLIENT_ID ||
-    import.meta.env.COGNITO_USER_POOL_CLIENT_ID ||
-    ""
+    import.meta.env.COGNITO_USER_POOL_CLIENT_ID || ""
   ).trim();
   if (!userPoolId || !userPoolClientId) return null;
   return { userPoolId, userPoolClientId };
@@ -64,30 +51,6 @@ export function cognitoPoolConfig(): {
 
 export function isCognitoEnabled(): boolean {
   return cognitoPoolConfig() !== null;
-}
-
-/**
- * Organization (Google) sign-in is opt-in: a pool without the Google identity
- * provider must not show a button that cannot work.
- */
-export function isOrganizationSignInEnabled(): boolean {
-  return (
-    isCognitoEnabled() &&
-    (import.meta.env.VITE_COGNITO_GOOGLE_LOGIN || "").trim().toLowerCase() ===
-      "true"
-  );
-}
-
-/**
- * Self sign-up is opt-in: workspaces stay invite-only unless
- * VITE_COGNITO_SIGNUP explicitly enables account creation. The flag belongs in
- * the root .env, which Vite and Docker Compose both read.
- */
-export function isCognitoSignUpEnabled(): boolean {
-  return (
-    isCognitoEnabled() &&
-    (import.meta.env.VITE_COGNITO_SIGNUP || "").trim().toLowerCase() === "true"
-  );
 }
 
 async function ensureConfigured() {

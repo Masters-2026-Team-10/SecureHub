@@ -35,6 +35,8 @@ passwords use hex so they are URL-safe (letters, digits only — no `@`, `:`,
 | `POSTGRES_PASSWORD`        | Yes      | Hex string (URL-safe), used in `DATABASE_URL`             |
 | `RABBITMQ_PASSWORD`        | Yes      | Hex string (URL-safe), used in `RABBITMQ_URL`             |
 | `LOCAL_DEMO_PASSWORD`      | Yes      | Password used to seed the three demo accounts             |
+| `COGNITO_USER_POOL_ID`     | No       | GitHub secret name is still `VITE_COGNITO_USER_POOL_ID`; only needed for Cognito |
+| `COGNITO_USER_POOL_CLIENT_ID` | No    | GitHub secret name is still `VITE_COGNITO_USER_POOL_CLIENT_ID`; only needed for Cognito |
 
 The following are optional and must be left **empty or single-line** (the
 workflow inlines them into `.env.cloud`; multiline values like a PEM key would

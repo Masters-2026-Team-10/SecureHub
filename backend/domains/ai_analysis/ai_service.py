@@ -56,7 +56,7 @@ def actor(credential: str | None) -> Any:
     """Resolve a request credential using shared authentication policy."""
 
     settings = get_settings()
-    return resolve_actor(credential, db, settings.auth_provider, settings.demo_auth_enabled)
+    return resolve_actor(credential, db, settings.auth_provider)
 
 
 def membership(

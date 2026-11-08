@@ -43,7 +43,6 @@ def actor(credential: str | None) -> Any:
         credential,
         db,
         settings.auth_provider,
-        settings.demo_auth_enabled,
     )
 
 
@@ -249,7 +248,7 @@ def create_invitation(project: str, payload: InviteIn, user: Any) -> dict[str, A
             )
             invited = (user_id, None)
         known_identity = invited and (
-            provider in ("database", "demo")
+            provider == "database"
             or (provider == "cognito" and bool(invited[1]))
         )
         accepted = datetime.now(timezone.utc) if known_identity else None

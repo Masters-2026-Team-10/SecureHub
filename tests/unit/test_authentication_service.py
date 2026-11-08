@@ -62,7 +62,7 @@ def test_current_user_delegates_to_shared_authentication_policy():
     user = ("user-id", "owner@example.com", "Owner")
     with patch.dict(
         os.environ,
-        {"AUTH_PROVIDER": "database", "DEMO_AUTH_ENABLED": "false"},
+        {"AUTH_PROVIDER": "database"},
         clear=False,
     ):
         auth_service.get_settings.cache_clear()
@@ -72,7 +72,6 @@ def test_current_user_delegates_to_shared_authentication_policy():
         "session-token",
         auth_service.connect,
         "database",
-        False,
     )
 
 
@@ -259,7 +258,7 @@ def test_aws_cognito_jwt_is_verified_but_not_accepted_as_an_api_session():
     ), patch.object(security, "_fetch_cognito_jwks", return_value=[jwk]) as fetch_keys:
         claims = security.verify_cognito_token(token)
         with pytest.raises(HTTPException) as error:
-            security.actor(token, lambda: FakeConnection(), "cognito", False)
+            security.actor(token, lambda: FakeConnection(), "cognito")
 
     assert claims["email"] == "cognito.user@example.com"
     assert error.value.status_code == 401

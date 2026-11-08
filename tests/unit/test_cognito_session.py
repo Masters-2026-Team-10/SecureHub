@@ -52,8 +52,6 @@ def cognito_env():
     return {
         "COGNITO_USER_POOL_ID": POOL,
         "COGNITO_USER_POOL_CLIENT_ID": CLIENT,
-        "VITE_COGNITO_USER_POOL_ID": "",
-        "VITE_COGNITO_USER_POOL_CLIENT_ID": "",
     }
 
 
@@ -161,5 +159,5 @@ def test_cognito_provider_accepts_its_hashed_securehub_session():
         cognito_env() | {"AUTH_PROVIDER": "cognito"},
         clear=False,
     ):
-        resolved = actor("securehub-session", lambda: connection, "cognito", False)
+        resolved = actor("securehub-session", lambda: connection, "cognito")
     assert resolved == USER
