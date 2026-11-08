@@ -250,16 +250,18 @@ def create_invitation(project: str, payload: InviteIn, user: Any) -> dict[str, A
                 ),
             )
             invited = (user_id, None)
-        # Cognito sign-in links an existing account by verified email, so an
-        # existing user can be granted access before their first Cognito login.
-        known_identity = bool(invited) and provider in ("database", "demo", "cognito")
-        accepted = datetime.now(timezone.utc) if known_identity else None
+        # An existing account gets access now. For a Cognito account that has
+        # never signed in, the invitation also stays open: first sign-in then
+        # applies it to whichever account Cognito resolves.
+        granted = bool(invited) and provider in ("database", "demo", "cognito")
+        unlinked = provider == "cognito" and invited is not None and not invited[1]
+        accepted = datetime.now(timezone.utc) if granted and not unlinked else None
         connection.execute(
             "insert into invitations(id,project_id,email,role,token_hash,invited_by,expires_at,accepted_at) "
             "values(%s,%s,%s,%s,%s,%s,%s,%s)",
             (invitation_id, project, email, payload.role, token_hash, user[0], expires, accepted),
         )
-        if accepted:
+        if granted:
             connection.execute(
                 "insert into project_members(project_id,user_id,role) values(%s,%s,%s) "
                 "on conflict(project_id,user_id) do update set role=excluded.role",
@@ -273,12 +275,12 @@ def create_invitation(project: str, payload: InviteIn, user: Any) -> dict[str, A
     return {
         "id": invitation_id,
         "expiresAt": expires,
-        "accepted": bool(accepted),
+        "accepted": granted,
         "temporaryPassword": temporary_password,
-        "acceptanceToken": None if accepted or provider == "cognito" else token,
+        "acceptanceToken": None if granted or provider == "cognito" else token,
         "warning": (
             "Tell the invitee to register or sign in with this verified email. Project access is granted after their first Cognito sign-in. Invitations are not emailed yet."
-            if provider == "cognito" and not accepted
+            if provider == "cognito" and not granted
             else "Share a temporary password securely and require the user to change it outside this baseline."
             if temporary_password
             else None

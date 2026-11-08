@@ -327,3 +327,38 @@ it("retries only the projects that failed after a partial failure", async () => 
     role: "VIEWER",
   });
 });
+
+it("keeps the one-time password visible when retrying a failed project", async () => {
+  const owned: Project[] = [
+    { id: "p1", name: "Alpha", role: "OWNER" },
+    { id: "p3", name: "Gamma", role: "OWNER" },
+  ];
+  vi.mocked(projectsApi.members).mockResolvedValue({
+    members: [],
+    invitations: [],
+  });
+  let gammaFails = true;
+  vi.mocked(projectsApi.invite)
+    .mockReset()
+    .mockImplementation(async (projectId) => {
+      if (projectId === "p1") {
+        return { accepted: true, temporaryPassword: "one-time-secret" };
+      }
+      if (gammaFails) throw new Error("Service unavailable");
+      return { accepted: true, temporaryPassword: null };
+    });
+  renderUsers(owned[0], owned);
+  await userEvent.click(screen.getByRole("button", { name: "Add person" }));
+  await userEvent.click(screen.getByRole("checkbox", { name: "Gamma" }));
+  await userEvent.type(screen.getByLabelText("Email"), "new@example.test");
+  await userEvent.click(screen.getByRole("button", { name: "Add to project" }));
+  expect(
+    (await screen.findAllByText(/One-time password: one-time-secret/)).length,
+  ).toBeGreaterThan(0);
+  gammaFails = false;
+  await userEvent.click(screen.getByRole("button", { name: "Add to project" }));
+  await waitFor(() => expect(projectsApi.invite).toHaveBeenCalledTimes(3));
+  expect(
+    (await screen.findAllByText(/One-time password: one-time-secret/)).length,
+  ).toBeGreaterThan(0);
+});

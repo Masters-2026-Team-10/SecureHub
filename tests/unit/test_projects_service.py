@@ -12,7 +12,8 @@ PROJECT_SERVICE = os.path.join(ROOT, "backend", "domains", "projects")
 sys.path.insert(0, SHARED)
 sys.path.insert(0, PROJECT_SERVICE)
 
-from backend.domains.projects import project_service
+from backend.domains.projects import project_service, routes
+from backend.domains.projects.schemas import RoleIn
 from backend.domains.projects.schemas import InviteIn
 
 
@@ -199,10 +200,12 @@ def test_cognito_invitation_grants_existing_user_before_first_cognito_sign_in():
 
     assert result["accepted"] is True
     assert result["warning"] is None
-    member_insert = next(
-        params for query, params in connection.cursor.statements if "insert into project_members" in query
-    )
+    statements = connection.cursor.statements
+    member_insert = next(params for query, params in statements if "insert into project_members" in query)
     assert member_insert == ("project-id", "invitee-id", "EDITOR")
+    # Left open so first Cognito sign-in applies it to the account Cognito resolves.
+    invitation_insert = next(params for query, params in statements if query.startswith("insert into invitations"))
+    assert invitation_insert[7] is None
 
 
 @pytest.mark.parametrize("provider", ["database", "cognito", "demo"])
@@ -237,7 +240,34 @@ def test_cognito_invitation_grants_role_to_an_already_linked_identity():
 
     assert result["accepted"] is True
     assert result["acceptanceToken"] is None
-    assert any("insert into project_members" in query for query, _ in connection.cursor.statements)
+    statements = connection.cursor.statements
+    assert any("insert into project_members" in query for query, _ in statements)
+    invitation_insert = next(params for query, params in statements if query.startswith("insert into invitations"))
+    assert invitation_insert[7] is not None
+
+
+def test_removing_a_member_closes_their_open_invitation():
+    connection = FakeConnection(("member-id",))
+    owner = ("owner-id", "owner@example.com", "Owner")
+    with patch.object(routes, "membership", return_value=(owner, "OWNER")):
+        with patch.object(routes, "db", return_value=connection):
+            routes.remove_member("project-id", "member-id", None)
+    closed = [
+        params for query, params in connection.cursor.statements if query.startswith("update invitations set expires_at")
+    ]
+    assert closed == [("project-id", "member-id")]
+
+
+def test_changing_a_role_updates_their_open_invitation():
+    connection = FakeConnection(("member-id",))
+    owner = ("owner-id", "owner@example.com", "Owner")
+    with patch.object(routes, "membership", return_value=(owner, "OWNER")):
+        with patch.object(routes, "db", return_value=connection):
+            routes.change_role("project-id", "member-id", RoleIn(role="VIEWER"), None)
+    updated = [
+        params for query, params in connection.cursor.statements if query.startswith("update invitations set role")
+    ]
+    assert updated == [("VIEWER", "project-id", "member-id")]
 
 
 class FakeResponse:

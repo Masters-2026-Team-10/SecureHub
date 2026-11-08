@@ -258,7 +258,6 @@ function UsersSettings({
     if (!targets.length || inviting) return;
     const email = inviteEmail.trim();
     setInviting(true);
-    setInvitePassword("");
     const added: string[] = [];
     const pending: string[] = [];
     const failures: string[] = [];
@@ -284,7 +283,9 @@ function UsersSettings({
         failedIds.push(target.id);
       }
     }
-    setInvitePassword(password);
+    // A retry finds the account already created and returns no password, so
+    // keep the one already shown until the owner opens a new invite.
+    if (password) setInvitePassword(password);
     if (added.length) {
       notify(
         `${email} now has ${inviteRole} access on ${added.join(", ")}.`,

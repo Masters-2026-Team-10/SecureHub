@@ -115,6 +115,8 @@ def remove_member(project:str,user_id:str,x_demo_user:str|None=Header(None)):
     with db() as c:
         row=c.execute("delete from project_members where project_id=%s and user_id=%s returning user_id",(project,user_id)).fetchone()
         if not row: raise HTTPException(404,"member not found")
+        # Close any open invitation so a later first sign-in cannot restore access.
+        c.execute("update invitations set expires_at=now() where project_id=%s and accepted_at is null and expires_at>now() and lower(email)=(select lower(email) from users where id=%s)",(project,user_id))
         c.execute("update notification_preferences set telegram=false where project_id=%s and user_id=%s",(project,user_id))
         c.execute("update telegram_deliveries d set status='FAILED',attempts=5,last_error='project access revoked' from notifications n where d.notification_id=n.id and n.project_id=%s and d.user_id=%s and d.status in ('PENDING','FAILED','SENDING')",(project,user_id))
     return Response(status_code=204)
@@ -126,6 +128,8 @@ def change_role(project:str,user_id:str,payload:RoleIn,x_demo_user:str|None=Head
     with db() as c:
         row=c.execute("update project_members set role=%s where project_id=%s and user_id=%s returning user_id",(payload.role,project,user_id)).fetchone()
         if not row: raise HTTPException(404,"member not found")
+        # Keep an open invitation in step so first sign-in does not reset the role.
+        c.execute("update invitations set role=%s where project_id=%s and accepted_at is null and expires_at>now() and lower(email)=(select lower(email) from users where id=%s)",(payload.role,project,user_id))
     return {"saved":True}
 
 @router.get("/api/v1/projects/{project}/repositories")
