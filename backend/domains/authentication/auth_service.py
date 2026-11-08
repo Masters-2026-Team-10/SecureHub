@@ -159,20 +159,24 @@ def cognito_user(claims: dict[str, Any]) -> Any:
                     (email, display_name, sub),
                 ).fetchone()
 
+        # An invitation never changes its own inviter's access, e.g. an Owner who
+        # invited their new Cognito email before users.email caught up.
         connection.execute(
             "insert into project_members(project_id,user_id,role) "
             "select distinct on (project_id) project_id,%s,role from invitations "
             "where lower(email)=lower(%s) and accepted_at is null and expires_at>now() "
+            "and invited_by<>%s "
             "order by project_id,created_at desc "
             "on conflict(project_id,user_id) do update set role=excluded.role",
-            (user[0], email),
+            (user[0], email, user[0]),
         )
         connection.execute(
             "insert into notification_preferences(project_id,user_id) "
             "select distinct project_id,%s from invitations "
             "where lower(email)=lower(%s) and accepted_at is null and expires_at>now() "
+            "and invited_by<>%s "
             "on conflict do nothing",
-            (user[0], email),
+            (user[0], email, user[0]),
         )
         connection.execute(
             "update invitations set accepted_at=now() "

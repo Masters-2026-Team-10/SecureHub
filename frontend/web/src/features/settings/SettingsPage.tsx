@@ -31,7 +31,7 @@ const AUTH_PROVIDER = (
   .toLowerCase();
 const INVITE_HINT =
   AUTH_PROVIDER === "cognito"
-    ? "Use their email. An existing account gets access immediately. A new email gets access after that person registers and signs in with it."
+    ? "Use their email. Someone who has already signed in gets access immediately. Anyone else gets access after they sign in with this email (new users register first)."
     : "Use their email. An existing account gets access immediately. An unknown email creates a local account and shows a one-time password once.";
 
 interface SettingsProps {
