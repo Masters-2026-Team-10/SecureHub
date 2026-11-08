@@ -362,3 +362,27 @@ it("keeps the one-time password visible when retrying a failed project", async (
     (await screen.findAllByText(/One-time password: one-time-secret/)).length,
   ).toBeGreaterThan(0);
 });
+
+it("lets the owner dismiss the one-time password after copying it", async () => {
+  const owned: Project[] = [{ id: "p1", name: "Alpha", role: "OWNER" }];
+  vi.mocked(projectsApi.members).mockResolvedValue({
+    members: [],
+    invitations: [],
+  });
+  vi.mocked(projectsApi.invite).mockReset().mockResolvedValue({
+    accepted: true,
+    temporaryPassword: "one-time-secret",
+  });
+  renderUsers(owned[0], owned);
+  await userEvent.click(screen.getByRole("button", { name: "Add person" }));
+  await userEvent.type(screen.getByLabelText("Email"), "new@example.test");
+  await userEvent.click(screen.getByRole("button", { name: "Add to project" }));
+  expect(
+    (await screen.findAllByText(/One-time password: one-time-secret/)).length,
+  ).toBeGreaterThan(0);
+  await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  await userEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+  expect(
+    screen.queryByText(/One-time password: one-time-secret/),
+  ).not.toBeInTheDocument();
+});

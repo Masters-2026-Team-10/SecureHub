@@ -250,12 +250,14 @@ def create_invitation(project: str, payload: InviteIn, user: Any) -> dict[str, A
                 ),
             )
             invited = (user_id, None)
-        # An existing account gets access now. For a Cognito account that has
-        # never signed in, the invitation also stays open: first sign-in then
-        # applies it to whichever account Cognito resolves.
-        granted = bool(invited) and provider in ("database", "demo", "cognito")
-        unlinked = provider == "cognito" and invited is not None and not invited[1]
-        accepted = datetime.now(timezone.utc) if granted and not unlinked else None
+        # A Cognito account that has never signed in stays pending: first sign-in
+        # applies the invitation to the account Cognito resolves by subject, so
+        # access never lands on an unlinked row that another identity could claim.
+        granted = bool(invited) and (
+            provider in ("database", "demo")
+            or (provider == "cognito" and bool(invited[1]))
+        )
+        accepted = datetime.now(timezone.utc) if granted else None
         connection.execute(
             "insert into invitations(id,project_id,email,role,token_hash,invited_by,expires_at,accepted_at) "
             "values(%s,%s,%s,%s,%s,%s,%s,%s)",

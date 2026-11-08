@@ -154,6 +154,24 @@ def test_cognito_identity_refuses_an_email_linked_to_a_different_subject():
     assert error.value.status_code == 409
 
 
+def test_pending_invite_goes_to_the_subject_account_not_an_unlinked_row_with_that_email():
+    # Linked account A changed its Cognito email to one that an unlinked legacy
+    # row B also uses. The pending invitation must be applied to A only.
+    claims = CLAIMS | {"email": "shared@example.com"}
+    linked_a = ("linked-a", "a@example.com", "Account A", claims["sub"])
+    connection = QueuedConnection([linked_a])
+    with patch.object(auth_service, "connect", return_value=connection):
+        user = auth_service.cognito_user(claims)
+
+    assert user == linked_a[:3]
+    assert not any(query.startswith("update users") for query, _ in connection.statements)
+    membership_params = next(
+        params for query, params in connection.statements if "insert into project_members" in query
+    )
+    assert membership_params == ("linked-a", "shared@example.com")
+    assert not any("unlinked-b" in map(str, params) for _, params in connection.statements)
+
+
 def test_cognito_provider_accepts_its_hashed_securehub_session():
     connection = QueuedConnection([USER])
     with patch.dict(

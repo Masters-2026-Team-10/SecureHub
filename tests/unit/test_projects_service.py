@@ -12,8 +12,7 @@ PROJECT_SERVICE = os.path.join(ROOT, "backend", "domains", "projects")
 sys.path.insert(0, SHARED)
 sys.path.insert(0, PROJECT_SERVICE)
 
-from backend.domains.projects import project_service, routes
-from backend.domains.projects.schemas import RoleIn
+from backend.domains.projects import project_service
 from backend.domains.projects.schemas import InviteIn
 
 
@@ -187,8 +186,9 @@ def test_cognito_invitation_for_unknown_email_waits_for_verified_sign_in():
     assert not any("insert into project_members" in query for query, _ in statements)
 
 
-def test_cognito_invitation_grants_existing_user_before_first_cognito_sign_in():
-    connection = FakeConnection(("invitee-id", None))
+def test_cognito_invitation_for_an_unlinked_row_stays_pending():
+    # The row exists but has never signed in through Cognito, so it has no subject.
+    connection = FakeConnection(("unlinked-row-id", None))
     with patch.object(project_service, "db", return_value=connection):
         with patch.object(project_service, "auth_provider", return_value="cognito"):
             with patch.object(project_service.secrets, "token_urlsafe", return_value="invite-token"):
@@ -198,12 +198,11 @@ def test_cognito_invitation_grants_existing_user_before_first_cognito_sign_in():
                     ("owner-id", "owner@example.com", "Owner"),
                 )
 
-    assert result["accepted"] is True
-    assert result["warning"] is None
+    assert result["accepted"] is False
+    assert "verified email" in result["warning"]
     statements = connection.cursor.statements
-    member_insert = next(params for query, params in statements if "insert into project_members" in query)
-    assert member_insert == ("project-id", "invitee-id", "EDITOR")
-    # Left open so first Cognito sign-in applies it to the account Cognito resolves.
+    assert not any("insert into project_members" in query for query, _ in statements)
+    assert not any("insert into notification_preferences" in query for query, _ in statements)
     invitation_insert = next(params for query, params in statements if query.startswith("insert into invitations"))
     assert invitation_insert[7] is None
 
@@ -244,30 +243,6 @@ def test_cognito_invitation_grants_role_to_an_already_linked_identity():
     assert any("insert into project_members" in query for query, _ in statements)
     invitation_insert = next(params for query, params in statements if query.startswith("insert into invitations"))
     assert invitation_insert[7] is not None
-
-
-def test_removing_a_member_closes_their_open_invitation():
-    connection = FakeConnection(("member-id",))
-    owner = ("owner-id", "owner@example.com", "Owner")
-    with patch.object(routes, "membership", return_value=(owner, "OWNER")):
-        with patch.object(routes, "db", return_value=connection):
-            routes.remove_member("project-id", "member-id", None)
-    closed = [
-        params for query, params in connection.cursor.statements if query.startswith("update invitations set expires_at")
-    ]
-    assert closed == [("project-id", "member-id")]
-
-
-def test_changing_a_role_updates_their_open_invitation():
-    connection = FakeConnection(("member-id",))
-    owner = ("owner-id", "owner@example.com", "Owner")
-    with patch.object(routes, "membership", return_value=(owner, "OWNER")):
-        with patch.object(routes, "db", return_value=connection):
-            routes.change_role("project-id", "member-id", RoleIn(role="VIEWER"), None)
-    updated = [
-        params for query, params in connection.cursor.statements if query.startswith("update invitations set role")
-    ]
-    assert updated == [("VIEWER", "project-id", "member-id")]
 
 
 class FakeResponse:

@@ -331,8 +331,13 @@ function UsersSettings({
       </div>
       {invitePassword && (
         <div className="alert warn" role="status">
-          One-time password: {invitePassword}. Share it securely. It is not
-          shown again.
+          <span>
+            One-time password: {invitePassword}. Share it securely. It is not
+            shown again.
+          </span>{" "}
+          <button type="button" onClick={() => setInvitePassword("")}>
+            Dismiss
+          </button>
         </div>
       )}
       {ownedProjects.length === 0 && (
