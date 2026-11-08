@@ -293,3 +293,37 @@ it("shows invited people as pending and offers their missing owned projects", as
   expect(screen.getByRole("checkbox", { name: "Gamma" })).toBeChecked();
   expect(screen.getByRole("checkbox", { name: "Alpha" })).not.toBeChecked();
 });
+
+it("retries only the projects that failed after a partial failure", async () => {
+  const owned: Project[] = [
+    { id: "p1", name: "Alpha", role: "OWNER" },
+    { id: "p3", name: "Gamma", role: "OWNER" },
+  ];
+  vi.mocked(projectsApi.members).mockResolvedValue({
+    members: [],
+    invitations: [],
+  });
+  vi.mocked(projectsApi.invite)
+    .mockReset()
+    .mockImplementation(async (projectId) => {
+      if (projectId === "p3") throw new Error("Service unavailable");
+      return { accepted: true };
+    });
+  renderUsers(owned[0], owned);
+  await userEvent.click(screen.getByRole("button", { name: "Add person" }));
+  await userEvent.click(screen.getByRole("checkbox", { name: "Gamma" }));
+  await userEvent.type(screen.getByLabelText("Email"), "ada@example.test");
+  await userEvent.click(screen.getByRole("button", { name: "Add to project" }));
+  await waitFor(() =>
+    expect(screen.getByRole("checkbox", { name: "Alpha" })).not.toBeChecked(),
+  );
+  expect(screen.getByRole("checkbox", { name: "Gamma" })).toBeChecked();
+  expect(screen.getByLabelText("Email")).toHaveValue("ada@example.test");
+  expect(projectsApi.invite).toHaveBeenCalledTimes(2);
+  await userEvent.click(screen.getByRole("button", { name: "Add to project" }));
+  await waitFor(() => expect(projectsApi.invite).toHaveBeenCalledTimes(3));
+  expect(projectsApi.invite).toHaveBeenLastCalledWith("p3", {
+    email: "ada@example.test",
+    role: "VIEWER",
+  });
+});

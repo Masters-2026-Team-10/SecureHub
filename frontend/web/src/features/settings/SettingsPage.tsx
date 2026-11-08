@@ -262,6 +262,7 @@ function UsersSettings({
     const added: string[] = [];
     const pending: string[] = [];
     const failures: string[] = [];
+    const failedIds: string[] = [];
     let warning = "";
     let password = "";
     // One request per project keeps the server-side Owner check per project.
@@ -280,6 +281,7 @@ function UsersSettings({
         const reason =
           error instanceof Error ? error.message : "Could not add that person.";
         failures.push(`${target.name}: ${reason}`);
+        failedIds.push(target.id);
       }
     }
     setInvitePassword(password);
@@ -297,7 +299,9 @@ function UsersSettings({
     }
     if (failures.length) notify(failures.join(" "), "danger");
     if (!failures.length && !password) setInviteOpen(false);
-    if (!failures.length) setInviteEmail("");
+    // Keep only failed projects selected so a retry skips the ones that worked.
+    if (failures.length) setInviteProjectIds(failedIds);
+    else setInviteEmail("");
     try {
       const refreshed = await loadVisiblePeople(projects, (id) =>
         projectsApi.members(id),
