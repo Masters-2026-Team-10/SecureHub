@@ -270,9 +270,7 @@ it("does not block an unrelated profile while another run is queuing", async () 
   });
   expect(runButton).toHaveAttribute("title", "Run now for Example");
   expect(runButton).not.toHaveTextContent("Run now");
-  await userEvent.click(
-    runButton,
-  );
+  await userEvent.click(runButton);
   expect(
     screen.getByRole("button", { name: "Queuing scan for Example" }),
   ).toBeDisabled();
