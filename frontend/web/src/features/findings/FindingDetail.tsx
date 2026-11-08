@@ -33,8 +33,8 @@ interface Analysis {
   createdAt: string;
   reused?: boolean;
 }
-const AI_UNAVAILABLE = "AI analysis is unavailable.";
-const AI_HISTORY_FAILED = "Could not load AI analysis.";
+const AI_UNAVAILABLE = "AI analysis unavailable.";
+const AI_HISTORY_FAILED = "AI analysis unavailable.";
 
 interface FindingDetailProps {
   projectId: string;
