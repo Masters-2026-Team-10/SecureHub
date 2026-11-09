@@ -73,15 +73,15 @@ def list_notifications(project: str, credential: str | None) -> dict[str, Any]:
         ),
         "notifications": [
             {
-                "id": row.id,
-                "kind": row.kind,
-                "title": row.title,
-                "body": row.body,
-                "link": row.link,
-                "readAt": row.read_at,
-                "createdAt": row.created_at,
+                "id": notification.id,
+                "kind": notification.kind,
+                "title": notification.title,
+                "body": notification.body,
+                "link": notification.link,
+                "readAt": notification.read_at,
+                "createdAt": notification.created_at,
             }
-            for row in rows
+            for notification in rows
         ],
     }
 
@@ -102,7 +102,7 @@ def read_notification(
         ).fetchone()
     if not row:
         raise HTTPException(404, "notification not found")
-    return {"readAt": row.read_at}
+    return {"readAt": notification.read_at}
 
 
 def read_all_notifications(project: str, credential: str | None) -> dict[str, int]:
