@@ -129,14 +129,14 @@ def request_cancel(project_id: str, scan_id: str) -> str:
     except ValueError as exc:
         raise HTTPException(404, "scan not found") from exc
     with db() as connection:
-        row = connection.execute(
+        job = connection.execute(
             "select s.status,j.id,j.state from scan_requests s join scan_jobs j on j.scan_id=s.id "
             "where s.id=%s and s.project_id=%s for update of s,j",
             (scan_uuid, project_id),
         ).fetchone()
-        if not row:
+        if not job:
             raise HTTPException(404, "scan not found")
-        status, job_id, state = row.status, row.id, row.state
+        status, job_id, state = job.status, job.id, job.state
         if status in {"SUCCEEDED", "INCOMPLETE", "FAILED", "CANCELLED"}:
             return status
         if status == "PROCESSING_RESULTS":
@@ -222,18 +222,18 @@ def heartbeat(job_id: str, attempt_id: str, fencing_token: int) -> dict[str, Any
     """Renew the current attempt lease and return the durable cancellation flag."""
 
     with db() as connection:
-        row = connection.execute(
+        job = connection.execute(
             "select j.state as job_state,j.current_attempt_id,j.fencing_counter,j.cancel_requested_at,j.hard_deadline_at,"
             "a.state as attempt_state,a.lease_expires_at from scan_jobs j join scan_attempts a on a.job_id=j.id "
             "where j.id=%s and a.id=%s for update of j,a",
             (job_id, attempt_id),
         ).fetchone()
-        if not row:
+        if not job:
             return {"active": False, "cancellationRequested": True}
         (job_state, current_attempt, current_fence, cancel_at, hard_deadline, attempt_state,
          lease_expiry) = (
-            row.job_state, row.current_attempt_id, row.fencing_counter, row.cancel_requested_at,
-            row.hard_deadline_at, row.attempt_state, row.lease_expires_at,
+            job.job_state, job.current_attempt_id, job.fencing_counter, job.cancel_requested_at,
+            job.hard_deadline_at, job.attempt_state, job.lease_expires_at,
         )
         if current_attempt != uuid.UUID(attempt_id) or current_fence != fencing_token:
             return {"active": False, "cancellationRequested": True}
@@ -293,14 +293,14 @@ def accept_result(
         if existing:
             return {"accepted": existing.acceptance_status == "ACCEPTED", "acceptanceStatus": existing.acceptance_status, "duplicate": True}
 
-        row = connection.execute(
+        job = connection.execute(
             "select j.id,j.scan_id,j.state as job_state,j.current_attempt_id,j.fencing_counter,j.attempt_count,"
             "j.max_attempts,j.hard_deadline_at,j.cancel_requested_at,s.project_id,a.state as attempt_state,a.lease_expires_at "
             "from scan_jobs j join scan_requests s on s.id=j.scan_id join scan_attempts a on a.job_id=j.id "
             "where j.id=%s and a.id=%s for update of j,s,a",
             (job_id, attempt_id),
         ).fetchone()
-        if not row:
+        if not job:
             raise HTTPException(404, "scan attempt not found")
         existing = connection.execute(
             "select acceptance_status from scan_attempt_results where attempt_id=%s",
@@ -310,9 +310,9 @@ def accept_result(
             return {"accepted": existing.acceptance_status == "ACCEPTED", "acceptanceStatus": existing.acceptance_status, "duplicate": True}
         (job_uuid, scan_id, job_state, current_attempt, current_fence, attempts,
          max_attempts, hard_deadline, cancel_at, project_id, attempt_state, lease_expiry) = (
-            row.id, row.scan_id, row.job_state, row.current_attempt_id, row.fencing_counter,
-            row.attempt_count, row.max_attempts, row.hard_deadline_at, row.cancel_requested_at,
-            row.project_id, row.attempt_state, row.lease_expires_at,
+            job.id, job.scan_id, job.job_state, job.current_attempt_id, job.fencing_counter,
+            job.attempt_count, job.max_attempts, job.hard_deadline_at, job.cancel_requested_at,
+            job.project_id, job.attempt_state, job.lease_expires_at,
         )
         current = (
             current_attempt == uuid.UUID(attempt_id)
@@ -657,15 +657,15 @@ def scan_attempts(project_id: str, scan_id: str) -> list[dict[str, Any]]:
         ).fetchall()
     return [
         {
-            "id": row.id, "attemptNumber": row.attempt_number, "workerId": row.worker_id,
-            "fencingToken": row.fencing_token, "status": row.state,
-            "leaseExpiresAt": row.lease_expires_at, "startedAt": row.started_at,
-            "lastHeartbeatAt": row.last_heartbeat_at, "finishedAt": row.finished_at,
-            "failureCode": row.failure_code, "failureReason": row.failure_reason,
-            "outcome": row.outcome, "acceptanceStatus": row.acceptance_status,
-            "rawReportSha256": row.sha256.strip() if row.sha256 else None,
-            "rawReportSizeBytes": row.size_bytes, "resultReceivedAt": row.received_at,
+            "id": attempt.id, "attemptNumber": attempt.attempt_number, "workerId": attempt.worker_id,
+            "fencingToken": attempt.fencing_token, "status": attempt.state,
+            "leaseExpiresAt": attempt.lease_expires_at, "startedAt": attempt.started_at,
+            "lastHeartbeatAt": attempt.last_heartbeat_at, "finishedAt": attempt.finished_at,
+            "failureCode": attempt.failure_code, "failureReason": attempt.failure_reason,
+            "outcome": attempt.outcome, "acceptanceStatus": attempt.acceptance_status,
+            "rawReportSha256": attempt.sha256.strip() if attempt.sha256 else None,
+            "rawReportSizeBytes": attempt.size_bytes, "resultReceivedAt": attempt.received_at,
         }
-        for row in rows
+        for attempt in rows
     ]
 

@@ -118,23 +118,23 @@ def is_local_dast_fixture(value: str) -> bool:
     return allow_local_dast_fixture(value)
 
 
-def scan_profile_json(row: Any) -> dict[str, Any]:
+def scan_profile_json(profile: Any) -> dict[str, Any]:
     """Map a scan-profile database row to the public response shape."""
 
     return {
-        "id": row.id,
-        "scanType": row.scan_type,
-        "name": row.name,
-        "repositoryId": row.repository_id,
-        "targetUrl": row.target_url,
-        "frequency": row.frequency,
-        "scheduleHour": row.schedule_hour,
-        "scheduleDay": row.schedule_day,
-        "enabled": row.enabled,
-        "authorizationConfirmed": row.authorization_confirmed,
-        "nextRunAt": row.next_run_at,
-        "updatedAt": row.updated_at,
-        "repositoryName": row.repository_name,
+        "id": profile.id,
+        "scanType": profile.scan_type,
+        "name": profile.name,
+        "repositoryId": profile.repository_id,
+        "targetUrl": profile.target_url,
+        "frequency": profile.frequency,
+        "scheduleHour": profile.schedule_hour,
+        "scheduleDay": profile.schedule_day,
+        "enabled": profile.enabled,
+        "authorizationConfirmed": profile.authorization_confirmed,
+        "nextRunAt": profile.next_run_at,
+        "updatedAt": profile.updated_at,
+        "repositoryName": profile.repository_name,
     }
 
 
@@ -240,8 +240,8 @@ def delete_scan_profile(project: str, profile_id: str, user: Any) -> dict[str, i
         ).fetchall()
         cancelled = 0
         cancellation_requested = 0
-        for item in rows:
-            scan_id, state = item.id, item.state
+        for profile in rows:
+            scan_id, state = profile.id, profile.state
             if state in {"QUEUED", "RETRY_WAIT"}:
                 connection.execute(
                     "update scan_jobs set state='CANCELLED',cancel_requested_at=coalesce(cancel_requested_at,now()),updated_at=now() where scan_id=%s",
@@ -369,12 +369,12 @@ def scan_scheduler(stop_event: threading.Event) -> None:
                     "where p.enabled=true and p.frequency<>'MANUAL' and p.next_run_at<=now() "
                     "order by p.next_run_at limit 10 for update of p skip locked"
                 ).fetchall()
-                for item in rows:
+                for profile in rows:
                     (profile_id, project, frequency, hour, day, scan_type, repository_id,
                      target_url, clone_url, branch) = (
-                        item.id, item.project_id, item.frequency, item.schedule_hour,
-                        item.schedule_day, item.scan_type, item.repository_id,
-                        item.target_url, item.clone_url, item.default_branch,
+                        profile.id, profile.project_id, profile.frequency, profile.schedule_hour,
+                        profile.schedule_day, profile.scan_type, profile.repository_id,
+                        profile.target_url, profile.clone_url, profile.default_branch,
                     )
                     scanner = scanner_registry().get(scan_type)
                     if not scanner or scan_type not in {"SAST", "DAST"}:

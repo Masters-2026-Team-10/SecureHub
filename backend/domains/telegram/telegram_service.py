@@ -277,7 +277,7 @@ def telegram_scan_summary(scan: Any, detailed: bool = False) -> str:
             ).fetchall()
         message += "\n\nFindings:\n" + "\n".join(
             f"• {row.severity} — {row.title}\n  {row.location or 'Location unavailable'} · {row.review_state.replace('_', ' ').lower()}"
-            for row in rows
+            for finding in rows
         )
     elif detailed and status == "SUCCEEDED":
         message += "\n\nNo security findings were reported by this scan."
@@ -409,7 +409,7 @@ def telegram_ai_answer(user_id: Any, question: str, project: Any = None) -> str:
                 "reviewState": item.review_state,
                 "evidence": item.evidence,
             }
-            for item in findings
+            for finding in findings
         ],
     }
     project_id = project.id if project else None
