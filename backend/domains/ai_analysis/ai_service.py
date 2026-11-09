@@ -97,13 +97,13 @@ def membership_for_user(
 
     user = internal_user(user_id)
     with db() as connection:
-        row = connection.execute(
+        member = connection.execute(
             "select role from project_members where project_id=%s and user_id=%s",
             (project, user.id),
         ).fetchone()
-    if not row or (write and row.role == "VIEWER") or (owner and row.role != "OWNER"):
+    if not member or (write and member.role == "VIEWER") or (owner and member.role != "OWNER"):
         raise HTTPException(403, "current project membership does not permit this action")
-    return user, row.role
+    return user, member.role
 
 
 def audit(
@@ -185,7 +185,7 @@ def ai_status() -> dict[str, Any]:
     try:
         response = httpx.get(base_url + "/models", headers=_ai_headers(), timeout=probe_timeout)
         response.raise_for_status()
-        names = [str(item.get("id", "")) for item in response.json().get("data", []) if isinstance(item, dict)]
+        names = [str(model_info.get("id", "")) for model_info in response.json().get("data", []) if isinstance(model_info, dict)]
     except (httpx.HTTPError, ValueError, AttributeError):
         return {**status, "reason": "The AI service could not be reached."}
     if not _model_listed(model, names):
@@ -307,9 +307,9 @@ def telegram_chat(project: str, payload: TelegramChatIn) -> dict[str, Any]:
     answer, usage, model = run_security_chat(messages, context)
     findings = context.get("findings", []) if isinstance(context, dict) else []
     citations = [
-        {"findingId": str(item["id"])}
-        for item in findings
-        if isinstance(item, dict) and item.get("id") is not None
+        {"findingId": str(finding["id"])}
+        for finding in findings
+        if isinstance(finding, dict) and finding.get("id") is not None
     ]
     return {
         "provider": AI_PROVIDER_LABEL,
@@ -366,17 +366,17 @@ def monthly_ai_usage(project: str) -> int:
     """Return completed analysis and assistant token usage for this month."""
 
     with db() as connection:
-        rows = connection.execute(
+        usage_rows = connection.execute(
             "select usage from ai_analyses where project_id=%s and created_at>=date_trunc('month',now()) "
             "and status='COMPLETED'",
             (project,),
         ).fetchall()
-        rows += connection.execute(
+        usage_rows += connection.execute(
             "select m.usage from ai_chat_messages m join ai_conversations c on c.id=m.conversation_id "
             "where c.project_id=%s and m.role='assistant' and m.created_at>=date_trunc('month',now())",
             (project,),
         ).fetchall()
-    return sum(usage_tokens(row.usage) for row in rows)
+    return sum(usage_tokens(usage_row.usage) for usage_row in usage_rows)
 
 
 def redact_analysis_value(value: Any, pii: bool = True) -> Any:
@@ -400,19 +400,19 @@ def analysis_items(project: str, scan_id: str | None = None, finding_id: str | N
     query += " order by severity,id limit %s"
     args.append(limit)
     with db() as connection:
-        rows = connection.execute(query, args).fetchall()
+        findings = connection.execute(query, args).fetchall()
     return [
         {
-            "id": str(row.id),
-            "scanId": str(row.scan_id),
-            "scanner": row.scanner,
-            "ruleId": row.rule_id,
-            "title": row.title,
-            "severity": row.severity,
-            "location": row.location,
-            "evidence": row.evidence,
+            "id": str(finding.id),
+            "scanId": str(finding.scan_id),
+            "scanner": finding.scanner,
+            "ruleId": finding.rule_id,
+            "title": finding.title,
+            "severity": finding.severity,
+            "location": finding.location,
+            "evidence": finding.evidence,
         }
-        for row in rows
+        for finding in findings
     ]
 
 
@@ -439,25 +439,25 @@ def create_analysis(project: str, user: Any, scan_id: str | None = None, finding
         ).fetchall()
     references = [
         {
-            "id": "global-document:" + str(row.id),
+            "id": "global-document:" + str(global_document.id),
             "scope": "global",
-            "title": row.title,
-            "url": row.url,
-            "content": row.content_text[:per_document],
-            "sha256": row.content_sha256,
+            "title": global_document.title,
+            "url": global_document.url,
+            "content": global_document.content_text[:per_document],
+            "sha256": global_document.content_sha256,
         }
-        for row in global_documents
+        for global_document in global_documents
     ]
     references += [
         {
-            "id": "document:" + str(row.id),
+            "id": "document:" + str(document.id),
             "scope": "project",
-            "title": row.title,
-            "url": row.url,
-            "content": row.content_text[:per_document],
-            "sha256": row.content_sha256,
+            "title": document.title,
+            "url": document.url,
+            "content": document.content_text[:per_document],
+            "sha256": document.content_sha256,
         }
-        for row in documents
+        for document in documents
     ]
     context = {
         "findings": redact_analysis_value(items, guardrails["redactPii"])
@@ -536,22 +536,22 @@ def existing_analysis(project: str, scan_id: str | None = None, finding_id: str 
         return None
     query += " order by created_at desc limit 1"
     with db() as connection:
-        row = connection.execute(query, args).fetchone()
+        analysis = connection.execute(query, args).fetchone()
     return (
         {
-            "id": row.id,
-            "scanId": row.scan_id,
-            "findingId": row.finding_id,
-            "provider": row.provider,
-            "model": row.model,
-            "status": row.status,
-            "result": row.result,
-            "usage": row.usage,
-            "error": row.error,
-            "createdAt": row.created_at,
+            "id": analysis.id,
+            "scanId": analysis.scan_id,
+            "findingId": analysis.finding_id,
+            "provider": analysis.provider,
+            "model": analysis.model,
+            "status": analysis.status,
+            "result": analysis.result,
+            "usage": analysis.usage,
+            "error": analysis.error,
+            "createdAt": analysis.created_at,
             "reused": True,
         }
-        if row
+        if analysis
         else None
     )
 
@@ -619,21 +619,21 @@ def analyses_for_user(project: str, scan_id: str | None, finding_id: str | None)
         args.append(finding_id)
     query += " order by created_at desc limit 100"
     with db() as connection:
-        rows = connection.execute(query, args).fetchall()
+        analyses = connection.execute(query, args).fetchall()
     return [
         {
-            "id": row.id,
-            "scanId": row.scan_id,
-            "findingId": row.finding_id,
-            "provider": row.provider,
-            "model": row.model,
-            "status": row.status,
-            "result": row.result,
-            "usage": row.usage,
-            "error": row.error,
-            "createdAt": row.created_at,
+            "id": analysis.id,
+            "scanId": analysis.scan_id,
+            "findingId": analysis.finding_id,
+            "provider": analysis.provider,
+            "model": analysis.model,
+            "status": analysis.status,
+            "result": analysis.result,
+            "usage": analysis.usage,
+            "error": analysis.error,
+            "createdAt": analysis.created_at,
         }
-        for row in rows
+        for analysis in analyses
     ]
 
 
@@ -641,12 +641,12 @@ def conversations_for_user(project: str, user: Any) -> list[dict[str, Any]]:
     """List conversations owned by an authorized user."""
 
     with db() as connection:
-        rows = connection.execute(
+        conversations = connection.execute(
             "select id,title,created_at,updated_at from ai_conversations "
             "where project_id=%s and user_id=%s order by updated_at desc limit 50",
             (project, user.id),
         ).fetchall()
-    return [{"id": row.id, "title": row.title, "createdAt": row.created_at, "updatedAt": row.updated_at} for row in rows]
+    return [{"id": conversation.id, "title": conversation.title, "createdAt": conversation.created_at, "updatedAt": conversation.updated_at} for conversation in conversations]
 
 
 def conversation_messages_for_user(project: str, conversation_id: str, user: Any) -> list[dict[str, Any]]:
@@ -658,23 +658,23 @@ def conversation_messages_for_user(project: str, conversation_id: str, user: Any
             (conversation_id, project, user.id),
         ).fetchone():
             raise HTTPException(404, "conversation not found")
-        rows = connection.execute(
+        messages = connection.execute(
             "select id,role,content,provider,model,citations,usage,created_at from ai_chat_messages "
             "where conversation_id=%s order by created_at,id",
             (conversation_id,),
         ).fetchall()
     return [
         {
-            "id": row.id,
-            "role": row.role,
-            "content": row.content,
-            "provider": row.provider,
-            "model": row.model,
-            "citations": row.citations,
-            "usage": row.usage,
-            "createdAt": row.created_at,
+            "id": message.id,
+            "role": message.role,
+            "content": message.content,
+            "provider": message.provider,
+            "model": message.model,
+            "citations": message.citations,
+            "usage": message.usage,
+            "createdAt": message.created_at,
         }
-        for row in rows
+        for message in messages
     ]
 
 
@@ -718,20 +718,20 @@ def chat_for_user(project: str, payload: ChatIn, user: Any) -> dict[str, Any]:
         ).fetchone()
     findings = [
         {
-            "id": str(row.id),
-            "scanner": row.scanner,
-            "ruleId": row.rule_id,
-            "title": row.title,
-            "severity": row.severity,
-            "location": row.location,
-            "evidence": row.evidence,
+            "id": str(finding.id),
+            "scanner": finding.scanner,
+            "ruleId": finding.rule_id,
+            "title": finding.title,
+            "severity": finding.severity,
+            "location": finding.location,
+            "evidence": finding.evidence,
         }
-        for row in finding_rows
+        for finding in finding_rows
     ]
     context = redact_analysis_value(
         {"findings": findings, "latestAnalysis": latest.result if latest else None}, rules["redactPii"]
     )
-    messages = [{"role": row.role, "content": row.content} for row in history] + [
+    messages = [{"role": message.role, "content": message.content} for message in history] + [
         {"role": "user", "content": safe_question}
     ]
     estimated = max(1, len(json.dumps({"messages": messages, "context": context}, default=str)) // 4)
@@ -747,7 +747,7 @@ def chat_for_user(project: str, payload: ChatIn, user: Any) -> dict[str, Any]:
         raise
     except Exception as exc:
         raise HTTPException(502, "AI chat failed; please retry later") from exc
-    citations = [{"findingId": str(row.id)} for row in finding_rows]
+    citations = [{"findingId": str(finding.id)} for finding in finding_rows]
     with db() as connection:
         user_message = uuid.uuid4()
         assistant_message = uuid.uuid4()

@@ -49,7 +49,7 @@ def list_notifications(project: str, credential: str | None) -> dict[str, Any]:
             "from notification_preferences where project_id=%s and user_id=%s",
             (project, user.id),
         ).fetchone()
-        rows = connection.execute(
+        notifications = connection.execute(
             "select id,kind,title,body,link,read_at,created_at from notifications "
             "where project_id=%s and user_id=%s order by created_at desc limit 100",
             (project, user.id),
@@ -80,7 +80,7 @@ def list_notifications(project: str, credential: str | None) -> dict[str, Any]:
                 "readAt": notification.read_at,
                 "createdAt": notification.created_at,
             }
-            for notification in rows
+            for notification in notifications
         ],
     }
 
@@ -94,12 +94,12 @@ def read_notification(
 
     user, _ = membership(project, credential)
     with db() as connection:
-        row = connection.execute(
+        notification = connection.execute(
             "update notifications set read_at=coalesce(read_at,now()) "
             "where id=%s and project_id=%s and user_id=%s returning read_at",
             (notification_id, project, user.id),
         ).fetchone()
-    if not row:
+    if not notification:
         raise HTTPException(404, "notification not found")
     return {"readAt": notification.read_at}
 

@@ -117,15 +117,15 @@ def project_status(project: str, credential: str | None) -> dict[str, Any]:
 
     user, _ = membership(project, credential)
     with db() as connection:
-        row = connection.execute(
+        link = connection.execute(
             "select username,linked_at from telegram_connections where user_id=%s",
             (user.id,),
         ).fetchone()
     return {
         "configured": bool(os.getenv("TELEGRAM_BOT_TOKEN")),
-        "connected": bool(row),
-        "username": row.username if row else None,
-        "linkedAt": row.linked_at if row else None,
+        "connected": bool(link),
+        "username": link.username if link else None,
+        "linkedAt": link.linked_at if link else None,
     }
 
 
@@ -177,13 +177,13 @@ def telegram_project_role(user_id: Any, project_id: Any, required: str = "VIEWER
     except (TypeError, ValueError):
         return None
     with db() as connection:
-        row = connection.execute(
+        member = connection.execute(
             "select role from project_members where project_id=%s and user_id=%s",
             (normalized_project, user_id),
         ).fetchone()
-    if not row or ranks.get(row.role, 0) < ranks[required]:
+    if not member or ranks.get(member.role, 0) < ranks[required]:
         return None
-    return row.role
+    return member.role
 
 
 def telegram_projects(user_id: Any) -> list[Any]:
@@ -271,14 +271,14 @@ def telegram_scan_summary(scan: Any, detailed: bool = False) -> str:
         message += f"\nIt failed because: {failure}"
     if detailed and count:
         with db() as connection:
-            rows = connection.execute(
+            findings = connection.execute(
                 "select severity,title,location,review_state from findings "
                 "where scan_id=%s order by severity,title limit 10",
                 (scan.id,),
             ).fetchall()
         message += "\n\nFindings:\n" + "\n".join(
-            f"• {row.severity} — {row.title}\n  {row.location or 'Location unavailable'} · {row.review_state.replace('_', ' ').lower()}"
-            for finding in rows
+            f"• {finding.severity} — {finding.title}\n  {finding.location or 'Location unavailable'} · {finding.review_state.replace('_', ' ').lower()}"
+            for finding in findings
         )
     elif detailed and status == "SUCCEEDED":
         message += "\n\nNo security findings were reported by this scan."
@@ -403,12 +403,12 @@ def telegram_ai_answer(user_id: Any, question: str, project: Any = None) -> str:
         },
         "findings": [
             {
-                "id": str(item.id),
-                "severity": item.severity,
-                "title": item.title,
-                "location": item.location,
-                "reviewState": item.review_state,
-                "evidence": item.evidence,
+                "id": str(finding.id),
+                "severity": finding.severity,
+                "title": finding.title,
+                "location": finding.location,
+                "reviewState": finding.review_state,
+                "evidence": finding.evidence,
             }
             for finding in findings
         ],
@@ -444,7 +444,7 @@ def telegram_start_repository_scan(user_id: Any, text: str) -> str | None:
         return None
     project = telegram_project_from_text(user_id, text, "EDITOR")
     if not project:
-        names = ", ".join(item.name for item in telegram_projects(user_id))
+        names = ", ".join(project.name for project in telegram_projects(user_id))
         return "Which project should I use? Please include its name in your message. Your projects are: " + (names or "none")
     url = match.group(0).rstrip(".,)")
     if not url.endswith(".git"):
@@ -478,11 +478,11 @@ UNLINKED_MESSAGE = (
 def _chat_user_id(connection: Any, chat_id: Any) -> Any | None:
     """Return the SecureHub user id linked to a Telegram chat, if any."""
 
-    row = connection.execute(
+    link = connection.execute(
         "select user_id from telegram_connections where chat_id=%s",
         (chat_id,),
     ).fetchone()
-    return row.user_id if row else None
+    return link.user_id if link else None
 
 
 def _link_chat(
@@ -520,12 +520,12 @@ def telegram_process(update: dict[str, Any]) -> None:
     if command == "/start" and argument:
         token_hash = hashlib.sha256(argument.encode()).hexdigest()
         with db() as connection:
-            row = connection.execute(
+            token = connection.execute(
                 "select user_id, used_at from telegram_link_tokens where token_hash=%s "
                 "and expires_at>now() for update",
                 (token_hash,),
             ).fetchone()
-            if not row:
+            if not token:
                 # Already-linked chats should not see a scary expired-link error when
                 # Telegram redelivers an old /start payload after a successful link.
                 if _chat_user_id(connection, chat_id) is not None:
@@ -533,7 +533,7 @@ def telegram_process(update: dict[str, Any]) -> None:
                 else:
                     telegram_send(chat_id, INVALID_LINK_MESSAGE)
                 return
-            user_id, used_at = row.user_id, row.used_at
+            user_id, used_at = token.user_id, token.used_at
             linked_user_id = _chat_user_id(connection, chat_id)
             if used_at is not None:
                 # Idempotent redelivery after a successful link (worker restart, etc.).
@@ -573,8 +573,8 @@ def telegram_process(update: dict[str, Any]) -> None:
         telegram_send(chat_id, "SecureHub has been disconnected from this Telegram chat.")
         return
     if command == "/projects":
-        rows = telegram_projects(user_id)
-        telegram_send(chat_id, "Your SecureHub projects:\n" + ("\n".join(f"• {row.name} ({row.role.lower()})" for row in rows) or "No projects are assigned."))
+        projects = telegram_projects(user_id)
+        telegram_send(chat_id, "Your SecureHub projects:\n" + ("\n".join(f"• {project.name} ({project.role.lower()})" for project in projects) or "No projects are assigned."))
         return
     if command == "/scans":
         project_id = argument or None
@@ -583,20 +583,20 @@ def telegram_process(update: dict[str, Any]) -> None:
             return
         with db() as connection:
             if project_id:
-                rows = connection.execute(
+                scans = connection.execute(
                     "select p.name,s.target_type,s.status,s.created_at from scan_requests s "
                     "join projects p on p.id=s.project_id where s.project_id=%s "
                     "order by s.created_at desc limit 10",
                     (project_id,),
                 ).fetchall()
             else:
-                rows = connection.execute(
+                scans = connection.execute(
                     "select p.name,s.target_type,s.status,s.created_at from scan_requests s "
                     "join projects p on p.id=s.project_id join project_members m on m.project_id=s.project_id "
                     "where m.user_id=%s order by s.created_at desc limit 10",
                     (user_id,),
                 ).fetchall()
-        telegram_send(chat_id, "Recent SecureHub scans:\n" + ("\n".join(f"• {row.name} — {row.target_type} {row.status}" for row in rows) or "No scans are available."))
+        telegram_send(chat_id, "Recent SecureHub scans:\n" + ("\n".join(f"• {scan.name} — {scan.target_type} {scan.status}" for scan in scans) or "No scans are available."))
         return
     if command == "/help":
         telegram_send(chat_id, "You can talk to me normally. Try:\n• Show me my latest scan\n• Explain the findings in Local Repository Testing\n• Is the last finding likely a false positive?\n• How should I fix the latest findings?\n• Scan https://github.com/owner/repo in Project Name\n\nI check your project access every time. Starting scans and adding repositories requires Editor or Owner access.\n\nCommands: /projects, /scans, /help, /stop")
@@ -607,16 +607,16 @@ def telegram_process(update: dict[str, Any]) -> None:
         return
     project = telegram_project_from_text(user_id, text)
     lowered = text.lower()
-    if re.search(r"\bscan(s|ned|ning)?\b", lowered) and any(item in lowered for item in ("past", "previous", "history", "any", "error", "failed", "failure", "all scan", "check the")):
+    if re.search(r"\bscan(s|ned|ning)?\b", lowered) and any(keyword in lowered for keyword in ("past", "previous", "history", "any", "error", "failed", "failure", "all scan", "check the")):
         telegram_send(chat_id, telegram_scan_history_summary(user_id, project))
         return
-    if any(item in lowered for item in ("latest scan", "last scan", "last run", "scan result", "detailed scan", "show results")):
+    if any(keyword in lowered for keyword in ("latest scan", "last scan", "last run", "scan result", "detailed scan", "show results")):
         telegram_send(chat_id, telegram_scan_summary(telegram_latest_scan(user_id, project.id if project else None), True))
         return
-    if any(item in lowered for item in ("finding", "false positive", "remediation", "fix", "risk", "explain", "summary", "security")):
+    if any(keyword in lowered for keyword in ("finding", "false positive", "remediation", "fix", "risk", "explain", "summary", "security")):
         telegram_send(chat_id, telegram_ai_answer(user_id, text, project))
         return
-    if any(item in lowered for item in ("hello", "hi", "hey", "what can you do")):
+    if any(keyword in lowered for keyword in ("hello", "hi", "hey", "what can you do")):
         telegram_send(chat_id, "Hi! I can show and explain scan results, discuss findings and fixes, check possible false positives, and start code scans for public GitHub repositories you are allowed to manage. What would you like to know?")
         return
     telegram_send(chat_id, "I can help with that, but I need a little more detail. Try “show me the latest scan”, “explain the latest findings”, or “scan https://github.com/owner/repo in Project Name”.")
