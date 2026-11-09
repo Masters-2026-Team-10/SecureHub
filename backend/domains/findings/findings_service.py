@@ -92,18 +92,18 @@ def list_findings(
         rows = connection.execute(query, args).fetchall()
     return [
         {
-            "id": row.id,
-            "scanId": row.scan_id,
-            "scanner": row.scanner,
-            "ruleId": row.rule_id,
-            "title": row.title,
-            "severity": row.severity,
-            "location": row.location,
-            "reviewState": row.review_state,
-            "assignee": row.assignee,
-            "evidence": row.evidence,
+            "id": finding.id,
+            "scanId": finding.scan_id,
+            "scanner": finding.scanner,
+            "ruleId": finding.rule_id,
+            "title": finding.title,
+            "severity": finding.severity,
+            "location": finding.location,
+            "reviewState": finding.review_state,
+            "assignee": finding.assignee,
+            "evidence": finding.evidence,
         }
-        for row in rows
+        for finding in rows
     ]
 
 
@@ -174,18 +174,18 @@ def project_insights(project: str, credential: str | None) -> dict[str, Any]:
         ],
         "priorityFindings": [
             {
-                "id": row.id,
-                "scanId": row.scan_id,
-                "targetType": row.target_type,
-                "scanner": row.scanner,
-                "ruleId": row.rule_id,
-                "title": row.title,
-                "severity": row.severity,
-                "location": row.location,
-                "reviewState": row.review_state,
-                "assignee": row.assignee,
+                "id": finding.id,
+                "scanId": finding.scan_id,
+                "targetType": finding.target_type,
+                "scanner": finding.scanner,
+                "ruleId": finding.rule_id,
+                "title": finding.title,
+                "severity": finding.severity,
+                "location": finding.location,
+                "reviewState": finding.review_state,
+                "assignee": finding.assignee,
             }
-            for row in priority_findings
+            for finding in priority_findings
         ],
     }
 
@@ -222,15 +222,15 @@ def governance(project: str, credential: str | None) -> dict[str, Any]:
         "guardrails": get_ai_guardrails(project),
         "auditLogs": [
             {
-                "id": row.id,
-                "action": row.action,
-                "resourceType": row.resource_type,
-                "resourceId": row.resource_id,
-                "metadata": row.metadata,
-                "createdAt": row.created_at,
-                "actor": row.email,
+                "id": audit.id,
+                "action": audit.action,
+                "resourceType": audit.resource_type,
+                "resourceId": audit.resource_id,
+                "metadata": audit.metadata,
+                "createdAt": audit.created_at,
+                "actor": audit.email,
             }
-            for row in audits
+            for audit in audits
         ],
     }
 
