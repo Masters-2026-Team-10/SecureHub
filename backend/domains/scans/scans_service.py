@@ -230,7 +230,7 @@ def delete_scan_profile(project: str, profile_id: str, user: Any) -> dict[str, i
         if not profile:
             raise HTTPException(404, "scan configuration not found")
 
-        rows = connection.execute(
+        scans = connection.execute(
             "select s.id,s.status,j.state from scan_requests s "
             "join scan_jobs j on j.scan_id=s.id "
             "where s.source_profile_id=%s and s.project_id=%s "
@@ -240,8 +240,8 @@ def delete_scan_profile(project: str, profile_id: str, user: Any) -> dict[str, i
         ).fetchall()
         cancelled = 0
         cancellation_requested = 0
-        for profile in rows:
-            scan_id, state = profile.id, profile.state
+        for scan in scans:
+            scan_id, state = scan.id, scan.state
             if state in {"QUEUED", "RETRY_WAIT"}:
                 connection.execute(
                     "update scan_jobs set state='CANCELLED',cancel_requested_at=coalesce(cancel_requested_at,now()),updated_at=now() where scan_id=%s",
@@ -362,14 +362,14 @@ def scan_scheduler(stop_event: threading.Event) -> None:
     while not stop_event.is_set():
         try:
             with db() as connection:
-                rows = connection.execute(
+                profiles = connection.execute(
                     "select p.id,p.project_id,p.frequency,p.schedule_hour,p.schedule_day,p.scan_type,"
                     "p.repository_id,p.target_url,r.clone_url,r.default_branch "
                     "from scan_profiles p left join repositories r on r.id=p.repository_id "
                     "where p.enabled=true and p.frequency<>'MANUAL' and p.next_run_at<=now() "
                     "order by p.next_run_at limit 10 for update of p skip locked"
                 ).fetchall()
-                for profile in rows:
+                for profile in profiles:
                     (profile_id, project, frequency, hour, day, scan_type, repository_id,
                      target_url, clone_url, branch) = (
                         profile.id, profile.project_id, profile.frequency, profile.schedule_hour,

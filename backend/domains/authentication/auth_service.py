@@ -78,16 +78,16 @@ def authenticate_user(payload: LoginIn) -> tuple[str, datetime, Any]:
             f"password login is disabled; configured provider is {auth_provider()}",
         )
     with connect() as connection:
-        row = connection.execute(
+        user = connection.execute(
             "select id,email,display_name,password_hash from users "
             "where lower(email)=lower(%s)",
             (payload.email.strip(),),
         ).fetchone()
-    if not row or not row.password_hash or not password_valid(payload.password, row.password_hash):
+    if not user or not user.password_hash or not password_valid(payload.password, user.password_hash):
         raise HTTPException(401, "invalid email or password")
 
-    token, expires = create_session(row.id)
-    return token, expires, row
+    token, expires = create_session(user.id)
+    return token, expires, user
 
 
 def create_session(user_id: Any) -> tuple[str, datetime]:
@@ -133,28 +133,28 @@ def cognito_user(claims: dict[str, Any]) -> Any:
         claims.get("name") or claims.get("given_name") or email.split("@", 1)[0]
     ).strip()[:200]
     with connect() as connection:
-        row = connection.execute(
+        user = connection.execute(
             "select id,email,display_name,cognito_sub from users where cognito_sub=%s",
             (sub,),
         ).fetchone()
-        if row:
-            user = AuthUser(row.id, row.email, row.display_name)
+        if user:
+            user = AuthUser(user.id, user.email, user.display_name)
         else:
-            row = connection.execute(
+            user = connection.execute(
                 "select id,email,display_name,cognito_sub from users "
                 "where lower(email)=lower(%s)",
                 (email,),
             ).fetchone()
-            if row and row.cognito_sub and row.cognito_sub != sub:
+            if user and user.cognito_sub and user.cognito_sub != sub:
                 raise HTTPException(
                     409, "This email is linked to a different Cognito account."
                 )
-            if row:
+            if user:
                 connection.execute(
                     "update users set cognito_sub=%s where id=%s",
-                    (sub, row.id),
+                    (sub, user.id),
                 )
-                user = AuthUser(row.id, row.email, row.display_name)
+                user = AuthUser(user.id, user.email, user.display_name)
             else:
                 user = connection.execute(
                     "insert into users(email,display_name,cognito_sub) "
@@ -215,24 +215,24 @@ def change_password(credential: str | None, payload: PasswordChangeIn) -> None:
             409,
             f"password change is not available; configured provider is {auth_provider()}",
         )
-    user = current_user(credential)
+    principal = current_user(credential)
     if payload.new_password == payload.current_password:
         raise HTTPException(400, "The new password must be different from the current password.")
     with connect() as connection:
-        row = connection.execute(
+        user = connection.execute(
             "select password_hash from users where id=%s",
-            (user.id,),
+            (principal.id,),
         ).fetchone()
         # 400, not 401: a mistyped current password must not end the session.
-        if not row or not row.password_hash or not password_valid(payload.current_password, row.password_hash):
+        if not user or not user.password_hash or not password_valid(payload.current_password, user.password_hash):
             raise HTTPException(400, "Current password is incorrect.")
         connection.execute(
             "update users set password_hash=%s where id=%s",
-            (password_hash(payload.new_password), user.id),
+            (password_hash(payload.new_password), principal.id),
         )
         connection.execute(
             "delete from auth_sessions where user_id=%s and token_hash<>%s",
-            (user.id, hashlib.sha256(str(credential).encode()).hexdigest()),
+            (principal.id, hashlib.sha256(str(credential).encode()).hexdigest()),
         )
 
 
