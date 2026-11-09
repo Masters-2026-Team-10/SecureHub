@@ -86,9 +86,17 @@ export interface ProjectMember {
   displayName: string;
   role: ProjectRole;
 }
+export interface ProjectInvitation {
+  id: string;
+  email: string;
+  role: ProjectRole;
+  expiresAt: string;
+  acceptedAt?: string | null;
+  createdAt?: string;
+}
 export interface ProjectMembers {
   members: ProjectMember[];
-  invitations: unknown[];
+  invitations: ProjectInvitation[];
 }
 export interface NotificationPreferences {
   inApp?: boolean;

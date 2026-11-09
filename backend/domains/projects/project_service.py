@@ -8,7 +8,6 @@ import os
 import re
 import secrets
 import uuid
-from collections import namedtuple
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from typing import Any
@@ -28,8 +27,6 @@ from backend.shared.securehub.security import password_hash
 from backend.shared.securehub.validation import validate_public_document_url
 
 db = connect
-
-InvitedUser = namedtuple("InvitedUser", "id cognito_sub")
 
 
 def auth_provider() -> str:
@@ -238,6 +235,8 @@ def create_invitation(project: str, payload: InviteIn, user: Any) -> dict[str, A
             "select id,cognito_sub from users where lower(email)=lower(%s)",
             (email,),
         ).fetchone()
+        if invited and str(invited[0]) == str(user[0]):
+            raise HTTPException(400, "owners cannot change their own access by invitation")
         if not invited and provider == "database":
             temporary_password = secrets.token_urlsafe(12)
             user_id = uuid.uuid4()
@@ -250,37 +249,40 @@ def create_invitation(project: str, payload: InviteIn, user: Any) -> dict[str, A
                     password_hash(temporary_password),
                 ),
             )
-            invited = InvitedUser(user_id, None)
-        known_identity = invited and (
+            invited = (user_id, None)
+        # A Cognito account that has never signed in stays pending: first sign-in
+        # applies the invitation to the account Cognito resolves by subject, so
+        # access never lands on an unlinked row that another identity could claim.
+        granted = bool(invited) and (
             provider in ("database", "demo")
-            or (provider == "cognito" and bool(invited.cognito_sub))
+            or (provider == "cognito" and bool(invited[1]))
         )
-        accepted = datetime.now(timezone.utc) if known_identity else None
+        accepted = datetime.now(timezone.utc) if granted else None
         connection.execute(
             "insert into invitations(id,project_id,email,role,token_hash,invited_by,expires_at,accepted_at) "
             "values(%s,%s,%s,%s,%s,%s,%s,%s)",
-            (invitation_id, project, email, payload.role, token_hash, user.id, expires, accepted),
+            (invitation_id, project, email, payload.role, token_hash, user[0], expires, accepted),
         )
-        if accepted:
+        if granted:
             connection.execute(
                 "insert into project_members(project_id,user_id,role) values(%s,%s,%s) "
                 "on conflict(project_id,user_id) do update set role=excluded.role",
-                (project, invited.id, payload.role),
+                (project, invited[0], payload.role),
             )
             connection.execute(
                 "insert into notification_preferences(project_id,user_id) values(%s,%s) "
                 "on conflict do nothing",
-                (project, invited.id),
+                (project, invited[0]),
             )
     return {
         "id": invitation_id,
         "expiresAt": expires,
-        "accepted": bool(accepted),
+        "accepted": granted,
         "temporaryPassword": temporary_password,
-        "acceptanceToken": None if accepted or provider == "cognito" else token,
+        "acceptanceToken": None if granted or provider == "cognito" else token,
         "warning": (
             "Tell the invitee to register or sign in with this verified email. Project access is granted after their first Cognito sign-in. Invitations are not emailed yet."
-            if provider == "cognito" and not accepted
+            if provider == "cognito" and not granted
             else "Share a temporary password securely and require the user to change it outside this baseline."
             if temporary_password
             else None

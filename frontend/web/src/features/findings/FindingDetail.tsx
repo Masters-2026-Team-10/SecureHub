@@ -33,6 +33,8 @@ interface Analysis {
   createdAt: string;
   reused?: boolean;
 }
+const AI_UNAVAILABLE = "AI analysis unavailable.";
+
 interface FindingDetailProps {
   projectId: string;
   finding?: Finding;
@@ -84,14 +86,8 @@ export function FindingDetail({
             items.find((item) => item.status === "COMPLETED") || null,
           );
       })
-      .catch((error: unknown) => {
-        if (active)
-          notify(
-            error instanceof Error
-              ? error.message
-              : "Could not load AI analysis.",
-            "danger",
-          );
+      .catch(() => {
+        if (active) notify(AI_UNAVAILABLE, "danger");
       })
       .finally(() => {
         if (active) setHistoryFor(findingId);
@@ -115,14 +111,10 @@ export function FindingDetail({
           { method: "POST" },
         ),
       );
-    } catch (error: unknown) {
-      // AI availability is only known when the button is used; a 503 reads "AI unavailable: …".
-      notify(
-        error instanceof Error
-          ? error.message
-          : "Could not analyze this finding.",
-        "danger",
-      );
+    } catch {
+      // AI availability is only known when the button is used. The API detail names server
+      // configuration (env vars, model ids), so users only see a fixed message.
+      notify(AI_UNAVAILABLE, "danger");
     } finally {
       setAiBusy(false);
     }
@@ -197,7 +189,7 @@ export function FindingDetail({
                 disabled={aiBusy || saving}
                 onClick={explain}
               >
-                {aiBusy ? "Loading AI recommendation…" : "Explain with AI"}
+                {aiBusy ? "Analyzing…" : "Explain with AI"}
               </button>
             )}
             <button
@@ -278,61 +270,52 @@ export function FindingDetail({
           {JSON.stringify(finding.evidence || {}, null, 2)}
         </pre>
       </div>
-      <section className="findings-ai">
-        <h3>AI advisory</h3>
-        <p>Advisory: does not change findings.</p>
-        {!result && !historyLoading && (
-          <div className="alert info">
-            Request an evidence-bound advisory. AI cannot change code, start
-            scans, or classify this finding.
-          </div>
-        )}
-        {result && analysis && (
-          <>
-            <p>
-              <b>Model: {analysis.model}</b>
-            </p>
-            <pre>{result.summary}</pre>
-            <p>{result.rationale}</p>
-            <h4>Remediation</h4>
-            <ol>
-              {result.remediation.map((step) => (
-                <li key={step}>{step}</li>
+      {/* Shown only for an advisory: a stored one, or a new one after "Explain with AI" succeeds. */}
+      {result && analysis && (
+        <section className="findings-ai">
+          <h3>AI advisory</h3>
+          <p>Advisory: does not change findings.</p>
+          <p>
+            <b>Model: {analysis.model}</b>
+          </p>
+          <pre>{result.summary}</pre>
+          <p>{result.rationale}</p>
+          <h4>Remediation</h4>
+          <ol>
+            {result.remediation.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <h4>Verification</h4>
+          <ol>
+            {result.verification.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <p>
+            Context findings ({result.citations.length})
+            {result.citations.length ? `: ${result.citations.join(", ")}` : ""}
+          </p>
+          {result.referenceDocuments?.length ? (
+            <ul>
+              {result.referenceDocuments.map((document) => (
+                <li key={document.id}>
+                  <a href={document.url} target="_blank" rel="noreferrer">
+                    {document.title}
+                  </a>
+                </li>
               ))}
-            </ol>
-            <h4>Verification</h4>
-            <ol>
-              {result.verification.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-            <p>
-              Context findings ({result.citations.length})
-              {result.citations.length
-                ? `: ${result.citations.join(", ")}`
-                : ""}
-            </p>
-            {result.referenceDocuments?.length ? (
-              <ul>
-                {result.referenceDocuments.map((document) => (
-                  <li key={document.id}>
-                    <a href={document.url} target="_blank" rel="noreferrer">
-                      {document.title}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <div className="alert warn">{result.limitations.join(" ")}</div>
-            <IconAction
-              label={copied ? "Copied" : "Copy advisory"}
-              onClick={copyAdvisory}
-            >
-              <Copy size={16} />
-            </IconAction>
-          </>
-        )}
-      </section>
+            </ul>
+          ) : null}
+          <div className="alert warn">{result.limitations.join(" ")}</div>
+          <IconAction
+            label={copied ? "Copied" : "Copy advisory"}
+            onClick={copyAdvisory}
+          >
+            <Copy size={16} />
+          </IconAction>
+        </section>
+      )}
     </div>
   );
 }

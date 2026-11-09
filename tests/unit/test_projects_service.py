@@ -1,7 +1,6 @@
 import hashlib
 import os
 import sys
-from collections import namedtuple
 from unittest.mock import patch
 
 import pytest
@@ -15,13 +14,6 @@ sys.path.insert(0, PROJECT_SERVICE)
 
 from backend.domains.projects import project_service
 from backend.domains.projects.schemas import InviteIn
-
-
-def named(**fields):
-    return namedtuple("Row", fields.keys())(*fields.values())
-
-
-ACTOR = named(id="owner-id", email="owner@example.com", display_name="Owner")
 
 
 class FakeCursor:
@@ -147,7 +139,7 @@ def test_database_invitation_creates_user_and_hashes_tokens():
                         result = project_service.create_invitation(
                             "project-id",
                             InviteIn(email="new@example.com", role="EDITOR"),
-                            ACTOR,
+                            ("owner-id", "owner@example.com", "Owner"),
                         )
     assert result["accepted"] is True
     assert result["acceptanceToken"] is None
@@ -167,7 +159,7 @@ def test_non_database_invitation_returns_acceptance_token_without_user_creation(
                 result = project_service.create_invitation(
                     "project-id",
                     InviteIn(email="new@example.com", role="VIEWER"),
-                    ACTOR,
+                    ("owner-id", "owner@example.com", "Owner"),
                 )
     assert result["accepted"] is False
     assert result["temporaryPassword"] is None
@@ -175,37 +167,82 @@ def test_non_database_invitation_returns_acceptance_token_without_user_creation(
     assert not any(query.startswith("insert into users") for query, _ in connection.cursor.statements)
 
 
-def test_cognito_invitation_waits_for_verified_sign_in_and_hides_unused_token():
-    connection = FakeConnection(named(id="invitee-id", cognito_sub=None))
+def test_cognito_invitation_for_unknown_email_waits_for_verified_sign_in():
+    connection = FakeConnection(None)
     with patch.object(project_service, "db", return_value=connection):
         with patch.object(project_service, "auth_provider", return_value="cognito"):
             with patch.object(project_service.secrets, "token_urlsafe", return_value="invite-token"):
                 result = project_service.create_invitation(
                     "project-id",
                     InviteIn(email=" Invitee@example.com ", role="EDITOR"),
-                    ACTOR,
+                    ("owner-id", "owner@example.com", "Owner"),
                 )
 
     assert result["accepted"] is False
     assert result["acceptanceToken"] is None
     assert "verified email" in result["warning"]
-    assert not any(query.startswith("insert into users") for query, _ in connection.cursor.statements)
+    statements = connection.cursor.statements
+    assert not any(query.startswith("insert into users") for query, _ in statements)
+    assert not any("insert into project_members" in query for query, _ in statements)
+
+
+def test_cognito_invitation_for_an_unlinked_row_stays_pending():
+    # The row exists but has never signed in through Cognito, so it has no subject.
+    connection = FakeConnection(("unlinked-row-id", None))
+    with patch.object(project_service, "db", return_value=connection):
+        with patch.object(project_service, "auth_provider", return_value="cognito"):
+            with patch.object(project_service.secrets, "token_urlsafe", return_value="invite-token"):
+                result = project_service.create_invitation(
+                    "project-id",
+                    InviteIn(email="invitee@example.com", role="EDITOR"),
+                    ("owner-id", "owner@example.com", "Owner"),
+                )
+
+    assert result["accepted"] is False
+    assert "verified email" in result["warning"]
+    statements = connection.cursor.statements
+    assert not any("insert into project_members" in query for query, _ in statements)
+    assert not any("insert into notification_preferences" in query for query, _ in statements)
+    invitation_insert = next(params for query, params in statements if query.startswith("insert into invitations"))
+    assert invitation_insert[7] is None
+
+
+@pytest.mark.parametrize("provider", ["database", "cognito", "demo"])
+def test_owner_cannot_change_own_access_by_invitation(provider):
+    connection = FakeConnection(("owner-id", "cognito-sub"))
+    with patch.object(project_service, "db", return_value=connection):
+        with patch.object(project_service, "auth_provider", return_value=provider):
+            with pytest.raises(HTTPException) as rejected:
+                project_service.create_invitation(
+                    "project-id",
+                    InviteIn(email="owner@example.com", role="VIEWER"),
+                    ("owner-id", "owner@example.com", "Owner"),
+                )
+
+    assert rejected.value.status_code == 400
+    assert not any(
+        query.startswith(("insert into invitations", "insert into project_members"))
+        for query, _ in connection.cursor.statements
+    )
 
 
 def test_cognito_invitation_grants_role_to_an_already_linked_identity():
-    connection = FakeConnection(named(id="invitee-id", cognito_sub="cognito-sub"))
+    connection = FakeConnection(("invitee-id", "cognito-sub"))
     with patch.object(project_service, "db", return_value=connection):
         with patch.object(project_service, "auth_provider", return_value="cognito"):
             with patch.object(project_service.secrets, "token_urlsafe", return_value="invite-token"):
                 result = project_service.create_invitation(
                     "project-id",
                     InviteIn(email="invitee@example.com", role="VIEWER"),
-                    ACTOR,
+                    ("owner-id", "owner@example.com", "Owner"),
                 )
 
     assert result["accepted"] is True
     assert result["acceptanceToken"] is None
-    assert any("insert into project_members" in query for query, _ in connection.cursor.statements)
+    statements = connection.cursor.statements
+    assert any("insert into project_members" in query for query, _ in statements)
+    invitation_insert = next(params for query, params in statements if query.startswith("insert into invitations"))
+    assert invitation_insert[7] is not None
 
 
 class FakeResponse:

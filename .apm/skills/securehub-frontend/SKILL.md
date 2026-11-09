@@ -49,7 +49,7 @@ Do not rely on a file list here. `frontend/web/src/routes.ts` maps each path to 
 
 - Never collect or display provider keys, client secrets, bot tokens or session tokens, and never put them in browser storage. `localStorage` holds only the selected project id.
 - AI output is advisory: never label it a decision or let it change finding state. Prompts are built server-side.
-- AI actions call the API directly and show any failure (503 `AI unavailable: …` included) through `useToast()`; do not fetch or store AI status in the client. Show the model that produced an advisory, never a provider name.
+- AI actions call the API directly and report a failure through `useToast()` with a fixed, generic message; never show the API's error detail (a 503 `AI unavailable: …` names server env vars and models). Do not fetch or store AI status in the client. Show the model that produced an advisory, never a provider name.
 
 ## Budgets and checks
 

@@ -5,7 +5,6 @@ from __future__ import annotations
 import hashlib
 import os
 import secrets
-from collections import namedtuple
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -17,9 +16,6 @@ from backend.domains.authentication.schemas import CognitoSessionIn, LoginIn, Pa
 from backend.shared.securehub.security import actor as resolve_actor
 from backend.shared.securehub.security import password_hash, password_valid
 from backend.shared.securehub.security import verify_cognito_token
-
-
-AuthUser = namedtuple("AuthUser", "id email display_name")
 
 
 def auth_provider() -> str:
@@ -79,16 +75,16 @@ def authenticate_user(payload: LoginIn) -> tuple[str, datetime, Any]:
             f"password login is disabled; configured provider is {auth_provider()}",
         )
     with connect() as connection:
-        user = connection.execute(
+        row = connection.execute(
             "select id,email,display_name,password_hash from users "
             "where lower(email)=lower(%s)",
             (payload.email.strip(),),
         ).fetchone()
-    if not user or not user.password_hash or not password_valid(payload.password, user.password_hash):
+    if not row or not row[3] or not password_valid(payload.password, row[3]):
         raise HTTPException(401, "invalid email or password")
 
-    token, expires = create_session(user.id)
-    return token, expires, user
+    token, expires = create_session(row[0])
+    return token, expires, row
 
 
 def create_session(user_id: Any) -> tuple[str, datetime]:
@@ -134,28 +130,28 @@ def cognito_user(claims: dict[str, Any]) -> Any:
         claims.get("name") or claims.get("given_name") or email.split("@", 1)[0]
     ).strip()[:200]
     with connect() as connection:
-        user = connection.execute(
+        row = connection.execute(
             "select id,email,display_name,cognito_sub from users where cognito_sub=%s",
             (sub,),
         ).fetchone()
-        if user:
-            user = AuthUser(user.id, user.email, user.display_name)
+        if row:
+            user = row[:3]
         else:
-            user = connection.execute(
+            row = connection.execute(
                 "select id,email,display_name,cognito_sub from users "
                 "where lower(email)=lower(%s)",
                 (email,),
             ).fetchone()
-            if user and user.cognito_sub and user.cognito_sub != sub:
+            if row and row[3] and row[3] != sub:
                 raise HTTPException(
                     409, "This email is linked to a different Cognito account."
                 )
-            if user:
+            if row:
                 connection.execute(
                     "update users set cognito_sub=%s where id=%s",
-                    (sub, user.id),
+                    (sub, row[0]),
                 )
-                user = AuthUser(user.id, user.email, user.display_name)
+                user = row[:3]
             else:
                 user = connection.execute(
                     "insert into users(email,display_name,cognito_sub) "
@@ -163,20 +159,24 @@ def cognito_user(claims: dict[str, Any]) -> Any:
                     (email, display_name, sub),
                 ).fetchone()
 
+        # An invitation never changes its own inviter's access, e.g. an Owner who
+        # invited their new Cognito email before users.email caught up.
         connection.execute(
             "insert into project_members(project_id,user_id,role) "
             "select distinct on (project_id) project_id,%s,role from invitations "
             "where lower(email)=lower(%s) and accepted_at is null and expires_at>now() "
+            "and invited_by<>%s "
             "order by project_id,created_at desc "
             "on conflict(project_id,user_id) do update set role=excluded.role",
-            (user.id, email),
+            (user[0], email, user[0]),
         )
         connection.execute(
             "insert into notification_preferences(project_id,user_id) "
             "select distinct project_id,%s from invitations "
             "where lower(email)=lower(%s) and accepted_at is null and expires_at>now() "
+            "and invited_by<>%s "
             "on conflict do nothing",
-            (user.id, email),
+            (user[0], email, user[0]),
         )
         connection.execute(
             "update invitations set accepted_at=now() "
@@ -195,7 +195,7 @@ def cognito_session(payload: CognitoSessionIn) -> tuple[str, datetime, Any]:
             f"Cognito sign-in is unavailable with provider {auth_provider()}.",
         )
     user = cognito_user(verify_cognito_id_token(payload.id_token))
-    token, expires = create_session(user.id)
+    token, expires = create_session(user[0])
     return token, expires, user
 
 
@@ -207,24 +207,24 @@ def change_password(credential: str | None, payload: PasswordChangeIn) -> None:
             409,
             f"password change is not available; configured provider is {auth_provider()}",
         )
-    principal = current_user(credential)
+    user = current_user(credential)
     if payload.new_password == payload.current_password:
         raise HTTPException(400, "The new password must be different from the current password.")
     with connect() as connection:
-        user = connection.execute(
+        row = connection.execute(
             "select password_hash from users where id=%s",
-            (principal.id,),
+            (user[0],),
         ).fetchone()
         # 400, not 401: a mistyped current password must not end the session.
-        if not user or not user.password_hash or not password_valid(payload.current_password, user.password_hash):
+        if not row or not row[0] or not password_valid(payload.current_password, row[0]):
             raise HTTPException(400, "Current password is incorrect.")
         connection.execute(
             "update users set password_hash=%s where id=%s",
-            (password_hash(payload.new_password), principal.id),
+            (password_hash(payload.new_password), user[0]),
         )
         connection.execute(
             "delete from auth_sessions where user_id=%s and token_hash<>%s",
-            (principal.id, hashlib.sha256(str(credential).encode()).hexdigest()),
+            (user[0], hashlib.sha256(str(credential).encode()).hexdigest()),
         )
 
 
