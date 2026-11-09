@@ -272,7 +272,7 @@ def accept_result(
     findings = normalized_result.get("findings")
     if not isinstance(findings, list) or len(findings) > 10000:
         raise HTTPException(422, "normalized result findings must be an array of at most 10000 items")
-    if any(not isinstance(item, dict) for item in findings):
+    if any(not isinstance(finding, dict) for finding in findings):
         raise HTTPException(422, "normalized result findings must contain objects")
     scanner_name = normalized_result.get("scanner")
     if not isinstance(scanner_name, str) or not scanner_name.strip():
@@ -513,8 +513,8 @@ def recover_expired_attempts(limit: int = 100) -> int:
             "order by j.hard_deadline_at limit %s for update of j,s skip locked",
             (limit,),
         ).fetchall()
-        for item in overdue:
-            job_id, scan_id, project_id = item.id, item.scan_id, item.project_id
+        for job in overdue:
+            job_id, scan_id, project_id = job.id, job.scan_id, job.project_id
             connection.execute("update scan_jobs set state='FAILED',updated_at=now() where id=%s", (job_id,))
             connection.execute(
                 "update scan_requests set status='FAILED',completed_at=now(),failure_reason='scan hard deadline expired' where id=%s",
@@ -529,7 +529,7 @@ def recover_expired_attempts(limit: int = 100) -> int:
             )
             recovered += 1
 
-        rows = connection.execute(
+        attempts = connection.execute(
             "select a.id,a.job_id,j.scan_id,j.state,j.attempt_count,j.max_attempts,"
             "j.hard_deadline_at,j.cancel_requested_at,s.project_id "
             "from scan_attempts a join scan_jobs j on j.id=a.job_id join scan_requests s on s.id=j.scan_id "
@@ -538,11 +538,11 @@ def recover_expired_attempts(limit: int = 100) -> int:
             "order by a.lease_expires_at limit %s for update of a,j,s skip locked",
             (limit,),
         ).fetchall()
-        for item in rows:
+        for attempt in attempts:
             (attempt_id, job_id, scan_id, job_state, attempts, max_attempts,
              deadline, cancel_at, project_id) = (
-                item.id, item.job_id, item.scan_id, item.state, item.attempt_count,
-                item.max_attempts, item.hard_deadline_at, item.cancel_requested_at, item.project_id,
+                attempt.id, attempt.job_id, attempt.scan_id, attempt.state, attempt.attempt_count,
+                attempt.max_attempts, attempt.hard_deadline_at, attempt.cancel_requested_at, attempt.project_id,
             )
             hard_deadline_expired = deadline is not None and deadline <= datetime.now(timezone.utc)
             was_cancelled = cancel_at is not None or job_state == "CANCELLATION_REQUESTED"
@@ -598,8 +598,8 @@ def recover_expired_attempts(limit: int = 100) -> int:
             "order by o.published_at limit %s for update of o skip locked",
             (EVENT_REDRIVE_SECONDS, limit),
         ).fetchall()
-        for item in unprocessed_events:
-            event_id = item.id
+        for event in unprocessed_events:
+            event_id = event.id
             connection.execute(
                 "update outbox_events set status='PENDING',published_at=null,available_at=now(),last_error=null "
                 "where id=%s and status='PUBLISHED'",
@@ -614,9 +614,9 @@ def recover_expired_attempts(limit: int = 100) -> int:
             "order by coalesce(j.next_attempt_at,j.created_at) limit %s for update of j skip locked",
             (limit,),
         ).fetchall()
-        for item in due:
+        for job in due:
             job_id, scan_id, scan_type, correlation_id = (
-                item.id, item.scan_id, item.job_type, item.correlation_id
+                job.id, job.scan_id, job.job_type, job.correlation_id
             )
             routing_key = "scanner.sast.v1" if scan_type == "SAST" else "scanner.dast.v1"
             payload = _job_payload(job_id, scan_id, scan_type)
@@ -646,7 +646,7 @@ def scan_attempts(project_id: str, scan_id: str) -> list[dict[str, Any]]:
     """Return attempt lifecycle metadata without exposing stored raw evidence."""
 
     with db() as connection:
-        rows = connection.execute(
+        attempts = connection.execute(
             "select a.id,a.attempt_number,a.worker_id,a.fencing_token,a.state,a.lease_expires_at,"
             "a.started_at,a.last_heartbeat_at,a.finished_at,a.failure_code,a.failure_reason,"
             "r.outcome,r.acceptance_status,r.sha256,r.size_bytes,r.received_at "
@@ -666,6 +666,6 @@ def scan_attempts(project_id: str, scan_id: str) -> list[dict[str, Any]]:
             "rawReportSha256": attempt.sha256.strip() if attempt.sha256 else None,
             "rawReportSizeBytes": attempt.size_bytes, "resultReceivedAt": attempt.received_at,
         }
-        for attempt in rows
+        for attempt in attempts
     ]
 

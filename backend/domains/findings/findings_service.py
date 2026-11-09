@@ -90,7 +90,7 @@ def list_findings(
     query += " order by severity,id limit %s offset %s"
     args.extend((bounded_limit, offset))
     with db() as connection:
-        rows = connection.execute(query, args).fetchall()
+        findings = connection.execute(query, args).fetchall()
     return [
         {
             "id": finding.id,
@@ -104,7 +104,7 @@ def list_findings(
             "assignee": finding.assignee,
             "evidence": finding.evidence,
         }
-        for finding in rows
+        for finding in findings
     ]
 
 
@@ -166,12 +166,12 @@ def project_insights(project: str, credential: str | None) -> dict[str, Any]:
         ),
         "reopened": reopened,
         "recurring": [
-            {"ruleId": row.rule_id, "title": row.title, "scanCount": row.runs}
-            for row in recurring
+            {"ruleId": finding.rule_id, "title": finding.title, "scanCount": finding.runs}
+            for finding in recurring
         ],
         "sourceRisk": [
-            {"source": row.source, "findings": row.findings, "highPriority": row.high_priority}
-            for row in source_risk
+            {"source": finding.source, "findings": finding.findings, "highPriority": finding.high_priority}
+            for finding in source_risk
         ],
         "priorityFindings": [
             {
@@ -259,7 +259,7 @@ def update_finding(
             (project, assignee),
         ).fetchone():
             raise HTTPException(400, "assignee must be a current project member")
-        row = connection.execute(
+        updated_finding = connection.execute(
             "update findings set review_state=coalesce(%s,review_state),"
             "assignee=case when %s::text is null then assignee else %s end,"
             "updated_at=now(),resolved_at=case when %s in ('ACCEPTED') "
@@ -276,7 +276,7 @@ def update_finding(
                 project,
             ),
         ).fetchone()
-        if not row:
+        if not updated_finding:
             raise HTTPException(404, "finding not found")
         if payload.review_state and previous and previous.review_state != payload.review_state:
             connection.execute(
@@ -292,7 +292,7 @@ def update_finding(
         finding,
         {"reviewState": payload.review_state, "assignee": assignee},
     )
-    return {"id": row.id, "reviewState": row.review_state, "assignee": row.assignee}
+    return {"id": updated_finding.id, "reviewState": updated_finding.review_state, "assignee": updated_finding.assignee}
 
 
 def add_comment(

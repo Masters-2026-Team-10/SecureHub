@@ -6,7 +6,7 @@
 - Return deliberate HTTP status codes and stable public messages. Preserve detailed causes in structured internal logs with secrets redacted.
 - Catch exceptions only when adding context, translating them at a boundary, retrying an explicitly transient operation, or performing cleanup. Never silently `except Exception: pass` on critical work.
 - Use parameterized SQL. Bound list sizes and pagination. Make transactions explicit for multi-step state changes and design background jobs to be idempotent.
-- Read query results by column name, never by numeric subscript: `connect()` sets `row_factory=namedtuple_row`, so project every selected column with an explicit `as` alias (aggregates and sub-selects included) and consume rows as `row.finding_count`, not `row[7]`. Unaliased duplicate names fail loudly; mangled names are caught by `scripts/validate-row-access.sh`.
+- Read query results by column name, never by numeric subscript: `connect()` sets `row_factory=namedtuple_row`, so project every selected column with an explicit `as` alias (aggregates and sub-selects included) and consume rows as `row.finding_count`, not `row[7]`. Unaliased duplicate names fail loudly.
 - Do not perform blocking network, subprocess, or database work on an async event loop. Use synchronous endpoints/workers or an appropriate executor/task boundary.
 - Bound subprocess commands, time, output, files, network access, and accepted inputs. Never interpolate user input into a shell command.
 - Read configuration from validated environment settings. Fail fast for invalid production combinations without printing credential values.
