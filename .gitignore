@@ -21,3 +21,10 @@ lighthouse-report/
 
 # APM dependencies
 apm_modules/
+apm.yml
+apm.lock.yaml
+openspec-*
+.qoder
+setup-symlinks.bat
+
+backend/.venv

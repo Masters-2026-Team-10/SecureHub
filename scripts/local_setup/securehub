@@ -31,22 +31,6 @@ generate_env() {
   printf 'POSTGRES_PASSWORD=%s\nRABBITMQ_PASSWORD=%s\nMINIO_ROOT_PASSWORD=%s\n' "$db" "$mq" "$s3" >> "$ROOT/.env"
   printf 'Local login: owner@demo.local / %s\n' "$local_password"
 }
-migrate_local() {
-  attempts=0
-  until $COMPOSE exec -T postgres sh -c '[ "$(cat /proc/1/comm)" = postgres ] && pg_isready -U securehub -d securehub' >/dev/null 2>&1; do
-    attempts=$((attempts + 1))
-    if [ "$attempts" -ge 60 ]; then
-      echo "PostgreSQL did not become ready within 60 seconds" >&2
-      $COMPOSE logs --tail=100 postgres >&2 || true
-      exit 1
-    fi
-    sleep 1
-  done
-  for migration in "$ROOT"/backend/database/migrations/*.sql; do
-    $COMPOSE exec -T postgres psql -v ON_ERROR_STOP=1 -U securehub -d securehub < "$migration" >/dev/null
-  done
-  echo "Database migrations applied"
-}
 doctor() {
   echo "SecureHub doctor"
   echo "OS: $(uname -s) $(uname -m)"
@@ -82,9 +66,9 @@ doctor() {
 confirm() { printf '%s [type yes]: ' "$1"; read answer; [ "$answer" = yes ] || { echo cancelled; exit 1; }; }
 cmd=${1:-help}; sub=${2:-}
 case "$cmd:$sub" in
-  setup:) need_docker; generate_env; $COMPOSE up -d postgres; migrate_local; $COMPOSE up -d --build --remove-orphans; "$0" local test ;;
+  setup:) need_docker; generate_env; $COMPOSE up -d postgres; $COMPOSE up -d --build --remove-orphans; "$0" local test ;;
   doctor:) doctor ;;
-  local:up) need_docker; generate_env; $COMPOSE up -d postgres; migrate_local; $COMPOSE up -d --build --remove-orphans ;;
+  local:up) need_docker; generate_env; $COMPOSE up -d postgres; $COMPOSE up -d --build --remove-orphans ;;
   local:down) need_docker; $COMPOSE down ;;
   local:status) need_docker; $COMPOSE ps ;;
   local:logs) need_docker; $COMPOSE logs -f --tail=200 ;;

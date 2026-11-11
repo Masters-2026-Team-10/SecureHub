@@ -136,34 +136,6 @@ function Set-GitLineEndings {
     Write-Host "Set git core.autocrlf=input globally so apm install matches apm.lock.yaml."
 }
 
-function Invoke-Migrations {
-    $ErrorActionPreference = "Continue"
-    $ready = $false
-    for ($attempt = 1; $attempt -le 60; $attempt++) {
-        # Invoke pg_isready directly so PowerShell never has to pass a nested
-        # shell expression containing quotes and command substitution.
-        & docker compose -f $BaseComposeFile -f $LocalComposeFile --env-file $EnvFile exec -T postgres pg_isready -U securehub -d securehub *> $null
-        if ($LASTEXITCODE -eq 0) {
-            $ready = $true
-            break
-        }
-        Start-Sleep -Seconds 1
-    }
-    if (-not $ready) {
-        & docker compose -f $BaseComposeFile -f $LocalComposeFile --env-file $EnvFile logs --tail=100 postgres 2>&1 |
-            ForEach-Object { if ($_ -is [System.Management.Automation.ErrorRecord]) { $_.Exception.Message } else { $_ } }
-        throw "PostgreSQL did not become ready within 60 seconds."
-    }
-    Get-ChildItem (Join-Path $Root "backend/database/migrations/*.sql") | Sort-Object Name | ForEach-Object {
-        $migrationOutput = Get-Content -Raw $_.FullName | & docker compose -f $BaseComposeFile -f $LocalComposeFile --env-file $EnvFile exec -T postgres psql -v ON_ERROR_STOP=1 -U securehub -d securehub 2>&1
-        if ($LASTEXITCODE -ne 0) {
-            $migrationOutput | Out-String | Write-Host
-            throw "Database migration failed: $($_.Name)"
-        }
-    }
-    Write-Host "Database migrations applied."
-}
-
 function Show-Doctor {
     $ErrorActionPreference = "Continue"
     Write-Host "SecureHub doctor"
@@ -199,7 +171,6 @@ switch ("$Command`:$Action") {
     "setup:" {
         Assert-Docker; Set-GitLineEndings; Initialize-Environment
         Invoke-Compose -ComposeCommand @("up", "-d", "postgres")
-        Invoke-Migrations
         Invoke-Compose -ComposeCommand @("up", "-d", "--build", "--remove-orphans")
         Invoke-Compose -ComposeCommand @("run", "--rm", "acceptance")
     }
@@ -207,7 +178,6 @@ switch ("$Command`:$Action") {
     "local:up" {
         Assert-Docker; Initialize-Environment
         Invoke-Compose -ComposeCommand @("up", "-d", "postgres")
-        Invoke-Migrations
         Invoke-Compose -ComposeCommand @("up", "-d", "--build", "--remove-orphans")
     }
     "local:down" { Assert-Docker; Invoke-Compose -ComposeCommand @("down", "--remove-orphans") }

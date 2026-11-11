@@ -12,7 +12,7 @@ SecureHub/
 │   ├── domains/                Domain modules
 │   ├── workers/                Background worker roles
 │   ├── shared/                 Shared security and persistence primitives
-│   └── database/migrations/    Ordered PostgreSQL schema
+│   └── alembic/                Alembic migration environment and versioned revision chain
 ├── services/
 │   └── scanners/
 │       ├── semgrep/            SAST worker and rules

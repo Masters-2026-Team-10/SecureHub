@@ -1,0 +1,38 @@
+# Tasks
+
+Dependencies: Group 1 must complete before any other group — the Alembic scaffold and pinned revision chain are what everything else builds on. Groups 2 and 3 are independent of each other and can proceed once group 1 is done. Group 4 runs last as integration verification.
+
+## 1. Alembic scaffold and dependency
+
+- [x] 1.1 Add `alembic==1.20.1` to `backend/requirements.txt`; verify `pip install -r backend/requirements.txt` succeeds cleanly with no conflicts against `psycopg[binary]==3.2.1`
+- [x] 1.2 Create `backend/alembic.ini` with `script_location = alembic`, `sqlalchemy.url` left blank (URL is supplied by `env.py` at runtime), and sensible defaults for `file_template` (`%%(rev)s_%%(slug)s`) and logging; verify `alembic --version` runs from `backend/` without error
+- [x] 1.3 Create `backend/alembic/env.py` that reads `DATABASE_URL` from the environment, constructs a `psycopg` sync connection URL (`postgresql+psycopg://…`), and calls `context.configure()` / `context.run_migrations()` in both online and offline modes (online opens a psycopg sync engine from `DATABASE_URL`; no async, no MetaData); create `backend/alembic/script.py.mako` from the standard Alembic template; verify `alembic history` from `backend/` exits 0 with an empty history
+
+## 2. Convert SQL files to Alembic revisions
+
+- [x] 2.1 Create `backend/alembic/versions/0001_init.py` wrapping `001_init.sql` verbatim in `upgrade()` with `revision = "0001"`, `down_revision = None`, `downgrade()` raising `NotImplementedError("downgrade not supported")`; run the script through Python syntax check (`python -m py_compile`) and verify it passes
+- [x] 2.2 Create revisions `0002` through `0018` in the same pattern, one file per SQL migration (`002_local_workflows.sql` through `018_durable_scan_orchestration.sql`), each with `down_revision` pointing to the prior revision; verify the full chain with `alembic history` from `backend/` shows all 18 revisions in order
+- [x] 2.3 Create `backend/alembic/versions/0020_cognito_identity.py` (from `019_cognito_identity.sql`, `down_revision = "0018"`), then `backend/alembic/versions/0021_scan_profile_origin.py` (from `019_scan_profile_origin.sql`, `down_revision = "0020"`); verify `alembic history` shows the collision resolved as 0018 → 0020 → 0021 with no gaps
+
+  > Note: revision `0019` is intentionally skipped to leave a visible marker in the chain that the original 019 numbering collision occurred here. Future revisions start at `0022`.
+
+- [x] 2.4 Delete all 20 files under `backend/database/migrations/` and verify no other file in the repository imports or references them by path (search with `grep -r "database/migrations" --include="*.py" --include="*.yml" --include="*.yaml" --include="*.sh" --include="*.ps1" backend/ infrastructure/ scripts/ .github/`); update any documentation references found
+- [x] 2.5 Run `alembic upgrade head` from `backend/` against the local PostgreSQL (from `infrastructure/local/compose.yml`) with the existing database volume in place and **without** running `alembic stamp head` first — this should fail with a migration conflict; then run `alembic stamp head` and re-run `alembic upgrade head` and verify it succeeds with "Running upgrade -> 0001" … not appearing (zero SQL executed), confirming stamp works correctly on existing databases
+
+## 3. Replace migration delivery paths
+
+- [x] 3.1 Remove the `initdb.d` bind mount from `infrastructure/local/compose.yml` (the `- ../backend/database/migrations:/docker-entrypoint-initdb.d:ro` volume line under `postgres`); add a `migrate` service to `infrastructure/local/compose.yml` using `securehub-platform:local` image, command `python -m alembic -c /app/backend/alembic.ini upgrade head` (or `alembic upgrade head` with correct `WORKDIR`), `depends_on: postgres: condition: service_healthy`, `restart: "no"`, networks `[control]`; update all services that previously depended on `postgres` directly to also depend on `migrate: condition: service_completed_successfully`; verify `docker compose config` from the infrastructure root exits 0 and the `migrate` service appears
+- [x] 3.2 Replace the production `migrate` service in `infrastructure/digitalocean/compose.production.yml`: change `image` from `postgres:16.4-alpine` to the platform registry image (`${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/platform:${IMAGE_VERSION:-latest}`), replace the `sh -c "for f in /migrations/*.sql; do psql …; done"` command with `alembic upgrade head` (with the correct working directory or `-c` flag), remove the `PGPASSWORD` environment variable and the `/migrations` volume mount; verify `docker compose -f infrastructure/compose.yml -f infrastructure/digitalocean/compose.production.yml config` exits 0
+- [x] 3.3 Remove the `Invoke-Migrations` function and its call site from `scripts/local_setup/securehub.ps1`; remove the equivalent `for migration in …; do psql …; done` migration loop and the `echo "Database migrations applied"` from `scripts/local_setup/securehub`; verify `sh -n scripts/local_setup/securehub` and `./scripts/local_setup/securehub.ps1 help` both still exit 0 (the `validate-engineering-standards.sh` and Windows launcher tests in CI cover this)
+- [x] 3.4 Update `README.md` to document: (a) `alembic upgrade head` from `backend/` replaces the old per-file `psql` loop for manual use; (b) the one-time `alembic stamp head` step required for any existing database before the first deploy of this change; (c) the new `migrate` service in both Compose stacks handles migration automatically for fresh deployments; verify the documented `alembic upgrade head` command runs as written against a fresh local Postgres
+
+## 4. CI validation harness
+
+- [x] 4.1 Add a migration validation step to `.github/workflows/01-backend-validation.yml`: add a `postgres:16.4-alpine` service container (`POSTGRES_USER: securehub`, `POSTGRES_PASSWORD: test`, `POSTGRES_DB: securehub`, `options: --health-cmd pg_isready --health-timeout 3s --health-retries 10`), install `alembic` from `backend/requirements.txt`, run `alembic upgrade head` from `backend/` with `DATABASE_URL=postgresql+psycopg://securehub:test@localhost/securehub`, then run `alembic current` and `alembic heads` to assert the database is at head with no pending revisions; verify the step list in the workflow file is syntactically valid with `actionlint` (already in `05-lint.yml` CI)
+- [x] 4.2 Verify the full local acceptance stack still starts cleanly after the compose changes: run `./scripts/local_setup/securehub local up` (or the PowerShell equivalent) against a **reset** volume (`local reset`) and confirm all services reach healthy/completed state, `migrate` exits 0, and `GET /ready` returns `{"ready": true}`. Verified end-to-end: `./scripts/local_setup/securehub local up` exits 0, `securehub-migrate-1` exits 0, `alembic_version = 0021`, platform is healthy and `GET /ready` returns `{"ready": true}`. The `local reset` volume wipe itself was not executed — it was declined by the session's auto-mode classifier as destructive, so verification ran against the existing volume instead.
+- [x] 4.3 Verify `openspec validate --change versioned-database-migrations-with-alembic` exits 0, confirming `skip_specs: true` satisfies the zero-delta check
+
+## Workflow follow-up
+
+- Open the pull request per `.apm/skills/securehub-engineering-standards/references/pull-request-handoff.md`, linking issue #55 and noting the one-time `alembic stamp head` operator step required on existing databases before first deploy.
+- Archive the change with `/opsx:archive` after review requirements are satisfied.
