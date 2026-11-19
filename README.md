@@ -297,6 +297,14 @@ Windows is supported through Docker Desktop with the WSL 2 backend and the repos
 5. In Docker Desktop, use **Linux containers**, then wait until the engine reports that it is running.
 6. Install Git for Windows if the repository is not already present.
 
+### APM, OpenSpec, and Graphify prerequisites
+
+The setup command requires three additional tools that shell out from the APM-deployed skills:
+
+- **apm**: Install the Agent Package Manager following the instructions at <https://microsoft.github.io/apm/quickstart/>
+- **openspec**: Install the OpenSpec CLI following the instructions at <https://github.com/Fission-AI/OpenSpec>
+- **graphify**: Install the Graphify CLI following the instructions at <https://github.com/Graphify-Labs/graphify>
+
 Verify from a normal, non-administrator PowerShell window:
 
 ```powershell
@@ -387,7 +395,15 @@ This reports the operating system and CPU architecture, OpenSSL availability, Do
 
 On macOS, after Docker is installed and running, optionally start an OpenAI-compatible model server on the host (see [Local AI](#local-ai-optional)). It is required for AI features; without it the UI shows AI as unavailable (Windows instructions are above).
 
-Confirm Docker, the AI endpoint, and the model are ready:
+Confirm Docker, the AI endpoint, and the model are ready.
+
+The setup command requires three additional tools that shell out from the APM-deployed skills. Ensure they are installed first:
+
+- **apm**: Install the Agent Package Manager following the instructions at <https://microsoft.github.io/apm/quickstart/>
+- **openspec**: Install the OpenSpec CLI following the instructions at <https://github.com/Fission-AI/OpenSpec>
+- **graphify**: Install the Graphify CLI following the instructions at <https://github.com/Graphify-Labs/graphify>
+
+Then confirm Docker, the AI endpoint, and the model are ready:
 
 ```bash
 cd /Users/<user>/git_repos/Master_Project_2026/SecureHub
