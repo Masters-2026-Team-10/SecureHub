@@ -325,7 +325,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\local_setup\securehub.ps1 setup
 ```
 
-Setup sets `git config --global core.autocrlf input` when Git is still on the Git for Windows default of `true` (see the `apm install` entry under Windows troubleshooting). It then creates the Git-ignored `.env`, prints the generated local Owner password once, applies migrations, builds the Linux containers, starts the application, and runs acceptance checks. Open <http://localhost:8080> after the services are healthy.
+Setup sets `git config --global core.autocrlf input` when Git is still on the Git for Windows default of `true` (see the `apm install` entry under Windows troubleshooting). It then creates the Git-ignored `.env`, prints the generated local Owner password once, runs `apm install` to deploy the APM-managed agent skills from `apm.yml`/`apm.lock.yaml`, applies migrations, builds the Linux containers, starts the application, and runs acceptance checks. Open <http://localhost:8080> after the services are healthy.
 
 ### 3. Daily Windows commands
 
@@ -381,7 +381,7 @@ Then run `.\scripts\local_setup\securehub.ps1 local up`. Docker Desktop resolves
 ./scripts/local_setup/securehub doctor
 ```
 
-This reports the operating system and CPU architecture, OpenSSL availability, Docker client/daemon availability, whether the AI endpoint answers and lists the configured model, and project-filesystem disk usage. It diagnoses missing prerequisites but does not install them automatically.
+This reports the operating system and CPU architecture, OpenSSL availability, Docker client/daemon availability, whether the AI endpoint answers and lists the configured model, whether the `graphify` CLI used by the `Graphify-Labs/graphify/graphify` agent skill is installed, and project-filesystem disk usage. It diagnoses missing prerequisites but does not install them automatically.
 
 ## First-time local setup
 
@@ -415,9 +415,10 @@ The command:
 2. Generates `.env` from `.env.example` if it is missing.
 3. Creates local session, internal-service, database, RabbitMQ, and MinIO secrets.
 4. Protects the generated file using `umask 077`.
-5. Builds and starts the Docker Compose environment.
-6. Waits for the platform API and worker health dependencies through Compose.
-7. Runs the baseline HTTP acceptance script.
+5. Runs `apm install` to deploy the APM-managed agent skills from `apm.yml`/`apm.lock.yaml`.
+6. Builds and starts the Docker Compose environment.
+7. Waits for the platform API and worker health dependencies through Compose.
+8. Runs the baseline HTTP acceptance script.
 
 First-time setup does not depend on a model: when no model server is running or the model is not available, AI requests report **AI unavailable**. The model server runs on the host while SecureHub reaches it from Docker through `host.docker.internal`. `qwen2.5-coder:7b` is the recommended local model for finding review, false-positive assessment, and remediation guidance; use the smaller `qwen2.5-coder:3b` only on resource-constrained machines. `SCAN_PROVIDER=local` keeps scan execution on SecureHub's local Semgrep and ZAP workers.
 
@@ -784,8 +785,8 @@ For the `doctor`, `setup`, `configure integrations`, and `local` commands below,
 
 | Command | What it does | Data impact |
 |---|---|---|
-| `./scripts/local_setup/securehub doctor` | Performs read-only prerequisite checks for the operating system, OpenSSL, Docker client/daemon, Compose, AI endpoint/model, and disk space. | None |
-| `./scripts/local_setup/securehub setup` | First-time workflow: creates `.env` when absent, generates local secrets, starts PostgreSQL, applies every SQL migration, builds/starts all containers, and runs acceptance tests. Existing `.env` is preserved. | Creates containers, networks, volumes, and initial database data |
+| `./scripts/local_setup/securehub doctor` | Performs read-only prerequisite checks for the operating system, OpenSSL, Docker client/daemon, Compose, AI endpoint/model, `graphify` CLI, and disk space. | None |
+| `./scripts/local_setup/securehub setup` | First-time workflow: creates `.env` when absent, generates local secrets, runs `apm install` to deploy agent skills, starts PostgreSQL, applies every SQL migration, builds/starts all containers, and runs acceptance tests. Existing `.env` is preserved. | Creates containers, networks, volumes, and initial database data |
 | `./scripts/local_setup/securehub local up` | Normal start/rebuild workflow: creates `.env` only if absent, starts PostgreSQL, reapplies idempotent migrations, builds changed images, and starts the full application. It does not run acceptance tests. | Preserves existing data |
 | `./scripts/local_setup/securehub local down` | Stops and removes SecureHub containers and its Compose network. PostgreSQL and any enabled optional-infrastructure named volumes remain. A local AI model server keeps running because it is a host service. | Preserves application data |
 | `./scripts/local_setup/securehub local status` | Displays current container state and health, including the platform API, worker, Semgrep, and ZAP health checks. | None |
