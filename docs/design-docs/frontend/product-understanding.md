@@ -38,7 +38,7 @@ Routes are defined once in `src/routes.ts`; groups in `src/layout/Sidebar.tsx`.
 | | Project overview / Sources / Scans / Findings / Settings tabs | `/projects/:id/{overview,sources,scans,findings,settings}` (`?scan=` on Findings) |
 | Operations | Scans, Findings (workspace views) | `/projects/:id/views/{scans,findings}` (`?scanDetail=`, `?finding=`) |
 | Governance | Policies, Integrations, Reports | `/policies`, `/projects/:id/views/{integrations,reports}` |
-| Intelligence | Insights, Knowledge Base, AI Assistant, AI Guardrails | `/projects/:id/views/{insights,knowledge-base,ai-assistant,ai-guardrails}` |
+| Intelligence | Insights, AI Assistant, AI Guardrails | `/projects/:id/views/{insights,ai-assistant,ai-guardrails}` |
 | Administration | Settings | `/projects/:id/views/settings` |
 
 The same Scans and Findings content is reachable from two places (project tab and workspace view). The scanner list is data-driven (`GET …/scan-types` with a `configured` flag).
@@ -55,7 +55,7 @@ The same Scans and Findings content is reachable from two places (project tab an
 | Findings triage | Yes — client filter/sort, review state `NEEDS_REVIEW`/`TO_FIX`/`ACCEPTED`, assignment | Server returns at most `limit` (default 50, max 100); UI sends no `limit`. No `FALSE_POSITIVE`. Comments are POST-only and not in the UI |
 | Evidence review | Yes — evidence, location, rule, CWE/OWASP identifiers rendered as text | ZAP evidence contains HTML fragments shown as text |
 | AI-assisted investigation | Yes — stored per-finding and per-scan analyses (summary, risk, false-positive assessment, **AI confidence**, remediation, verification, limitations, citations); project chat with persisted conversations | Advisory only; analysis POST is Editor/Owner; no streaming, no tool use, no autonomous agent |
-| Remediation and verification | Partial — guidance from AI and knowledge base; Reports links to Scans | No automatic retest linkage between a finding and a later scan |
+| Remediation and verification | Partial — guidance from AI; Reports links to Scans | No automatic retest linkage between a finding and a later scan |
 | History and reporting | Yes — scan history, Insights counts, recurring rules, source risk, governance log, JSON snapshot export | No time-series endpoint, CSV, PDF or scheduled delivery |
 | Notifications | Yes — in-app inbox, preferences, Telegram link/unlink | No email, Slack or Teams |
 

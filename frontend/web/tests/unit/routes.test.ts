@@ -14,11 +14,7 @@ describe("SecureHub routes", () => {
       tab: "Scans",
       projectId: "project-1",
     });
-    expect(resolveRoute("/projects/project-1/views/knowledge-base")).toEqual({
-      page: "Knowledge Base",
-      tab: "Overview",
-      projectId: "project-1",
-    });
+    expect(resolveRoute("/projects/project-1/views/knowledge-base")).toBeNull();
     expect(resolveRoute("/projects/project-1/views/ai-assistant")).toBeNull();
     expect(resolveRoute("/policies")).toBeNull();
     expect(resolveRoute("/not-a-page")).toBeNull();
@@ -44,7 +40,7 @@ describe("SecureHub routes", () => {
         "/projects/project-1/sources",
         "?intent=documents&q=owasp",
       ),
-    ).toBe("/projects/project-1/views/knowledge-base?intent=documents&q=owasp");
+    ).toBe("/projects/project-1/scans?intent=documents&q=owasp");
     expect(
       legacyPathRedirect("/projects/project-1/views/findings", "?finding=one"),
     ).toBe("/projects/project-1/findings?finding=one");

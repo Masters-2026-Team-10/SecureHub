@@ -78,10 +78,6 @@ Registered-user picker — not implemented. Read-only check of `routes.py`, `pro
 | Register repository | Sources form | `POST /v1/projects/{id}/repositories` | `{ name, clone_url, default_branch }` | Created source | Editor/Owner | Validation error beside form; input kept | `models.RepositoryIn` |
 | Detect the default branch | Sources form, once the URL is a public GitHub repository | `GET /v1/projects/{id}/repositories/default-branch?clone_url=…` | `clone_url` | `{ defaultBranch }` read from GitHub by the API | Member | GitHub unreachable or rate limited → the branch field stays manual; the form never invents a branch | `projects/routes.py`, `useDetectedDefaultBranch.ts` |
 | Change the stored branch | Saving a scan configuration for an existing source | `PATCH /v1/projects/{id}/repositories/{repositoryId}` | `{ default_branch }` | Updated source | Editor/Owner | Shown before saving: “Saving changes the stored branch to X” | `RepositoryBranchIn` |
-| List project references | Knowledge / Sources | `GET /v1/projects/{id}/security-documents` | — | title, url, sha256, fetchedAt | Member | Empty list | |
-| Add project reference | Knowledge | `POST /v1/projects/{id}/security-documents` | `{ title, url }` | Created | Editor/Owner | HTTPS fetch happens on the server | |
-| Remove project reference | Knowledge | `DELETE …/security-documents/{id}` | — | 204 | Editor/Owner | | |
-| Global references | Knowledge | `GET /v1/security-documents`; admin `POST`/`DELETE` | — | `canManage`, `documents[]` | Read: any session; write: platform admin | Viewers see, cannot edit | `projects/routes.py` |
 
 Unsupported in UI and API: private GitHub, GitHub App, file upload.
 

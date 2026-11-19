@@ -21,16 +21,6 @@ def _public_addresses(hostname: str) -> set[str]:
         raise HTTPException(400, "website hostname could not be resolved") from exc
 
 
-def validate_public_document_url(value: str) -> str:
-    parsed = urlparse(value)
-    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.port not in (None, 443):
-        raise HTTPException(400, "document URL must be public HTTPS on port 443")
-    addresses = _public_addresses(parsed.hostname)
-    if not addresses or any(not ipaddress.ip_address(address).is_global for address in addresses):
-        raise HTTPException(400, "private, loopback, link-local, and reserved document hosts are blocked")
-    return value
-
-
 def is_local_dast_fixture(value: str) -> bool:
     return os.getenv("SECUREHUB_ENV", "local").lower() == "local" and value.strip().rstrip("/") == LOCAL_DAST_FIXTURE
 

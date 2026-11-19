@@ -13,7 +13,6 @@ Inspected local Vite app: `frontend/web` (`npm run dev` on `http://127.0.0.1:517
 | Review queue | Findings | `/projects/:id/findings` |
 | People you can see + your notification preferences | Settings | `/projects/:id/settings` · `?section=notifications` |
 | Project directory | Projects | `/projects` |
-| Security reference links | Knowledge Base | `/projects/:id/views/knowledge-base` |
 
 The former Dashboard (`/`) is the selected project's Overview when that project is still accessible; otherwise Projects. It is not a cross-project aggregate.
 
@@ -23,8 +22,7 @@ Reports, AI Assistant, Insights, Policies, Integrations, and AI Guardrails stay 
 
 | Old bookmark | Default |
 |---|---|
-| `/projects/:id/sources` | Scans. Ambiguous Sources links default here because repository actions were the primary Sources task. |
-| `/projects/:id/sources?intent=documents` or `scope=documents` | Knowledge Base |
+| `/projects/:id/sources` | Scans, including `intent=documents` links. |
 | `/projects/:id/views/scans` | `/projects/:id/scans` |
 | `/projects/:id/views/findings` | `/projects/:id/findings` (keeps `finding`, `scan`, `type`, `sev`, `state`, `q`, `sort`) |
 | `/projects/:id/views/settings` | `/projects/:id/settings` (keeps `section`; `tab=notifications` is accepted) |
@@ -38,13 +36,12 @@ If the write succeeds and the later GET disagrees, the UI keeps the write and ex
 ## Global administration gaps (unchanged backend)
 
 - There is no application-wide user directory. Users is “People in projects you can access”, built from `GET /api/v1/projects` plus each project's `/members`.
-- The session has no general Admin role. Project Owner is not a global administrator. The platform-admin allowlist for global reference documents is not reused for membership.
+- The session has no general Admin role. Project Owner is not a global administrator. The platform-admin allowlist is not reused for membership.
 - `PUT /api/v1/projects/{projectId}/members/{userId}` updates an existing membership only. It cannot add an absent member.
 - Invitations can create accounts for unknown emails, so they are not used as a silent existing-user grant. Add to project is shown as unavailable.
 - A user's popup is **Visible project access** — a partial view, not every membership they may have.
 - Notification APIs are the current user in one project, not an admin console.
 - Findings GET has no scan-type filter; type is derived from the matching scan's `targetType` or `semgrep`/`zap` aliases. Server severity is exact equality, so alias filtering stays client-side on the loaded page (max 100 findings, 100 scans).
-- Security-document POST accepts `{title, url}` only. No upload, private-link, edit, or re-fetch endpoint.
 
 ## Provider selection
 
