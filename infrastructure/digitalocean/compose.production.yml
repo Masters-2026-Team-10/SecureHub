@@ -80,20 +80,15 @@ services:
     image: postgres:16.4-alpine
     restart: unless-stopped
     environment: {POSTGRES_USER: securehub, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: securehub}
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-      - "${SECUREHUB_MIGRATIONS_DIR:-../backend/database/migrations}:/docker-entrypoint-initdb.d:ro"
+    volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck: {test: [CMD-SHELL, pg_isready -U securehub], interval: 10s, timeout: 3s, retries: 20}
     networks: [control]
 
   migrate:
-    image: postgres:16.4-alpine
+    image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/platform:${IMAGE_VERSION:-latest}
     restart: "no"
     env_file: ${SECUREHUB_ENV_FILE:-../.env.cloud}
-    environment: {PGPASSWORD: "${POSTGRES_PASSWORD}"}
-    volumes:
-      - "${SECUREHUB_MIGRATIONS_DIR:-../backend/database/migrations}:/migrations:ro"
-    command: [sh, -c, "for f in /migrations/*.sql; do psql -v ON_ERROR_STOP=1 -h postgres -U securehub -d securehub -f $$f; done"]
+    command: [sh, -c, cd /app/backend && python -m alembic -c alembic.ini upgrade head]
     depends_on:
       postgres: {condition: service_healthy}
     networks: [control]

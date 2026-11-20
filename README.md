@@ -53,7 +53,7 @@ SecureHub/
 ├── backend/workers/                Background worker roles
 ├── backend/app/                    Application composition and middleware
 ├── backend/shared/                 Shared security and persistence primitives
-├── backend/database/migrations/    PostgreSQL schema migrations
+├── backend/alembic/                Alembic migration environment and revision chain
 ├── services/scanners/semgrep/      Semgrep worker image and HTTP adapter
 ├── services/scanners/zap/          OWASP ZAP worker image and HTTP adapter
 ├── fixtures/source/                Intentionally vulnerable source fixture
@@ -138,7 +138,7 @@ The code keeps domain ownership boundaries while the platform API deploys as one
 | `backend/shared/securehub/` | Shared HTTP boundary models, authentication/RBAC policy, database access, validation, service clients, redaction, scanner metadata, application composition, and route ownership. Domain route modules remain in their owning services. |
 | `backend/requirements.txt` | Runtime Python dependencies shared by domain services. |
 | `backend/requirements-dev.txt` | Test and development dependencies. |
-| `backend/database/migrations/` | Ordered, idempotent PostgreSQL migrations. Migration `018` adds scan jobs, attempts, raw result evidence, outbox/inbox events, idempotency, and finding-attempt lineage. Never edit an already-deployed migration; add the next numbered file. |
+| `backend/alembic/` | Alembic migration environment (`alembic.ini`, `env.py`, `script.py.mako`) and the versioned revision chain under `versions/`. Each revision wraps one historical SQL migration verbatim in `op.execute()`. Never edit an already-applied revision; add the next revision. |
 | `backend/README.md` | Backend-specific ownership and development notes. |
 
 ### Scanner services and test fixtures
@@ -297,6 +297,14 @@ Windows is supported through Docker Desktop with the WSL 2 backend and the repos
 5. In Docker Desktop, use **Linux containers**, then wait until the engine reports that it is running.
 6. Install Git for Windows if the repository is not already present.
 
+### APM, OpenSpec, and Graphify prerequisites
+
+The setup command requires three additional tools that shell out from the APM-deployed skills:
+
+- **apm**: Install the Agent Package Manager following the instructions at <https://microsoft.github.io/apm/quickstart/>
+- **openspec**: Install the OpenSpec CLI following the instructions at <https://github.com/Fission-AI/OpenSpec>
+- **graphify**: Install the Graphify CLI following the instructions at <https://github.com/Graphify-Labs/graphify>
+
 Verify from a normal, non-administrator PowerShell window:
 
 ```powershell
@@ -387,7 +395,15 @@ This reports the operating system and CPU architecture, OpenSSL availability, Do
 
 On macOS, after Docker is installed and running, optionally start an OpenAI-compatible model server on the host (see [Local AI](#local-ai-optional)). It is required for AI features; without it the UI shows AI as unavailable (Windows instructions are above).
 
-Confirm Docker, the AI endpoint, and the model are ready:
+Confirm Docker, the AI endpoint, and the model are ready.
+
+The setup command requires three additional tools that shell out from the APM-deployed skills. Ensure they are installed first:
+
+- **apm**: Install the Agent Package Manager following the instructions at <https://microsoft.github.io/apm/quickstart/>
+- **openspec**: Install the OpenSpec CLI following the instructions at <https://github.com/Fission-AI/OpenSpec>
+- **graphify**: Install the Graphify CLI following the instructions at <https://github.com/Graphify-Labs/graphify>
+
+Then confirm Docker, the AI endpoint, and the model are ready:
 
 ```bash
 cd /Users/<user>/git_repos/Master_Project_2026/SecureHub
@@ -769,6 +785,40 @@ Security-document contents are downloaded once and stored as bounded snapshots. 
 
 Scanner workers do not receive `DATABASE_URL` or the general backend environment file. Compose connects them to a separate network with Scans, RabbitMQ, and the other scanner workers, away from the general control-plane and database network. Public outbound access is required for GitHub clones and authorized DAST targets; production still needs deployment-level egress filtering to block private, reserved, and metadata addresses, including redirect and DNS-rebinding paths.
 
+## Database migrations
+
+Schema migrations are handled by [Alembic](https://alembic.sqlalchemy.org/), which records every applied revision in an `alembic_version` table. The revision chain lives at `backend/alembic/versions/` and is run from `backend/`:
+
+```bash
+cd backend
+alembic upgrade head
+```
+
+`alembic upgrade head` replaces the old per-file `psql` loop for manual use. It is a no-op when the database is already at the latest revision.
+
+### The one-time `alembic stamp head` step
+
+Any database that was set up before this change — developer volumes, production, or CI databases created from the old `initdb.d` mount — must be marked as already at head **before the first deploy of this change**:
+
+```bash
+cd backend
+alembic stamp head
+```
+
+`alembic stamp head` writes the current head revision to `alembic_version` without running any SQL. Run it once per existing volume. After that, `alembic upgrade head` is a no-op until a new revision is added. Skipping this step on an existing database causes Alembic to attempt to replay revisions whose `ALTER TABLE` and `UPDATE` statements assume objects already exist.
+
+### Compose-managed migrations
+
+Both Compose stacks run migrations automatically for fresh deployments. A `migrate` service starts after `postgres` is healthy and runs `alembic upgrade head` before any application service starts; application services depend on `migrate: condition: service_completed_successfully`, so they never start against an un-migrated database.
+
+```bash
+# Local
+./scripts/local_setup/securehub local up
+
+# Production
+docker compose -f infrastructure/compose.yml -f infrastructure/digitalocean/compose.production.yml up -d
+```
+
 ## Local command reference
 
 Run project commands from the repository root:
@@ -777,7 +827,7 @@ Run project commands from the repository root:
 cd /Users/<user>/git_repos/Master_Project_2026/SecureHub
 ```
 
-`./scripts/local_setup/securehub` on macOS/Linux and `.\scripts\local_setup\securehub.ps1` on Windows are the supported wrappers around Docker Compose. Both select the same Compose file and `.env`, apply database migrations during startup, and expose matching local lifecycle operations.
+`./scripts/local_setup/securehub` on macOS/Linux and `.\scripts\local_setup\securehub.ps1` on Windows are the supported wrappers around Docker Compose. Both select the same Compose file and `.env`, start the database migration service during startup, and expose matching local lifecycle operations.
 
 For the `doctor`, `setup`, `configure integrations`, and `local` commands below, Windows users replace `./scripts/local_setup/securehub` with `.\scripts\local_setup\securehub.ps1`. Windows database backups use `.sql` files; macOS/Linux backups use `.sql.gz` files. The `cloud` command group currently exists only in the POSIX launcher and remains a planning/placeholder workflow rather than a supported Windows deployment path.
 
