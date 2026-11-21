@@ -38,11 +38,9 @@ if (($script:dockerArgs -join "`n") -ne ($expected -join "`n")) {
 $fixtureRoot = Join-Path ([IO.Path]::GetTempPath()) ("securehub-launcher-test-" + [guid]::NewGuid().ToString("N"))
 try {
     New-Item -ItemType Directory -Path (Join-Path $fixtureRoot "infrastructure/local") -Force | Out-Null
-    New-Item -ItemType Directory -Path (Join-Path $fixtureRoot "backend/database/migrations") -Force | Out-Null
     New-Item -ItemType Directory -Path (Join-Path $fixtureRoot "scripts/local_setup") -Force | Out-Null
     Copy-Item $launcher (Join-Path $fixtureRoot "scripts/local_setup/securehub.ps1")
     [IO.File]::WriteAllText((Join-Path $fixtureRoot ".env"), "POSTGRES_PASSWORD=test`n")
-    [IO.File]::WriteAllText((Join-Path $fixtureRoot "backend/database/migrations/001.sql"), "SELECT 1;`n")
     $global:dockerCalls.Clear()
 
     & (Join-Path $fixtureRoot "scripts/local_setup/securehub.ps1") local up
@@ -50,9 +48,10 @@ try {
     if (-not ($global:dockerCalls | Where-Object { $_ -match '\|up\|-d\|postgres$' })) {
         throw "local up did not start PostgreSQL in detached mode."
     }
-    $readinessCall = $global:dockerCalls | Where-Object { $_ -match '\|exec\|-T\|postgres\|pg_isready\|-U\|securehub\|-d\|securehub$' }
-    if (-not $readinessCall) {
-        throw "local up did not invoke pg_isready directly in the PostgreSQL container."
+    # Migrations are now the responsibility of the `migrate` Compose service, so
+    # the launcher must not invoke pg_isready or psql directly.
+    if ($global:dockerCalls | Where-Object { $_ -match '\|exec\|-T\|postgres' }) {
+        throw "local up invoked PostgreSQL directly instead of relying on the migrate service."
     }
     if ($global:dockerCalls | Where-Object { $_ -match '\|sh\|-c\|' }) {
         throw "local up passed a nested shell command through PowerShell."
