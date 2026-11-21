@@ -4881,7 +4881,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:fa680aef73f4525f074c35b2d889934003b960ff1d3f83dfd1c508e7d43983b6
+  content_hash: sha256:c315980e2f1033045aa1e255d0a19cd3e70ade9f5763add9d2c8a55ba993e8df
 - kind: project-relative
   target: claude
   value: .claude/skills/securehub-frontend/agents/openai.yaml
@@ -4899,7 +4899,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:99eec7171afd9ad58fbeb6b3b689d7dbf751edfab7dc9047a3576013bdb15afa
+  content_hash: sha256:8b449a1fd87fe55b6ce34ae6c6c722796238ac90bcd70d4d0e46404e198fb613
 - kind: project-relative
   target: claude
   value: .claude/skills/securehub-visual-design
@@ -8259,7 +8259,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:fa680aef73f4525f074c35b2d889934003b960ff1d3f83dfd1c508e7d43983b6
+  content_hash: sha256:c315980e2f1033045aa1e255d0a19cd3e70ade9f5763add9d2c8a55ba993e8df
 - kind: project-relative
   target: codex
   value: .agents/skills/securehub-frontend/agents/openai.yaml
@@ -8277,7 +8277,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:99eec7171afd9ad58fbeb6b3b689d7dbf751edfab7dc9047a3576013bdb15afa
+  content_hash: sha256:8b449a1fd87fe55b6ce34ae6c6c722796238ac90bcd70d4d0e46404e198fb613
 - kind: project-relative
   target: codex
   value: .agents/skills/securehub-visual-design
@@ -11637,7 +11637,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:fa680aef73f4525f074c35b2d889934003b960ff1d3f83dfd1c508e7d43983b6
+  content_hash: sha256:c315980e2f1033045aa1e255d0a19cd3e70ade9f5763add9d2c8a55ba993e8df
 - kind: project-relative
   target: kiro
   value: .kiro/skills/securehub-frontend/agents/openai.yaml
@@ -11655,7 +11655,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:99eec7171afd9ad58fbeb6b3b689d7dbf751edfab7dc9047a3576013bdb15afa
+  content_hash: sha256:8b449a1fd87fe55b6ce34ae6c6c722796238ac90bcd70d4d0e46404e198fb613
 - kind: project-relative
   target: kiro
   value: .kiro/skills/securehub-visual-design
@@ -12786,9 +12786,9 @@ local_deployed_file_hashes:
   .agents/skills/securehub-engineering-standards/references/typescript-react.md: sha256:584b7db6db4585d28f7629cf7158150c0c3f46058b828438aad8846e1474bed7
   .agents/skills/securehub-frontend-shared/SKILL.md: sha256:3ce5f39290bb879a2c4bddf2a6220ba769f06806247a27cd87ffd32f16567096
   .agents/skills/securehub-frontend-shared/agents/openai.yaml: sha256:67666c2d4dfe4e8445d1a69e75661321e1ed038225e94ddb0f09a2eb84900983
-  .agents/skills/securehub-frontend/SKILL.md: sha256:fa680aef73f4525f074c35b2d889934003b960ff1d3f83dfd1c508e7d43983b6
+  .agents/skills/securehub-frontend/SKILL.md: sha256:c315980e2f1033045aa1e255d0a19cd3e70ade9f5763add9d2c8a55ba993e8df
   .agents/skills/securehub-frontend/agents/openai.yaml: sha256:e24dbf52c882254d684bca35d7ef444489d88c5fc8d8553391f9582a2d0860c3
-  .agents/skills/securehub-frontend/references/pages.md: sha256:99eec7171afd9ad58fbeb6b3b689d7dbf751edfab7dc9047a3576013bdb15afa
+  .agents/skills/securehub-frontend/references/pages.md: sha256:8b449a1fd87fe55b6ce34ae6c6c722796238ac90bcd70d4d0e46404e198fb613
   .agents/skills/securehub-page-ai-assistant/SKILL.md: sha256:b146b89ecebdd14fe314c7d456556eb5f9abef13ee3430cbb0d18b4b61e06930
   .agents/skills/securehub-page-ai-assistant/agents/openai.yaml: sha256:f6bea000fe746a228b534511d7f3b83b2b64c26aa1983140d0a3dca1b297ecc4
   .agents/skills/securehub-page-ai-guardrails/SKILL.md: sha256:e77ed22e9340437d1e0ff683c933f53e048ce8081c6e84ff1035da8f77b52eca
@@ -12821,9 +12821,9 @@ local_deployed_file_hashes:
   .claude/skills/securehub-engineering-standards/references/python-backend.md: sha256:33be2dc5d152b184d598c5bac53e835ecb64fdc2ec895c98788997db9a4213eb
   .claude/skills/securehub-engineering-standards/references/services-security-testing.md: sha256:c4a2921eaa41d472c0c9aea83d1ad711012ed5d6bf78c0532a4ceb76e2e088fd
   .claude/skills/securehub-engineering-standards/references/typescript-react.md: sha256:584b7db6db4585d28f7629cf7158150c0c3f46058b828438aad8846e1474bed7
-  .claude/skills/securehub-frontend/SKILL.md: sha256:fa680aef73f4525f074c35b2d889934003b960ff1d3f83dfd1c508e7d43983b6
+  .claude/skills/securehub-frontend/SKILL.md: sha256:c315980e2f1033045aa1e255d0a19cd3e70ade9f5763add9d2c8a55ba993e8df
   .claude/skills/securehub-frontend/agents/openai.yaml: sha256:e24dbf52c882254d684bca35d7ef444489d88c5fc8d8553391f9582a2d0860c3
-  .claude/skills/securehub-frontend/references/pages.md: sha256:99eec7171afd9ad58fbeb6b3b689d7dbf751edfab7dc9047a3576013bdb15afa
+  .claude/skills/securehub-frontend/references/pages.md: sha256:8b449a1fd87fe55b6ce34ae6c6c722796238ac90bcd70d4d0e46404e198fb613
   .claude/skills/securehub-visual-design/SKILL.md: sha256:64d64378c11725b96dcbdee022cac2f627eba9c6c3ba1f6ddfe059f369260988
   .claude/skills/securehub-visual-design/agents/openai.yaml: sha256:c7f0cb9d14e790904505def8d3de7706a8b89d7c7bd62ba93f7b77fa298c53e2
   .claude/skills/securehub-visual-design/login-source.md: sha256:85f28c456a730e4def881a84210490f81be37c3d42163ec9a7261385afa474a9
@@ -12834,9 +12834,9 @@ local_deployed_file_hashes:
   .kiro/skills/securehub-engineering-standards/references/python-backend.md: sha256:33be2dc5d152b184d598c5bac53e835ecb64fdc2ec895c98788997db9a4213eb
   .kiro/skills/securehub-engineering-standards/references/services-security-testing.md: sha256:c4a2921eaa41d472c0c9aea83d1ad711012ed5d6bf78c0532a4ceb76e2e088fd
   .kiro/skills/securehub-engineering-standards/references/typescript-react.md: sha256:584b7db6db4585d28f7629cf7158150c0c3f46058b828438aad8846e1474bed7
-  .kiro/skills/securehub-frontend/SKILL.md: sha256:fa680aef73f4525f074c35b2d889934003b960ff1d3f83dfd1c508e7d43983b6
+  .kiro/skills/securehub-frontend/SKILL.md: sha256:c315980e2f1033045aa1e255d0a19cd3e70ade9f5763add9d2c8a55ba993e8df
   .kiro/skills/securehub-frontend/agents/openai.yaml: sha256:e24dbf52c882254d684bca35d7ef444489d88c5fc8d8553391f9582a2d0860c3
-  .kiro/skills/securehub-frontend/references/pages.md: sha256:99eec7171afd9ad58fbeb6b3b689d7dbf751edfab7dc9047a3576013bdb15afa
+  .kiro/skills/securehub-frontend/references/pages.md: sha256:8b449a1fd87fe55b6ce34ae6c6c722796238ac90bcd70d4d0e46404e198fb613
   .kiro/skills/securehub-visual-design/SKILL.md: sha256:64d64378c11725b96dcbdee022cac2f627eba9c6c3ba1f6ddfe059f369260988
   .kiro/skills/securehub-visual-design/agents/openai.yaml: sha256:c7f0cb9d14e790904505def8d3de7706a8b89d7c7bd62ba93f7b77fa298c53e2
   .kiro/skills/securehub-visual-design/login-source.md: sha256:85f28c456a730e4def881a84210490f81be37c3d42163ec9a7261385afa474a9

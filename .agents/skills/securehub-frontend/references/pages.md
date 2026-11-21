@@ -48,8 +48,3 @@ Action-result messages (saved, created, queued, failed) go through `const notify
 - Only `OWNER` sees membership and invitation controls. Everyone manages their own notification preferences.
 - Partial member-load failures are listed (`Could not load members for: …`), not hidden. Do not show people outside projects the caller can open.
 - Telegram linking returns a URL only.
-
-## Knowledge base (`/projects/:id/views/knowledge-base`)
-
-- Project references: `OWNER` or `EDITOR`. Global references: only when the API returns `globalDocuments.canManage`. A global reference supersedes a duplicate project reference.
-- The backend fetches, validates and hashes references; never fetch or render their contents in the browser.
