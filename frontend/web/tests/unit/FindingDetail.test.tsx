@@ -127,7 +127,7 @@ it("does not show AI loading or refetch AI history when the review state changes
   expect(historyReads).toHaveLength(1);
 });
 
-it("shows a stored advisory with its model and without flashing the AI request button", async () => {
+it("shows a stored advisory without its model or flashing the AI request button", async () => {
   let finishHistory: (value: unknown) => void = () => undefined;
   const api = vi.fn(
     () =>
@@ -140,7 +140,7 @@ it("shows a stored advisory with its model and without flashing the AI request b
   expect(screen.queryByRole("button", { name: "Explain with AI" })).toBeNull();
   finishHistory([storedAnalysis]);
   expect(await screen.findByText("Stored summary")).toBeInTheDocument();
-  expect(screen.getByText("Model: security-model")).toBeInTheDocument();
+  expect(screen.queryByText("Model: security-model")).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Explain with AI" })).toBeNull();
   expect(screen.queryByText("Analyzing…")).toBeNull();
 });
