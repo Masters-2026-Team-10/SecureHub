@@ -13,7 +13,6 @@ const workspacePages = {
   Findings: "findings",
   Reports: "reports",
   Insights: "insights",
-  "Knowledge Base": "knowledge-base",
   Settings: "settings",
 } as const;
 
@@ -70,16 +69,9 @@ export function legacyPathRedirect(
   );
   const query = params.toString();
   const suffix = query ? `?${query}` : "";
-  // Ambiguous /sources bookmarks default to Scans (repository actions).
-  // Only explicit document intent/scope reaches Knowledge Base.
-  if (route.page === "Project" && route.tab === "Sources") {
-    const documents =
-      params.get("intent") === "documents" ||
-      params.get("scope") === "documents";
-    return documents
-      ? `${pagePath("Knowledge Base", route.projectId)}${suffix}`
-      : `${projectPath(route.projectId, "Scans")}${suffix}`;
-  }
+  // /sources bookmarks go to Scans, which now holds repository actions.
+  if (route.page === "Project" && route.tab === "Sources")
+    return `${projectPath(route.projectId, "Scans")}${suffix}`;
   if (route.page === "Scans")
     return `${projectPath(route.projectId, "Scans")}${suffix}`;
   if (route.page === "Findings")

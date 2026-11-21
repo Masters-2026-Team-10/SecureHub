@@ -5,14 +5,12 @@ import { scansApi } from "../../api/endpoints/scans";
 import type { Page, ProjectTab } from "../../routes";
 import type {
   Finding,
-  GlobalDocuments,
   InsightMetrics,
   ProjectDashboard,
   ProjectMembers,
   ProjectNotifications,
   Repository,
   Scan,
-  SecurityDocument,
   TelegramStatus,
 } from "../../types/domain";
 import type { ScanProfile, ScanTypeDefinition } from "../scans/scan.types";
@@ -22,8 +20,6 @@ export type ProjectData = {
   scans: Scan[];
   findings: Finding[];
   repos: Repository[];
-  documents: SecurityDocument[];
-  globalDocuments: GlobalDocuments;
   members: ProjectMembers;
   notifications: ProjectNotifications;
   telegram: TelegramStatus;
@@ -39,8 +35,6 @@ export const EMPTY_PROJECT_DATA: ProjectData = {
   scans: [],
   findings: [],
   repos: [],
-  documents: [],
-  globalDocuments: { canManage: false, documents: [] },
   members: { members: [], invitations: [] },
   notifications: { preferences: {}, notifications: [] },
   telegram: { configured: false, connected: false },
@@ -85,10 +79,6 @@ const PROJECT_TAB_RESOURCES: Record<ProjectTab, readonly ResourceKey[]> = {
   Settings: ["telegram"],
 };
 
-const PAGE_RESOURCES: Partial<Record<Page, readonly ResourceKey[]>> = {
-  "Knowledge Base": ["documents", "globalDocuments"],
-};
-
 /** Data a page must have before it renders (on top of SHELL_RESOURCES). */
 export function resourcesFor(
   page: Page | "Not Found",
@@ -98,9 +88,7 @@ export function resourcesFor(
     return PROJECT_TAB_RESOURCES[tab];
   if (page === "Scans" || page === "Findings" || page === "Settings")
     return PROJECT_TAB_RESOURCES[page];
-  return page === "Not Found"
-    ? NO_RESOURCES
-    : PAGE_RESOURCES[page] || NO_RESOURCES;
+  return NO_RESOURCES;
 }
 
 /** Data the visible page shows as live state and therefore polls. */
@@ -141,8 +129,6 @@ export async function fetchResource<K extends ResourceKey>(
     scans: () => scansApi.list(projectId, signal),
     findings: () => findingsApi.list(projectId, signal),
     repos: () => get(`${project}/repositories`),
-    documents: () => get(`${project}/security-documents`),
-    globalDocuments: () => get("/v1/security-documents"),
     members: () => get(`${project}/members`).then(normaliseMembers),
     notifications: () => notificationsApi.list(projectId, signal),
     telegram: () => get(`${project}/telegram`),

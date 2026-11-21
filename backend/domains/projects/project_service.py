@@ -3,19 +3,15 @@
 from __future__ import annotations
 
 import hashlib
-import io
-import os
 import re
 import secrets
 import uuid
 from collections import namedtuple
 from datetime import datetime, timedelta, timezone
-from html.parser import HTMLParser
 from typing import Any
 
 import httpx
 from fastapi import HTTPException
-from pypdf import PdfReader
 
 from backend.shared.securehub.config import get_settings
 from backend.shared.securehub.ai_client import provider_details as get_ai_provider_details
@@ -25,7 +21,6 @@ from backend.shared.securehub.security import actor as resolve_actor
 from backend.shared.securehub.security import is_platform_admin as check_platform_admin
 from backend.shared.securehub.security import membership as require_membership
 from backend.shared.securehub.security import password_hash
-from backend.shared.securehub.validation import validate_public_document_url
 
 db = connect
 
@@ -146,81 +141,6 @@ def github_default_branch(clone_url: str) -> str:
         raise HTTPException(502, "GitHub could not report this repository's default branch")
     validate_branch_name(branch)
     return branch
-
-
-class TextExtractor(HTMLParser):
-    """Extract bounded visible text from security-document HTML."""
-
-    def __init__(self) -> None:
-        super().__init__()
-        self.parts: list[str] = []
-        self.skip = 0
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag in ("script", "style", "noscript"):
-            self.skip += 1
-
-    def handle_endtag(self, tag: str) -> None:
-        if tag in ("script", "style", "noscript") and self.skip:
-            self.skip -= 1
-
-    def handle_data(self, data: str) -> None:
-        if not self.skip and data.strip():
-            self.parts.append(data.strip())
-
-
-def fetch_security_document(value: str) -> tuple[str, str, str, str]:
-    """Fetch and extract an authorized public security reference document."""
-
-    url = validate_public_document_url(value)
-    maximum = int(os.getenv("SECURITY_DOCUMENT_MAX_BYTES", "2097152"))
-    for _ in range(4):
-        with httpx.stream(
-            "GET",
-            url,
-            headers={
-                "User-Agent": "SecureHub-Security-Document/1.0",
-                "Accept": "text/html,text/plain,text/markdown,application/pdf",
-            },
-            follow_redirects=False,
-            timeout=20,
-        ) as response:
-            if response.status_code in (301, 302, 303, 307, 308):
-                location = response.headers.get("location")
-                if not location:
-                    raise HTTPException(422, "document redirect did not include a location")
-                url = validate_public_document_url(str(httpx.URL(url).join(location)))
-                continue
-            response.raise_for_status()
-            content_type = response.headers.get("content-type", "").split(";", 1)[0].lower()
-            if content_type not in (
-                "text/html",
-                "text/plain",
-                "text/markdown",
-                "application/pdf",
-            ):
-                raise HTTPException(415, "supported document types are HTML, plain text, Markdown, and PDF")
-            chunks: list[bytes] = []
-            size = 0
-            for chunk in response.iter_bytes():
-                size += len(chunk)
-                if size > maximum:
-                    raise HTTPException(413, "security document exceeds the configured size limit")
-                chunks.append(chunk)
-            raw = b"".join(chunks)
-            if content_type == "application/pdf":
-                text = "\n".join(page.extract_text() or "" for page in PdfReader(io.BytesIO(raw)).pages[:100])
-            elif content_type == "text/html":
-                parser = TextExtractor()
-                parser.feed(raw.decode(response.encoding or "utf-8", errors="replace"))
-                text = "\n".join(parser.parts)
-            else:
-                text = raw.decode(response.encoding or "utf-8", errors="replace")
-            text = re.sub(r"\n{3,}", "\n\n", text).strip()[: int(os.getenv("SECURITY_DOCUMENT_MAX_CHARS", "50000"))]
-            if len(text) < 40:
-                raise HTTPException(422, "document did not contain enough extractable text")
-            return url, content_type, text, hashlib.sha256(raw).hexdigest()
-    raise HTTPException(422, "document redirected too many times")
 
 
 def create_invitation(project: str, payload: InviteIn, user: Any) -> dict[str, Any]:

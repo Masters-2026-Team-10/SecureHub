@@ -72,10 +72,6 @@ const PAGE_LOADERS = {
     import("./features/projects/ProjectsPage").then(
       (module) => module.ProjectsPage,
     ),
-  knowledgeBase: () =>
-    import("./features/intelligence/KnowledgeBasePage").then(
-      (module) => module.KnowledgeBase,
-    ),
   settings: () =>
     import("./features/settings/SettingsPage").then(
       (module) => module.Settings,
@@ -87,7 +83,6 @@ const PAGE_LOADERS = {
 };
 const ProjectWorkspace = lazyPage(PAGE_LOADERS.workspace);
 const ProjectsPage = lazyPage(PAGE_LOADERS.projects);
-const KnowledgeBase = lazyPage(PAGE_LOADERS.knowledgeBase);
 const Settings = lazyPage(PAGE_LOADERS.settings);
 const ChangePasswordDialog = lazyPage(PAGE_LOADERS.changePassword);
 
@@ -97,7 +92,6 @@ function pageLoader(page: Page | "Not Found", tab: ProjectTab) {
     return tab === "Settings" ? PAGE_LOADERS.settings : PAGE_LOADERS.workspace;
   const byPage: Partial<Record<Page, () => Promise<unknown>>> = {
     Projects: PAGE_LOADERS.projects,
-    "Knowledge Base": PAGE_LOADERS.knowledgeBase,
   };
   return page === "Not Found" ? undefined : byPage[page];
 }
@@ -732,15 +726,6 @@ export default function App() {
                   replace
                 />
               )}
-            {page === "Knowledge Base" && pageReady && (
-              <KnowledgeBase
-                projectId={projectId}
-                role={project.role}
-                documents={data.documents}
-                globalDocuments={data.globalDocuments}
-                reload={reloadPage}
-              />
-            )}
             {page === "Not Found" && (
               <section className="card">
                 <h1>Page not found</h1>

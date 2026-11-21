@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import {
-  BookOpen,
   FolderKanban,
   LayoutDashboard,
   PanelLeft,
@@ -21,11 +20,6 @@ const GROUPS = [
       ["Scans", Shield],
       ["Findings", ShieldAlert],
     ] as const,
-  },
-  {
-    id: "intelligence",
-    label: "Intelligence",
-    items: [["Knowledge Base", BookOpen]] as const,
   },
   {
     id: "admin",

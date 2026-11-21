@@ -163,7 +163,7 @@ def test_analysis_uses_chat_completions_with_a_json_schema(monkeypatch):
         return _CompletionResponse('{"summary": "ok"}')
 
     monkeypatch.setattr(ai_service.httpx, "post", post)
-    result, usage, model = ai_service.ai_analysis({"findings": [], "references": []})
+    result, usage, model = ai_service.ai_analysis({"findings": []})
 
     assert result == {"summary": "ok"}
     assert usage["total_tokens"] == 20
