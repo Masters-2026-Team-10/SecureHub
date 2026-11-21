@@ -807,9 +807,21 @@ alembic stamp head
 
 `alembic stamp head` writes the current head revision to `alembic_version` without running any SQL. Run it once per existing volume. After that, `alembic upgrade head` is a no-op until a new revision is added. Skipping this step on an existing database causes Alembic to attempt to replay revisions whose `ALTER TABLE` and `UPDATE` statements assume objects already exist.
 
+The Compose `migrate` service enforces this: it upgrades a fresh or already-stamped database, but a database that has the SecureHub schema and no `alembic_version` table fails the service with the `alembic stamp head` command instead of guessing. Production deploys therefore require one operator step before the first release against a pre-Alembic volume:
+
+```bash
+ssh <droplet>
+cd /opt/securehub
+SECUREHUB_ENV_FILE=/opt/securehub/.env.cloud \
+  docker compose -f infrastructure/compose.yml -f infrastructure/digitalocean/compose.production.yml run --rm migrate \
+  sh -c 'cd /app/backend && alembic stamp head'
+```
+
+Run that stamp only once per existing volume, then deploy normally; every later release upgrades from the recorded revision.
+
 ### Compose-managed migrations
 
-Both Compose stacks run migrations automatically for fresh deployments. A `migrate` service starts after `postgres` is healthy and runs `alembic upgrade head` before any application service starts; application services depend on `migrate: condition: service_completed_successfully`, so they never start against an un-migrated database.
+Both Compose stacks run migrations automatically for fresh deployments. A `migrate` service starts after `postgres` is healthy and runs `alembic upgrade head` (through `backend/alembic_migrate.py`, which rejects an unstamped pre-Alembic volume) before any application service starts; application services depend on `migrate: condition: service_completed_successfully`, so they never start against an un-migrated database.
 
 ```bash
 # Local
@@ -836,8 +848,8 @@ For the `doctor`, `setup`, `configure integrations`, and `local` commands below,
 | Command | What it does | Data impact |
 |---|---|---|
 | `./scripts/local_setup/securehub doctor` | Performs read-only prerequisite checks for the operating system, OpenSSL, Docker client/daemon, Compose, AI endpoint/model, `graphify` CLI, and disk space. | None |
-| `./scripts/local_setup/securehub setup` | First-time workflow: creates `.env` when absent, generates local secrets, runs `apm install` to deploy agent skills, starts PostgreSQL, applies every SQL migration, builds/starts all containers, and runs acceptance tests. Existing `.env` is preserved. | Creates containers, networks, volumes, and initial database data |
-| `./scripts/local_setup/securehub local up` | Normal start/rebuild workflow: creates `.env` only if absent, starts PostgreSQL, reapplies idempotent migrations, builds changed images, and starts the full application. It does not run acceptance tests. | Preserves existing data |
+| `./scripts/local_setup/securehub setup` | First-time workflow: creates `.env` when absent, generates local secrets, runs `apm install` to deploy agent skills, starts PostgreSQL, runs the Compose `migrate` service (`alembic upgrade head`), builds/starts all containers, and runs acceptance tests. Existing `.env` is preserved. | Creates containers, networks, volumes, and initial database data |
+| `./scripts/local_setup/securehub local up` | Normal start/rebuild workflow: creates `.env` only if absent, starts PostgreSQL, runs the Compose `migrate` service (`alembic upgrade head`), builds changed images, and starts the full application. It does not run acceptance tests. | Preserves existing data |
 | `./scripts/local_setup/securehub local down` | Stops and removes SecureHub containers and its Compose network. PostgreSQL and any enabled optional-infrastructure named volumes remain. A local AI model server keeps running because it is a host service. | Preserves application data |
 | `./scripts/local_setup/securehub local status` | Displays current container state and health, including the platform API, worker, Semgrep, and ZAP health checks. | None |
 | `./scripts/local_setup/securehub local logs` | Follows the latest 200 log lines from all Compose services. Press `Ctrl+C` to stop following logs; services continue running. | None |

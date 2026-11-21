@@ -196,14 +196,14 @@ def test_cognito_invitation_waits_for_verified_sign_in_and_hides_unused_token():
 
 def test_cognito_invitation_for_an_unlinked_row_stays_pending():
     # The row exists but has never signed in through Cognito, so it has no subject.
-    connection = FakeConnection(("unlinked-row-id", None))
+    connection = FakeConnection(named(id="unlinked-row-id", cognito_sub=None))
     with patch.object(project_service, "db", return_value=connection):
         with patch.object(project_service, "auth_provider", return_value="cognito"):
             with patch.object(project_service.secrets, "token_urlsafe", return_value="invite-token"):
                 result = project_service.create_invitation(
                     "project-id",
                     InviteIn(email="invitee@example.com", role="EDITOR"),
-                    ("owner-id", "owner@example.com", "Owner"),
+                    ACTOR,
                 )
 
     assert result["accepted"] is False
@@ -217,14 +217,14 @@ def test_cognito_invitation_for_an_unlinked_row_stays_pending():
 
 @pytest.mark.parametrize("provider", ["database", "cognito", "demo"])
 def test_owner_cannot_change_own_access_by_invitation(provider):
-    connection = FakeConnection(("owner-id", "cognito-sub"))
+    connection = FakeConnection(named(id="owner-id", cognito_sub="cognito-sub"))
     with patch.object(project_service, "db", return_value=connection):
         with patch.object(project_service, "auth_provider", return_value=provider):
             with pytest.raises(HTTPException) as rejected:
                 project_service.create_invitation(
                     "project-id",
                     InviteIn(email="owner@example.com", role="VIEWER"),
-                    ("owner-id", "owner@example.com", "Owner"),
+                    ACTOR,
                 )
 
     assert rejected.value.status_code == 400

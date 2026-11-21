@@ -160,7 +160,7 @@ def test_pending_invite_goes_to_the_subject_account_not_an_unlinked_row_with_tha
     # Linked account A changed its Cognito email to one that an unlinked legacy
     # row B also uses. The pending invitation must be applied to A only.
     claims = CLAIMS | {"email": "shared@example.com"}
-    linked_a = ("linked-a", "a@example.com", "Account A", claims["sub"])
+    linked_a = USER_ROW("linked-a", "a@example.com", "Account A", claims["sub"])
     connection = QueuedConnection([linked_a])
     with patch.object(auth_service, "connect", return_value=connection):
         user = auth_service.cognito_user(claims)
@@ -178,7 +178,7 @@ def test_sign_in_never_applies_an_invitation_to_its_own_inviter():
     # An Owner invited their new Cognito email before users.email caught up.
     # Their own pending invitation must not change their role on sign-in.
     claims = CLAIMS | {"email": "new@example.com"}
-    owner = ("owner-id", "old@example.com", "Owner", claims["sub"])
+    owner = USER_ROW("owner-id", "old@example.com", "Owner", claims["sub"])
     connection = QueuedConnection([owner])
     with patch.object(auth_service, "connect", return_value=connection):
         auth_service.cognito_user(claims)

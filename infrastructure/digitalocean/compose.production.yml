@@ -88,7 +88,10 @@ services:
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/platform:${IMAGE_VERSION:-latest}
     restart: "no"
     env_file: ${SECUREHUB_ENV_FILE:-../.env.cloud}
-    command: [sh, -c, cd /app/backend && python -m alembic -c alembic.ini upgrade head]
+    environment: {SERVICE_NAME: migrate, SECUREHUB_ENV: production}
+    # Refuses a pre-Alembic volume until it is stamped once (see README); a fresh
+    # database and an already-stamped database upgrade normally to head.
+    command: [sh, -c, cd /app/backend && python alembic_migrate.py]
     depends_on:
       postgres: {condition: service_healthy}
     networks: [control]

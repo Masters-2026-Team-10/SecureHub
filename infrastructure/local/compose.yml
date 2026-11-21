@@ -30,7 +30,7 @@ services:
   migrate:
     image: securehub-platform:local
     build: {context: ../, dockerfile: backend/Dockerfile}
-    command: [sh, -c, cd /app/backend && python -m alembic -c alembic.ini upgrade head]
+    command: [sh, -c, cd /app/backend && python alembic_migrate.py]
     env_file: ../.env
     environment: {SERVICE_NAME: migrate}
     depends_on:

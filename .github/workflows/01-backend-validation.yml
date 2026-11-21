@@ -70,6 +70,40 @@ jobs:
           DATABASE_URL: postgresql+psycopg://securehub:test@localhost/securehub
         run: |
           alembic upgrade head
+      - name: Refuse to upgrade an unstamped pre-Alembic volume
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql+psycopg://securehub:test@localhost/securehub
+        run: |
+          # The old per-file psql loop produced a fully migrated schema without
+          # an alembic_version table. Reproduce that state by removing the
+          # version table the fresh upgrade just wrote; the guard must stop and
+          # tell the operator to stamp instead of replaying revisions.
+          python - <<'PY'
+          import os
+          import psycopg
+
+          dsn = os.environ["DATABASE_URL"].replace("postgresql+psycopg://", "postgresql://", 1)
+          with psycopg.connect(dsn, autocommit=True) as connection:
+              connection.execute("drop table alembic_version")
+          PY
+          if output=$(python alembic_migrate.py 2>&1); then
+            echo "Expected the migration guard to reject an unstamped database." >&2
+            exit 1
+          fi
+          printf '%s\n' "$output"
+          printf '%s\n' "$output" | grep -q "alembic stamp head"
+      - name: Upgrade an existing volume after its one-time stamp
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql+psycopg://securehub:test@localhost/securehub
+        run: |
+          alembic stamp head
+          python alembic_migrate.py
+          if ! alembic current | grep -q "(head)"; then
+            echo "Existing volume did not remain at head after the upgrade." >&2
+            exit 1
+          fi
       - name: Assert database is at head with no pending revisions
         working-directory: backend
         env:

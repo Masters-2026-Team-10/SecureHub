@@ -253,9 +253,12 @@ def create_invitation(project: str, payload: InviteIn, user: Any) -> dict[str, A
                 ),
             )
             invited = InvitedUser(user_id, None)
-        known_identity = invited and (
-            provider in ("database", "demo")
-            or (provider == "cognito" and bool(invited.cognito_sub))
+        granted = bool(
+            invited
+            and (
+                provider in ("database", "demo")
+                or (provider == "cognito" and bool(invited.cognito_sub))
+            )
         )
         accepted = datetime.now(timezone.utc) if granted else None
         connection.execute(
