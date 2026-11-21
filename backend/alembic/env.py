@@ -13,6 +13,7 @@ from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
+from sqlalchemy.engine import make_url
 
 # Alembic Config object, provides access to values in alembic.ini.
 config = context.config
@@ -38,6 +39,21 @@ def _psycopg_url(database_url: str) -> str:
     return database_url
 
 
+def _redacted_url(url: str) -> str:
+    """Return the migration URL with every password replaced by `***`.
+
+    A password can reach the URL through userinfo or through a `password`
+    query parameter, so both are redacted before the URL is logged.
+    """
+
+    parsed = make_url(url)
+    query = {
+        key: "***" if "password" in key.lower() else value
+        for key, value in parsed.query.items()
+    }
+    return parsed.set(password="***", query=query).render_as_string(hide_password=False)
+
+
 def get_url() -> str:
     """Return the migration URL, sourced from DATABASE_URL."""
 
@@ -45,11 +61,10 @@ def get_url() -> str:
     if not database_url:
         raise RuntimeError("DATABASE_URL is required to run Alembic migrations")
     url = _psycopg_url(database_url)
-    # Strip credentials so the effective target is visible in logs.
     import logging
 
     logging.getLogger("alembic.runtime.migration").info(
-        "Alembic connecting to %s", url.split("@")[-1] if "@" in url else url
+        "Alembic connecting to %s", _redacted_url(url)
     )
     return url
 
