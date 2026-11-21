@@ -147,7 +147,6 @@ export function FindingDetail({
   const copyAdvisory = async () => {
     if (!result || !analysis) return;
     const text = [
-      `Model: ${analysis.model}`,
       result.summary,
       result.rationale,
       ...result.remediation,
@@ -274,9 +273,6 @@ export function FindingDetail({
         <section className="findings-ai">
           <h3>AI advisory</h3>
           <p>Advisory: does not change findings.</p>
-          <p>
-            <b>Model: {analysis.model}</b>
-          </p>
           <pre>{result.summary}</pre>
           <p>{result.rationale}</p>
           <h4>Remediation</h4>

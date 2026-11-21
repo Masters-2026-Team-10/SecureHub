@@ -759,7 +759,7 @@ The Findings screen reads normalized finding records from PostgreSQL with basic 
 
 ### AI-assisted false-positive review
 
-Finding and completed-scan analysis uses the configured OpenAI-compatible endpoint (`AI_BASE_URL`, `AI_MODEL`, optional `AI_API_KEY`). SecureHub checks that it is reachable and offers the model; if not, the API returns 503 and pressing **Explain with AI** shows an "AI unavailable" toast. The result is persisted with model, status, usage metadata, summary, risk, false-positive assessment, confidence, rationale, remediation, verification steps, limitations, and bounded citations.
+Finding and completed-scan analysis uses the configured OpenAI-compatible chat endpoint (`AI_BASE_URL`, `AI_MODEL`, optional `AI_API_KEY`). The actual request determines availability; the optional model-list diagnostic does not block analysis. Providers must support the requested structured JSON schema. The result is persisted with model, status, usage metadata, summary, risk, false-positive assessment, confidence, rationale, remediation, verification steps, limitations, and bounded citations.
 
 Selecting a finding automatically retrieves its newest completed recommendation from PostgreSQL. **Explain with AI** creates the first recommendation. Once one exists, the action is labelled **Regenerate AI recommendation** and deliberately creates a new version; ordinary API requests reuse the newest completed record unless `force=true` is supplied. This avoids repeated token use while retaining previous results for audit history.
 
