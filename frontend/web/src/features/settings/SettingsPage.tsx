@@ -559,6 +559,7 @@ function UsersSettings({
                   <td>
                     {access.canEdit ? (
                       <select
+                        className="access-role"
                         aria-label={`Role in ${access.projectName}`}
                         value={access.role}
                         disabled={
