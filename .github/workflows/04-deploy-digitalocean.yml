@@ -234,7 +234,6 @@ jobs:
             "cd /opt/securehub && \
              export SECUREHUB_ENV_FILE=/opt/securehub/.env.cloud && \
              export SECUREHUB_REGISTRY='$REGISTRY/$REGISTRY_NAME' && \
-             export SECUREHUB_MIGRATIONS_DIR=/opt/securehub/migrations && \
              export IMAGE_VERSION='${{ needs.build-and-push.outputs.image_version }}' && \
              docker compose -f infrastructure/compose.yml -f infrastructure/digitalocean/compose.production.yml pull && \
              docker compose -f infrastructure/compose.yml -f infrastructure/digitalocean/compose.production.yml up -d --remove-orphans"
@@ -267,7 +266,6 @@ jobs:
               "cd /opt/securehub && \
                export SECUREHUB_ENV_FILE=/opt/securehub/.env.cloud && \
                export SECUREHUB_REGISTRY='$REGISTRY/$REGISTRY_NAME' && \
-               export SECUREHUB_MIGRATIONS_DIR=/opt/securehub/migrations && \
                export IMAGE_VERSION='$prev' && \
                docker compose -f infrastructure/compose.yml -f infrastructure/digitalocean/compose.production.yml pull && \
                docker compose -f infrastructure/compose.yml -f infrastructure/digitalocean/compose.production.yml up -d --remove-orphans"

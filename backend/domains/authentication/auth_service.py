@@ -56,6 +56,8 @@ def initialize_local_passwords() -> None:
 
     if auth_provider() != "database":
         return
+    if get_settings().environment == "production":
+        return
     password = os.getenv("LOCAL_DEMO_PASSWORD")
     if not password or password == "generated-by-setup":
         raise RuntimeError("LOCAL_DEMO_PASSWORD must be configured for database authentication")
@@ -184,7 +186,7 @@ def cognito_user(claims: dict[str, Any]) -> Any:
             "where lower(email)=lower(%s) and accepted_at is null and expires_at>now() "
             "and invited_by<>%s "
             "on conflict do nothing",
-            (user.id, email),
+            (user.id, email, user.id),
         )
         connection.execute(
             "update invitations set accepted_at=now() "

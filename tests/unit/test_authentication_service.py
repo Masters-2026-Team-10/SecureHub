@@ -133,6 +133,22 @@ def test_revoke_session_deletes_hashed_credential():
     ]
 
 
+def test_initialize_local_passwords_does_nothing_in_production():
+    with patch.dict(
+        os.environ,
+        {
+            "AUTH_PROVIDER": "database",
+            "SECUREHUB_ENV": "production",
+            "LOCAL_DEMO_PASSWORD": "local-password",
+        },
+        clear=False,
+    ):
+        auth_service.get_settings.cache_clear()
+        with patch.object(auth_service, "connect") as opened:
+            auth_service.initialize_local_passwords()
+    opened.assert_not_called()
+
+
 def test_initialize_local_passwords_requires_configured_password():
     with patch.dict(
         os.environ,
