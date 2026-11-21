@@ -146,11 +146,9 @@ export function FindingDetail({
   const identifiers = getSecurityIdentifiers(finding);
   const copyAdvisory = async () => {
     if (!result || !analysis) return;
-    const text = [
-      result.summary,
-      result.rationale,
-      ...result.remediation,
-    ].join("\n");
+    const text = [result.summary, result.rationale, ...result.remediation].join(
+      "\n",
+    );
     await navigator.clipboard.writeText(text).catch(() => undefined);
     setCopied(true);
   };
