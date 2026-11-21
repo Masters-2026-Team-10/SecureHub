@@ -1,11 +1,9 @@
 import { apiRequest } from "../client";
 import type {
-  GlobalDocuments,
   Project,
   ProjectMembers,
   ProjectRole,
   Repository,
-  SecurityDocument,
 } from "../../types/domain";
 
 export const projectsApi = {
@@ -62,29 +60,5 @@ export const projectsApi = {
     }>(`/v1/projects/${projectId}/invitations`, {
       method: "POST",
       body: JSON.stringify(input),
-    }),
-  documents: (projectId: string) =>
-    apiRequest<SecurityDocument[]>(
-      `/v1/projects/${projectId}/security-documents`,
-    ),
-  addDocument: (projectId: string, input: { title: string; url: string }) =>
-    apiRequest<SecurityDocument>(
-      `/v1/projects/${projectId}/security-documents`,
-      { method: "POST", body: JSON.stringify(input) },
-    ),
-  removeDocument: (projectId: string, documentId: string) =>
-    apiRequest<void>(
-      `/v1/projects/${projectId}/security-documents/${documentId}`,
-      { method: "DELETE" },
-    ),
-  globalDocuments: () => apiRequest<GlobalDocuments>("/v1/security-documents"),
-  addGlobalDocument: (input: { title: string; url: string }) =>
-    apiRequest<SecurityDocument>("/v1/security-documents", {
-      method: "POST",
-      body: JSON.stringify(input),
-    }),
-  removeGlobalDocument: (documentId: string) =>
-    apiRequest<void>(`/v1/security-documents/${documentId}`, {
-      method: "DELETE",
     }),
 };

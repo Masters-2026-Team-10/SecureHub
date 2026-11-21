@@ -69,17 +69,6 @@ export interface Finding {
 export type PriorityFinding = Omit<Finding, "evidence"> & {
   targetType: string;
 };
-export interface SecurityDocument {
-  id: string;
-  title: string;
-  url: string;
-  sha256?: string;
-  fetchedAt: string;
-}
-export interface GlobalDocuments {
-  canManage: boolean;
-  documents: SecurityDocument[];
-}
 export interface ProjectMember {
   id?: string;
   email: string;

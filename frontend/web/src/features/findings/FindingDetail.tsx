@@ -22,7 +22,6 @@ interface AnalysisResult {
   remediation: string[];
   verification: string[];
   citations: string[];
-  referenceDocuments?: { id: string; url: string; title: string }[];
   limitations: string[];
 }
 interface Analysis {
@@ -296,17 +295,6 @@ export function FindingDetail({
             Context findings ({result.citations.length})
             {result.citations.length ? `: ${result.citations.join(", ")}` : ""}
           </p>
-          {result.referenceDocuments?.length ? (
-            <ul>
-              {result.referenceDocuments.map((document) => (
-                <li key={document.id}>
-                  <a href={document.url} target="_blank" rel="noreferrer">
-                    {document.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : null}
           <div className="alert warn">{result.limitations.join(" ")}</div>
           <IconAction
             label={copied ? "Copied" : "Copy advisory"}

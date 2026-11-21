@@ -3,7 +3,7 @@ Telegram Bot: @securehubnusissbot
 
 SecureHub is an application-security orchestration capstone for coordinating static application security testing (SAST), dynamic application security testing (DAST), findings, governance, notifications, and security-focused AI assistance.
 
-This repository currently contains a **working local-development baseline**, not a production-ready hosted platform. It includes database authentication, AWS Cognito sign-in, a React interface, a modular control-plane API, PostgreSQL persistence, public GitHub source registration, Semgrep and OWASP ZAP workers, Ollama/Cloudflare Workers AI/Groq-assisted review, security-reference documents, project membership controls, in-app notifications, and a Telegram bot adapter. Initial DigitalOcean definitions are included, but automated deployment is not complete.
+This repository currently contains a **working local-development baseline**, not a production-ready hosted platform. It includes database authentication, AWS Cognito sign-in, a React interface, a modular control-plane API, PostgreSQL persistence, public GitHub source registration, Semgrep and OWASP ZAP workers, Ollama/Cloudflare Workers AI/Groq-assisted review, project membership controls, in-app notifications, and a Telegram bot adapter. Initial DigitalOcean definitions are included, but automated deployment is not complete.
 
 Scanner requests now use PostgreSQL-backed jobs and transactional outbox events to reach durable RabbitMQ queues. Workers claim attempts with fencing tokens, renew leases, submit raw JSON evidence and normalized findings, and acknowledge queue messages only after result submission. A recovery role expires abandoned leases and schedules bounded retries; a Findings consumer ingests accepted results idempotently. Raw report JSON is stored in PostgreSQL for now and is not exposed by a public API. MinIO/S3 remains unused pending a team decision. Private GitHub integration, production deployment automation, and native Google/Microsoft/Okta OIDC redirects also remain incomplete; AWS Cognito email/password sign-in, sign-in challenges, password reset, opt-in self sign-up, and Cognito-hosted Google sign-in are implemented. Telegram requires administrator-supplied BotFather credentials. Review [Current implementation status](#current-implementation-status) and [docs/acceptance.md](docs/acceptance.md).
 
@@ -500,7 +500,6 @@ Permissions are evaluated from the current PostgreSQL `project_members` record o
 | View assigned project, scans, findings, sources, and reports | Yes | Yes | Yes |
 | Configure personal notification preferences and link personal Telegram | Yes | Yes | Yes |
 | Add findings comments | No | Yes | Yes |
-| Register or remove project security-reference documents | No | Yes | Yes |
 | Register public GitHub sources and start scans | No | Yes | Yes |
 | Request AI analysis for accessible findings/scans | Yes | Yes | Yes |
 | Grant access, remove members, or change roles | No | No | Yes |
@@ -658,7 +657,6 @@ For self sign-up and authenticator enrolment to succeed against a real pool:
 | AI analysis | Stored finding and completed-scan summaries, false-positive assessment, remediation, verification, citations, and Telegram explanations. Existing recommendations reload automatically; regeneration is explicit. | Only bounded finding context is sent to the configured AI endpoint; model output can be wrong. |
 | AI provider | Any OpenAI-compatible endpoint (`AI_BASE_URL`, `AI_MODEL`, optional `AI_API_KEY`); a model server on the host is the local default. Requests return "AI unavailable" when it is unreachable. | Model quality depends on the configured model. |
 | AI guardrails | Hosted-AI permission, provider allowlist, secret/PII redaction, confidence threshold, human-review requirement, context cap, request cap, and monthly token budget. | Token counts may be estimated when a provider does not return usage. |
-| Knowledge base | Global and project URL references, PDF/HTML/text/Markdown extraction, hashes, deduplication, filtering, and bounded AI citations. | References are snapshots; automatic expiry/revalidation and file upload are future work. |
 | Insights/governance | Severity/posture summaries, recurrence and remediation metrics, provider inventory, lineage, audit activity, and recommended actions. | Forecasting improves only with sufficient scan history. |
 | Notifications | In-app inbox, read-all action, preferences, scan completion/failure events, and delivery records. | Email, Slack, and Teams delivery are not implemented. |
 | Telegram | Secure account link, permission-aware projects/scans/findings conversation, preferences, bounded context, and scan notifications. | A BotFather token and a completed user link are required; arbitrary DAST targets remain prohibited from chat. |
@@ -700,13 +698,12 @@ The light enterprise interface follows the supplied reference screens:
 - **Team dashboard:** finding KPI cards, severity chart, recent scans, visible projects, team context, search, notification badge, and Start scan action.
 - **Projects:** filterable/sortable project cards, role/status indicators, project creation, and project switching.
 - **Project workspace:** Overview, Sources, Scans, Findings, and Settings subtabs with an active-project banner.
-- **Sources:** approved-source notice, public Git repository connection, security-reference document management, authorized source lists, and a disabled ECR panel that explains the missing container-scanner integration.
+- **Sources:** approved-source notice, public Git repository connection, authorized source lists, and a disabled ECR panel that explains the missing container-scanner integration.
 - **Scans:** source selection, code/website scan selection, scope confirmation, start action, status badges, and filterable/sortable scan history.
 - **Findings:** text, review-state and sort controls, finding list, severity and review-state labels, detail panel, remediation guidance, and clearly labelled AI review action.
 - **Service health (platform admins, API only):** `GET /api/v1/platform/service-health` reports the API gateway, backend services, PostgreSQL, RabbitMQ and optional Redis. It is restricted to `PLATFORM_ADMIN_EMAILS`; there is no UI for it.
 - **Action messages** such as "Project created" or "Scan queued" appear as toasts that clear themselves after one minute.
 - **Intelligence → Insights:** project posture, high-priority work, scan failures, and recommended next actions.
-- **Intelligence → Knowledge Base:** filterable global and project security references used by AI analysis.
 - **Governance → AI Guardrails:** read-only view of the guardrails set in `.env` (credential and PII redaction, mandatory human review, per-request finding limit, confidence threshold and token budget). They cannot be changed from the browser.
 - **Reports:** scoped security summary, JSON export, and retest guidance.
 - **Settings:** project members, role grants through local invitations, Telegram account linking, notification preferences, and notification history.
@@ -732,12 +729,6 @@ Open **Sources** inside the active project and enter:
 Local mode accepts only public `github.com` HTTPS URLs. It does not accept credentials or private repository tokens. The Semgrep worker performs a shallow, single-branch clone into a disposable directory and does not run repository hooks, install commands, build scripts, or tests.
 
 Select **Scan** beside a connected repository, then open **Scans** and refresh until it reaches a terminal status. Imported results appear under **Findings**. The connect-to-scan path was verified using the public OWASP NodeGoat repository.
-
-### Add security guidance for AI review
-
-Open the active project's **Sources → Security reference documents** section. Owners and Editors can enter a descriptive title and a public HTTPS link, then select **Fetch document**. Choose **This project only** for a project-scoped reference. Configured platform administrators can choose **All projects and scans** to add a global reference that is visible from, and automatically supplied to AI analysis for, every project. SecureHub accepts HTML, plain text, Markdown, and PDF content and stores a bounded text snapshot in PostgreSQL. Viewers can see registered references but cannot modify them.
-
-Every subsequent finding or completed-scan AI analysis receives all configured global references (maximum five) plus the five most recent references for that project. The default model-context slice is 3,000 characters per document and is configurable. Analysis results list the exact scope, title, URL, document ID, and SHA-256 digest supplied to the model. Removing a reference affects future analyses only; existing persisted analysis records remain unchanged for auditability.
 
 Reference text is treated as untrusted data, not model instructions. SecureHub requires HTTPS on port 443, revalidates redirect destinations, blocks private, loopback, link-local, and reserved IP addresses, restricts content types, and enforces configured byte and character limits. These are baseline SSRF and prompt-injection safeguards; only add documents you trust, and do not use this feature as a general-purpose URL fetcher.
 
@@ -768,7 +759,7 @@ The Findings screen reads normalized finding records from PostgreSQL with basic 
 
 ### AI-assisted false-positive review
 
-Finding and completed-scan analysis uses the configured OpenAI-compatible endpoint (`AI_BASE_URL`, `AI_MODEL`, optional `AI_API_KEY`). SecureHub checks that it is reachable and offers the model; if not, the API returns 503 and pressing **Explain with AI** shows an "AI unavailable" toast. The result is persisted with model, status, usage metadata, summary, risk, false-positive assessment, confidence, rationale, remediation, verification steps, limitations, and bounded citations. Project security documents are included as untrusted reference context and recorded on the result.
+Finding and completed-scan analysis uses the configured OpenAI-compatible endpoint (`AI_BASE_URL`, `AI_MODEL`, optional `AI_API_KEY`). SecureHub checks that it is reachable and offers the model; if not, the API returns 503 and pressing **Explain with AI** shows an "AI unavailable" toast. The result is persisted with model, status, usage metadata, summary, risk, false-positive assessment, confidence, rationale, remediation, verification steps, limitations, and bounded citations.
 
 Selecting a finding automatically retrieves its newest completed recommendation from PostgreSQL. **Explain with AI** creates the first recommendation. Once one exists, the action is labelled **Regenerate AI recommendation** and deliberately creates a new version; ordinary API requests reuse the newest completed record unless `force=true` is supplied. This avoids repeated token use while retaining previous results for audit history.
 
@@ -777,11 +768,11 @@ The model is advisory. It cannot change finding state, modify code, start scans,
 
 ## Local data and persistence
 
-PostgreSQL is the current system of record for users, session digests, projects, memberships, invitations, repositories, scan requests, findings, comments, AI analyses, security-document snapshots, notification preferences, Telegram links, and Telegram delivery attempts. The database runs locally in Docker and is not an external hosted database.
+PostgreSQL is the current system of record for users, session digests, projects, memberships, invitations, repositories, scan requests, findings, comments, AI analyses, notification preferences, Telegram links, and Telegram delivery attempts. The database runs locally in Docker and is not an external hosted database.
 
 Docker named volumes preserve PostgreSQL state across `./scripts/local_setup/securehub local down`. RabbitMQ and MinIO volumes are also preserved when the optional `future-infrastructure` profile is used. `./scripts/local_setup/securehub local reset` removes project volumes after explicit confirmation. Browser session tokens remain in browser storage until sign-out or expiry; only their SHA-256 digests are stored by the server.
 
-Security-document contents are downloaded once and stored as bounded snapshots. Repository source is cloned into a disposable worker directory for each scan attempt. Raw tool JSON is stored in `scan_attempt_results.raw_report_json`, with a canonical JSON SHA-256 digest and byte size; the public API does not return this raw evidence. Normalized finding evidence remains in the findings table. MinIO/S3 storage is intentionally deferred for team discussion.
+Repository source is cloned into a disposable worker directory for each scan attempt. Raw tool JSON is stored in `scan_attempt_results.raw_report_json`, with a canonical JSON SHA-256 digest and byte size; the public API does not return this raw evidence. Normalized finding evidence remains in the findings table. MinIO/S3 storage is intentionally deferred for team discussion.
 
 Scanner workers do not receive `DATABASE_URL` or the general backend environment file. Compose connects them to a separate network with Scans, RabbitMQ, and the other scanner workers, away from the general control-plane and database network. Public outbound access is required for GitHub clones and authorized DAST targets; production still needs deployment-level egress filtering to block private, reserved, and metadata addresses, including redirect and DNS-rebinding paths.
 
@@ -977,7 +968,7 @@ S3-compatible evidence storage is not configured in the environment templates or
 | `LOCAL_DEMO_PASSWORD` | Initial password assigned to seeded local database users; generated during a new setup |
 | `SESSION_HOURS` | Database-session lifetime in hours |
 | `SESSION_SECRET` | Generated local session secret |
-| `PLATFORM_ADMIN_EMAILS` | Comma-separated users permitted to manage global security-reference documents; local defaults to `owner@demo.local`, while cloud must set this explicitly |
+| `PLATFORM_ADMIN_EMAILS` | Comma-separated platform administrators (for example, service health); local defaults to `owner@demo.local`, while cloud must set this explicitly |
 | `INTERNAL_TOKEN` | Shared baseline worker authorization token |
 | `DATABASE_URL` | Shared PostgreSQL connection string used by the backend domain services |
 | `REDIS_URL` | Redis endpoint; currently unused by the API |
@@ -991,15 +982,12 @@ S3-compatible evidence storage is not configured in the environment templates or
 | `NORMALIZED_SCAN_RESULT_MAX_BYTES` | Maximum normalized result size stored per attempt; defaults to 50 MiB |
 | `AI_MAX_FINDINGS` | Maximum redacted finding records sent in one scan analysis (1–100) |
 | `AI_MAX_OUTPUT_TOKENS` | Maximum output reserved and requested for one AI analysis; defaults to 2,000 |
-| `AI_REFERENCE_DOCUMENT_CHARS` | Maximum characters supplied from each global or project reference; defaults to 3,000 (500–10,000) |
 | `AI_AUTO_ANALYZE` | Automatically analyze successful scans with findings; local defaults to `true`, cloud template to `false` pending data-governance approval |
 | `AI_REDACT_SECRETS` | Redact likely credentials before AI analysis; defaults to `true` |
 | `AI_REDACT_PII` | Redact email addresses and IP addresses before AI analysis; defaults to `true` |
 | `AI_REQUIRE_HUMAN_REVIEW` | Require human review before accepting AI conclusions; defaults to `true` |
 | `AI_MIN_CONFIDENCE` | Confidence below which an AI result is flagged (0–1); defaults to 0.6 |
 | `AI_MONTHLY_TOKEN_BUDGET` | Monthly AI token budget per project (1,000–10,000,000); defaults to 100,000 |
-| `SECURITY_DOCUMENT_MAX_BYTES` | Maximum downloaded size for each project AI reference document; defaults to 2 MiB |
-| `SECURITY_DOCUMENT_MAX_CHARS` | Maximum extracted text retained per reference document; defaults to 50,000 characters |
 | `AI_BASE_URL` | OpenAI-compatible API base URL; defaults to a model server on the host. Empty or unreachable means AI is unavailable |
 | `SCAN_PROVIDER` | Scan execution backend. This baseline supports `local`, which uses the included Semgrep and ZAP workers. |
 | `SCAN_PROVIDERS_ALLOWED` | Comma-separated permitted scan backends. Set to `local` for the zero-license-cost configuration. |
@@ -1280,7 +1268,6 @@ Only when existing local data can be permanently deleted:
 - Versioned scanner, event, and AI-tool schemas.
 - Persisted, project-authorized finding and completed-scan AI analyses using any OpenAI-compatible endpoint (a local model server in development).
 - Structured AI output for summary, risk, false-positive assessment, confidence, rationale, remediation, verification, limitations, and finding-ID citations. AI never changes review state or starts scans.
-- Project security-reference documents fetched from public HTTPS HTML, text, Markdown, or PDF links and supplied as untrusted context to false-positive analysis. Stored snapshots are project-scoped, size-limited, and listed on each generated analysis.
 - Telegram bot account linking, local polling, hosted webhook registration, project-authorized read commands, delivery preferences, persisted delivery attempts, bounded retries, and revocation checks.
 - Local lifecycle and PostgreSQL backup/restore commands.
 - Initial DigitalOcean Terraform, cloud-init, production Compose, and Caddy HTTPS files.
@@ -1306,7 +1293,7 @@ This assessment compares the running repository with `Design_Implementation_Idea
 | AI governance and bounded memory | Partial | Provider-neutral OpenAI-compatible endpoint, redaction, confidence threshold, human review, bounded references/messages, token budgets, usage storage, and project audit data exist. Retention enforcement, semantic memory, evaluation suites, per-agent policies, data-residency controls, and encrypted production secret/storage integration remain incomplete. |
 | Telegram linking, delivery, questions, and permission checks | Partial | One shared bot supports account linking, polling/webhook modes, authorized scan/finding questions, scan triggers for permitted public repos, preferences, delivery records, bounded retries, and revocation checks. A real end-to-end account delivery remains a manual external verification, and the platform-operator responsibility questioned in review comment 10 is operational rather than a project role. |
 | Service separation and durable event workflow | Partial | PostgreSQL outbox/inbox processing, RabbitMQ dispatch, worker leases/fencing, retries, cancellation API, and findings event ingestion are implemented. Backend services still share a Python library and schema; operational DLQ replay and service-owned data boundaries remain future work. |
-| Knowledge base, insights, guardrails, schedules, and extensible scanners | Partial | These have working local UI/API foundations, deduplication, metrics, schedules, and a registry contract. Document uploads/versioning/revalidation, richer recurrence/SLA forecasting, durable scheduling, and additional scanner workers remain future work. |
+| Insights, guardrails, schedules, and extensible scanners | Partial | These have working local UI/API foundations, metrics, schedules, and a registry contract. Richer recurrence/SLA forecasting, durable scheduling, and additional scanner workers remain future work. |
 | AI-agent and platform observability | Missing | There is no OpenTelemetry instrumentation or Collector, trace/context propagation, prompt/model/tool spans, Langfuse integration, Prometheus metrics, Loki logs, Tempo traces, Grafana dashboards, alert rules, or self-hosted observability deployment. Health endpoints and container logs alone do not satisfy this requirement. |
 | Production deployment and recovery | Partial | DigitalOcean Terraform, production Compose, Caddy, local backup/restore, health checks, and resource limits exist. Automated secret injection, deployment/rollback, coordinated PostgreSQL/object backup, restore drills, monitoring, and hardened multi-tenant isolation are incomplete. |
 
@@ -1318,7 +1305,7 @@ Review comment decisions reflected above are: copy/share invitations for the MVP
 - Dead-letter review/replay operations, multi-node production RabbitMQ, and service-owned database schemas.
 - MinIO/S3 evidence storage, immutable finding occurrences, current pointers, and retest semantics. Raw reports currently remain in PostgreSQL pending a team decision.
 - Microsoft/Okta OIDC redirects, native Google OIDC callbacks outside the Cognito hosted UI, CSRF tokens for cookie-based deployment, invitation delivery/acceptance, and GitHub App integration. Database sessions, AWS Cognito sign-in/sign-up, Cognito-hosted Google sign-in, and API authorization are implemented.
-- Long-term semantic conversation memory and autonomous Agentic AI are intentionally not implemented. The current UI and Telegram chatbot share bounded SecureHub data and model-provider functions, but they are advisory assistants rather than an agent orchestrator: the model cannot discover or independently invoke tools. The intended agent should provide one permission-aware conversation experience to both the web UI and Telegram and connect through approved MCP servers or equivalent typed tool adapters for the Knowledge Base, SecureHub backend, scan management, findings, and notifications/ticketing. It should be able to retrieve authorized project and scan information, compare runs, find applicable security references, explain findings, and propose actions. Before every tool call, the backend—not the model—must revalidate the authenticated user, current project membership, role, target authorization, tool permission, and validated parameters. Read operations may run within policy; starting or cancelling scans, adding targets, changing triage, assigning reviewers, creating tickets, or any other state-changing action must use explicit confirmation or a configured human-approval gate. Before agents are enabled, define an approved tool registry, per-agent least-privilege permissions, MCP/service authentication, plan/approval gates, run state and cancellation, idempotency, token/cost/time limits, human escalation, sandboxing, prompt-injection defenses, audit evidence, and repeatable safety/effectiveness evaluations. Telegram retains only bounded routing context; response usage metadata is stored when supplied.
+- Long-term semantic conversation memory and autonomous Agentic AI are intentionally not implemented. The current UI and Telegram chatbot share bounded SecureHub data and model-provider functions, but they are advisory assistants rather than an agent orchestrator: the model cannot discover or independently invoke tools. The intended agent should provide one permission-aware conversation experience to both the web UI and Telegram and connect through approved MCP servers or equivalent typed tool adapters for the SecureHub backend, scan management, findings, and notifications/ticketing. It should be able to retrieve authorized project and scan information, compare runs, explain findings, and propose actions. Before every tool call, the backend—not the model—must revalidate the authenticated user, current project membership, role, target authorization, tool permission, and validated parameters. Read operations may run within policy; starting or cancelling scans, adding targets, changing triage, assigning reviewers, creating tickets, or any other state-changing action must use explicit confirmation or a configured human-approval gate. Before agents are enabled, define an approved tool registry, per-agent least-privilege permissions, MCP/service authentication, plan/approval gates, run state and cancellation, idempotency, token/cost/time limits, human escalation, sandboxing, prompt-injection defenses, audit evidence, and repeatable safety/effectiveness evaluations. Telegram retains only bounded routing context; response usage metadata is stored when supplied.
 - AI-agent observability is not implemented. The recommended self-hosted baseline is OpenTelemetry SDKs plus an OpenTelemetry Collector, Prometheus for metrics, Tempo for traces, Loki for logs, and Grafana for dashboards and alerts. Add Langfuse only when prompt/model/tool tracing, evaluation, and token/cost analytics justify the additional service; it complements rather than replaces OpenTelemetry/Grafana. Required telemetry includes request/project/scan/conversation correlation IDs, model/provider latency and errors, redacted prompt/response metadata, tool calls and approval decisions, token/budget consumption, guardrail outcomes, retries, and agent run state. Never export raw secrets, repository credentials, unrestricted source, or private finding evidence as labels or logs.
 - Email delivery is not implemented. Telegram credentials and link generation have been API-verified; completing a human account link and observing an outbound notification remain manual external checks.
 - Redis caching and rate-limit behavior.
