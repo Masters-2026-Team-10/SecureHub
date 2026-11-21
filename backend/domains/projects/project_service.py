@@ -68,6 +68,29 @@ def require_platform_admin(credential: str | None) -> Any:
     return user
 
 
+LAST_OWNER_MESSAGE = "a project must keep at least one Owner"
+
+
+def ensure_owner_remains(connection: Any, project: str, user_id: Any, new_role: str | None) -> None:
+    """Reject a role change or removal (``new_role=None``) that leaves no Owner.
+
+    The Owner rows are locked so two Owners demoting each other at the same
+    time cannot both succeed.
+    """
+
+    if new_role == "OWNER":
+        return
+    owners = {
+        str(row[0])
+        for row in connection.execute(
+            "select user_id from project_members where project_id=%s and role='OWNER' for update",
+            (project,),
+        ).fetchall()
+    }
+    if owners == {str(user_id)}:
+        raise HTTPException(409, LAST_OWNER_MESSAGE)
+
+
 def validate_repository_url(value: str) -> None:
     """Validate the local public GitHub repository contract."""
 
@@ -178,6 +201,8 @@ def create_invitation(project: str, payload: InviteIn, user: Any) -> dict[str, A
             or (provider == "cognito" and bool(invited[1]))
         )
         accepted = datetime.now(timezone.utc) if granted else None
+        if granted:
+            ensure_owner_remains(connection, project, invited[0], payload.role)
         connection.execute(
             "insert into invitations(id,project_id,email,role,token_hash,invited_by,expires_at,accepted_at) "
             "values(%s,%s,%s,%s,%s,%s,%s,%s)",

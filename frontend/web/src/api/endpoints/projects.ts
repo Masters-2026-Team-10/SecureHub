@@ -52,6 +52,10 @@ export const projectsApi = {
       `/v1/projects/${projectId}/members/${userId}`,
       { method: "PUT", body: JSON.stringify({ role }) },
     ),
+  removeMember: (projectId: string, userId: string) =>
+    apiRequest<void>(`/v1/projects/${projectId}/members/${userId}`, {
+      method: "DELETE",
+    }),
   invite: (projectId: string, input: { email: string; role: ProjectRole }) =>
     apiRequest<{
       accepted?: boolean;

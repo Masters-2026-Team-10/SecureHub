@@ -20,10 +20,11 @@
 | GET | `/api/v1/projects/{project_id}/scans/{scan_id}/attempts` | Read attempt status and report digest/size (never raw report content) | VIEWER |
 | GET | `/scans/{scan_id}/findings` | List findings for a scan | VIEWER |
 | GET | `/findings/{finding_id}` | Get a finding | VIEWER |
-| POST | `/scans/{scan_id}/ai-summary` | AI summary of a completed scan | VIEWER |
-| POST | `/findings/{finding_id}/ai-summary` | AI explanation of one finding | VIEWER |
+| POST | `/scans/{scan_id}/ai-summary` | AI summary of a completed scan | EDITOR |
+| POST | `/findings/{finding_id}/ai-summary` | AI explanation of one finding | EDITOR |
+| POST | `/api/v1/projects/{project_id}/ai/chat` | Ask about the project's findings; answers only, no actions | VIEWER |
 
-Role mapping is a proposed baseline; confirm against the OWNER / EDITOR / VIEWER definitions.
+The full role matrix is in the [screen and action to API map](frontend/screen-action-api-map.md#permission-reminder-code-not-readme).
 
 ## 3. Idempotency
 
