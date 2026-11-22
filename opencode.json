@@ -1,0 +1,17 @@
+{
+  "mcp": {
+    "servers": {
+      "playwright": {
+        "type": "local",
+        "command": [
+          "npx",
+          "@playwright/mcp@latest"
+        ],
+        "disabled": false,
+        "timeout": {
+          "startup": 90000
+        }
+      }
+    }
+  }
+}
