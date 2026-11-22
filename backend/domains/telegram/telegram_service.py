@@ -180,9 +180,9 @@ def telegram_project_role(user_id: Any, project_id: Any, required: str = "VIEWER
             "select role from project_members where project_id=%s and user_id=%s",
             (normalized_project, user_id),
         ).fetchone()
-    if not member or ranks.get(member.role, 0) < ranks[required]:
+    if not member or ranks.get(member[0], 0) < ranks[required]:
         return None
-    return member.role
+    return member[0]
 
 
 def telegram_projects(user_id: Any) -> list[Any]:
@@ -220,9 +220,9 @@ def telegram_project_from_text(user_id: Any, text: str, required: str = "VIEWER"
         ).fetchone()
     if current and current.current_project_id:
         remembered = next(
-            (project for project in projects if project.id == current.current_project_id), None
+            (project for project in projects if project[0] == current.current_project_id), None
         )
-        if remembered and telegram_project_role(user_id, remembered.id, required):
+        if remembered and telegram_project_role(user_id, remembered[0], required):
             return remembered
     if len(projects) == 1 and telegram_project_role(user_id, projects[0].id, required):
         return projects[0]
@@ -443,7 +443,7 @@ def telegram_start_repository_scan(user_id: Any, text: str) -> str | None:
         return None
     project = telegram_project_from_text(user_id, text, "EDITOR")
     if not project:
-        names = ", ".join(project.name for project in telegram_projects(user_id))
+        names = ", ".join(project[1] for project in telegram_projects(user_id))
         return "Which project should I use? Please include its name in your message. Your projects are: " + (names or "none")
     url = match.group(0).rstrip(".,)")
     if not url.endswith(".git"):

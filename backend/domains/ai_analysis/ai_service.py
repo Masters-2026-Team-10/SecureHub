@@ -718,20 +718,20 @@ def chat_for_user(project: str, payload: ChatIn, user: Any) -> dict[str, Any]:
         ).fetchone()
     findings = [
         {
-            "id": str(finding.id),
-            "scanner": finding.scanner,
-            "ruleId": finding.rule_id,
-            "title": finding.title,
-            "severity": finding.severity,
-            "location": finding.location,
-            "evidence": finding.evidence,
+            "id": str(finding[0]),
+            "scanner": finding[1],
+            "ruleId": finding[2],
+            "title": finding[3],
+            "severity": finding[4],
+            "location": finding[5],
+            "evidence": finding[6],
         }
         for finding in finding_rows
     ]
     context = redact_analysis_value(
         {"findings": findings, "latestAnalysis": latest.result if latest else None}, rules["redactPii"]
     )
-    messages = [{"role": message.role, "content": message.content} for message in history] + [
+    messages = [{"role": message[0], "content": message[1]} for message in history] + [
         {"role": "user", "content": safe_question}
     ]
     estimated = max(1, len(json.dumps({"messages": messages, "context": context}, default=str)) // 4)
@@ -747,7 +747,7 @@ def chat_for_user(project: str, payload: ChatIn, user: Any) -> dict[str, Any]:
         raise
     except Exception as exc:
         raise HTTPException(502, "AI chat failed; please retry later") from exc
-    citations = [{"findingId": str(finding.id)} for finding in finding_rows]
+    citations = [{"findingId": str(finding[0])} for finding in finding_rows]
     with db() as connection:
         user_message = uuid.uuid4()
         assistant_message = uuid.uuid4()
