@@ -1,0 +1,3 @@
+interface:
+  display_name: "OpenSpec Update Change"
+  short_description: "Update an OpenSpec change by revising its existing planning artifacts"
