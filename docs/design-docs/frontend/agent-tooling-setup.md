@@ -1,6 +1,6 @@
 # Agent tooling and design-resource setup
 
-Development tooling only. Nothing here is imported by `frontend/web/src` or shipped in `dist/`. Checked on macOS 26 (arm64) with Node 26.10 and npm 11.19.1 on 2026-10-10. CI (`02-frontend-build.yml`) uses Node 22.13.0.
+Development tooling only. Nothing here is imported by `frontend/web/src` or shipped in `dist/`. Checked on macOS 26 (arm64) with Node 26.10 and npm 11.19.1 on . CI (`02-frontend-build.yml`) uses Node 22.13.0.
 
 ## 1. APM (Microsoft Agent Package Manager)
 
@@ -31,7 +31,7 @@ Development tooling only. Nothing here is imported by `frontend/web/src` or ship
 - `apm audit` reports three info-level "unusual characters" findings. A scan for zero-width, bidirectional and tag characters found only the intentional zero-width space in graphify's `llm.py` prompt-injection sentinel.
 - APM warns that `Graphify-Labs/graphify` has no `#ref` in `apm.yml`. The lockfile pins the commit, so the manifest was left unchanged; add `#6478eb71…` if you want the pin visible in the manifest.
 
-**Windows.** With Git for Windows' default `core.autocrlf=true`, `apm install` fails with `Content hash mismatch` because APM's clone is converted to CRLF. Reproduced on 2026-10-14: a fresh install with `core.autocrlf=true` fails on `addyosmani/web-quality-skills`, and the same install with `false` succeeds. Run `git config --global core.autocrlf input` (the Windows launcher's `setup` does this), then rerun `apm install`. Never use `apm install --update` to accept the CRLF hashes; see "Windows troubleshooting" in `README.md`.
+**Windows.** With Git for Windows' default `core.autocrlf=true`, `apm install` fails with `Content hash mismatch` because APM's clone is converted to CRLF. Reproduced on : a fresh install with `core.autocrlf=true` fails on `addyosmani/web-quality-skills`, and the same install with `false` succeeds. Run `git config --global core.autocrlf input` (the Windows launcher's `setup` does this), then rerun `apm install`. Never use `apm install --update` to accept the CRLF hashes; see "Windows troubleshooting" in `README.md`.
 
 **Reproduce on a clone:** `apm install --frozen`. **Remove one package:** `apm uninstall <package>` (it updates `apm.yml`, the lockfile and the deployed folders).
 
@@ -50,7 +50,7 @@ Open Cursor Settings → Rules, Skills, Subagents. These should appear as projec
 
 On disk, each is a folder in `.agents/skills/` containing a `SKILL.md` whose `name:` matches the folder.
 
-### Discovery check (2026-10-13)
+### Discovery check ()
 
 | Tool | Reads | Result |
 |---|---|---|

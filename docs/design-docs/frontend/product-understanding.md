@@ -1,6 +1,6 @@
 # SecureHub product and frontend understanding
 
-Rechecked 2026-10-10 21:31 +0800 against **`origin/master` `7dcaffc`** (merge of PR #11 `architecture-2`, 2026-10-10 21:11 +0800). `git fetch origin master` and `git ls-remote origin refs/heads/master` both returned that SHA, so the remote-tracking reference is current. Branch `Frontend_Enhancement_1` is rebased onto it (0 ahead, 0 behind). Local `master` (`49085fe`) is still 47 commits behind and was not used.
+Rechecked  against **`origin/master` `7dcaffc`** (merge of PR #11 `architecture-2`, ). `git fetch origin master` and `git ls-remote origin refs/heads/master` both returned that SHA, so the remote-tracking reference is current. Branch `Frontend_Enhancement_1` is rebased onto it (0 ahead, 0 behind). Local `master` (`49085fe`) is still 47 commits behind and was not used.
 
 PR #11 changed only `docs/`. `git diff 20cfb06 origin/master -- frontend/web backend contracts` is empty, so the product/API baseline is `7dcaffc` and its frontend/backend trees match `20cfb06`. Routes in `backend/services/*/routes.py` were re-listed this pass; no cancel, scan-by-id, or scan-specific findings endpoints exist.
 
@@ -9,11 +9,11 @@ PR #11 changed only `docs/`. `git diff 20cfb06 origin/master -- frontend/web bac
 ## Sources read
 
 - Guidance: `AGENTS.md`, `frontend/web/AGENTS.md`, `.apm/skills/securehub-engineering-standards/SKILL.md` and `references/typescript-react.md`, Graphify queries over `graphify-out/graph.json`.
-- Architecture package (entrypoint replaces the former `docs/architecture.md` and `docs/acceptance.md`): `docs/design-docs/architecture-diagrams/README.md`, `05-logical-architecture.md`, `06-scan-creation.md`, `07-worker-claim.md`, `08-entity-relationship-diagram.md`, `docs/design-docs/api-specification.md`, `docs/observability.md`, `docs/exec-plans/architecture-gap-work-items.md`, `docs/design-docs/repository-structure.md`.
+- Architecture package (entrypoint replaces the former `docs/architecture.md` and `docs/acceptance.md`): `docs/design-docs/architecture-diagrams/README.md`, `05-logical-architecture.md`, `06-scan-creation.md`, `07-worker-claim.md`, `08-entity-relationship-diagram.md`, `openspec/specs/api/spec.md` (was `docs/design-docs/api-specification.md`), `openspec/specs/observability/spec.md` (was `docs/observability.md`), `openspec/changes/architecture-gap-work-items/` (was `docs/exec-plans/architecture-gap-work-items.md`), `docs/design-docs/repository-structure.md`.
 - Product docs: `README.md` ("How SecureHub works", "Using the current UI", "Current implementation status").
 - Code: `frontend/web/src/**`; `backend/services/*/routes.py` and `*_service.py`; `backend/shared/securehub/{security,contracts}.py`; `frontend/web/{nginx.conf,vite.config.ts}`.
 - Proposal: `MTech SE Project Proposal_Application Security Testing Platform.docx` (Google Drive) and `…Proposal.pdf` (OneDrive, 7 pages). Both were read; the content is the same. The Cellini/Team 10 proposal and empty templates were excluded.
-- Previous brief `SecureHub_Frontend_Redesign_Prompt.txt` (the brief that produced the rejected "premium" redesign) and `SecureHub_UI_References_2026-10-07/` (47 screenshots; a sample was re-opened in this pass). The older `SecureHub_UI_References_2026-10-06.zip` contains the same first 35 screenshots.
+- Previous brief `SecureHub_Frontend_Redesign_Prompt.txt` (the brief that produced the rejected "premium" redesign) and `SecureHub_UI_References_/` (47 screenshots; a sample was re-opened in this pass). The older `SecureHub_UI_References_.zip` contains the same first 35 screenshots.
 - **Not accessible:** the 44 Facebook reel links. The first link resolves (HTTP 200, redirect to a reel page), but playback needs the Facebook player and a signed-in session. Video content is not described anywhere in these documents.
 
 ## Users and roles
@@ -96,8 +96,8 @@ The architecture package describes the **target**. `docs/exec-plans/architecture
 ## Documentation discrepancies found (not edited; outside this frontend task)
 
 - `README.md` lines 8 and 1018 link to `docs/acceptance.md`, which PR #11 deleted. Present on `7dcaffc`.
-- `docs/design-docs/architecture-diagrams/README.md` links `../observability.md`, `architecture-gap-work-items.md` and `../../README.md`; the files are at `docs/observability.md`, `docs/exec-plans/architecture-gap-work-items.md` and the repository root (three levels up).
-- `docs/exec-plans/architecture-gap-work-items.md` uses links relative to `docs/` from inside `docs/exec-plans/`; 25 relative links do not resolve.
+- `docs/design-docs/architecture-diagrams/README.md` links `../observability.md`, `architecture-gap-work-items.md` and `../../README.md`; the files are at `openspec/specs/observability/spec.md` (was `docs/observability.md`), `openspec/changes/architecture-gap-work-items/` (was `docs/exec-plans/architecture-gap-work-items.md`) and the repository root (three levels up).
+- `openspec/changes/architecture-gap-work-items/` (was `docs/exec-plans/architecture-gap-work-items.md`) uses links relative to `docs/` from inside `docs/exec-plans/`; 25 relative links do not resolve.
 - The API specification's paths omit `/api/v1` and the `projects/{project}` scope used by every real route.
 - README says Owners "can change or remove members"; true for the API, but the UI has no control for it.
 - README says Viewers may request AI analysis; `analyze_finding`/`analyze_scan` use `membership(..., write=True)`, so Viewers get 403. The "Explain with AI" button is not role-gated.

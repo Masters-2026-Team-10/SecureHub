@@ -1,8 +1,8 @@
-# Rejected redesign: selective revert record (2026-10-10)
+# Rejected redesign: selective revert record ()
 
 The uncommitted "premium" redesign (glass, glow, 3D, Manrope/Syne fonts, carousel, toasts, assistant dock, bulk selection, new brand mark and imagery) was rejected. Presentation was reverted to the committed baseline; functional and accessibility fixes made during that work were kept. Nothing was committed, pushed or deployed.
 
-## Recheck after rebase onto master (2026-10-10 21:31 +0800)
+## Recheck after rebase onto master ()
 
 | Reference | SHA | Note |
 |---|---|---|
@@ -59,12 +59,12 @@ The launcher move (`securehub` → `scripts/local_setup/securehub`, `scripts/sec
 
 ## Verification after revert
 
-- Recheck after rebase (2026-10-10 21:32 +0800): `npm run format`, `format:check`, `lint`, `typecheck`, `test` (13 files, 26 tests), `build` all pass.
+- Recheck after rebase (): `npm run format`, `format:check`, `lint`, `typecheck`, `test` (13 files, 26 tests), `build` all pass.
 - `dist/` contains only `index.html`, hashed JS/CSS and `securehub-security-hero.png`; no Google Fonts, Lucide, or rejected premium assets.
 - Browser on Vite `127.0.0.1:5173` at 1440×900: restored navy rail, hero, Inter tokens — not the rejected glass/glow design and not the Direction 2 trial.
 - Pre-existing at `7dcaffc` (not introduced): dashboard horizontal overflow at 390 px; axe colour-contrast failures recorded in `design-directions.md`.
 
-## Backend preservation (rechecked 2026-10-10, this pass)
+## Backend preservation (rechecked , this pass)
 
 `git diff HEAD -- backend/ contracts/` and `git diff origin/master -- backend/ contracts/` are empty. No backend, API-contract, scanner, queue, auth-policy, or deployment files were edited in this pass.
 

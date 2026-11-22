@@ -1,6 +1,6 @@
 # Frontend cloud hosting and browser–API boundary
 
-Status: decision record for the web client. Checked against the repository on 2026-10-10. No backend migration is proposed.
+Status: decision record for the web client. Checked against the repository on . No backend migration is proposed.
 
 ## What exists today
 
@@ -54,7 +54,7 @@ The SPA is on a CDN origin and calls a separate API host.
 | Gap | Risk | Suggested owner/work item |
 |---|---|---|
 | Login JSON returns the raw session `token` although it is also set as an `HttpOnly` cookie; README says tokens are not exposed | Any script or log that captures the response gets a bearer credential | Backend: drop `token` from the body (frontend does not read it) |
-| No CSRF defence beyond `SameSite=Lax` | Lax blocks most cross-site POSTs but not same-site subdomain attacks; required before option B | WI-7 in `docs/exec-plans/architecture-gap-work-items.md` |
+| No CSRF defence beyond `SameSite=Lax` | Lax blocks most cross-site POSTs but not same-site subdomain attacks; required before option B | WI-7 in `openspec/changes/architecture-gap-work-items/` (was `docs/exec-plans/architecture-gap-work-items.md`) |
 | No `Content-Security-Policy` header in nginx or Caddy | Weaker mitigation for injected scanner/AI content | Add a CSP compatible with Vite output (`script-src 'self'`; no inline scripts are emitted) |
 | nginx container sets no cache headers for `index.html` vs `assets/` | Stale shells after deploy behind a CDN | Add `location /assets/` immutable caching and `no-cache` for `index.html` |
 | Gateway has no CORS middleware | Only matters for option B | Defer |

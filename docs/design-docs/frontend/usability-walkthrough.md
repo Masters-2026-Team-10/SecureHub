@@ -1,13 +1,13 @@
 # Usability walkthrough (proposal stage)
 
-Checked 2026-10-10, rechecked after rebase onto `origin/master` `7dcaffc`. This is an expert task walkthrough, **not** representative-user testing. No people outside this review participated. The Direction 2 visual trial was reverted; scenarios below describe the restored baseline UI, not that trial.
+Checked , rechecked after rebase onto `origin/master` `7dcaffc`. This is an expert task walkthrough, **not** representative-user testing. No people outside this review participated. The Direction 2 visual trial was reverted; scenarios below describe the restored baseline UI, not that trial.
 
 Two surfaces:
 
 1. Restored working-tree UI at `http://127.0.0.1:5173` (Vite; `/api` proxied to the local stack). This is the reverted source.
 2. Navigable prototype at [`wireframes/index.html`](wireframes/index.html).
 
-`http://localhost:8080` is the **previously built web image**. On 2026-10-10 it still served the rejected redesign (theme toggle, highlight carousel, assistant dock). That image was not rebuilt; this task does not deploy. Treat 8080 as stale until `web` is rebuilt from the reverted tree.
+`http://localhost:8080` is the **previously built web image**. On  it still served the rejected redesign (theme toggle, highlight carousel, assistant dock). That image was not rebuilt; this task does not deploy. Treat 8080 as stale until `web` is rebuilt from the reverted tree.
 
 Repeat these scenarios on the redesigned UI after a direction is approved.
 
