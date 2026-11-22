@@ -179,32 +179,26 @@ export function FindingDetail({
           </span>
         )}
       </div>
-      <div className="inline">
-        {canReview ? (
-          <>
-            {!analysis && !historyLoading && (
-              <button
-                className="primary"
-                disabled={aiBusy || saving}
-                onClick={explain}
-              >
-                {aiBusy ? "Analyzing…" : "Explain with AI"}
-              </button>
-            )}
+      {canReview && (
+        <div className="inline">
+          {!analysis && !historyLoading && (
             <button
-              className="secondary"
-              disabled={saving}
-              onClick={() => setAssigning(!assigning)}
+              className="primary"
+              disabled={aiBusy || saving}
+              onClick={explain}
             >
-              Assign reviewer
+              {aiBusy ? "Analyzing…" : "Explain with AI"}
             </button>
-          </>
-        ) : (
-          <p>
-            Editors and Owners can change review state or request AI analysis.
-          </p>
-        )}
-      </div>
+          )}
+          <button
+            className="secondary"
+            disabled={saving}
+            onClick={() => setAssigning(!assigning)}
+          >
+            Assign reviewer
+          </button>
+        </div>
+      )}
       {assigning && canReview && (
         <div className="inline">
           <select

@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "backend" / "shared"))
 sys.path.insert(0, str(ROOT / "backend" / "domains" / "ai_analysis"))
 
 from backend.domains.ai_analysis import ai_service
+from backend.domains.ai_analysis.schemas import ChatIn
 
 
 class _FakeCursor:
@@ -458,3 +459,57 @@ def test_monthly_ai_usage_sums_named_usage_columns():
     connection = _FakeConnection(primary, chat)
     with patch.object(ai_service, "db", return_value=connection):
         assert ai_service.monthly_ai_usage("project-1") == 60
+
+
+class _RecordingConnection:
+    """Record every statement; reads find nothing so chat starts a new conversation."""
+
+    def __init__(self):
+        self.statements = []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_args):
+        return False
+
+    def execute(self, query, params=()):
+        self.statements.append((query, params))
+        return self
+
+    def fetchone(self):
+        return None
+
+    def fetchall(self):
+        return []
+
+
+def test_chat_is_read_only_for_project_state(monkeypatch):
+    # Chat is open to every project role, so it may only record the asker's own
+    # conversation; it never writes analyses, findings, scans or configuration.
+    connection = _RecordingConnection()
+    monkeypatch.setattr(ai_service, "db", lambda: connection)
+    monkeypatch.setattr(ai_service, "guardrails_for", lambda _project: {"redactPii": False, "monthlyTokenBudget": 10**6})
+    monkeypatch.setattr(ai_service, "require_ai_available", lambda: None)
+    monkeypatch.setattr(ai_service, "monthly_ai_usage", lambda _project: 0)
+    monkeypatch.setattr(ai_service, "run_security_chat", lambda _messages, _context: ("answer", {}, "security-model"))
+    monkeypatch.setattr(ai_service, "audit", lambda *_args: None)
+
+    result = ai_service.chat_for_user(
+        "project-id",
+        ChatIn(question="Is this finding exploitable?", finding_id="finding-id"),
+        ("viewer-id", "viewer@example.com", "Viewer"),
+    )
+
+    assert result["answer"] == "answer"
+    writes = [query for query, _ in connection.statements if not query.lstrip().lower().startswith("select")]
+    assert writes
+    assert all(
+        query.startswith(("insert into ai_conversations", "insert into ai_chat_messages", "update ai_conversations"))
+        for query in writes
+    )
+    finding_query, finding_params = next(
+        (query, params) for query, params in connection.statements if "from findings" in query
+    )
+    assert "where project_id=%s and id=%s" in finding_query
+    assert finding_params == ["project-id", "finding-id"]

@@ -25,8 +25,9 @@ ACTOR = named(id="owner-id", email="owner@example.com", display_name="Owner")
 
 
 class FakeCursor:
-    def __init__(self, row=None):
+    def __init__(self, row=None, rows=()):
         self.row = row
+        self.rows = list(rows)
         self.statements = []
 
     def execute(self, query, params=()):
@@ -36,10 +37,13 @@ class FakeCursor:
     def fetchone(self):
         return self.row
 
+    def fetchall(self):
+        return self.rows
+
 
 class FakeConnection:
-    def __init__(self, row=None):
-        self.cursor = FakeCursor(row)
+    def __init__(self, row=None, rows=()):
+        self.cursor = FakeCursor(row, rows)
 
     def __enter__(self):
         return self
@@ -65,6 +69,48 @@ def test_membership_delegates_to_shared_policy_with_project_scope():
         project_service.actor,
         True,
         True,
+    )
+
+
+@pytest.mark.parametrize("new_role", ["EDITOR", "VIEWER", None])
+def test_last_owner_cannot_be_demoted_or_removed(new_role):
+    connection = FakeConnection(rows=[("owner-id",)])
+    with pytest.raises(HTTPException) as rejected:
+        project_service.ensure_owner_remains(connection, "project-id", "owner-id", new_role)
+    assert rejected.value.status_code == 409
+    owner_query = connection.cursor.statements[0][0]
+    assert "role='OWNER'" in owner_query
+    assert owner_query.endswith("for update")
+
+
+@pytest.mark.parametrize(
+    ("owners", "target", "new_role"),
+    [
+        ([("owner-id",), ("other-owner",)], "owner-id", "VIEWER"),
+        ([("owner-id",)], "editor-id", None),
+        ([("owner-id",)], "owner-id", "OWNER"),
+    ],
+)
+def test_role_change_is_allowed_while_another_owner_remains(owners, target, new_role):
+    connection = FakeConnection(rows=owners)
+    project_service.ensure_owner_remains(connection, "project-id", target, new_role)
+
+
+def test_invitation_cannot_demote_the_last_owner():
+    connection = FakeConnection(("sole-owner", "cognito-sub"), rows=[("sole-owner",)])
+    with patch.object(project_service, "db", return_value=connection):
+        with patch.object(project_service, "auth_provider", return_value="database"):
+            with pytest.raises(HTTPException) as rejected:
+                project_service.create_invitation(
+                    "project-id",
+                    InviteIn(email="sole-owner@example.com", role="VIEWER"),
+                    ("inviter-id", "inviter@example.com", "Inviter"),
+                )
+
+    assert rejected.value.status_code == 409
+    assert not any(
+        query.startswith(("insert into invitations", "insert into project_members"))
+        for query, _ in connection.cursor.statements
     )
 
 

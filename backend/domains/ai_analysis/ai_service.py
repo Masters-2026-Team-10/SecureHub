@@ -56,7 +56,7 @@ def actor(credential: str | None) -> Any:
     """Resolve a request credential using shared authentication policy."""
 
     settings = get_settings()
-    return resolve_actor(credential, db, settings.auth_provider, settings.demo_auth_enabled)
+    return resolve_actor(credential, db, settings.auth_provider)
 
 
 def membership(
@@ -122,7 +122,7 @@ def audit(
             "values(%s,%s,%s,%s,%s,%s)",
             (
                 project,
-                user.id if user else None,
+                user[0] if user else None,
                 action,
                 resource_type,
                 str(resource_id) if resource_id else None,
@@ -655,15 +655,15 @@ def chat_for_user(project: str, payload: ChatIn, user: Any) -> dict[str, Any]:
         if payload.conversation_id:
             conversation = connection.execute(
                 "select id from ai_conversations where id=%s and project_id=%s and user_id=%s",
-                (payload.conversation_id, project, user.id),
+                (payload.conversation_id, project, user[0]),
             ).fetchone()
         if payload.conversation_id and not conversation:
             raise HTTPException(404, "conversation not found")
-        conversation_id = conversation.id if conversation else uuid.uuid4()
+        conversation_id = conversation[0] if conversation else uuid.uuid4()
         if not conversation:
             connection.execute(
                 "insert into ai_conversations(id,project_id,user_id,title) values(%s,%s,%s,%s)",
-                (conversation_id, project, user.id, safe_question[:80]),
+                (conversation_id, project, user[0], safe_question[:80]),
             )
         history = connection.execute(
             "select role,content from ai_chat_messages where conversation_id=%s order by created_at desc limit 12",
@@ -683,20 +683,20 @@ def chat_for_user(project: str, payload: ChatIn, user: Any) -> dict[str, Any]:
         ).fetchone()
     findings = [
         {
-            "id": str(finding.id),
-            "scanner": finding.scanner,
-            "ruleId": finding.rule_id,
-            "title": finding.title,
-            "severity": finding.severity,
-            "location": finding.location,
-            "evidence": finding.evidence,
+            "id": str(finding[0]),
+            "scanner": finding[1],
+            "ruleId": finding[2],
+            "title": finding[3],
+            "severity": finding[4],
+            "location": finding[5],
+            "evidence": finding[6],
         }
         for finding in finding_rows
     ]
     context = redact_analysis_value(
-        {"findings": findings, "latestAnalysis": latest.result if latest else None}, rules["redactPii"]
+        {"findings": findings, "latestAnalysis": latest[0] if latest else None}, rules["redactPii"]
     )
-    messages = [{"role": message.role, "content": message.content} for message in history] + [
+    messages = [{"role": message[0], "content": message[1]} for message in history] + [
         {"role": "user", "content": safe_question}
     ]
     estimated = max(1, len(json.dumps({"messages": messages, "context": context}, default=str)) // 4)
@@ -712,7 +712,7 @@ def chat_for_user(project: str, payload: ChatIn, user: Any) -> dict[str, Any]:
         raise
     except Exception as exc:
         raise HTTPException(502, "AI chat failed; please retry later") from exc
-    citations = [{"findingId": str(finding.id)} for finding in finding_rows]
+    citations = [{"findingId": str(finding[0])} for finding in finding_rows]
     with db() as connection:
         user_message = uuid.uuid4()
         assistant_message = uuid.uuid4()

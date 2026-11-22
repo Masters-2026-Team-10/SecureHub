@@ -48,7 +48,6 @@ def current_user(credential: str | None) -> Any:
         credential,
         connect,
         settings.auth_provider,
-        settings.demo_auth_enabled,
     )
 
 
@@ -136,28 +135,28 @@ def cognito_user(claims: dict[str, Any]) -> Any:
         claims.get("name") or claims.get("given_name") or email.split("@", 1)[0]
     ).strip()[:200]
     with connect() as connection:
-        user = connection.execute(
+        row = connection.execute(
             "select id,email,display_name,cognito_sub from users where cognito_sub=%s",
             (sub,),
         ).fetchone()
-        if user:
-            user = AuthUser(user.id, user.email, user.display_name)
+        if row:
+            user = row[:3]
         else:
-            user = connection.execute(
+            row = connection.execute(
                 "select id,email,display_name,cognito_sub from users "
                 "where lower(email)=lower(%s)",
                 (email,),
             ).fetchone()
-            if user and user.cognito_sub and user.cognito_sub != sub:
+            if row and row[3] and row[3] != sub:
                 raise HTTPException(
                     409, "This email is linked to a different Cognito account."
                 )
-            if user:
+            if row:
                 connection.execute(
                     "update users set cognito_sub=%s where id=%s",
-                    (sub, user.id),
+                    (sub, row[0]),
                 )
-                user = AuthUser(user.id, user.email, user.display_name)
+                user = row[:3]
             else:
                 user = connection.execute(
                     "insert into users(email,display_name,cognito_sub) "
@@ -166,15 +165,20 @@ def cognito_user(claims: dict[str, Any]) -> Any:
                 ).fetchone()
 
         # An invitation never changes its own inviter's access, e.g. an Owner who
-        # invited their new Cognito email before users.email caught up.
+        # invited their new Cognito email before users.email caught up. Nor does
+        # it demote a project's last Owner; sign-in keeps the higher role instead
+        # of failing.
         connection.execute(
             "insert into project_members(project_id,user_id,role) "
             "select distinct on (project_id) project_id,%s,role from invitations "
             "where lower(email)=lower(%s) and accepted_at is null and expires_at>now() "
             "and invited_by<>%s "
             "order by project_id,created_at desc "
-            "on conflict(project_id,user_id) do update set role=excluded.role",
-            (user.id, email, user.id),
+            "on conflict(project_id,user_id) do update set role=excluded.role "
+            "where excluded.role='OWNER' or project_members.role<>'OWNER' "
+            "or exists(select 1 from project_members o where o.project_id=excluded.project_id "
+            "and o.role='OWNER' and o.user_id<>excluded.user_id)",
+            (user[0], email, user[0]),
         )
         connection.execute(
             "insert into notification_preferences(project_id,user_id) "
@@ -182,7 +186,7 @@ def cognito_user(claims: dict[str, Any]) -> Any:
             "where lower(email)=lower(%s) and accepted_at is null and expires_at>now() "
             "and invited_by<>%s "
             "on conflict do nothing",
-            (user.id, email, user.id),
+            (user[0], email, user[0]),
         )
         connection.execute(
             "update invitations set accepted_at=now() "

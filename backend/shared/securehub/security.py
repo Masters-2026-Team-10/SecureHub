@@ -147,7 +147,7 @@ def verify_cognito_token(token: str) -> dict[str, Any]:
     return payload
 
 
-def actor(credential: str | None, db_factory: DatabaseFactory, auth_provider: str, demo_enabled: bool) -> Any:
+def actor(credential: str | None, db_factory: DatabaseFactory, auth_provider: str) -> Any:
     """Resolve a session credential to a user, enforcing authentication."""
 
     if not credential:
@@ -164,11 +164,6 @@ def actor(credential: str | None, db_factory: DatabaseFactory, auth_provider: st
         if not row:
             raise HTTPException(401, "invalid or expired session")
         return row
-    if auth_provider == "demo" and demo_enabled:
-        with db_factory() as connection:
-            row = connection.execute("select id,email,display_name from users where email=%s", (credential,)).fetchone()
-        if row:
-            return row
     raise HTTPException(401, f"{auth_provider} authentication is not configured")
 
 
@@ -177,10 +172,10 @@ def membership(project: str, credential: str | None, db_factory: DatabaseFactory
 
     user = actor_fn(credential)
     with db_factory() as connection:
-        row = connection.execute("select role from project_members where project_id=%s and user_id=%s", (project, user.id)).fetchone()
-    if not row or (write and row.role == "VIEWER") or (owner and row.role != "OWNER"):
+        row = connection.execute("select role from project_members where project_id=%s and user_id=%s", (project, user[0])).fetchone()
+    if not row or (write and row[0] == "VIEWER") or (owner and row[0] != "OWNER"):
         raise HTTPException(403, "current project membership does not permit this action")
-    return user, row.role
+    return user, row[0]
 
 
 def is_platform_admin(user: Any) -> bool:
@@ -188,4 +183,4 @@ def is_platform_admin(user: Any) -> bool:
 
     default = "owner@demo.local" if os.getenv("SECUREHUB_ENV", "local") == "local" else ""
     allowed = {value.strip().lower() for value in os.getenv("PLATFORM_ADMIN_EMAILS", default).split(",") if value.strip()}
-    return user.email.lower() in allowed
+    return user[1].lower() in allowed

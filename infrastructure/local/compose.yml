@@ -103,12 +103,9 @@ services:
     build:
       context: ../frontend/web
       args:
-        VITE_AUTH_PROVIDER: ${AUTH_PROVIDER:-database}
-        VITE_COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID:-}
-        VITE_COGNITO_USER_POOL_CLIENT_ID: ${COGNITO_USER_POOL_CLIENT_ID:-}
-        VITE_COGNITO_SIGNUP: ${VITE_COGNITO_SIGNUP:-false}
-        VITE_COGNITO_GOOGLE_LOGIN: ${VITE_COGNITO_GOOGLE_LOGIN:-false}
-        VITE_COGNITO_DOMAIN: ${VITE_COGNITO_DOMAIN:-}
+        AUTH_PROVIDER: ${AUTH_PROVIDER:-database}
+        COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID:-}
+        COGNITO_USER_POOL_CLIENT_ID: ${COGNITO_USER_POOL_CLIENT_ID:-}
     ports: [8080:80]
     depends_on: {platform: {condition: service_healthy}}
     networks: [control]

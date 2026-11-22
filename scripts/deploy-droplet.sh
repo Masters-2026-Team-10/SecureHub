@@ -25,8 +25,8 @@ build() {
 
 echo "==> build web"
 docker build \
-  --build-arg "VITE_COGNITO_USER_POOL_ID=${VITE_COGNITO_USER_POOL_ID:-}" \
-  --build-arg "VITE_COGNITO_USER_POOL_CLIENT_ID=${VITE_COGNITO_USER_POOL_CLIENT_ID:-}" \
+  --build-arg "COGNITO_USER_POOL_ID=${COGNITO_USER_POOL_ID:-}" \
+  --build-arg "COGNITO_USER_POOL_CLIENT_ID=${COGNITO_USER_POOL_CLIENT_ID:-}" \
   -t "${SECUREHUB_REGISTRY}/web:${IMAGE_VERSION}" -f frontend/web/Dockerfile frontend/web
 build platform . backend/Dockerfile
 build semgrep-worker services/scanners services/scanners/semgrep/Dockerfile

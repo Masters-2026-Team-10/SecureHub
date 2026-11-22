@@ -51,7 +51,7 @@ Partial-failure rule: `App.tsx` `loadProject` uses `Promise.all` over 16 reads. 
 | Sign out | Top bar | `POST /v1/auth/logout` | SecureHub cookie | 204; cookie deleted and server session revoked | Session | Button shows “Signing out…”; UI clears `user`/`project` even if the call fails | `App.tsx`, `AuthProvider.tsx` |
 | Change password | Top bar key icon → dialog | `POST /v1/auth/password/change` | `{ currentPassword, newPassword }` (each ≥ 8) | 204; the user's other sessions are revoked, this one stays | Database provider; hidden for Cognito accounts | Mismatch and same-password caught client-side; wrong current password → 400 “Current password is incorrect.” (not 401, so the session survives) | `ChangePasswordDialog.tsx`, `auth_service.py` (`change_password`) |
 
-Database provider: no signup or password reset exists — those remain Owner invitations. Cognito sign-up appears only when `VITE_COGNITO_SIGNUP=true`; a completed Cognito sign-in exchanges its verified ID token for the same server-side session cookie used by SecureHub APIs. New Cognito users gain project membership only from a pending invitation for their verified email; registration never grants Owner by itself.
+Database provider: no signup or password reset exists — those remain Owner invitations. Cognito sign-up appears whenever the Cognito provider is active; a completed Cognito sign-in exchanges its verified ID token for the same server-side session cookie used by SecureHub APIs. New Cognito users gain project membership only from a pending invitation for their verified email; registration never grants Owner by itself.
 
 ## Projects and membership
 
@@ -152,21 +152,32 @@ Webhook `POST /api/v1/telegram/webhook` is not a UI action.
 
 ## Permission reminder (code, not README)
 
-`membership(..., write=True)` rejects Viewers. `owner=True` requires Owner.
+`membership(..., write=True)` rejects Viewers. `owner=True` requires Owner. Any signed-in user can create a project and becomes its Owner. `tests/unit/test_role_access_matrix.py` locks this table in.
 
 | Action | Viewer | Editor | Owner |
 |---|---|---|---|
-| Read project, scans, findings, evidence, reports snapshot | Yes | Yes | Yes |
-| Notification prefs, Telegram link | Yes | Yes | Yes |
-| Add source, run scan, change review state, assign, comment POST, AI analysis POST | 403 | Yes | Yes |
-| Invite / change roles | 403 | 403 | Yes |
-| Global knowledge documents | read | read | read; write if platform admin |
+| View projects, overview, metrics, recent activity | Yes | Yes | Yes |
+| View scan configurations, schedules, history and details | Yes | Yes | Yes |
+| Add a repository or change its branch | 403 | Yes | Yes |
+| Create, edit, enable, pause or delete scan configurations and schedules | 403 | Yes | Yes |
+| Run or cancel scans | 403 | Yes | Yes |
+| Configure and confirm DAST target authorization | 403 | Yes | Yes |
+| View, search and filter findings, evidence and existing AI advice | Yes | Yes | Yes |
+| Export filtered findings and analysis (client-side) | Yes | Yes | Yes |
+| Assign a reviewer, change review state, accept a finding, comment | 403 | Yes | Yes |
+| Request a new AI explanation (`POST …/analysis`) | 403 | Yes | Yes |
+| Project AI chat (answers from project data only, never acts) | Yes | Yes | Yes |
+| View people and their roles | Yes | Yes | Yes |
+| Invite, change roles, remove members | 403 | 403 | Yes |
+| Own notification preferences, mark read, link Telegram | Yes | Yes | Yes |
+| Change own password, sign out | Yes | Yes | Yes |
+
+A role change, removal or invitation that would leave a project without an Owner returns 409.
 
 ## Backend limitations the UI must not fake
 
 | Desired interaction | Backend today | Frontend alternative |
 |---|---|---|
-| Cancel a running scan | No endpoint | Show status + age only |
 | False-positive state | Not in `FindingUpdateIn` | Use Accept, or leave Needs review; show AI assessment as text |
 | Comment thread | POST only | Do not render a fake history. Optional: POST-and-confirm without a list |
 | More than 50 findings | `limit`/`offset` exist, unused | Send `limit=100`; if 100 returned, say “Showing the first 100. Narrow filters or open a scan.” |

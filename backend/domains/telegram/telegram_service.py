@@ -70,7 +70,6 @@ def actor(credential: str | None) -> Any:
         credential,
         db,
         settings.auth_provider,
-        settings.demo_auth_enabled,
     )
 
 
@@ -181,9 +180,9 @@ def telegram_project_role(user_id: Any, project_id: Any, required: str = "VIEWER
             "select role from project_members where project_id=%s and user_id=%s",
             (normalized_project, user_id),
         ).fetchone()
-    if not member or ranks.get(member.role, 0) < ranks[required]:
+    if not member or ranks.get(member[0], 0) < ranks[required]:
         return None
-    return member.role
+    return member[0]
 
 
 def telegram_projects(user_id: Any) -> list[Any]:
@@ -205,13 +204,13 @@ def telegram_project_from_text(user_id: Any, text: str, required: str = "VIEWER"
     mentioned = [
         project
         for project in projects
-        if project.name.lower() in lowered or str(project.id).lower() in lowered
+        if project[1].lower() in lowered or str(project[0]).lower() in lowered
     ]
-    if len(mentioned) == 1 and telegram_project_role(user_id, mentioned[0].id, required):
+    if len(mentioned) == 1 and telegram_project_role(user_id, mentioned[0][0], required):
         with db() as connection:
             connection.execute(
                 "update telegram_connections set current_project_id=%s where user_id=%s",
-                (mentioned[0].id, user_id),
+                (mentioned[0][0], user_id),
             )
         return mentioned[0]
     with db() as connection:
@@ -221,11 +220,11 @@ def telegram_project_from_text(user_id: Any, text: str, required: str = "VIEWER"
         ).fetchone()
     if current and current.current_project_id:
         remembered = next(
-            (project for project in projects if project.id == current.current_project_id), None
+            (project for project in projects if project[0] == current.current_project_id), None
         )
-        if remembered and telegram_project_role(user_id, remembered.id, required):
+        if remembered and telegram_project_role(user_id, remembered[0], required):
             return remembered
-    if len(projects) == 1 and telegram_project_role(user_id, projects[0].id, required):
+    if len(projects) == 1 and telegram_project_role(user_id, projects[0][0], required):
         return projects[0]
     return None
 
@@ -444,7 +443,7 @@ def telegram_start_repository_scan(user_id: Any, text: str) -> str | None:
         return None
     project = telegram_project_from_text(user_id, text, "EDITOR")
     if not project:
-        names = ", ".join(project.name for project in telegram_projects(user_id))
+        names = ", ".join(project[1] for project in telegram_projects(user_id))
         return "Which project should I use? Please include its name in your message. Your projects are: " + (names or "none")
     url = match.group(0).rstrip(".,)")
     if not url.endswith(".git"):
@@ -454,11 +453,11 @@ def telegram_start_repository_scan(user_id: Any, text: str) -> str | None:
     branch = branch_match.group(1) if branch_match else "main"
     _internal_post(
         "SCANS_SERVICE_URL",
-        f"/api/internal/scans/projects/{project.id}/telegram",
+        f"/api/internal/scans/projects/{project[0]}/telegram",
         {"user_id": str(user_id), "repository_url": url, "branch": branch},
         30,
     )
-    return f"Done — I connected {name} to {project.name} and queued a code security scan on the {branch} branch. I'll send the result when it finishes. You can also ask “show me the latest scan”."
+    return f"Done — I connected {name} to {project[1]} and queued a code security scan on the {branch} branch. I'll send the result when it finishes. You can also ask “show me the latest scan”."
 
 
 CONNECTED_WELCOME = (

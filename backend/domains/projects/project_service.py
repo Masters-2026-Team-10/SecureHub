@@ -41,7 +41,6 @@ def actor(credential: str | None) -> Any:
         credential,
         db,
         settings.auth_provider,
-        settings.demo_auth_enabled,
     )
 
 
@@ -69,6 +68,29 @@ def require_platform_admin(credential: str | None) -> Any:
     if not is_platform_admin(user):
         raise HTTPException(403, "platform administrator permission is required")
     return user
+
+
+LAST_OWNER_MESSAGE = "a project must keep at least one Owner"
+
+
+def ensure_owner_remains(connection: Any, project: str, user_id: Any, new_role: str | None) -> None:
+    """Reject a role change or removal (``new_role=None``) that leaves no Owner.
+
+    The Owner rows are locked so two Owners demoting each other at the same
+    time cannot both succeed.
+    """
+
+    if new_role == "OWNER":
+        return
+    owners = {
+        str(row[0])
+        for row in connection.execute(
+            "select user_id from project_members where project_id=%s and role='OWNER' for update",
+            (project,),
+        ).fetchall()
+    }
+    if owners == {str(user_id)}:
+        raise HTTPException(409, LAST_OWNER_MESSAGE)
 
 
 def validate_repository_url(value: str) -> None:
@@ -172,30 +194,32 @@ def create_invitation(project: str, payload: InviteIn, user: Any) -> dict[str, A
                     password_hash(temporary_password),
                 ),
             )
-            invited = InvitedUser(user_id, None)
-        granted = bool(
-            invited
-            and (
-                provider in ("database", "demo")
-                or (provider == "cognito" and bool(invited.cognito_sub))
-            )
+            invited = (user_id, None)
+        # A Cognito account that has never signed in stays pending: first sign-in
+        # applies the invitation to the account Cognito resolves by subject, so
+        # access never lands on an unlinked row that another identity could claim.
+        granted = bool(invited) and (
+            provider == "database"
+            or (provider == "cognito" and bool(invited[1]))
         )
         accepted = datetime.now(timezone.utc) if granted else None
+        if granted:
+            ensure_owner_remains(connection, project, invited[0], payload.role)
         connection.execute(
             "insert into invitations(id,project_id,email,role,token_hash,invited_by,expires_at,accepted_at) "
             "values(%s,%s,%s,%s,%s,%s,%s,%s)",
-            (invitation_id, project, email, payload.role, token_hash, user.id, expires, accepted),
+            (invitation_id, project, email, payload.role, token_hash, user[0], expires, accepted),
         )
         if granted:
             connection.execute(
                 "insert into project_members(project_id,user_id,role) values(%s,%s,%s) "
                 "on conflict(project_id,user_id) do update set role=excluded.role",
-                (project, invited.id, payload.role),
+                (project, invited[0], payload.role),
             )
             connection.execute(
                 "insert into notification_preferences(project_id,user_id) values(%s,%s) "
                 "on conflict do nothing",
-                (project, invited.id),
+                (project, invited[0]),
             )
     return {
         "id": invitation_id,
