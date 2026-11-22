@@ -1,6 +1,6 @@
 # SecureHub frontend design directions
 
-Status: proposal for decision. Nothing here is implemented yet; the current UI is the committed baseline (see `design-revert-2026-10-10.md`). Pick one direction before the next implementation task. Companion notes: `product-understanding.md`, `screen-action-api-map.md`, `wireframes/index.html`, `usability-walkthrough.md`, `resource-catalogue.md`, `agent-tooling-setup.md`, `cloud-hosting.md`.
+Status: proposal for decision. Nothing here is implemented yet; the current UI is the committed baseline (see `design-revert-.md`). Pick one direction before the next implementation task. Companion notes: `product-understanding.md`, `screen-action-api-map.md`, `wireframes/index.html`, `usability-walkthrough.md`, `resource-catalogue.md`, `agent-tooling-setup.md`, `cloud-hosting.md`.
 
 Open the linked prototype: [`wireframes/index.html`](wireframes/index.html) (hash journey, labelled sample data). Every data-backed control maps to `screen-action-api-map.md`.
 
@@ -134,7 +134,7 @@ Frontend alternatives: status + age; Accept / Needs review; POST-comment-without
 
 ## Baseline audit the redesign must close
 
-Recorded 2026-10-10 with Playwright 1.64 and `@axe-core/playwright` 4.13 against the local stack (desktop 1440×900, mobile 390×844). These are pre-existing on `origin/master` `7dcaffc` (frontend identical to `20cfb06`); the unit axe suite in jsdom cannot see them because it disables layout rules.
+Recorded  with Playwright 1.64 and `@axe-core/playwright` 4.13 against the local stack (desktop 1440×900, mobile 390×844). These are pre-existing on `origin/master` `7dcaffc` (frontend identical to `20cfb06`); the unit axe suite in jsdom cannot see them because it disables layout rules.
 
 | Issue | Evidence | Required fix |
 |---|---|---|

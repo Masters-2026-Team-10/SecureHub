@@ -64,7 +64,7 @@ SecureHub/
 ├── tests/acceptance/                Baseline HTTP acceptance script
 ├── skills/                           Repository engineering skill and references
 ├── docs/design-docs/                 Architecture, operations, and structure documentation
-├── docs/exec-plans/                  Execution plans and gap work items
+├── docs/exec-plans/                  Execution plans and gap work items (migrated to openspec/changes/)
 ├── CONTRIBUTING.md                  Mandatory contributor workflow and review policy
 └── scripts/local_setup/             Local operator CLI (POSIX + PowerShell)
 ```
@@ -228,11 +228,11 @@ AI uses any OpenAI-compatible endpoint (`AI_BASE_URL`, `AI_MODEL`, optional `AI_
 
 ### State, refresh, and failure handling
 
-PostgreSQL is the source of truth for scan requests, jobs, attempts, leases, fencing tokens, retry state, raw JSON evidence, and event processing. RabbitMQ delivers work but does not decide which result is authoritative. A worker result is accepted only when its attempt and fencing token are still current; recovery detects expired leases and schedules bounded retries. Cancellation is available through the API; the frontend is unchanged. Scan states include `QUEUED`, `RUNNING`, `RETRY_WAIT`, `PROCESSING_RESULTS`, `SUCCEEDED`, `INCOMPLETE`, `FAILED`, `CANCELLATION_REQUESTED`, and `CANCELLED`. See the [scanner orchestration reference](docs/design-docs/scanner-orchestration.md) for exact meanings, table responsibilities, retries, and event recovery.
+PostgreSQL is the source of truth for scan requests, jobs, attempts, leases, fencing tokens, retry state, raw JSON evidence, and event processing. RabbitMQ delivers work but does not decide which result is authoritative. A worker result is accepted only when its attempt and fencing token are still current; recovery detects expired leases and schedules bounded retries. Cancellation is available through the API; the frontend is unchanged. Scan states include `QUEUED`, `RUNNING`, `RETRY_WAIT`, `PROCESSING_RESULTS`, `SUCCEEDED`, `INCOMPLETE`, `FAILED`, `CANCELLATION_REQUESTED`, and `CANCELLED`. See the [scanner orchestration reference](openspec/specs/scanner-orchestration/spec.md) for exact meanings, table responsibilities, retries, and event recovery.
 
 ## Architecture diagrams
 
-SecureHub's architecture documentation is maintained in [`docs/design-docs/architecture-diagrams/README.md`](docs/design-docs/architecture-diagrams/README.md), the entrypoint for current and target diagrams. The current database tables, status meanings, recovery workflow, event flow, and DB-only raw report choice are explained in [`docs/design-docs/scanner-orchestration.md`](docs/design-docs/scanner-orchestration.md).
+SecureHub's architecture documentation is maintained in [`docs/design-docs/architecture-diagrams/README.md`](docs/design-docs/architecture-diagrams/README.md), the entrypoint for current and target diagrams. The current database tables, status meanings, recovery workflow, event flow, and DB-only raw report choice are explained in [`openspec/specs/scanner-orchestration/spec.md`](openspec/specs/scanner-orchestration/spec.md).
 
 > The diagrams describe the intended architecture. Review [Current implementation status](#current-implementation-status) for implementation scope; this change has not been acceptance-tested here.
 

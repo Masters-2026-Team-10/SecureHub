@@ -8,7 +8,7 @@ import {
 
 declare const process: { env: Record<string, string | undefined> };
 
-// Budgets. Targets in docs/exec-plans/frontend-performance-plan.md; the Slow 3G
+// Budgets. Targets in openspec/changes/frontend-performance-plan/ (was docs/exec-plans/frontend-performance-plan.md); the Slow 3G
 // budget is a regression guard at today's level (3.2–5.1 s) until the 3 s target
 // is reachable (it needs backend round-trip work).
 const BUDGET = {

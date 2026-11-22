@@ -1,8 +1,8 @@
 # Screen and action to API map
 
-Read-only inspection on 2026-10-10 against **`origin/master` `7dcaffc`** (verified with `git ls-remote`) plus the reverted frontend tree. PR #11 changed only `docs/`, so every route and field below was re-checked against code identical to the previous baseline `20cfb06`. Backend files were not edited. Server validation and membership remain authoritative.
+Read-only inspection against **`origin/master` `7dcaffc`** (verified with `git ls-remote`) plus the reverted frontend tree. PR #11 changed only `docs/`, so every route and field below was re-checked against code identical to the previous baseline `20cfb06`. Backend files were not edited. Server validation and membership remain authoritative.
 
-Endpoints described only in `docs/design-docs/api-specification.md` and the architecture package (target, not implemented) are listed separately under "Target-only endpoints". They must not appear as working UI.
+Endpoints described only in `openspec/specs/api/spec.md` (was `docs/design-docs/api-specification.md`) and the architecture package (target, not implemented) are listed separately under "Target-only endpoints". They must not appear as working UI.
 
 Journey order follows domain relationships: identity → project membership → source → scan profile → scan request → findings → advisory AI. It does not follow backend folder names.
 
@@ -59,7 +59,7 @@ Database provider: no signup or password reset exists — those remain Owner inv
 |---|---|---|---|---|---|---|---|
 | List workspaces | Projects, header switcher | `GET /v1/projects` | — | `id`, `name`, `role` | Signed-in user; membership filtered | Empty → create form; error banner | `projects.ts`, `project_service.py` |
 | Create project | Projects “New project” dialog | `POST /v1/projects` | `{ name }` 2–120 chars | Created project; UI then `choose(id)` | Any signed-in user | Dialog error; name kept; refresh-fail is not a second create | `ProjectsPage.tsx` |
-| Select registered users at create | **Not implemented** | No application-wide user directory | — | — | — | Dialog: “Member selection is not available in this version.” | `routes.py`, `project_service.py`, `models.py`, `security.py` (2026-10-11) |
+| Select registered users at create | **Not implemented** | No application-wide user directory | — | — | — | Dialog: “Member selection is not available in this version.” | `routes.py`, `project_service.py`, `models.py`, `security.py` () |
 | Open project | Tile / switcher | local navigate | — | Loads the project batch below | Member | Unknown id → 403 on the batch | `routes.ts` |
 | Project overview counts | Dashboard (also unused fields) | `GET /v1/projects/{id}/dashboard` | — | `role`, `scanCount`, `severityCounts`, `limitations[]` | Member | The page currently derives KPIs from the findings/scans arrays, not these counts | `projects/routes.py` |
 | Team list | Settings | `GET /v1/projects/{id}/members` | — | `members[]`, `invitations[]` | Member | — | `projects/routes.py` |
