@@ -41,7 +41,6 @@ def _add_platform_routes(app: FastAPI, service: str) -> None:
         return {
             "service": service,
             "contract": "v1",
-            "demoAuth": settings.demo_auth_enabled,
             "scanProvider": settings.scan_provider,
         }
 

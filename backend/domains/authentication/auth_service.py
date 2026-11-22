@@ -44,7 +44,6 @@ def current_user(credential: str | None) -> Any:
         credential,
         connect,
         settings.auth_provider,
-        settings.demo_auth_enabled,
     )
 
 

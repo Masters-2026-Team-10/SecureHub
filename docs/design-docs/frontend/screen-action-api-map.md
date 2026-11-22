@@ -51,7 +51,7 @@ Partial-failure rule: `App.tsx` `loadProject` uses `Promise.all` over 16 reads. 
 | Sign out | Top bar | `POST /v1/auth/logout` | SecureHub cookie | 204; cookie deleted and server session revoked | Session | Button shows “Signing out…”; UI clears `user`/`project` even if the call fails | `App.tsx`, `AuthProvider.tsx` |
 | Change password | Top bar key icon → dialog | `POST /v1/auth/password/change` | `{ currentPassword, newPassword }` (each ≥ 8) | 204; the user's other sessions are revoked, this one stays | Database provider; hidden for Cognito accounts | Mismatch and same-password caught client-side; wrong current password → 400 “Current password is incorrect.” (not 401, so the session survives) | `ChangePasswordDialog.tsx`, `auth_service.py` (`change_password`) |
 
-Database provider: no signup or password reset exists — those remain Owner invitations. Cognito sign-up appears only when `VITE_COGNITO_SIGNUP=true`; a completed Cognito sign-in exchanges its verified ID token for the same server-side session cookie used by SecureHub APIs. New Cognito users gain project membership only from a pending invitation for their verified email; registration never grants Owner by itself.
+Database provider: no signup or password reset exists — those remain Owner invitations. Cognito sign-up appears whenever the Cognito provider is active; a completed Cognito sign-in exchanges its verified ID token for the same server-side session cookie used by SecureHub APIs. New Cognito users gain project membership only from a pending invitation for their verified email; registration never grants Owner by itself.
 
 ## Projects and membership
 

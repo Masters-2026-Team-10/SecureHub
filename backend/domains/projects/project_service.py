@@ -38,7 +38,6 @@ def actor(credential: str | None) -> Any:
         credential,
         db,
         settings.auth_provider,
-        settings.demo_auth_enabled,
     )
 
 
@@ -197,7 +196,7 @@ def create_invitation(project: str, payload: InviteIn, user: Any) -> dict[str, A
         # applies the invitation to the account Cognito resolves by subject, so
         # access never lands on an unlinked row that another identity could claim.
         granted = bool(invited) and (
-            provider in ("database", "demo")
+            provider == "database"
             or (provider == "cognito" and bool(invited[1]))
         )
         accepted = datetime.now(timezone.utc) if granted else None
