@@ -140,7 +140,8 @@ def test_cognito_identity_links_a_verified_existing_user_once():
         query for query, _ in connection.statements if "insert into project_members" in query
     )
     assert "from invitations" in membership_insert
-    assert "'OWNER'" not in membership_insert
+    granted_role = membership_insert.split("on conflict")[0]
+    assert "'OWNER'" not in granted_role
     assert any("update invitations set accepted_at" in query for query, _ in connection.statements)
 
 
@@ -193,6 +194,21 @@ def test_sign_in_never_applies_an_invitation_to_its_own_inviter():
     )
     assert "invited_by<>%s" in preferences_query
     assert preferences_params == ("owner-id", "new@example.com", "owner-id")
+
+
+def test_sign_in_never_demotes_a_projects_last_owner():
+    # The inviter left, so a pending lower-role invitation must not remove the
+    # project's only Owner when that Owner signs in.
+    connection = QueuedConnection([("owner-id", "owner@example.com", "Owner", CLAIMS["sub"])])
+    with patch.object(auth_service, "connect", return_value=connection):
+        auth_service.cognito_user(CLAIMS)
+
+    membership_query = next(
+        query for query, _ in connection.statements if "insert into project_members" in query
+    )
+    on_conflict = membership_query.split("on conflict")[1]
+    assert "where excluded.role='OWNER' or project_members.role<>'OWNER'" in on_conflict
+    assert "o.role='OWNER' and o.user_id<>excluded.user_id" in on_conflict
     # The self-issued invitation is still closed rather than left pending.
     assert any(query.startswith("update invitations set accepted_at") for query, _ in connection.statements)
 

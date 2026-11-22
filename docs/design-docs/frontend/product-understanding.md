@@ -20,10 +20,10 @@ PR #11 changed only `docs/`. `git diff 20cfb06 origin/master -- frontend/web bac
 
 | Role | What they do in SecureHub | Enforcement |
 |---|---|---|
-| Owner | Manages project, members, sources, scan profiles, policies, integrations, AI provider; full triage | `membership(..., owner=True)` in `backend/shared/securehub/security.py` |
-| Editor | Registers sources, configures and launches scans, triages, assigns, comments, requests AI analysis | `membership(..., write=True)` rejects Viewers |
-| Viewer | Reads dashboards, findings, evidence, reports, AI history; uses project chat; sets own notification preferences | Any membership |
-| Platform admin | Maintains global knowledge references | Allowlist in `is_platform_admin`, never client input |
+| Owner | Everything an Editor does, plus invites people, changes roles and removes members | `membership(..., owner=True)` in `backend/shared/securehub/security.py` |
+| Editor | Registers sources, configures, runs and cancels scans, confirms DAST authorization, triages, assigns, comments, requests new AI analysis | `membership(..., write=True)` rejects Viewers |
+| Viewer | Reads dashboards, scans, findings, evidence and existing AI advice; exports; asks project chat (answers only); sees people and roles; sets own notification preferences | Any membership |
+| Platform admin | Reads platform service health | Allowlist in `is_platform_admin`, never client input |
 
 Personas used in design work: **security analyst** (triage, evidence), **developer** (fix guidance, verification scan), **project lead** (coverage, posture, reporting). Every route under `/projects/:projectId` is project-scoped, so project context must stay visible.
 

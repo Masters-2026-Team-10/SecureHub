@@ -497,14 +497,16 @@ Permissions are evaluated from the current PostgreSQL `project_members` record o
 
 | Capability | Viewer | Editor | Owner |
 |---|:---:|:---:|:---:|
-| View assigned project, scans, findings, sources, and reports | Yes | Yes | Yes |
+| View assigned project, scans, findings, sources, people, and reports | Yes | Yes | Yes |
+| Export findings and ask project AI chat (answers only, no actions) | Yes | Yes | Yes |
 | Configure personal notification preferences and link personal Telegram | Yes | Yes | Yes |
 | Add findings comments | No | Yes | Yes |
-| Register public GitHub sources and start scans | No | Yes | Yes |
-| Request AI analysis for accessible findings/scans | Yes | Yes | Yes |
+| Register public GitHub sources, manage scan configurations, confirm DAST authorization, and run or cancel scans | No | Yes | Yes |
+| Change review state or assignee | No | Yes | Yes |
+| Request new AI analysis for accessible findings/scans | No | Yes | Yes |
 | Grant access, remove members, or change roles | No | No | Yes |
 
-Telegram read commands independently resolve the linked user and enforce the same current membership. The bot currently exposes no Editor or Owner mutation commands.
+Telegram commands independently resolve the linked user and enforce the same current membership: questions need Viewer, and starting a repository scan needs Editor. A project always keeps at least one Owner.
 
 ## Cognito sign-in with AWS
 
