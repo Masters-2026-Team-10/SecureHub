@@ -78,7 +78,6 @@ def create_app() -> FastAPI:
         return {
             "service": "platform",
             "contract": "v1",
-            "demoAuth": settings.demo_auth_enabled,
             "scanProvider": settings.scan_provider,
         }
 

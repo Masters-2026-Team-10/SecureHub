@@ -70,7 +70,6 @@ def actor(credential: str | None) -> Any:
         credential,
         db,
         settings.auth_provider,
-        settings.demo_auth_enabled,
     )
 
 

@@ -9,7 +9,7 @@ Status: decision record for the web client. Checked against the repository on . 
 | Build | `npm run build` (`vite build`; type checking is the separate `npm run typecheck`) emits static `dist/` (HTML, hashed JS/CSS, one PNG) | `frontend/web/package.json` |
 | Runtime | No SSR or Node server. The `web` image is `nginx:1.27.1-alpine` serving `dist/` | `frontend/web/Dockerfile` |
 | API calls | One client, `src/api/client.ts`, calls relative `"/api" + path` with `credentials: "include"`, timeouts and `AbortSignal` | `src/api/client.ts` |
-| Public config | None. No `VITE_*` variables or `import.meta.env` reads exist | `rg VITE_ src` |
+| Public config | Build-time provider choice only: Vite inlines `AUTH_PROVIDER`, `COGNITO_USER_POOL_ID`, and `COGNITO_USER_POOL_CLIENT_ID` via `envPrefix`; no API URL is inlined | `vite.config.ts`, `src/auth/cognito.ts` |
 | Same-origin proxy (local) | Vite dev server proxies `/api` → `127.0.0.1:8080`; nginx proxies `/api/` → `platform:8000` | `vite.config.ts`, `nginx.conf` |
 | SPA fallback | nginx `location / { try_files $uri /index.html; }` | `nginx.conf` |
 | Edge (production) | Caddy 2.8.4 terminates HTTPS for `{$DOMAIN}` and reverse-proxies everything to `web:80`; HSTS, `nosniff`, `X-Frame-Options DENY`, `Referrer-Policy no-referrer` | `infrastructure/digitalocean/Caddyfile` |

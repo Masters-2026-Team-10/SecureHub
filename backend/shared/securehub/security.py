@@ -147,7 +147,7 @@ def verify_cognito_token(token: str) -> dict[str, Any]:
     return payload
 
 
-def actor(credential: str | None, db_factory: DatabaseFactory, auth_provider: str, demo_enabled: bool) -> Any:
+def actor(credential: str | None, db_factory: DatabaseFactory, auth_provider: str) -> Any:
     """Resolve a session credential to a user, enforcing authentication."""
 
     if not credential:
@@ -164,11 +164,6 @@ def actor(credential: str | None, db_factory: DatabaseFactory, auth_provider: st
         if not row:
             raise HTTPException(401, "invalid or expired session")
         return row
-    if auth_provider == "demo" and demo_enabled:
-        with db_factory() as connection:
-            row = connection.execute("select id,email,display_name from users where email=%s", (credential,)).fetchone()
-        if row:
-            return row
     raise HTTPException(401, f"{auth_provider} authentication is not configured")
 
 

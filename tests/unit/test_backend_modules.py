@@ -1,28 +1,10 @@
-import os
 from datetime import datetime, timezone
-from unittest.mock import patch
 
-from backend.shared.securehub.config import Settings
 from backend.shared.securehub.redaction import redact
 from backend.shared.securehub.routing import owner
 from backend.shared.securehub.scanners import scanner_registry
 from backend.shared.securehub.validation import next_schedule
 from backend.shared.securehub.observability import request_correlation_id
-
-
-def test_settings_reject_production_demo_authentication():
-    values = {
-        "DATABASE_URL": "postgresql://test",
-        "SECUREHUB_ENV": "production",
-        "DEMO_AUTH_ENABLED": "true",
-    }
-    with patch.dict(os.environ, values, clear=False):
-        try:
-            Settings.from_environment()
-        except RuntimeError as exc:
-            assert "demo authentication" in str(exc)
-        else:
-            raise AssertionError("production demo authentication was accepted")
 
 
 def test_shared_routing_owns_domain_paths():

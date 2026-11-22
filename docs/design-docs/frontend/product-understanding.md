@@ -20,10 +20,10 @@ PR #11 changed only `docs/`. `git diff 20cfb06 origin/master -- frontend/web bac
 
 | Role | What they do in SecureHub | Enforcement |
 |---|---|---|
-| Owner | Manages project, members, sources, scan profiles, policies, integrations, AI provider; full triage | `membership(..., owner=True)` in `backend/shared/securehub/security.py` |
-| Editor | Registers sources, configures and launches scans, triages, assigns, comments, requests AI analysis | `membership(..., write=True)` rejects Viewers |
-| Viewer | Reads dashboards, findings, evidence, reports, AI history; uses project chat; sets own notification preferences | Any membership |
-| Platform admin | Maintains global knowledge references | Allowlist in `is_platform_admin`, never client input |
+| Owner | Everything an Editor does, plus invites people, changes roles and removes members | `membership(..., owner=True)` in `backend/shared/securehub/security.py` |
+| Editor | Registers sources, configures, runs and cancels scans, confirms DAST authorization, triages, assigns, comments, requests new AI analysis | `membership(..., write=True)` rejects Viewers |
+| Viewer | Reads dashboards, scans, findings, evidence and existing AI advice; exports; asks project chat (answers only); sees people and roles; sets own notification preferences | Any membership |
+| Platform admin | Reads platform service health | Allowlist in `is_platform_admin`, never client input |
 
 Personas used in design work: **security analyst** (triage, evidence), **developer** (fix guidance, verification scan), **project lead** (coverage, posture, reporting). Every route under `/projects/:projectId` is project-scoped, so project context must stay visible.
 
@@ -47,7 +47,7 @@ The same Scans and Findings content is reachable from two places (project tab an
 
 | Journey | Implemented | Limits the UI must respect |
 |---|---|---|
-| Sign in / sign out | Yes — local database users or the selected AWS Cognito user pool (email/password, MFA challenges, password reset, opt-in self sign-up via `VITE_COGNITO_SIGNUP`); both modes use a SecureHub `HttpOnly` `SameSite=Lax` cookie, `/v1/auth/me`, and logout revokes the server session. | No OIDC/SSO redirects or CSRF token; database signup/password-reset endpoints do not exist |
+| Sign in / sign out | Yes — local database users or the selected AWS Cognito user pool (email/password, MFA challenges, password reset, self sign-up for Cognito); both modes use a SecureHub `HttpOnly` `SameSite=Lax` cookie, `/v1/auth/me`, and logout revokes the server session. | No OIDC/SSO redirects or CSRF token; database signup/password-reset endpoints do not exist |
 | Project and team | Yes — create project; list members; Owner invites (may return a one-time password for database mode). Cognito identities link to existing users by verified email; pending Cognito invitations are accepted at first sign-in. | Invitation email delivery is not implemented. A Cognito signup without an invitation has no project membership and never becomes Owner automatically. Role change and removal exist in the API (`PUT`/`DELETE …/members/{user_id}`) but **no UI calls them**. Registered-user picker — not implemented. Read-only check of `routes.py`, `project_service.py`, `models.py`, and `security.py` on 11 October 2026: `POST /v1/projects` accepts `{name}` only; members/invitations are per-project; inviting an unknown email in database auth can create an account; there is no user directory. The dialog says “Member selection is not available in this version.” No `/users` call, no scraped memberships, no silent invitations. |
 | Source registration | Yes — public GitHub HTTPS repositories can be registered from the Scans form or Sources; authorized website URLs via DAST profiles | No GitHub App, private repos, uploads, or GitHub account/org discovery. Registration does not contact GitHub |
 | Scan configuration and launch | Yes — one Scan type dropdown; one source+schedule form; Semgrep (repository) and ZAP (URL); profiles; MANUAL/DAILY/WEEKLY/MONTHLY UTC schedules; Edit frequency popup; pause/resume; run now | In-process dispatch (`scan_runtime.submit`). No cancel, no idempotency key. UI now guards the in-flight save/run for that operation only |
