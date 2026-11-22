@@ -146,7 +146,7 @@ it("redirects legacy Sources and workspace duplicates to canonical pages", async
   );
 });
 
-it("sends document-intent Sources bookmarks to Knowledge Base", async () => {
+it("sends document-intent Sources bookmarks to Scans", async () => {
   session.user = "owner@example.test";
   render(
     <MemoryRouter
@@ -157,7 +157,7 @@ it("sends document-intent Sources bookmarks to Knowledge Base", async () => {
     </MemoryRouter>,
   );
   expect(await screen.findByTestId("location")).toHaveTextContent(
-    "/projects/project-1/views/knowledge-base?intent=documents",
+    "/projects/project-1/scans?intent=documents",
   );
 });
 

@@ -22,10 +22,6 @@ describe("resourcesFor", () => {
       "members",
     ]);
     expect(resourcesFor("Project", "Settings")).toEqual(["telegram"]);
-    expect(resourcesFor("Knowledge Base", "Overview")).toEqual([
-      "documents",
-      "globalDocuments",
-    ]);
   });
 
   it("needs no project data on workspace-wide pages", () => {
@@ -58,7 +54,6 @@ describe("liveResourcesFor", () => {
     ]);
     expect(liveResourcesFor("Project", "Findings")).toEqual(["findings"]);
     expect(liveResourcesFor("Project", "Scans")).toEqual([]);
-    expect(liveResourcesFor("Knowledge Base", "Overview")).toEqual([]);
   });
 });
 

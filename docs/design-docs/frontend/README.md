@@ -17,4 +17,4 @@ Notes from the 2026-10-10 research and setup task, rechecked after rebase onto `
 | [login-brand/README.md](login-brand/README.md) | Login copy, Hex Nexus live mark, photoreal left panel, before/after screenshots. Visual rules for later pages: `.apm/skills/securehub-visual-design/` |
 | [projects-nav/README.md](projects-nav/README.md) | Projects list, navigation, create dialog; registered-user picker is not implemented |
 | [scans-workflow/README.md](scans-workflow/README.md) | Combined SAST/DAST setup, Edit frequency, Overview history; backend gaps |
-| [workspace-consolidation/README.md](workspace-consolidation/README.md) | One sidebar, frequency-row fix, Findings filters, scoped Settings, Knowledge Base references |
+| [workspace-consolidation/README.md](workspace-consolidation/README.md) | One sidebar, frequency-row fix, Findings filters, scoped Settings |

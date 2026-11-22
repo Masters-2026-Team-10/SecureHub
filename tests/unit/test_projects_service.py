@@ -17,8 +17,9 @@ from backend.domains.projects.schemas import InviteIn
 
 
 class FakeCursor:
-    def __init__(self, row=None):
+    def __init__(self, row=None, rows=()):
         self.row = row
+        self.rows = list(rows)
         self.statements = []
 
     def execute(self, query, params=()):
@@ -28,10 +29,13 @@ class FakeCursor:
     def fetchone(self):
         return self.row
 
+    def fetchall(self):
+        return self.rows
+
 
 class FakeConnection:
-    def __init__(self, row=None):
-        self.cursor = FakeCursor(row)
+    def __init__(self, row=None, rows=()):
+        self.cursor = FakeCursor(row, rows)
 
     def __enter__(self):
         return self
@@ -57,6 +61,48 @@ def test_membership_delegates_to_shared_policy_with_project_scope():
         project_service.actor,
         True,
         True,
+    )
+
+
+@pytest.mark.parametrize("new_role", ["EDITOR", "VIEWER", None])
+def test_last_owner_cannot_be_demoted_or_removed(new_role):
+    connection = FakeConnection(rows=[("owner-id",)])
+    with pytest.raises(HTTPException) as rejected:
+        project_service.ensure_owner_remains(connection, "project-id", "owner-id", new_role)
+    assert rejected.value.status_code == 409
+    owner_query = connection.cursor.statements[0][0]
+    assert "role='OWNER'" in owner_query
+    assert owner_query.endswith("for update")
+
+
+@pytest.mark.parametrize(
+    ("owners", "target", "new_role"),
+    [
+        ([("owner-id",), ("other-owner",)], "owner-id", "VIEWER"),
+        ([("owner-id",)], "editor-id", None),
+        ([("owner-id",)], "owner-id", "OWNER"),
+    ],
+)
+def test_role_change_is_allowed_while_another_owner_remains(owners, target, new_role):
+    connection = FakeConnection(rows=owners)
+    project_service.ensure_owner_remains(connection, "project-id", target, new_role)
+
+
+def test_invitation_cannot_demote_the_last_owner():
+    connection = FakeConnection(("sole-owner", "cognito-sub"), rows=[("sole-owner",)])
+    with patch.object(project_service, "db", return_value=connection):
+        with patch.object(project_service, "auth_provider", return_value="database"):
+            with pytest.raises(HTTPException) as rejected:
+                project_service.create_invitation(
+                    "project-id",
+                    InviteIn(email="sole-owner@example.com", role="VIEWER"),
+                    ("inviter-id", "inviter@example.com", "Inviter"),
+                )
+
+    assert rejected.value.status_code == 409
+    assert not any(
+        query.startswith(("insert into invitations", "insert into project_members"))
+        for query, _ in connection.cursor.statements
     )
 
 
@@ -167,8 +213,8 @@ def test_non_database_invitation_returns_acceptance_token_without_user_creation(
     assert not any(query.startswith("insert into users") for query, _ in connection.cursor.statements)
 
 
-def test_cognito_invitation_waits_for_verified_sign_in_and_hides_unused_token():
-    connection = FakeConnection(("invitee-id", None))
+def test_cognito_invitation_for_unknown_email_waits_for_verified_sign_in():
+    connection = FakeConnection(None)
     with patch.object(project_service, "db", return_value=connection):
         with patch.object(project_service, "auth_provider", return_value="cognito"):
             with patch.object(project_service.secrets, "token_urlsafe", return_value="invite-token"):
@@ -181,7 +227,49 @@ def test_cognito_invitation_waits_for_verified_sign_in_and_hides_unused_token():
     assert result["accepted"] is False
     assert result["acceptanceToken"] is None
     assert "verified email" in result["warning"]
-    assert not any(query.startswith("insert into users") for query, _ in connection.cursor.statements)
+    statements = connection.cursor.statements
+    assert not any(query.startswith("insert into users") for query, _ in statements)
+    assert not any("insert into project_members" in query for query, _ in statements)
+
+
+def test_cognito_invitation_for_an_unlinked_row_stays_pending():
+    # The row exists but has never signed in through Cognito, so it has no subject.
+    connection = FakeConnection(("unlinked-row-id", None))
+    with patch.object(project_service, "db", return_value=connection):
+        with patch.object(project_service, "auth_provider", return_value="cognito"):
+            with patch.object(project_service.secrets, "token_urlsafe", return_value="invite-token"):
+                result = project_service.create_invitation(
+                    "project-id",
+                    InviteIn(email="invitee@example.com", role="EDITOR"),
+                    ("owner-id", "owner@example.com", "Owner"),
+                )
+
+    assert result["accepted"] is False
+    assert "verified email" in result["warning"]
+    statements = connection.cursor.statements
+    assert not any("insert into project_members" in query for query, _ in statements)
+    assert not any("insert into notification_preferences" in query for query, _ in statements)
+    invitation_insert = next(params for query, params in statements if query.startswith("insert into invitations"))
+    assert invitation_insert[7] is None
+
+
+@pytest.mark.parametrize("provider", ["database", "cognito", "demo"])
+def test_owner_cannot_change_own_access_by_invitation(provider):
+    connection = FakeConnection(("owner-id", "cognito-sub"))
+    with patch.object(project_service, "db", return_value=connection):
+        with patch.object(project_service, "auth_provider", return_value=provider):
+            with pytest.raises(HTTPException) as rejected:
+                project_service.create_invitation(
+                    "project-id",
+                    InviteIn(email="owner@example.com", role="VIEWER"),
+                    ("owner-id", "owner@example.com", "Owner"),
+                )
+
+    assert rejected.value.status_code == 400
+    assert not any(
+        query.startswith(("insert into invitations", "insert into project_members"))
+        for query, _ in connection.cursor.statements
+    )
 
 
 def test_cognito_invitation_grants_role_to_an_already_linked_identity():
@@ -197,54 +285,8 @@ def test_cognito_invitation_grants_role_to_an_already_linked_identity():
 
     assert result["accepted"] is True
     assert result["acceptanceToken"] is None
-    assert any("insert into project_members" in query for query, _ in connection.cursor.statements)
+    statements = connection.cursor.statements
+    assert any("insert into project_members" in query for query, _ in statements)
+    invitation_insert = next(params for query, params in statements if query.startswith("insert into invitations"))
+    assert invitation_insert[7] is not None
 
-
-class FakeResponse:
-    def __init__(self, content_type, body, status_code=200, headers=None):
-        self.status_code = status_code
-        self.headers = {"content-type": content_type, **(headers or {})}
-        self.body = body
-        self.encoding = "utf-8"
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, exc_type, exc_value, traceback):
-        return False
-
-    def raise_for_status(self):
-        return None
-
-    def iter_bytes(self):
-        yield self.body
-
-
-def test_security_document_fetch_extracts_html_and_returns_digest():
-    body = b"<html><script>ignore</script><body>" + (b"trusted reference text " * 3) + b"</body></html>"
-    response = FakeResponse("text/html; charset=utf-8", body)
-    with patch.object(project_service.httpx, "stream", return_value=response):
-        final_url, content_type, text, digest = project_service.fetch_security_document("https://example.com/security")
-    assert final_url == "https://example.com/security"
-    assert content_type == "text/html"
-    assert "ignore" not in text
-    assert "trusted reference text" in text
-    assert digest == hashlib.sha256(body).hexdigest()
-
-
-def test_security_document_fetch_rejects_unsupported_and_oversized_content():
-    with patch.object(
-        project_service.httpx,
-        "stream",
-        return_value=FakeResponse("application/json", b"{}"),
-    ):
-        with pytest.raises(HTTPException) as unsupported:
-            project_service.fetch_security_document("https://example.com/security")
-    assert unsupported.value.status_code == 415
-
-    response = FakeResponse("text/plain", b"x" * 50)
-    with patch.dict(os.environ, {"SECURITY_DOCUMENT_MAX_BYTES": "10"}, clear=False):
-        with patch.object(project_service.httpx, "stream", return_value=response):
-            with pytest.raises(HTTPException) as oversized:
-                project_service.fetch_security_document("https://example.com/security")
-    assert oversized.value.status_code == 413

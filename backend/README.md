@@ -6,7 +6,7 @@ Domain modules reuse audited authentication, database, validation, and provider 
 
 ## Domain ownership
 - `domains/authentication` — authentication and sessions
-- `domains/projects` — projects, membership, repositories, and references
+- `domains/projects` — projects, membership, and repositories
 - `domains/scans` — scan registry, profiles, transactional job creation, worker claim/result APIs, and scan orchestration
 - `domains/findings` — findings, review workflow, metrics, audit views, and idempotent ingestion
 - `domains/ai-analysis` — provider settings, guardrails, analysis, and chat

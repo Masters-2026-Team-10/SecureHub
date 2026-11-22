@@ -138,7 +138,8 @@ def test_cognito_identity_links_a_verified_existing_user_once():
         query for query, _ in connection.statements if "insert into project_members" in query
     )
     assert "from invitations" in membership_insert
-    assert "'OWNER'" not in membership_insert
+    granted_role = membership_insert.split("on conflict")[0]
+    assert "'OWNER'" not in granted_role
     assert any("update invitations set accepted_at" in query for query, _ in connection.statements)
 
 
@@ -150,6 +151,64 @@ def test_cognito_identity_refuses_an_email_linked_to_a_different_subject():
         with pytest.raises(HTTPException) as error:
             auth_service.cognito_user(CLAIMS)
     assert error.value.status_code == 409
+
+
+def test_pending_invite_goes_to_the_subject_account_not_an_unlinked_row_with_that_email():
+    # Linked account A changed its Cognito email to one that an unlinked legacy
+    # row B also uses. The pending invitation must be applied to A only.
+    claims = CLAIMS | {"email": "shared@example.com"}
+    linked_a = ("linked-a", "a@example.com", "Account A", claims["sub"])
+    connection = QueuedConnection([linked_a])
+    with patch.object(auth_service, "connect", return_value=connection):
+        user = auth_service.cognito_user(claims)
+
+    assert user == linked_a[:3]
+    assert not any(query.startswith("update users") for query, _ in connection.statements)
+    membership_params = next(
+        params for query, params in connection.statements if "insert into project_members" in query
+    )
+    assert membership_params == ("linked-a", "shared@example.com", "linked-a")
+    assert not any("unlinked-b" in map(str, params) for _, params in connection.statements)
+
+
+def test_sign_in_never_applies_an_invitation_to_its_own_inviter():
+    # An Owner invited their new Cognito email before users.email caught up.
+    # Their own pending invitation must not change their role on sign-in.
+    claims = CLAIMS | {"email": "new@example.com"}
+    owner = ("owner-id", "old@example.com", "Owner", claims["sub"])
+    connection = QueuedConnection([owner])
+    with patch.object(auth_service, "connect", return_value=connection):
+        auth_service.cognito_user(claims)
+
+    membership_query, membership_params = next(
+        (query, params) for query, params in connection.statements if "insert into project_members" in query
+    )
+    assert "invited_by<>%s" in membership_query
+    assert membership_params == ("owner-id", "new@example.com", "owner-id")
+    preferences_query, preferences_params = next(
+        (query, params)
+        for query, params in connection.statements
+        if "insert into notification_preferences" in query
+    )
+    assert "invited_by<>%s" in preferences_query
+    assert preferences_params == ("owner-id", "new@example.com", "owner-id")
+
+
+def test_sign_in_never_demotes_a_projects_last_owner():
+    # The inviter left, so a pending lower-role invitation must not remove the
+    # project's only Owner when that Owner signs in.
+    connection = QueuedConnection([("owner-id", "owner@example.com", "Owner", CLAIMS["sub"])])
+    with patch.object(auth_service, "connect", return_value=connection):
+        auth_service.cognito_user(CLAIMS)
+
+    membership_query = next(
+        query for query, _ in connection.statements if "insert into project_members" in query
+    )
+    on_conflict = membership_query.split("on conflict")[1]
+    assert "where excluded.role='OWNER' or project_members.role<>'OWNER'" in on_conflict
+    assert "o.role='OWNER' and o.user_id<>excluded.user_id" in on_conflict
+    # The self-issued invitation is still closed rather than left pending.
+    assert any(query.startswith("update invitations set accepted_at") for query, _ in connection.statements)
 
 
 def test_cognito_provider_accepts_its_hashed_securehub_session():

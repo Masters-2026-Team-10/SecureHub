@@ -41,6 +41,7 @@ Action-result messages (saved, created, queued, failed) go through `const notify
 - At most `FINDINGS_LIMIT` (100) per request; filters apply to the loaded list, and the page says so.
 - Filtering stays in memory: `npm run test:perf` mocks 2,000 findings and requires the worst interaction <= 200 ms. Use `useDeferredValue` or windowed rows if that is exceeded.
 - `VIEWER` cannot change review state or assignee.
+- The AI advisory section appears only when there is an advisory: a stored `COMPLETED` one loads with the finding, a new one only after "Explain with AI" succeeds. While busy the button reads "Analyzing…"; a failure shows only the generic toast and no section.
 
 ## Project settings (`/projects/:id/settings`)
 

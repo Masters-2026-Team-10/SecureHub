@@ -28,9 +28,6 @@ test -n "$user"
 curl -fsS -b /tmp/securehub-cookies "$base/api/v1/auth/me" | grep -q "$email"
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/auth/me" | grep -q "$email"
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects" | grep -q 'SecureHub Demo'
-curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/security-documents" | grep -q '^\['
-curl -fsS -H "X-Demo-User: $user" "$base/api/v1/security-documents" | grep -q '"canManage":true'
-curl -fsS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"title":"Blocked local document","url":"https://127.0.0.1/security.txt"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/security-documents" -o /tmp/document-ssrf -w '%{http_code}' | grep -q 400
 curl -fsS -H 'X-Demo-User: invalid-session' -H 'Content-Type: application/json' -d '{"target_type":"SAST","target":"demo/source"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/scans" -o /tmp/viewer -w '%{http_code}' | grep -q 401
 curl -fsS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"target_type":"DAST","target":"http://127.0.0.1"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/scans" -o /tmp/ssrf -w '%{http_code}' | grep -q 400
 # AI uses the configured OpenAI-compatible endpoint. When it is reachable, exercise chat; otherwise the API must refuse with 503.
@@ -51,7 +48,6 @@ finding=$(curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000
 if [ -n "$finding" ]; then
   curl -fsS -X PATCH -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"review_state":"TO_FIX","assignee":"owner@demo.local"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings/$finding" | grep -q '"reviewState":"TO_FIX"'
   viewer=$(curl -fsS -H 'X-SecureHub-CLI: 1' -H 'Content-Type: application/json' -d "{\"email\":\"viewer@demo.local\",\"password\":\"$password\"}" "$base/api/v1/auth/login" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
-  curl -sS -H "X-Demo-User: $viewer" -H 'Content-Type: application/json' -d '{"title":"Unauthorized global document","url":"https://owasp.org/"}' "$base/api/v1/security-documents" -o /tmp/global-document-viewer -w '%{http_code}' | grep -q 403
   curl -sS -X PATCH -H "X-Demo-User: $viewer" -H 'Content-Type: application/json' -d '{"review_state":"ACCEPTED"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings/$finding" -o /tmp/finding-viewer -w '%{http_code}' | grep -q 403
   curl -fsS -X PATCH -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"review_state":"NEEDS_REVIEW"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings/$finding" | grep -q '"reviewState":"NEEDS_REVIEW"'
   if [ "$ai_available" = 1 ]; then
@@ -68,6 +64,15 @@ if [ -n "$finding" ]; then
   fi
 fi
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/members" | grep -q 'viewer@demo.local'
+# Role matrix: Viewers read and chat but cannot run scans; Editors cannot manage members.
+viewer=$(curl -fsS -H 'X-SecureHub-CLI: 1' -H 'Content-Type: application/json' -d "{\"email\":\"viewer@demo.local\",\"password\":\"$password\"}" "$base/api/v1/auth/login" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+editor=$(curl -fsS -H 'X-SecureHub-CLI: 1' -H 'Content-Type: application/json' -d "{\"email\":\"editor@demo.local\",\"password\":\"$password\"}" "$base/api/v1/auth/login" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+test -n "$viewer" && test -n "$editor"
+curl -fsS -H "X-Demo-User: $viewer" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/members" | grep -q 'editor@demo.local'
+curl -sS -H "X-Demo-User: $viewer" -H 'Content-Type: application/json' -d '{"target_type":"SAST","target":"demo/source"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/scans" -o /tmp/scan-viewer -w '%{http_code}' | grep -q 403
+viewer_chat=$(curl -sS -H "X-Demo-User: $viewer" -H 'Content-Type: application/json' -d '{"question":"What should I prioritize?"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai/chat" -o /tmp/chat-viewer -w '%{http_code}')
+test "$viewer_chat" = 200 || test "$viewer_chat" = 503
+curl -sS -H "X-Demo-User: $editor" -H 'Content-Type: application/json' -d '{"email":"someone@demo.local","role":"VIEWER"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/invitations" -o /tmp/invite-editor -w '%{http_code}' | grep -q 403
 # Service health is platform-admin only; the demo owner is a platform admin in the local stack.
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/platform/service-health" | grep -q '"checkedAt"'
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/notifications" | grep -q 'Welcome to SecureHub'

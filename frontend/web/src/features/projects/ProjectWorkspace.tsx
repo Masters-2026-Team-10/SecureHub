@@ -1,6 +1,8 @@
 import { useEffect, useRef, type Dispatch, type SetStateAction } from "react";
 import { useLocation, useNavigate } from "react-router";
 import type { apiRequest } from "../../api/client";
+import { scansApi } from "../../api/endpoints/scans";
+import { useToast } from "../../components/Toaster";
 import type {
   Finding,
   InsightMetrics,
@@ -79,6 +81,26 @@ export function ProjectWorkspace({
     headingRef.current?.focus();
     navigate(location.pathname + location.search, { replace: true, state: {} });
   }, [location.pathname, location.search, location.state, navigate]);
+  const notify = useToast();
+  const cancelScan = async (scan: Scan) => {
+    try {
+      const { status } = await scansApi.cancel(projectId, scan.id);
+      notify(
+        status === "CANCELLED"
+          ? "Scan cancelled."
+          : status === "CANCELLATION_REQUESTED"
+            ? "Cancellation requested. The scanner stops shortly."
+            : "This scan already finished, so it was not cancelled.",
+        "info",
+      );
+      await reload();
+    } catch (error) {
+      notify(
+        error instanceof Error ? error.message : "Could not cancel the scan.",
+        "danger",
+      );
+    }
+  };
   return (
     <>
       {tab === "Overview" && (
@@ -119,6 +141,7 @@ export function ProjectWorkspace({
               scans={scans}
               repositories={repos}
               onView={onViewScan}
+              onCancel={project.role === "VIEWER" ? undefined : cancelScan}
             />
           </section>
         </>

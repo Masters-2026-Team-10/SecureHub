@@ -13,7 +13,7 @@ targets:
   - kiro
 dependencies:
   apm:
-    - Graphify-Labs/graphify/graphify
+    - Graphify-Labs/graphify/graphify#0a8cd4e1e342235fe53e881fb5d591bf0460071f
     - nextlevelbuilder/ui-ux-pro-max-skill/.claude/skills/ui-ux-pro-max#v2.15.0
     - git: addyosmani/web-quality-skills
       ref: afa8da942115
@@ -22,6 +22,7 @@ dependencies:
         - best-practices
         - core-web-vitals
         - performance
+    - Fission-AI/OpenSpec#3e4d5f0769e2857c8eb54f149cbf5e4f703fa04c
   mcp: []
 includes: auto
 scripts: {}

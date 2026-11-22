@@ -39,7 +39,7 @@ Legend: each work item lists **Evidence** (what exists today) and **Work** (what
   (L305, L899). Execution is process-local; a service restart interrupts in-flight jobs.
 - RabbitMQ exists only as an unused optional `future-infrastructure` profile
   (`infrastructure/local/compose.yml` L28–32, `infrastructure/digitalocean/compose.production.yml` L102–107).
-- No `outbox_event` table exists in any migration (`backend/database/migrations/001–017`).
+- No `outbox_event` table exists in any Alembic revision (`backend/alembic/versions/0001–0018`).
 
 **Work:**
 1. Add migration creating `outbox_event` per ER diagram (`aggregate_type`, `aggregate_id`,

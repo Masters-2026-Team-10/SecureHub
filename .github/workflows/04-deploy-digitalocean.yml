@@ -217,7 +217,6 @@ jobs:
           scp -i ~/.ssh/id_deploy infrastructure/compose.yml "$target:/opt/securehub/infrastructure/compose.yml"
           scp -i ~/.ssh/id_deploy infrastructure/digitalocean/compose.production.yml "$target:/opt/securehub/infrastructure/digitalocean/compose.production.yml"
           scp -i ~/.ssh/id_deploy infrastructure/digitalocean/Caddyfile "$target:/opt/securehub/infrastructure/digitalocean/Caddyfile"
-          scp -i ~/.ssh/id_deploy -r backend/database/migrations "$target:/opt/securehub/migrations"
       - name: Pull images and start the stack
         env:
           SSH_HOST: ${{ secrets.SSH_HOST || needs.provision.outputs.app_ip }}

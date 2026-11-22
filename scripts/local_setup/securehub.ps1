@@ -45,6 +45,39 @@ function Assert-Docker {
     if ($LASTEXITCODE -ne 0) { throw "Docker Desktop is installed, but its Linux container engine is not ready." }
 }
 
+function Invoke-ApmInstall {
+    # Deploys the APM-managed agent skills from apm.yml / apm.lock.yaml into the
+    # tool folders such as .claude/skills, .agents/skills, .kiro/skills and .opencode.
+    $ErrorActionPreference = "Continue"
+    if (-not (Get-Command apm -ErrorAction SilentlyContinue)) {
+        throw "Agent Package Manager (apm) is required. Install it following the instructions at https://microsoft.github.io/apm/quickstart/, then rerun setup."
+    }
+    Push-Location $Root
+    try {
+        & apm install
+        if ($LASTEXITCODE -ne 0) { throw "apm install failed with exit code $LASTEXITCODE." }
+    }
+    finally { Pop-Location }
+}
+
+function Assert-Openspec {
+    # apm.yml deploys the Fission-AI/OpenSpec skills, but they shell out to the
+    # openspec CLI, which apm install does not provide.
+    $ErrorActionPreference = "Continue"
+    if (-not (Get-Command openspec -ErrorAction SilentlyContinue)) {
+        throw "OpenSpec CLI is required for the spec-driven workflow skills. Install it following the instructions at https://github.com/Fission-AI/OpenSpec, then rerun setup."
+    }
+}
+
+function Assert-Graphify {
+    # apm.yml deploys the Graphify-Labs/graphify skill, but it shells out to the
+    # graphify CLI, which apm install does not provide.
+    $ErrorActionPreference = "Continue"
+    if (-not (Get-Command graphify -ErrorAction SilentlyContinue)) {
+        throw "graphify CLI is required for the graphify skill. Install it following the instructions at https://github.com/Graphify-Labs/graphify, then rerun setup."
+    }
+}
+
 function New-HexSecret([int]$Bytes = 32) {
     $buffer = New-Object byte[] $Bytes
     [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($buffer)
@@ -136,34 +169,6 @@ function Set-GitLineEndings {
     Write-Host "Set git core.autocrlf=input globally so apm install matches apm.lock.yaml."
 }
 
-function Invoke-Migrations {
-    $ErrorActionPreference = "Continue"
-    $ready = $false
-    for ($attempt = 1; $attempt -le 60; $attempt++) {
-        # Invoke pg_isready directly so PowerShell never has to pass a nested
-        # shell expression containing quotes and command substitution.
-        & docker compose -f $BaseComposeFile -f $LocalComposeFile --env-file $EnvFile exec -T postgres pg_isready -U securehub -d securehub *> $null
-        if ($LASTEXITCODE -eq 0) {
-            $ready = $true
-            break
-        }
-        Start-Sleep -Seconds 1
-    }
-    if (-not $ready) {
-        & docker compose -f $BaseComposeFile -f $LocalComposeFile --env-file $EnvFile logs --tail=100 postgres 2>&1 |
-            ForEach-Object { if ($_ -is [System.Management.Automation.ErrorRecord]) { $_.Exception.Message } else { $_ } }
-        throw "PostgreSQL did not become ready within 60 seconds."
-    }
-    Get-ChildItem (Join-Path $Root "backend/database/migrations/*.sql") | Sort-Object Name | ForEach-Object {
-        $migrationOutput = Get-Content -Raw $_.FullName | & docker compose -f $BaseComposeFile -f $LocalComposeFile --env-file $EnvFile exec -T postgres psql -v ON_ERROR_STOP=1 -U securehub -d securehub 2>&1
-        if ($LASTEXITCODE -ne 0) {
-            $migrationOutput | Out-String | Write-Host
-            throw "Database migration failed: $($_.Name)"
-        }
-    }
-    Write-Host "Database migrations applied."
-}
-
 function Show-Doctor {
     $ErrorActionPreference = "Continue"
     Write-Host "SecureHub doctor"
@@ -187,6 +192,17 @@ function Show-Doctor {
     if ($null -eq $autoCrlf) { Write-Warning "Git is missing." }
     elseif ($autoCrlf -eq "true") { Write-Warning "git core.autocrlf=true makes apm install fail with a content hash mismatch. Run setup, or: git config --global core.autocrlf input" }
     else { Write-Host "[ok] git core.autocrlf=$(if ($autoCrlf) { $autoCrlf } else { 'unset' })" }
+    # The Graphify-Labs/graphify graphify skill queries the project knowledge graph via the CLI.
+    $graphifyCommand = Get-Command graphify -ErrorAction SilentlyContinue
+    if ($null -ne $graphifyCommand) {
+        & graphify --version
+        if ($LASTEXITCODE -ne 0) { Write-Warning "graphify CLI found, but its version check failed." }
+    } else { Write-Warning "graphify CLI is not installed. The graphify skill needs it; install it following the instructions at https://github.com/Graphify-Labs/graphify." }
+    # The Fission-AI/OpenSpec skills deployed by apm.yml shell out to the openspec CLI.
+    if (Get-Command openspec -ErrorAction SilentlyContinue) {
+        & openspec --version
+        if ($LASTEXITCODE -ne 0) { Write-Warning "openspec CLI found, but its version check failed." }
+    } else { Write-Warning "openspec CLI is not installed. The OpenSpec skills need it; install it from https://github.com/Fission-AI/OpenSpec." }
     $drive = Get-PSDrive -Name ([IO.Path]::GetPathRoot($Root).TrimEnd('\').TrimEnd(':'))
     Write-Host ("Free disk: {0:N1} GB" -f ($drive.Free / 1GB))
 }
@@ -197,9 +213,8 @@ function Confirm-Destructive([string]$Prompt) {
 
 switch ("$Command`:$Action") {
     "setup:" {
-        Assert-Docker; Set-GitLineEndings; Initialize-Environment
+        Assert-Docker; Set-GitLineEndings; Initialize-Environment; Invoke-ApmInstall; Assert-Openspec; Assert-Graphify
         Invoke-Compose -ComposeCommand @("up", "-d", "postgres")
-        Invoke-Migrations
         Invoke-Compose -ComposeCommand @("up", "-d", "--build", "--remove-orphans")
         Invoke-Compose -ComposeCommand @("run", "--rm", "acceptance")
     }
@@ -207,7 +222,6 @@ switch ("$Command`:$Action") {
     "local:up" {
         Assert-Docker; Initialize-Environment
         Invoke-Compose -ComposeCommand @("up", "-d", "postgres")
-        Invoke-Migrations
         Invoke-Compose -ComposeCommand @("up", "-d", "--build", "--remove-orphans")
     }
     "local:down" { Assert-Docker; Invoke-Compose -ComposeCommand @("down", "--remove-orphans") }

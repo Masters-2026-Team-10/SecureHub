@@ -78,10 +78,6 @@ Registered-user picker — not implemented. Read-only check of `routes.py`, `pro
 | Register repository | Sources form | `POST /v1/projects/{id}/repositories` | `{ name, clone_url, default_branch }` | Created source | Editor/Owner | Validation error beside form; input kept | `models.RepositoryIn` |
 | Detect the default branch | Sources form, once the URL is a public GitHub repository | `GET /v1/projects/{id}/repositories/default-branch?clone_url=…` | `clone_url` | `{ defaultBranch }` read from GitHub by the API | Member | GitHub unreachable or rate limited → the branch field stays manual; the form never invents a branch | `projects/routes.py`, `useDetectedDefaultBranch.ts` |
 | Change the stored branch | Saving a scan configuration for an existing source | `PATCH /v1/projects/{id}/repositories/{repositoryId}` | `{ default_branch }` | Updated source | Editor/Owner | Shown before saving: “Saving changes the stored branch to X” | `RepositoryBranchIn` |
-| List project references | Knowledge / Sources | `GET /v1/projects/{id}/security-documents` | — | title, url, sha256, fetchedAt | Member | Empty list | |
-| Add project reference | Knowledge | `POST /v1/projects/{id}/security-documents` | `{ title, url }` | Created | Editor/Owner | HTTPS fetch happens on the server | |
-| Remove project reference | Knowledge | `DELETE …/security-documents/{id}` | — | 204 | Editor/Owner | | |
-| Global references | Knowledge | `GET /v1/security-documents`; admin `POST`/`DELETE` | — | `canManage`, `documents[]` | Read: any session; write: platform admin | Viewers see, cannot edit | `projects/routes.py` |
 
 Unsupported in UI and API: private GitHub, GitHub App, file upload.
 
@@ -156,21 +152,32 @@ Webhook `POST /api/v1/telegram/webhook` is not a UI action.
 
 ## Permission reminder (code, not README)
 
-`membership(..., write=True)` rejects Viewers. `owner=True` requires Owner.
+`membership(..., write=True)` rejects Viewers. `owner=True` requires Owner. Any signed-in user can create a project and becomes its Owner. `tests/unit/test_role_access_matrix.py` locks this table in.
 
 | Action | Viewer | Editor | Owner |
 |---|---|---|---|
-| Read project, scans, findings, evidence, reports snapshot | Yes | Yes | Yes |
-| Notification prefs, Telegram link | Yes | Yes | Yes |
-| Add source, run scan, change review state, assign, comment POST, AI analysis POST | 403 | Yes | Yes |
-| Invite / change roles | 403 | 403 | Yes |
-| Global knowledge documents | read | read | read; write if platform admin |
+| View projects, overview, metrics, recent activity | Yes | Yes | Yes |
+| View scan configurations, schedules, history and details | Yes | Yes | Yes |
+| Add a repository or change its branch | 403 | Yes | Yes |
+| Create, edit, enable, pause or delete scan configurations and schedules | 403 | Yes | Yes |
+| Run or cancel scans | 403 | Yes | Yes |
+| Configure and confirm DAST target authorization | 403 | Yes | Yes |
+| View, search and filter findings, evidence and existing AI advice | Yes | Yes | Yes |
+| Export filtered findings and analysis (client-side) | Yes | Yes | Yes |
+| Assign a reviewer, change review state, accept a finding, comment | 403 | Yes | Yes |
+| Request a new AI explanation (`POST …/analysis`) | 403 | Yes | Yes |
+| Project AI chat (answers from project data only, never acts) | Yes | Yes | Yes |
+| View people and their roles | Yes | Yes | Yes |
+| Invite, change roles, remove members | 403 | 403 | Yes |
+| Own notification preferences, mark read, link Telegram | Yes | Yes | Yes |
+| Change own password, sign out | Yes | Yes | Yes |
+
+A role change, removal or invitation that would leave a project without an Owner returns 409.
 
 ## Backend limitations the UI must not fake
 
 | Desired interaction | Backend today | Frontend alternative |
 |---|---|---|
-| Cancel a running scan | No endpoint | Show status + age only |
 | False-positive state | Not in `FindingUpdateIn` | Use Accept, or leave Needs review; show AI assessment as text |
 | Comment thread | POST only | Do not render a fake history. Optional: POST-and-confirm without a list |
 | More than 50 findings | `limit`/`offset` exist, unused | Send `limit=100`; if 100 returned, say “Showing the first 100. Narrow filters or open a scan.” |

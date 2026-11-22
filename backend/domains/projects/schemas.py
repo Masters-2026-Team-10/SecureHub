@@ -24,8 +24,3 @@ class RepositoryBranchIn(BaseModel):
 
 class RoleIn(BaseModel):
     role: str = Field(pattern="^(OWNER|EDITOR|VIEWER)$")
-
-
-class SecurityDocumentIn(BaseModel):
-    title: str = Field(min_length=2, max_length=200)
-    url: str = Field(min_length=12, max_length=1000)

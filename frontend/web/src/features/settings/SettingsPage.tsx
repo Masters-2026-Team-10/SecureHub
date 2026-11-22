@@ -6,7 +6,7 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useSearchParams } from "react-router";
 import { IconAction } from "../../components/IconAction";
 import { Modal } from "../../components/Modal";
@@ -21,6 +21,18 @@ import type {
   TelegramStatus,
 } from "../../types/domain";
 import { loadVisiblePeople, type VisiblePerson } from "./peopleDirectory";
+
+const AUTH_PROVIDER = (
+  import.meta.env.VITE_AUTH_PROVIDER ||
+  import.meta.env.AUTH_PROVIDER ||
+  "database"
+)
+  .trim()
+  .toLowerCase();
+const INVITE_HINT =
+  AUTH_PROVIDER === "cognito"
+    ? "Use their email. Someone who has already signed in gets access immediately. Anyone else gets access after they sign in with this email (new users register first)."
+    : "Use their email. An existing account gets access immediately. An unknown email creates a local account and shows a one-time password once.";
 
 interface SettingsProps {
   projectId: string;
@@ -132,6 +144,11 @@ function UsersSettings({
   const [invitePassword, setInvitePassword] = useState("");
   const [inviting, setInviting] = useState(false);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteProjectIds, setInviteProjectIds] = useState<string[]>([]);
+  const ownedProjects = useMemo(
+    () => projects.filter((item) => item.role === "OWNER"),
+    [projects],
+  );
   const invitingRef = useRef(false);
   invitingRef.current = inviting;
   const closeInvite = useCallback(() => {
@@ -218,36 +235,127 @@ function UsersSettings({
       setSaving(false);
     }
   };
-  const invite = async (event: FormEvent) => {
-    event.preventDefault();
-    if (project.role !== "OWNER" || inviting) return;
-    setInviting(true);
-    setInvitePassword("");
+  const [confirmRemoveId, setConfirmRemoveId] = useState("");
+  // The API refuses an Owner removing themselves; hide that action.
+  const canRemove = (
+    person: VisiblePerson,
+    access: VisiblePerson["projects"][number],
+  ) => access.canEdit && person.email !== callerEmail;
+  const canRemoveSelected = Boolean(
+    selected?.projects.some((access) => canRemove(selected, access)),
+  );
+  const removeAccess = async (
+    person: VisiblePerson,
+    access: VisiblePerson["projects"][number],
+  ) => {
+    if (!access.userId || !access.canEdit || saving) return;
+    setSaving(true);
     try {
-      const result = await projectsApi.invite(project.id, {
-        email: inviteEmail.trim(),
-        role: inviteRole,
+      await projectsApi.removeMember(access.projectId, access.userId);
+      const withoutAccess = (item: VisiblePerson) => ({
+        ...item,
+        projects: item.projects.filter(
+          (entry) => entry.projectId !== access.projectId,
+        ),
       });
-      setInviteEmail("");
-      setInvitePassword(result.temporaryPassword || "");
+      setPeople((current) =>
+        current
+          .map((item) => (item.key === person.key ? withoutAccess(item) : item))
+          .filter((item) => item.projects.length),
+      );
+      setSelected((current) => {
+        if (!current || current.key !== person.key) return current;
+        const next = withoutAccess(current);
+        return next.projects.length ? next : null;
+      });
       notify(
-        result.accepted
-          ? `${inviteEmail.trim()} now has ${inviteRole} access on ${project.name}.`
-          : `Invitation created for ${inviteEmail.trim()}. ${result.warning || ""}`.trim(),
+        `${person.email} no longer has access to ${access.projectName}.`,
         "success",
       );
+    } catch (error) {
+      notify(
+        error instanceof Error ? error.message : "Could not remove access.",
+        "danger",
+      );
+    } finally {
+      setSaving(false);
+      setConfirmRemoveId("");
+    }
+  };
+  const openInvite = (email = "", excludeProjectIds: string[] = []) => {
+    const available = ownedProjects.filter(
+      (item) => !excludeProjectIds.includes(item.id),
+    );
+    const preferred =
+      available.find((item) => item.id === project.id) || available[0];
+    setInviteEmail(email);
+    setInviteProjectIds(preferred ? [preferred.id] : []);
+    setInvitePassword("");
+    setInviteOpen(true);
+  };
+  const toggleInviteProject = (id: string, checked: boolean) =>
+    setInviteProjectIds((current) =>
+      checked ? [...current, id] : current.filter((item) => item !== id),
+    );
+  const invite = async (event: FormEvent) => {
+    event.preventDefault();
+    const targets = ownedProjects.filter((item) =>
+      inviteProjectIds.includes(item.id),
+    );
+    if (!targets.length || inviting) return;
+    const email = inviteEmail.trim();
+    setInviting(true);
+    const added: string[] = [];
+    const pending: string[] = [];
+    const failures: string[] = [];
+    const failedIds: string[] = [];
+    let warning = "";
+    let password = "";
+    // One request per project keeps the server-side Owner check per project.
+    // Sequential, so a new local account is created once and then reused.
+    for (const target of targets) {
+      try {
+        const result = await projectsApi.invite(target.id, {
+          email,
+          role: inviteRole,
+        });
+        if (result.accepted) added.push(target.name);
+        else pending.push(target.name);
+        warning ||= result.warning || "";
+        password ||= result.temporaryPassword || "";
+      } catch (error) {
+        const reason =
+          error instanceof Error ? error.message : "Could not add that person.";
+        failures.push(`${target.name}: ${reason}`);
+        failedIds.push(target.id);
+      }
+    }
+    // A retry finds the account already created and returns no password, so
+    // keep the one already shown until the owner opens a new invite.
+    if (password) setInvitePassword(password);
+    if (added.length) {
+      notify(
+        `${email} now has ${inviteRole} access on ${added.join(", ")}.`,
+        "success",
+      );
+    }
+    if (pending.length) {
+      notify(
+        `Invitation pending for ${email} on ${pending.join(", ")}. ${warning}`.trim(),
+        "info",
+      );
+    }
+    if (failures.length) notify(failures.join(" "), "danger");
+    if (!failures.length && !password) setInviteOpen(false);
+    // Keep only failed projects selected so a retry skips the ones that worked.
+    if (failures.length) setInviteProjectIds(failedIds);
+    else setInviteEmail("");
+    try {
       const refreshed = await loadVisiblePeople(projects, (id) =>
         projectsApi.members(id),
       );
       setPeople(refreshed.people);
       setFailed(refreshed.failed);
-    } catch (error) {
-      notify(
-        error instanceof Error
-          ? error.message
-          : "Could not invite that person.",
-        "danger",
-      );
     } finally {
       setInviting(false);
     }
@@ -262,26 +370,31 @@ function UsersSettings({
             is not an application-wide user directory.
           </p>
         </div>
-        {project.role === "OWNER" && (
-          <IconAction label="Add person" onClick={() => setInviteOpen(true)}>
+        {ownedProjects.length > 0 && (
+          <IconAction label="Add person" onClick={() => openInvite()}>
             <Plus size={18} />
           </IconAction>
         )}
       </div>
       {invitePassword && (
         <div className="alert warn" role="status">
-          One-time password: {invitePassword}. Share it securely. It is not
-          shown again.
+          <span>
+            One-time password: {invitePassword}. Share it securely. It is not
+            shown again.
+          </span>{" "}
+          <button type="button" onClick={() => setInvitePassword("")}>
+            Dismiss
+          </button>
         </div>
       )}
-      {project.role !== "OWNER" && (
+      {ownedProjects.length === 0 && (
         <p className="field-hint">
-          Only a project Owner can add people to {project.name}.
+          Only a project Owner can add people. You do not own any projects.
         </p>
       )}
-      {project.role === "OWNER" && (
+      {ownedProjects.length > 0 && (
         <Modal
-          title={`Add someone to ${project.name}`}
+          title="Add someone to projects"
           open={inviteOpen}
           onClose={closeInvite}
         >
@@ -289,11 +402,7 @@ function UsersSettings({
             className="project-create"
             onSubmit={(event) => void invite(event)}
           >
-            <p className="field-hint">
-              Use their email. An existing account joins this project
-              immediately. An unknown email creates a local account and shows a
-              one-time password once.
-            </p>
+            <p className="field-hint">{INVITE_HINT}</p>
             <label>
               Email
               <input
@@ -319,6 +428,22 @@ function UsersSettings({
                 <option value="OWNER">OWNER</option>
               </select>
             </label>
+            <fieldset className="invite-projects">
+              <legend>Projects you own</legend>
+              {ownedProjects.map((item) => (
+                <label key={item.id}>
+                  <input
+                    type="checkbox"
+                    checked={inviteProjectIds.includes(item.id)}
+                    onChange={(event) =>
+                      toggleInviteProject(item.id, event.target.checked)
+                    }
+                    disabled={inviting}
+                  />
+                  <span>{item.name}</span>
+                </label>
+              ))}
+            </fieldset>
             {invitePassword && (
               <div className="alert warn" role="status">
                 One-time password: {invitePassword}. Share it securely. It is
@@ -329,7 +454,11 @@ function UsersSettings({
               <button type="button" onClick={closeInvite} disabled={inviting}>
                 Cancel
               </button>
-              <button className="primary" type="submit" disabled={inviting}>
+              <button
+                className="primary"
+                type="submit"
+                disabled={inviting || !inviteProjectIds.length}
+              >
                 {inviting ? "Adding…" : "Add to project"}
               </button>
             </div>
@@ -377,6 +506,7 @@ function UsersSettings({
                       type="button"
                       className="linkbutton"
                       onClick={() => {
+                        setConfirmRemoveId("");
                         setSelected(person);
                       }}
                     >
@@ -415,6 +545,11 @@ function UsersSettings({
               <tr>
                 <th>Project</th>
                 <th>Role</th>
+                {canRemoveSelected && (
+                  <th>
+                    <span className="sr-only">Access</span>
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -424,6 +559,7 @@ function UsersSettings({
                   <td>
                     {access.canEdit ? (
                       <select
+                        className="access-role"
                         aria-label={`Role in ${access.projectName}`}
                         value={access.role}
                         disabled={
@@ -443,19 +579,76 @@ function UsersSettings({
                         <option value="EDITOR">EDITOR</option>
                         <option value="OWNER">OWNER</option>
                       </select>
+                    ) : access.pending ? (
+                      `${access.role} (pending)`
                     ) : (
                       access.role
                     )}
                   </td>
+                  {canRemoveSelected && (
+                    <td>
+                      {canRemove(selected, access) &&
+                        (confirmRemoveId === access.projectId ? (
+                          <div className="modal-actions">
+                            <button
+                              type="button"
+                              className="primary danger"
+                              disabled={saving}
+                              onClick={() =>
+                                void removeAccess(selected, access)
+                              }
+                            >
+                              {saving ? "Removing…" : "Confirm removal"}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() => setConfirmRemoveId("")}
+                            >
+                              Keep
+                            </button>
+                          </div>
+                        ) : (
+                          <IconAction
+                            label={`Remove from ${access.projectName}`}
+                            tone="danger"
+                            disabled={saving}
+                            onClick={() => setConfirmRemoveId(access.projectId)}
+                          >
+                            <Trash2 size={16} aria-hidden="true" />
+                          </IconAction>
+                        ))}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
           </table>
           <p className="field-hint">
-            Change an existing role here. To add this person to another project,
-            open that project and use Add to project with their email.
+            Change an existing role here. Pending access starts after their
+            first sign-in with that email.
           </p>
           <div className="modal-actions">
+            {ownedProjects.some(
+              (item) =>
+                !selected.projects.some(
+                  (access) => access.projectId === item.id,
+                ),
+            ) && (
+              <button
+                type="button"
+                onClick={() => {
+                  const person = selected;
+                  setSelected(null);
+                  openInvite(
+                    person.email,
+                    person.projects.map((access) => access.projectId),
+                  );
+                }}
+              >
+                Add to another project
+              </button>
+            )}
             <button type="button" onClick={() => setSelected(null)}>
               Close
             </button>
