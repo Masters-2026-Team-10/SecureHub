@@ -1,5 +1,11 @@
 lockfile_version: '1'
-apm_version: 0.36.1
+apm_version: 0.37.0
+manifest_targets:
+- claude
+- codex
+- cursor
+- kiro
+- opencode
 dependencies:
 - repo_url: addyosmani/web-quality-skills
   name: web-quality-skills
@@ -13096,6 +13102,72 @@ deployments:
   - .
   active_owner: .
   content_hash: sha256:ed30242221ce55533fb9d96095d4e07785829e1cae816083a20f5adc4c5b1dac
+- kind: uri
+  target: mcp
+  value: playwright
+  runtime: claude
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:96c1a106cfab955617a683d0e464f0ce1adeb9bc6770426888c24c0779f0ccc1
+- kind: uri
+  target: mcp
+  value: playwright
+  runtime: codex
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:38116bb3dc6a046277a467ef34bc157742efce1dd5f3d108ea39b175736d86c8
+- kind: uri
+  target: mcp
+  value: playwright
+  runtime: cursor
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:96c1a106cfab955617a683d0e464f0ce1adeb9bc6770426888c24c0779f0ccc1
+- kind: uri
+  target: mcp
+  value: playwright
+  runtime: kiro
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:f516df0e020cf868b79df8c21d84afc2bf4da1403abcd9ed0a9e6848bf4b1b09
+- kind: uri
+  target: mcp
+  value: playwright
+  runtime: opencode
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:9bc6b3a6ebd9b2e48b154c4ab5c6ec2e74f56be81e0d6dc9b756e1d7a99d2cdb
+mcp_servers:
+- playwright
+mcp_configs:
+  playwright:
+    name: playwright
+    transport: stdio
+    args:
+    - '@playwright/mcp@latest'
+    registry: false
+    command: npx
+mcp_target_servers:
+  claude:
+  - playwright
+  codex:
+  - playwright
+  cursor:
+  - playwright
+  kiro:
+  - playwright
+  opencode:
+  - playwright
 local_deployed_files:
 - .agents/skills/openspec-apply-change
 - .agents/skills/openspec-apply-change/SKILL.md
