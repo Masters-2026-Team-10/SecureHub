@@ -24,7 +24,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Callable
 
-ROOT = Path(__file__).resolve().parents[1] / "infrastructure" / "observability" / "grafana"
+ROOT = Path(__file__).resolve().parents[1] / "observability" / "grafana"
 DEFAULT_URL = "https://hopefulchair3342.grafana.net"
 DEFAULT_PROMETHEUS = "grafanacloud-hopefulchair3342-prom"
 FOLDER = {"uid": "securehub", "title": "SecureHub"}
