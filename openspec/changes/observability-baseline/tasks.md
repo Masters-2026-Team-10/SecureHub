@@ -26,9 +26,9 @@
 
 ## 4. Browser telemetry
 
-- [ ] 4.1 Lazy-load an OTel Web SDK module after first paint, behind `VITE_OTEL_ENABLED`
-- [ ] 4.2 Proxy same-origin `/otlp/` to the collector in `frontend/web/nginx.conf`
-- [ ] 4.3 Keep the bundle budget green and record evidence
+- [x] 4.1 Lazy-load an OTel Web SDK module after first paint, behind `VITE_OTEL_ENABLED`
+- [x] 4.2 Proxy same-origin `/otlp/` to the collector in `frontend/web/nginx.conf`
+- [x] 4.3 Keep the bundle budget green and record evidence
 
 ## 5. Dashboards and alerts
 
