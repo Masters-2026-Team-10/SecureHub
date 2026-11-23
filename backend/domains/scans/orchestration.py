@@ -13,6 +13,7 @@ from typing import Any
 from fastapi import HTTPException
 
 from backend.shared.securehub.database import connect
+from backend.shared.securehub.telemetry import scan_claims, scan_recoveries, scan_transitions, trace_headers
 
 db = connect
 EXCHANGE = "securehub.scanner"
@@ -39,8 +40,8 @@ def _insert_outbox(
 ) -> None:
     connection.execute(
         "insert into outbox_events(aggregate_type,aggregate_id,event_type,event_version,"
-        "exchange_name,routing_key,payload,deduplication_key) "
-        "values(%s,%s,%s,1,%s,%s,%s::jsonb,%s) on conflict(deduplication_key) do nothing",
+        "exchange_name,routing_key,payload,deduplication_key,trace_headers) "
+        "values(%s,%s,%s,1,%s,%s,%s::jsonb,%s,%s::jsonb) on conflict(deduplication_key) do nothing",
         (
             "scan_job",
             aggregate_id,
@@ -49,6 +50,7 @@ def _insert_outbox(
             routing_key,
             json.dumps(payload),
             deduplication_key,
+            json.dumps(trace_headers()),
         ),
     )
 
@@ -118,6 +120,7 @@ def enqueue_scan(
         payload=payload,
         deduplication_key=f"scan-job:{job_id}:dispatch:1",
     )
+    scan_transitions.add(1, {"status": "QUEUED"})
     return scan_id
 
 
@@ -165,6 +168,18 @@ def request_cancel(project_id: str, scan_id: str) -> str:
 def claim_job(job_id: str, worker_id: str, scan_type: str) -> dict[str, Any]:
     """Claim one queued job and issue a monotonically increasing fencing token."""
 
+    scan_type_label = scan_type if scan_type in {"SAST", "DAST"} else "OTHER"
+    try:
+        claim = _claim_job(job_id, worker_id, scan_type)
+    except HTTPException as exc:
+        scan_claims.add(1, {"scan_type": scan_type_label, "outcome": f"rejected_{exc.status_code}"})
+        raise
+    scan_claims.add(1, {"scan_type": scan_type_label, "outcome": "claimed"})
+    scan_transitions.add(1, {"status": "RUNNING"})
+    return claim
+
+
+def _claim_job(job_id: str, worker_id: str, scan_type: str) -> dict[str, Any]:
     with db() as connection:
         job = connection.execute(
             "select j.id,j.scan_id,j.job_type,j.target_snapshot,j.attempt_count,j.max_attempts,"
@@ -349,6 +364,7 @@ def accept_result(
                     "update scan_requests set status='CANCELLED',completed_at=now() where id=%s",
                     (scan_id,),
                 )
+                scan_transitions.add(1, {"status": "CANCELLED"})
             return {"accepted": False, "acceptanceStatus": acceptance, "duplicate": False}
 
         connection.execute(
@@ -385,6 +401,7 @@ def accept_result(
                 payload=event,
                 deduplication_key=f"findings-ingest:{attempt_id}",
             )
+            scan_transitions.add(1, {"status": "PROCESSING_RESULTS"})
             return {"accepted": True, "acceptanceStatus": acceptance, "duplicate": False}
 
         if outcome == "FAILED" and attempts < max_attempts and (not hard_deadline or hard_deadline > datetime.now(timezone.utc)):
@@ -394,6 +411,7 @@ def accept_result(
                 (delay, job_uuid),
             )
             connection.execute("update scan_requests set status='RETRY_WAIT' where id=%s", (scan_id,))
+            scan_transitions.add(1, {"status": "RETRY_WAIT"})
             return {"accepted": True, "acceptanceStatus": acceptance, "duplicate": False, "retry": True}
 
         terminal = "CANCELLED" if outcome == "CANCELLED" else "FAILED"
@@ -410,6 +428,7 @@ def accept_result(
                 "where m.project_id=%s and coalesce(p.in_app,true)=true and coalesce(p.scan_completed,true)=true",
                 (str(normalized_result.get("error") or failure_code or "Scanner failed")[:500], f"/scans/{scan_id}", project_id),
             )
+        scan_transitions.add(1, {"status": terminal})
         return {"accepted": True, "acceptanceStatus": acceptance, "duplicate": False}
 
 
@@ -486,6 +505,7 @@ def mark_findings_ingested(event: dict[str, Any]) -> bool:
             "where m.project_id=%s and coalesce(p.in_app,true)=true and coalesce(p.scan_completed,true)=true",
             (f"Scanner scan {status.lower()}", f"Scanner returned {finding_count} finding(s).", f"/scans/{scan_id}", project_id),
         )
+    scan_transitions.add(1, {"status": status})
     return bool(updated)
 
 
@@ -513,6 +533,8 @@ def recover_expired_attempts(limit: int = 100) -> int:
                 "where m.project_id=%s and coalesce(p.in_app,true)=true and coalesce(p.scan_completed,true)=true",
                 (f"/scans/{scan_id}", project_id),
             )
+            scan_recoveries.add(1, {"reason": "QUEUED_DEADLINE_EXCEEDED"})
+            scan_transitions.add(1, {"status": "FAILED"})
             recovered += 1
 
         rows = connection.execute(
@@ -543,9 +565,11 @@ def recover_expired_attempts(limit: int = 100) -> int:
                 "update scan_attempts set state=%s,finished_at=now(),failure_code=%s,failure_reason=%s where id=%s",
                 (attempt_state, failure_code, reason, attempt_id),
             )
+            scan_recoveries.add(1, {"reason": failure_code})
             if was_cancelled:
                 connection.execute("update scan_jobs set state='CANCELLED',updated_at=now() where id=%s", (job_id,))
                 connection.execute("update scan_requests set status='CANCELLED',completed_at=now() where id=%s", (scan_id,))
+                scan_transitions.add(1, {"status": "CANCELLED"})
             elif attempts < max_attempts and (not deadline or deadline > datetime.now(timezone.utc)):
                 delay = min(300, 30 * (2 ** max(0, attempts - 1))) + random.randint(0, 15)
                 connection.execute(
@@ -553,6 +577,7 @@ def recover_expired_attempts(limit: int = 100) -> int:
                     (delay, job_id),
                 )
                 connection.execute("update scan_requests set status='RETRY_WAIT' where id=%s", (scan_id,))
+                scan_transitions.add(1, {"status": "RETRY_WAIT"})
             else:
                 connection.execute("update scan_jobs set state='FAILED',updated_at=now() where id=%s", (job_id,))
                 connection.execute(
@@ -566,6 +591,7 @@ def recover_expired_attempts(limit: int = 100) -> int:
                     "where m.project_id=%s and coalesce(p.in_app,true)=true and coalesce(p.scan_completed,true)=true",
                     (f"/scans/{scan_id}", project_id),
                 )
+                scan_transitions.add(1, {"status": "FAILED"})
             recovered += 1
 
         unprocessed_events = connection.execute(
@@ -586,6 +612,7 @@ def recover_expired_attempts(limit: int = 100) -> int:
                 "where id=%s and status='PUBLISHED'",
                 (event_id,),
             )
+            scan_recoveries.add(1, {"reason": "EVENT_REDRIVE"})
             recovered += 1
 
         due = connection.execute(
@@ -616,6 +643,8 @@ def recover_expired_attempts(limit: int = 100) -> int:
                 (DISPATCH_RETRY_SECONDS, job_id),
             )
             connection.execute("update scan_requests set status='QUEUED' where id=%s", (scan_id,))
+            scan_recoveries.add(1, {"reason": "DISPATCH_RETRY"})
+            scan_transitions.add(1, {"status": "QUEUED"})
             recovered += 1
     return recovered
 

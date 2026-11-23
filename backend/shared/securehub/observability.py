@@ -6,6 +6,7 @@ import re
 import uuid
 from contextvars import ContextVar
 
+from opentelemetry import trace
 from starlette.middleware.base import BaseHTTPMiddleware
 
 correlation_id: ContextVar[str] = ContextVar("securehub_correlation_id", default="-")
@@ -22,6 +23,8 @@ class CorrelationIdMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
         identifier = request_correlation_id(request.headers.get("x-correlation-id"))
         token = correlation_id.set(identifier)
+        # Links the server span to the correlation ID; a no-op when tracing is off.
+        trace.get_current_span().set_attribute("securehub.correlation_id", identifier)
         try:
             response = await call_next(request)
             response.headers["x-correlation-id"] = identifier
