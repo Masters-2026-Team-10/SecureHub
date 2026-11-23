@@ -13,9 +13,9 @@
 
 ## 2. Scanner workers
 
-- [ ] 2.1 Add pinned OpenTelemetry SDK and OTLP exporter to the Semgrep and ZAP images
-- [ ] 2.2 Continue the trace in `_process_delivery`; inject `traceparent` and `x-correlation-id` into claim, heartbeat, and result calls
-- [ ] 2.3 Add scanner job duration and in-flight metrics; replace `print` with JSON logs
+- [x] 2.1 Add pinned OpenTelemetry SDK and OTLP exporter to the Semgrep and ZAP images
+- [x] 2.2 Continue the trace in `_process_delivery`; inject `traceparent` and `x-correlation-id` into claim, heartbeat, and result calls
+- [x] 2.3 Add scanner job duration and in-flight metrics; replace `print` with JSON logs
 
 ## 3. Collector
 
