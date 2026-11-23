@@ -19,9 +19,13 @@ service:
       receivers: [otlp]
       processors: [memory_limiter, resource/environment, attributes/redact, transform/redact, tail_sampling, batch]
       exporters: [otlp_http/grafana_cloud]
+    traces/web_vitals:
+      receivers: [otlp]
+      processors: [memory_limiter, resource/environment]
+      exporters: [signaltometrics]
     metrics:
-      receivers: [otlp, rabbitmq, hostmetrics]
-      processors: [memory_limiter, resource/environment, batch]
+      receivers: [otlp, rabbitmq, hostmetrics, signaltometrics]
+      processors: [memory_limiter, resource/environment, transform/metric_labels, batch]
       exporters: [otlp_http/grafana_cloud]
     logs:
       receivers: [otlp]

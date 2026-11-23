@@ -158,3 +158,14 @@ def test_server_spans_record_the_url_without_its_query_string():
     assert len(server) == 1
     assert all("one-time-secret" not in str(value) for value in server[0].attributes.values())
     assert server[0].attributes["http.url"] == "http://testserver/callback/cognito"
+
+
+def test_known_counter_series_start_at_zero_for_each_process(metric_reader):
+    telemetry._prime_counters("scans-recovery")
+    statuses = {p.attributes.get("status") for p in _points("securehub.scan.transitions")}
+    reasons = {p.attributes.get("reason") for p in _points("securehub.scan.recoveries")}
+    assert {"FAILED", "RETRY_WAIT"} <= statuses
+    assert "LEASE_EXPIRED" in reasons
+    for name in ("securehub.scan.transitions", "securehub.scan.recoveries"):
+        for point in _points(name):
+            assert not FORBIDDEN_METRIC_ATTRIBUTES & set(point.attributes)

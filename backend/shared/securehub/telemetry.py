@@ -171,6 +171,44 @@ def configure_telemetry(service_name: str) -> None:
     if not export_enabled():
         return
     _configure_export(service_name, root, context_filter)
+    _prime_counters(service_name)
+
+
+# Label sets each process can emit. A counter series that first appears at 1
+# is invisible to PromQL increase(), so the first scan failure (or success)
+# would never show on a dashboard or alert. Starting each known series at 0
+# when the process starts makes every later increment count.
+_SCAN_STATUSES = ("QUEUED", "RUNNING", "PROCESSING_RESULTS", "RETRY_WAIT", "SUCCEEDED", "INCOMPLETE", "FAILED", "CANCELLED")
+_PRIMED_SERIES: dict[str, list[tuple[Any, dict[str, str]]]] = {
+    "platform": [
+        *[(scan_transitions, {"status": status}) for status in _SCAN_STATUSES],
+        *[(scan_claims, {"scan_type": scan_type, "outcome": "claimed"}) for scan_type in ("SAST", "DAST")],
+    ],
+    "scans-recovery": [
+        *[(scan_transitions, {"status": status}) for status in ("QUEUED", "RETRY_WAIT", "FAILED", "CANCELLED")],
+        *[(scan_recoveries, {"reason": reason}) for reason in (
+            "LEASE_EXPIRED", "HARD_DEADLINE_EXCEEDED", "CANCEL_REQUESTED_TIMEOUT",
+            "QUEUED_DEADLINE_EXCEEDED", "EVENT_REDRIVE", "DISPATCH_RETRY")],
+    ],
+    "scans-events": [
+        *[(scan_transitions, {"status": status}) for status in ("SUCCEEDED", "INCOMPLETE")],
+        *[(events_consumed, {"event_type": "FindingsIngested", "outcome": outcome}) for outcome in ("processed", "requeued")],
+    ],
+    "findings-consumer": [
+        *[(findings_ingested, {"outcome": outcome}) for outcome in ("SUCCEEDED", "INCOMPLETE")],
+        *[(events_consumed, {"event_type": "FindingsIngestRequested", "outcome": outcome}) for outcome in ("processed", "requeued")],
+    ],
+    "scans-outbox-relay": [
+        (outbox_publishes, {"routing_key": routing_key, "outcome": outcome})
+        for routing_key in ("scanner.sast.v1", "scanner.dast.v1", "events.findings-ingest.v1", "events.findings-ingested.v1")
+        for outcome in ("published", "failed")
+    ],
+}
+
+
+def _prime_counters(service_name: str) -> None:
+    for counter, attributes in _PRIMED_SERIES.get(service_name, []):
+        counter.add(0, attributes)
 
 
 def _configure_export(service_name: str, root: logging.Logger, context_filter: logging.Filter) -> None:

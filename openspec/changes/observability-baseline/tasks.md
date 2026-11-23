@@ -32,9 +32,9 @@
 
 ## 5. Dashboards and alerts
 
-- [ ] 5.1 Dashboards: API, scan lifecycle, workers and queues, frontend, infrastructure
-- [ ] 5.2 Alert rules for 5xx rate, latency, DLQ depth, outbox age, scan failures, missing data, export failures, and quota
-- [ ] 5.3 Terraform module using the Grafana provider; validate in CI, apply on master
+- [x] 5.1 Dashboards as JSON: API, scan lifecycle, workers and queues, frontend (Core Web Vitals), infrastructure
+- [x] 5.2 Alert rule group for 5xx rate, latency, DLQ depth, outbox age, scan failures, lease expirations, and missing telemetry (quota is left to Grafana Cloud's usage alerts; a broken export shows up as missing telemetry)
+- [x] 5.3 `scripts/grafana_provision.py` and workflow 07: validate on pull requests, apply to Grafana Cloud on master with `GRAFANA_SA_TOKEN`
 
 ## 6. Production and docs
 

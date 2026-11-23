@@ -46,6 +46,11 @@ Client spans (`http.url`, `url.full`) and server spans (`http.url`) keep scheme,
 ### Metric attributes are bounded
 Metric attributes are limited to bounded values: `status`, `scan_type` (`SAST`, `DAST`, `OTHER`), `outcome`, `reason`, `routing_key`, and `event_type`. Project, scan, job, attempt, worker, and user IDs appear only on spans and logs. A unit test enforces this.
 
+### Dashboards and alerts are JSON applied by a GitHub Action
+Dashboards (`infrastructure/observability/grafana/dashboards/`) and one alert rule group (`grafana/alerts/`) are plain Grafana JSON with fixed UIDs. `scripts/grafana_provision.py --check` validates them on pull requests; after a merge to master, workflow 07 runs `--apply` with the `GRAFANA_SA_TOKEN` (Editor service account) secret. The script writes dashboards with `overwrite` and replaces the whole rule group, so the repository is the source of truth and removed rules disappear. This is used instead of Terraform because it needs no state backend and the JSON is reviewable directly. Dashboards select datasources through variables; alert queries get the Prometheus datasource UID at apply time. The script never changes notification policies: alerts use the stack's default contact point.
+
+The collector copies `service.name`, `deployment.environment` and `rabbitmq.queue.name` from resource attributes onto metric datapoints, because Grafana Cloud does not put resource attributes on series. A `signaltometrics` connector turns browser web-vital spans into LCP, INP and CLS histograms before trace sampling.
+
 ### Phased delivery
 1. Backend foundation (this change's first PR).
 2. Scanner workers propagate context into claim, heartbeat, and result calls.

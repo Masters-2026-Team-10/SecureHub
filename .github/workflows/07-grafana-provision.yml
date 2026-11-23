@@ -1,0 +1,57 @@
+name: SecureHub 7 - Grafana dashboards and alerts
+
+# Pull requests validate the dashboard and alert JSON offline, with no secrets.
+# A merge to master (or a manual run) applies them to the Grafana Cloud stack.
+on:
+  pull_request:
+    paths:
+      - infrastructure/observability/grafana/**
+      - scripts/grafana_provision.py
+      - .github/workflows/07-grafana-provision.yml
+  push:
+    branches: [master]
+    paths:
+      - infrastructure/observability/grafana/**
+      - scripts/grafana_provision.py
+      - .github/workflows/07-grafana-provision.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: grafana-provision-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate dashboard and alert JSON
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Validate
+        run: python scripts/grafana_provision.py --check
+
+  apply:
+    name: Apply to Grafana Cloud
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Create or update dashboards and alert rules
+        env:
+          GRAFANA_SA_TOKEN: ${{ secrets.GRAFANA_SA_TOKEN }}
+        run: python scripts/grafana_provision.py --apply
