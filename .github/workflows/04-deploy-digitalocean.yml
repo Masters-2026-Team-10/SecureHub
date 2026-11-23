@@ -215,13 +215,13 @@ jobs:
         run: |
           set -eu
           target="$SSH_USER@$SSH_HOST"
-          ssh -i ~/.ssh/id_deploy "$target" 'mkdir -p /opt/securehub /opt/securehub/infrastructure /opt/securehub/infrastructure/digitalocean /opt/securehub/infrastructure/observability'
+          ssh -i ~/.ssh/id_deploy "$target" 'mkdir -p /opt/securehub /opt/securehub/infrastructure /opt/securehub/infrastructure/digitalocean /opt/securehub/observability'
           scp -i ~/.ssh/id_deploy .env.cloud "$target:/opt/securehub/.env.cloud"
           scp -i ~/.ssh/id_deploy infrastructure/compose.yml "$target:/opt/securehub/infrastructure/compose.yml"
           scp -i ~/.ssh/id_deploy infrastructure/digitalocean/compose.production.yml "$target:/opt/securehub/infrastructure/digitalocean/compose.production.yml"
           scp -i ~/.ssh/id_deploy infrastructure/digitalocean/Caddyfile "$target:/opt/securehub/infrastructure/digitalocean/Caddyfile"
-          # The collector mounts ./observability for its configuration.
-          scp -i ~/.ssh/id_deploy infrastructure/observability/*.yaml "$target:/opt/securehub/infrastructure/observability/"
+          # The collector mounts ../observability (relative to infrastructure/) for its configuration.
+          scp -i ~/.ssh/id_deploy observability/*.yaml "$target:/opt/securehub/observability/"
       - name: Pull images and start the stack
         env:
           SSH_HOST: ${{ secrets.SSH_HOST || needs.provision.outputs.app_ip }}

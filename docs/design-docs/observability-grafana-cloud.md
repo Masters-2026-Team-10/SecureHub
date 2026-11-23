@@ -46,7 +46,7 @@ The endpoint and instance ID are identifiers, not credentials. They are committe
 
 ## Dashboards and alerts
 
-These live in `infrastructure/observability/grafana/`. Change the JSON there, never in the Grafana UI, because the next apply overwrites UI edits.
+These live in `observability/grafana/`. Change the JSON there, never in the Grafana UI, because the next apply overwrites UI edits.
 
 - **Pull requests:** workflow `07-grafana-provision.yml` runs `scripts/grafana_provision.py --check`.
 - **After a merge to `master`:** the same workflow runs `--apply`. It creates or updates the **SecureHub** folder, the five dashboards (API, Scan lifecycle, Workers and queues, Frontend, Infrastructure) and the `securehub` alert rule group. It can also be started by hand from the Actions tab.
