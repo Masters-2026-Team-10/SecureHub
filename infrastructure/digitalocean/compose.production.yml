@@ -129,6 +129,12 @@ services:
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
     networks: [scanner-control]
 
+  otel-collector:
+    environment:
+      OTEL_DEPLOYMENT_ENVIRONMENT: production
+      # Errors and slow traces are always kept; sample a quarter of the rest.
+      OTEL_TRACE_SAMPLE_PERCENT: "25"
+
 volumes: {pgdata: {}, redisdata: {}, rabbitdata: {}, caddy_data: {}, caddy_config: {}}
 networks:
   control: {}

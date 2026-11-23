@@ -111,6 +111,10 @@ services:
     networks: [control]
     mem_limit: 128m
 
+  otel-collector:
+    # Host-only health port for `securehub doctor`.
+    ports: ["127.0.0.1:13133:13133"]
+
   acceptance:
     image: curlimages/curl:8.10.1
     profiles: [test]

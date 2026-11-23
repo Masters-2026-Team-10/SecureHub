@@ -1,0 +1,87 @@
+# OpenTelemetry Collector shared by local and production stacks.
+# Compose merges this with pipelines.yaml (debug output only) or, when
+# GRAFANA_CLOUD_OTLP_TOKEN is set, pipelines-cloud.yaml (Grafana Cloud).
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+        max_request_body_size: 4194304
+  rabbitmq:
+    # Queue depth, unacknowledged and dead-letter (.dead) queue counts.
+    endpoint: http://rabbitmq:15672
+    username: securehub
+    password: ${env:RABBITMQ_PASSWORD}
+    collection_interval: 60s
+  hostmetrics:
+    # /proc and /sys of the host are mounted read-only under /hostfs; no Docker socket.
+    root_path: /hostfs
+    collection_interval: 60s
+    scrapers:
+      cpu: {}
+      load: {}
+      memory: {}
+      network: {}
+      disk: {}
+      paging: {}
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 200
+    spike_limit_mib: 50
+  resource/environment:
+    # The collector is authoritative for the environment label of every signal.
+    attributes:
+      - key: deployment.environment
+        value: ${env:OTEL_DEPLOYMENT_ENVIRONMENT}
+        action: upsert
+  attributes/redact:
+    # Second redaction layer behind the services' own URL sanitizing.
+    actions:
+      - {key: http.request.header.authorization, action: delete}
+      - {key: http.request.header.cookie, action: delete}
+      - {key: http.response.header.set-cookie, action: delete}
+      - {key: url.query, action: delete}
+      - {key: client.address, action: delete}
+      - {key: net.peer.ip, action: delete}
+  transform/redact:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        statements:
+          - replace_pattern(attributes["http.url"], "\\?.*$", "")
+          - replace_pattern(attributes["url.full"], "\\?.*$", "")
+          - replace_pattern(attributes["http.target"], "\\?.*$", "")
+          - replace_pattern(attributes["http.url"], "/bot[^/]+/", "/bot[REDACTED]/")
+          - replace_pattern(attributes["url.full"], "/bot[^/]+/", "/bot[REDACTED]/")
+  tail_sampling:
+    # Keep every error and every slow trace; sample the rest.
+    decision_wait: 10s
+    policies:
+      - name: errors
+        type: status_code
+        status_code: {status_codes: [ERROR]}
+      - name: slow
+        type: latency
+        latency: {threshold_ms: 2000}
+      - name: baseline
+        type: probabilistic
+        probabilistic:
+          sampling_percentage: ${env:OTEL_TRACE_SAMPLE_PERCENT}
+  batch:
+    timeout: 5s
+
+exporters:
+  debug:
+    verbosity: basic
+
+service:
+  extensions: [health_check]
+  telemetry:
+    logs:
+      level: info

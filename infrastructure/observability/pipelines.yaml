@@ -1,0 +1,16 @@
+# Debug mode: no Grafana Cloud token, so telemetry is summarized in the
+# collector's own log and nothing leaves the machine.
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, resource/environment, attributes/redact, transform/redact, tail_sampling, batch]
+      exporters: [debug]
+    metrics:
+      receivers: [otlp, rabbitmq, hostmetrics]
+      processors: [memory_limiter, resource/environment, batch]
+      exporters: [debug]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, resource/environment, batch]
+      exporters: [debug]
