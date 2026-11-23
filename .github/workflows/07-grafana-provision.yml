@@ -5,13 +5,13 @@ name: SecureHub 7 - Grafana dashboards and alerts
 on:
   pull_request:
     paths:
-      - infrastructure/observability/grafana/**
+      - observability/grafana/**
       - scripts/grafana_provision.py
       - .github/workflows/07-grafana-provision.yml
   push:
     branches: [master]
     paths:
-      - infrastructure/observability/grafana/**
+      - observability/grafana/**
       - scripts/grafana_provision.py
       - .github/workflows/07-grafana-provision.yml
   workflow_dispatch:
