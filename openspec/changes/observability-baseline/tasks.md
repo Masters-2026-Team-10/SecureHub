@@ -19,7 +19,7 @@
 
 ## 3. Collector
 
-- [x] 3.1 Add `infrastructure/observability/otel-collector*.yaml` with OTLP, RabbitMQ, PostgreSQL, and host-metrics receivers; redaction, filtering, and tail sampling; Grafana Cloud and debug exporters
+- [x] 3.1 Add `infrastructure/observability/otel-collector*.yaml` with OTLP, RabbitMQ, and host-metrics receivers; redaction and tail sampling; Grafana Cloud and debug exporters (PostgreSQL receiver deferred until a read-only `pg_monitor` role exists)
 - [x] 3.2 Add the `otel-collector` service to `infrastructure/compose.yml` on the `control` and `scanner-control` networks
 - [x] 3.3 Confirm local worker commands: not a bug; the local overlay inherits `command:` from the base file
 - [x] 3.4 Extend the local launcher with Grafana Cloud configuration and a collector health check

@@ -7,7 +7,7 @@ extensions:
       password: ${env:GRAFANA_CLOUD_OTLP_TOKEN}
 
 exporters:
-  otlphttp/grafana_cloud:
+  otlp_http/grafana_cloud:
     endpoint: ${env:GRAFANA_CLOUD_OTLP_ENDPOINT}
     auth:
       authenticator: basicauth/grafana_cloud
@@ -18,12 +18,12 @@ service:
     traces:
       receivers: [otlp]
       processors: [memory_limiter, resource/environment, attributes/redact, transform/redact, tail_sampling, batch]
-      exporters: [otlphttp/grafana_cloud]
+      exporters: [otlp_http/grafana_cloud]
     metrics:
       receivers: [otlp, rabbitmq, hostmetrics]
       processors: [memory_limiter, resource/environment, batch]
-      exporters: [otlphttp/grafana_cloud]
+      exporters: [otlp_http/grafana_cloud]
     logs:
       receivers: [otlp]
       processors: [memory_limiter, resource/environment, batch]
-      exporters: [otlphttp/grafana_cloud]
+      exporters: [otlp_http/grafana_cloud]
