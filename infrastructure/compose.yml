@@ -120,7 +120,7 @@ services:
       OTEL_TRACE_SAMPLE_PERCENT: ${OTEL_TRACE_SAMPLE_PERCENT:-100}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
     volumes:
-      - ./observability:/etc/securehub-otel:ro
+      - ../observability:/etc/securehub-otel:ro
       - /proc:/hostfs/proc:ro
       - /sys:/hostfs/sys:ro
     # Scanner workers reach it on scanner-control; it is never on scanner-targets.
