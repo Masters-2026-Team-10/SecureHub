@@ -13,7 +13,8 @@ name: SecureHub 4 - Deploy to DigitalOcean
 #   SSH_PRIVATE_KEY            Private key matching the Droplet's registered key
 #   SSH_HOST                   Droplet hostname or IP (optional; falls back to Terraform output)
 #   SSH_USER                   SSH user (default: root)
-#   ENV_CLOUD                  Full contents of the production .env.cloud file
+#   ENV_CLOUD                  Full contents of the production .env.cloud file; include
+#                              GRAFANA_CLOUD_OTLP_TOKEN to send telemetry to Grafana Cloud
 #
 # Required repository variables:
 #   TF_VAR_domain              Base domain managed in DigitalOcean DNS
@@ -95,6 +96,8 @@ jobs:
           docker build \
             --build-arg "COGNITO_USER_POOL_ID=${{ secrets.VITE_COGNITO_USER_POOL_ID }}" \
             --build-arg "COGNITO_USER_POOL_CLIENT_ID=${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}" \
+            --build-arg "VITE_OTEL_ENABLED=true" \
+            --build-arg "VITE_OTEL_SAMPLE_RATE=1" \
             -t "$registry/web:$IMAGE_VERSION" -f frontend/web/Dockerfile frontend/web
           docker push "$registry/web:$IMAGE_VERSION"
           build_and_push platform . backend/Dockerfile
@@ -212,11 +215,13 @@ jobs:
         run: |
           set -eu
           target="$SSH_USER@$SSH_HOST"
-          ssh -i ~/.ssh/id_deploy "$target" 'mkdir -p /opt/securehub /opt/securehub/infrastructure /opt/securehub/infrastructure/digitalocean'
+          ssh -i ~/.ssh/id_deploy "$target" 'mkdir -p /opt/securehub /opt/securehub/infrastructure /opt/securehub/infrastructure/digitalocean /opt/securehub/infrastructure/observability'
           scp -i ~/.ssh/id_deploy .env.cloud "$target:/opt/securehub/.env.cloud"
           scp -i ~/.ssh/id_deploy infrastructure/compose.yml "$target:/opt/securehub/infrastructure/compose.yml"
           scp -i ~/.ssh/id_deploy infrastructure/digitalocean/compose.production.yml "$target:/opt/securehub/infrastructure/digitalocean/compose.production.yml"
           scp -i ~/.ssh/id_deploy infrastructure/digitalocean/Caddyfile "$target:/opt/securehub/infrastructure/digitalocean/Caddyfile"
+          # The collector mounts ./observability for its configuration.
+          scp -i ~/.ssh/id_deploy infrastructure/observability/*.yaml "$target:/opt/securehub/infrastructure/observability/"
       - name: Pull images and start the stack
         env:
           SSH_HOST: ${{ secrets.SSH_HOST || needs.provision.outputs.app_ip }}
@@ -236,8 +241,8 @@ jobs:
              export SECUREHUB_REGISTRY='$REGISTRY/$REGISTRY_NAME' && \
              export SECUREHUB_MIGRATIONS_DIR=/opt/securehub/migrations && \
              export IMAGE_VERSION='${{ needs.build-and-push.outputs.image_version }}' && \
-             docker compose -f infrastructure/compose.yml -f infrastructure/digitalocean/compose.production.yml pull && \
-             docker compose -f infrastructure/compose.yml -f infrastructure/digitalocean/compose.production.yml up -d --remove-orphans"
+             docker compose --env-file /opt/securehub/.env.cloud -f infrastructure/compose.yml -f infrastructure/digitalocean/compose.production.yml pull && \
+             docker compose --env-file /opt/securehub/.env.cloud -f infrastructure/compose.yml -f infrastructure/digitalocean/compose.production.yml up -d --remove-orphans"
       - name: Smoke test the hosted environment
         env:
           BASE_URL: ${{ vars.PUBLIC_URL }}
