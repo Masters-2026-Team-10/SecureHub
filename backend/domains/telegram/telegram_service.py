@@ -226,6 +226,7 @@ def telegram_project_from_text(user_id: Any, text: str, required: str = "VIEWER"
         if remembered and telegram_project_role(user_id, remembered.id, required):
             return remembered
     if len(projects) == 1 and telegram_project_role(user_id, projects[0].id, required):
+    if len(projects) == 1 and telegram_project_role(user_id, projects[0].id, required):
         return projects[0]
     return None
 

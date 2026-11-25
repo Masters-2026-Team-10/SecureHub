@@ -323,15 +323,15 @@ dependencies:
   - .kiro/skills/openspec-verify-change/SKILL.md
   deployed_file_hashes:
     .agents/skills/openspec-apply-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
-    .agents/skills/openspec-apply-change/SKILL.md: sha256:dc3c6d593c8db682565eece514bbdaf6a6ef658add40f38dbac60b767bac6900
+    .agents/skills/openspec-apply-change/SKILL.md: sha256:40fc0655ae650213a130f376eed1475527d6c65cdc32973754449776a3227152
     .agents/skills/openspec-archive-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
-    .agents/skills/openspec-archive-change/SKILL.md: sha256:efdecdfd8b073227db6e0059b4e7b44c6a7393ffd809404beaa2a823ddaa21ee
+    .agents/skills/openspec-archive-change/SKILL.md: sha256:b080e65449e9895fb63964c811168943bf99cb131a378b6a9937ed519ae4d37f
     .agents/skills/openspec-bulk-archive-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
     .agents/skills/openspec-bulk-archive-change/SKILL.md: sha256:cf2d41a55e4edc805ae9da48b418c8da3055e0ffd4824070a501b3dd840a5484
     .agents/skills/openspec-continue-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
     .agents/skills/openspec-continue-change/SKILL.md: sha256:2c63e2828d784d0d4eaa94211421b329875fde290503b7823c93518735f60cec
     .agents/skills/openspec-explore/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
-    .agents/skills/openspec-explore/SKILL.md: sha256:2a8931149d0eec0d23d2e02c0a040e75fb7a4a17b144a61856b691182be86468
+    .agents/skills/openspec-explore/SKILL.md: sha256:e9fe2acf923d5f9376c5e198df235d7cc531913ba3d760faff867f9c60dbfebb
     .agents/skills/openspec-ff-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
     .agents/skills/openspec-ff-change/SKILL.md: sha256:8532ec76a78ef0754de03525b0706ed470cecff397558a4496da3fcc28db603b
     .agents/skills/openspec-new-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
@@ -339,23 +339,23 @@ dependencies:
     .agents/skills/openspec-onboard/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
     .agents/skills/openspec-onboard/SKILL.md: sha256:3418d949ea0c49de6110e6d9bbe714799517b0f159804647931fcc23dfedfcd1
     .agents/skills/openspec-propose/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
-    .agents/skills/openspec-propose/SKILL.md: sha256:d17c337f4127ff0e5e6193e9d4461db1d3ee2b2f9374baa4c462f123c193bf1b
+    .agents/skills/openspec-propose/SKILL.md: sha256:e9f4baa05e9fdbc969fcbdb8b13b4795c19640cc920999cf06c30a1a1934bb5c
     .agents/skills/openspec-sync-specs/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
-    .agents/skills/openspec-sync-specs/SKILL.md: sha256:a3dc3d87701259befe269848f92ce048e07e572233aa12f5e06da1d641e32872
+    .agents/skills/openspec-sync-specs/SKILL.md: sha256:474952afb40497c5cb756e5654ddc901619de6b3bd57aaa03fb11d2611a99da3
     .agents/skills/openspec-update-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
-    .agents/skills/openspec-update-change/SKILL.md: sha256:b02ce8058a1b224fd47aa5bde9a4fbfe9abbd9378615597b6fe3fcedb22f225d
+    .agents/skills/openspec-update-change/SKILL.md: sha256:9ca71b1ec6252e743028e561d73df32678e4486f80d2cb63887aa8648dc3a5cb
     .agents/skills/openspec-verify-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
     .agents/skills/openspec-verify-change/SKILL.md: sha256:f06dfdd46d810b3db1e900044542fe89864578bd43b6705faff67e8f39bce97b
     .claude/skills/openspec-apply-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
-    .claude/skills/openspec-apply-change/SKILL.md: sha256:dc3c6d593c8db682565eece514bbdaf6a6ef658add40f38dbac60b767bac6900
+    .claude/skills/openspec-apply-change/SKILL.md: sha256:40fc0655ae650213a130f376eed1475527d6c65cdc32973754449776a3227152
     .claude/skills/openspec-archive-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
-    .claude/skills/openspec-archive-change/SKILL.md: sha256:efdecdfd8b073227db6e0059b4e7b44c6a7393ffd809404beaa2a823ddaa21ee
+    .claude/skills/openspec-archive-change/SKILL.md: sha256:b080e65449e9895fb63964c811168943bf99cb131a378b6a9937ed519ae4d37f
     .claude/skills/openspec-bulk-archive-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
     .claude/skills/openspec-bulk-archive-change/SKILL.md: sha256:cf2d41a55e4edc805ae9da48b418c8da3055e0ffd4824070a501b3dd840a5484
     .claude/skills/openspec-continue-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
     .claude/skills/openspec-continue-change/SKILL.md: sha256:2c63e2828d784d0d4eaa94211421b329875fde290503b7823c93518735f60cec
     .claude/skills/openspec-explore/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
-    .claude/skills/openspec-explore/SKILL.md: sha256:2a8931149d0eec0d23d2e02c0a040e75fb7a4a17b144a61856b691182be86468
+    .claude/skills/openspec-explore/SKILL.md: sha256:e9fe2acf923d5f9376c5e198df235d7cc531913ba3d760faff867f9c60dbfebb
     .claude/skills/openspec-ff-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
     .claude/skills/openspec-ff-change/SKILL.md: sha256:8532ec76a78ef0754de03525b0706ed470cecff397558a4496da3fcc28db603b
     .claude/skills/openspec-new-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
@@ -363,23 +363,23 @@ dependencies:
     .claude/skills/openspec-onboard/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
     .claude/skills/openspec-onboard/SKILL.md: sha256:3418d949ea0c49de6110e6d9bbe714799517b0f159804647931fcc23dfedfcd1
     .claude/skills/openspec-propose/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
-    .claude/skills/openspec-propose/SKILL.md: sha256:d17c337f4127ff0e5e6193e9d4461db1d3ee2b2f9374baa4c462f123c193bf1b
+    .claude/skills/openspec-propose/SKILL.md: sha256:e9f4baa05e9fdbc969fcbdb8b13b4795c19640cc920999cf06c30a1a1934bb5c
     .claude/skills/openspec-sync-specs/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
-    .claude/skills/openspec-sync-specs/SKILL.md: sha256:a3dc3d87701259befe269848f92ce048e07e572233aa12f5e06da1d641e32872
+    .claude/skills/openspec-sync-specs/SKILL.md: sha256:474952afb40497c5cb756e5654ddc901619de6b3bd57aaa03fb11d2611a99da3
     .claude/skills/openspec-update-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
-    .claude/skills/openspec-update-change/SKILL.md: sha256:b02ce8058a1b224fd47aa5bde9a4fbfe9abbd9378615597b6fe3fcedb22f225d
+    .claude/skills/openspec-update-change/SKILL.md: sha256:9ca71b1ec6252e743028e561d73df32678e4486f80d2cb63887aa8648dc3a5cb
     .claude/skills/openspec-verify-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
     .claude/skills/openspec-verify-change/SKILL.md: sha256:f06dfdd46d810b3db1e900044542fe89864578bd43b6705faff67e8f39bce97b
     .kiro/skills/openspec-apply-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
-    .kiro/skills/openspec-apply-change/SKILL.md: sha256:dc3c6d593c8db682565eece514bbdaf6a6ef658add40f38dbac60b767bac6900
+    .kiro/skills/openspec-apply-change/SKILL.md: sha256:40fc0655ae650213a130f376eed1475527d6c65cdc32973754449776a3227152
     .kiro/skills/openspec-archive-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
-    .kiro/skills/openspec-archive-change/SKILL.md: sha256:efdecdfd8b073227db6e0059b4e7b44c6a7393ffd809404beaa2a823ddaa21ee
+    .kiro/skills/openspec-archive-change/SKILL.md: sha256:b080e65449e9895fb63964c811168943bf99cb131a378b6a9937ed519ae4d37f
     .kiro/skills/openspec-bulk-archive-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
     .kiro/skills/openspec-bulk-archive-change/SKILL.md: sha256:cf2d41a55e4edc805ae9da48b418c8da3055e0ffd4824070a501b3dd840a5484
     .kiro/skills/openspec-continue-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
     .kiro/skills/openspec-continue-change/SKILL.md: sha256:2c63e2828d784d0d4eaa94211421b329875fde290503b7823c93518735f60cec
     .kiro/skills/openspec-explore/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
-    .kiro/skills/openspec-explore/SKILL.md: sha256:2a8931149d0eec0d23d2e02c0a040e75fb7a4a17b144a61856b691182be86468
+    .kiro/skills/openspec-explore/SKILL.md: sha256:e9fe2acf923d5f9376c5e198df235d7cc531913ba3d760faff867f9c60dbfebb
     .kiro/skills/openspec-ff-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
     .kiro/skills/openspec-ff-change/SKILL.md: sha256:8532ec76a78ef0754de03525b0706ed470cecff397558a4496da3fcc28db603b
     .kiro/skills/openspec-new-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
@@ -387,11 +387,11 @@ dependencies:
     .kiro/skills/openspec-onboard/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
     .kiro/skills/openspec-onboard/SKILL.md: sha256:3418d949ea0c49de6110e6d9bbe714799517b0f159804647931fcc23dfedfcd1
     .kiro/skills/openspec-propose/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
-    .kiro/skills/openspec-propose/SKILL.md: sha256:d17c337f4127ff0e5e6193e9d4461db1d3ee2b2f9374baa4c462f123c193bf1b
+    .kiro/skills/openspec-propose/SKILL.md: sha256:e9f4baa05e9fdbc969fcbdb8b13b4795c19640cc920999cf06c30a1a1934bb5c
     .kiro/skills/openspec-sync-specs/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
-    .kiro/skills/openspec-sync-specs/SKILL.md: sha256:a3dc3d87701259befe269848f92ce048e07e572233aa12f5e06da1d641e32872
+    .kiro/skills/openspec-sync-specs/SKILL.md: sha256:474952afb40497c5cb756e5654ddc901619de6b3bd57aaa03fb11d2611a99da3
     .kiro/skills/openspec-update-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
-    .kiro/skills/openspec-update-change/SKILL.md: sha256:b02ce8058a1b224fd47aa5bde9a4fbfe9abbd9378615597b6fe3fcedb22f225d
+    .kiro/skills/openspec-update-change/SKILL.md: sha256:9ca71b1ec6252e743028e561d73df32678e4486f80d2cb63887aa8648dc3a5cb
     .kiro/skills/openspec-verify-change/LICENSE: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
     .kiro/skills/openspec-verify-change/SKILL.md: sha256:f06dfdd46d810b3db1e900044542fe89864578bd43b6705faff67e8f39bce97b
   content_hash: sha256:18585cd6781499cd8777f95886f5abfadd1064c10cb6ac115bc50bd31b4c2590
@@ -13188,23 +13188,17 @@ mcp_target_servers:
   - playwright
 local_deployed_files:
 - .agents/skills/openspec-apply-change
-- .agents/skills/openspec-apply-change/SKILL.md
-- .agents/skills/openspec-apply-change/agents/openai.yaml
 - .agents/skills/openspec-archive-change
-- .agents/skills/openspec-archive-change/SKILL.md
-- .agents/skills/openspec-archive-change/agents/openai.yaml
+- .agents/skills/openspec-bulk-archive-change
+- .agents/skills/openspec-continue-change
 - .agents/skills/openspec-explore
-- .agents/skills/openspec-explore/SKILL.md
-- .agents/skills/openspec-explore/agents/openai.yaml
+- .agents/skills/openspec-ff-change
+- .agents/skills/openspec-new-change
+- .agents/skills/openspec-onboard
 - .agents/skills/openspec-propose
-- .agents/skills/openspec-propose/SKILL.md
-- .agents/skills/openspec-propose/agents/openai.yaml
 - .agents/skills/openspec-sync-specs
-- .agents/skills/openspec-sync-specs/SKILL.md
-- .agents/skills/openspec-sync-specs/agents/openai.yaml
 - .agents/skills/openspec-update-change
-- .agents/skills/openspec-update-change/SKILL.md
-- .agents/skills/openspec-update-change/agents/openai.yaml
+- .agents/skills/openspec-verify-change
 - .agents/skills/securehub-engineering-standards
 - .agents/skills/securehub-engineering-standards/SKILL.md
 - .agents/skills/securehub-engineering-standards/agents/openai.yaml
@@ -13258,23 +13252,17 @@ local_deployed_files:
 - .agents/skills/securehub-visual-design/agents/openai.yaml
 - .agents/skills/securehub-visual-design/login-source.md
 - .claude/skills/openspec-apply-change
-- .claude/skills/openspec-apply-change/SKILL.md
-- .claude/skills/openspec-apply-change/agents/openai.yaml
 - .claude/skills/openspec-archive-change
-- .claude/skills/openspec-archive-change/SKILL.md
-- .claude/skills/openspec-archive-change/agents/openai.yaml
+- .claude/skills/openspec-bulk-archive-change
+- .claude/skills/openspec-continue-change
 - .claude/skills/openspec-explore
-- .claude/skills/openspec-explore/SKILL.md
-- .claude/skills/openspec-explore/agents/openai.yaml
+- .claude/skills/openspec-ff-change
+- .claude/skills/openspec-new-change
+- .claude/skills/openspec-onboard
 - .claude/skills/openspec-propose
-- .claude/skills/openspec-propose/SKILL.md
-- .claude/skills/openspec-propose/agents/openai.yaml
 - .claude/skills/openspec-sync-specs
-- .claude/skills/openspec-sync-specs/SKILL.md
-- .claude/skills/openspec-sync-specs/agents/openai.yaml
 - .claude/skills/openspec-update-change
-- .claude/skills/openspec-update-change/SKILL.md
-- .claude/skills/openspec-update-change/agents/openai.yaml
+- .claude/skills/openspec-verify-change
 - .claude/skills/securehub-engineering-standards
 - .claude/skills/securehub-engineering-standards/SKILL.md
 - .claude/skills/securehub-engineering-standards/agents/openai.yaml
@@ -13292,23 +13280,17 @@ local_deployed_files:
 - .claude/skills/securehub-visual-design/agents/openai.yaml
 - .claude/skills/securehub-visual-design/login-source.md
 - .kiro/skills/openspec-apply-change
-- .kiro/skills/openspec-apply-change/SKILL.md
-- .kiro/skills/openspec-apply-change/agents/openai.yaml
 - .kiro/skills/openspec-archive-change
-- .kiro/skills/openspec-archive-change/SKILL.md
-- .kiro/skills/openspec-archive-change/agents/openai.yaml
+- .kiro/skills/openspec-bulk-archive-change
+- .kiro/skills/openspec-continue-change
 - .kiro/skills/openspec-explore
-- .kiro/skills/openspec-explore/SKILL.md
-- .kiro/skills/openspec-explore/agents/openai.yaml
+- .kiro/skills/openspec-ff-change
+- .kiro/skills/openspec-new-change
+- .kiro/skills/openspec-onboard
 - .kiro/skills/openspec-propose
-- .kiro/skills/openspec-propose/SKILL.md
-- .kiro/skills/openspec-propose/agents/openai.yaml
 - .kiro/skills/openspec-sync-specs
-- .kiro/skills/openspec-sync-specs/SKILL.md
-- .kiro/skills/openspec-sync-specs/agents/openai.yaml
 - .kiro/skills/openspec-update-change
-- .kiro/skills/openspec-update-change/SKILL.md
-- .kiro/skills/openspec-update-change/agents/openai.yaml
+- .kiro/skills/openspec-verify-change
 - .kiro/skills/securehub-engineering-standards
 - .kiro/skills/securehub-engineering-standards/SKILL.md
 - .kiro/skills/securehub-engineering-standards/agents/openai.yaml

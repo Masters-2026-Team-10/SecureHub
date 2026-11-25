@@ -1,7 +1,6 @@
+import os
 from datetime import datetime, timezone
-
-import psycopg
-import pytest
+from unittest.mock import patch
 
 import psycopg
 import pytest

@@ -75,10 +75,10 @@ def run() -> None:
                         "and published_at is null and available_at<=now() order by created_at "
                         "limit 50 for update skip locked"
                     ).fetchall()
-                    for event_id, routing_key, payload, stored_headers in rows:
+                    for row, stored_headers in rows:
                         try:
                             with producer_span(routing_key, stored_headers) as headers:
-                                publish_confirmed(channel, routing_key, payload, headers)
+                                publish_confirmed(channel, row.routing_key, row.payload, headers)
                             database.execute(
                                 "update outbox_events set status='PUBLISHED',published_at=now(),"
                                 "publish_attempts=publish_attempts+1,last_error=null where id=%s",
