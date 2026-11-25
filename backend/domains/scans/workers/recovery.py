@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import time
 
 from backend.domains.scans.orchestration import recover_expired_attempts
+
+logger = logging.getLogger(__name__)
 
 
 def run() -> None:
@@ -16,9 +19,9 @@ def run() -> None:
         try:
             recovered = recover_expired_attempts()
             if recovered:
-                print(f"recovery processed {recovered} transition(s)", flush=True)
+                logger.info("recovery processed transitions", extra={"count": recovered})
         except Exception as exc:
-            print(f"scan recovery error ({type(exc).__name__})", flush=True)
+            logger.warning("scan recovery error", extra={"error_type": type(exc).__name__})
         time.sleep(interval)
 
 

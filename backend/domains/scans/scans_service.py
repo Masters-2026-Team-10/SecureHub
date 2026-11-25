@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import threading
@@ -23,7 +24,7 @@ from backend.shared.securehub.validation import next_schedule as calculate_next_
 from backend.shared.securehub.validation import validate_scan_target_url
 from backend.domains.scans.orchestration import enqueue_scan
 
-
+logger = logging.getLogger(__name__)
 db = connect
 
 
@@ -373,7 +374,10 @@ def scan_scheduler(stop_event: threading.Event) -> None:
                             "update scan_profiles set next_run_at=%s,updated_at=now() where id=%s",
                             (calculate_next_schedule(frequency, hour, day), profile_id),
                         )
-                        print(f"scan profile {profile_id} has no configured worker; skipped this schedule", flush=True)
+                        logger.warning(
+                            "scan profile has no configured worker; skipped this schedule",
+                            extra={"scan_type": str(scan_type)},
+                        )
                         continue
                     target = str(repository_id) if scanner["targetKind"] == "repository" else target_url
                     snapshot = (
@@ -387,7 +391,7 @@ def scan_scheduler(stop_event: threading.Event) -> None:
                         (calculate_next_schedule(frequency, hour, day), profile_id),
                     )
         except Exception as exc:
-            print(f"scan profile scheduler error ({type(exc).__name__})", flush=True)
+            logger.warning("scan profile scheduler error", extra={"error_type": type(exc).__name__})
         stop_event.wait(30)
 
 
