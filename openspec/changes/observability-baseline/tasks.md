@@ -38,6 +38,6 @@
 
 ## 6. Production and docs
 
-- [ ] 6.1 Wire the collector into `compose.production.yml` with Grafana Cloud credentials from `.env.cloud`
-- [ ] 6.2 Add smoke checks for collector health and OTLP ingest
-- [ ] 6.3 Write `docs/operations/grafana-cloud-setup.md`; update WI-6, the README observability row, and the logical architecture doc
+- [x] 6.1 Pass `GRAFANA_CLOUD_OTLP_TOKEN` and browser tracing into the production deploys (workflows 04 and 05, `deploy-droplet.sh`); the registry deploy also uploads the collector config and passes `--env-file`
+- [x] 6.2 Smoke checks: OTLP POST through `/otlp/v1/traces` returns 200 and GET returns 403; the deploy reports the collector mode and fails if it is not running
+- [x] 6.3 Write `docs/design-docs/observability-grafana-cloud.md`; update WI-6, the README observability status, operations notes and the deployment checklist
