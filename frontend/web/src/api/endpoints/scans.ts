@@ -1,5 +1,5 @@
 import { apiRequest } from "../client";
-import type { Scan } from "../../types/domain";
+import type { Scan, ScanStatus } from "../../types/domain";
 import type {
   ScanProfile,
   ScanProfileInput,
@@ -28,6 +28,11 @@ export const scansApi = {
     apiRequest<void>(`/v1/projects/${projectId}/scan-profiles/${profileId}`, {
       method: "DELETE",
     }),
+  cancel: (projectId: string, scanId: string) =>
+    apiRequest<{ requestId: string; status: ScanStatus }>(
+      `/v1/projects/${projectId}/scans/${scanId}/cancel`,
+      { method: "POST" },
+    ),
   runProfile: (projectId: string, profileId: string) =>
     apiRequest<{ requestId: string; status: string }>(
       `/v1/projects/${projectId}/scan-profiles/${profileId}/run`,

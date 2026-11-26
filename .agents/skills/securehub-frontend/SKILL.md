@@ -1,6 +1,6 @@
 ---
 name: securehub-frontend
-description: Rules for any change under frontend/web in SecureHub. Use for the app shell (sidebar, top bar, search, notifications), routing and lazy pages, per-page data loading and polling, the logo and single light theme, icons, images, fonts, layout stability, accessibility, performance budgets, adding a page, or any page (login, projects, overview, scans, findings, settings, knowledge base), action-result toasts, or AI actions.
+description: Rules for any change under frontend/web in SecureHub. Use for the app shell (sidebar, top bar, search, notifications), routing and lazy pages, per-page data loading and polling, the logo and single light theme, icons, images, fonts, layout stability, accessibility, performance budgets, adding a page, or any page (login, projects, overview, scans, findings, settings), action-result toasts, or AI actions.
 ---
 
 # SecureHub frontend

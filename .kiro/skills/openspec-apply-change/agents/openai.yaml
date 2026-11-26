@@ -1,0 +1,3 @@
+interface:
+  display_name: "OpenSpec Apply Change"
+  short_description: "Implement tasks from an OpenSpec change"

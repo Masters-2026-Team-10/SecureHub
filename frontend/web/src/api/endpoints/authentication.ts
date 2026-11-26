@@ -11,7 +11,6 @@ import {
   cognitoSignOut,
   cognitoSignUp,
   isCognitoEnabled,
-  isCognitoSignUpEnabled,
 } from "../../auth/cognito";
 import {
   parseCurrentUser,
@@ -26,7 +25,7 @@ export interface AuthenticationConfig {
   passwordChange?: boolean;
   /** True only when the provider can email a reset code (Cognito). */
   passwordReset?: boolean;
-  /** True only when self sign-up is enabled for this workspace (Cognito). */
+  /** True for Cognito workspaces, which support self sign-up. */
   signUp?: boolean;
 }
 
@@ -99,7 +98,7 @@ export const authenticationApi = {
         ...config,
         passwordChange: false,
         passwordReset: isCognitoEnabled(),
-        signUp: isCognitoSignUpEnabled(),
+        signUp: true,
       };
     }
     return config;

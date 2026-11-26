@@ -1,0 +1,3 @@
+interface:
+  display_name: "OpenSpec Propose"
+  short_description: "Propose a new OpenSpec change"

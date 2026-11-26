@@ -203,3 +203,34 @@ it("shows the same generic toast, not the backend detail, when stored analyses f
     await screen.findByRole("button", { name: "Explain with AI" }),
   ).toBeEnabled();
 });
+
+it("shows a Viewer the finding and stored advice without any review actions or role note", async () => {
+  const api = vi.fn().mockResolvedValue([storedAnalysis]);
+  renderDetail(api, { role: "VIEWER" });
+  expect(await screen.findByText("Stored summary")).toBeInTheDocument();
+  for (const name of [
+    "Explain with AI",
+    "Assign reviewer",
+    "Needs review",
+    "To fix",
+    "Accepted",
+  ]) {
+    expect(screen.queryByRole("button", { name })).toBeNull();
+  }
+  expect(screen.queryByText(/Editors and Owners can/)).toBeNull();
+});
+
+it("still gives an Editor every review action the Viewer test checks for", async () => {
+  renderDetail(vi.fn().mockResolvedValue([]));
+  expect(
+    await screen.findByRole("button", { name: "Explain with AI" }),
+  ).toBeInTheDocument();
+  for (const name of [
+    "Assign reviewer",
+    "Needs review",
+    "To fix",
+    "Accepted",
+  ]) {
+    expect(screen.getByRole("button", { name })).toBeInTheDocument();
+  }
+});

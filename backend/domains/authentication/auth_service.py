@@ -44,7 +44,6 @@ def current_user(credential: str | None) -> Any:
         credential,
         connect,
         settings.auth_provider,
-        settings.demo_auth_enabled,
     )
 
 
@@ -160,14 +159,19 @@ def cognito_user(claims: dict[str, Any]) -> Any:
                 ).fetchone()
 
         # An invitation never changes its own inviter's access, e.g. an Owner who
-        # invited their new Cognito email before users.email caught up.
+        # invited their new Cognito email before users.email caught up. Nor does
+        # it demote a project's last Owner; sign-in keeps the higher role instead
+        # of failing.
         connection.execute(
             "insert into project_members(project_id,user_id,role) "
             "select distinct on (project_id) project_id,%s,role from invitations "
             "where lower(email)=lower(%s) and accepted_at is null and expires_at>now() "
             "and invited_by<>%s "
             "order by project_id,created_at desc "
-            "on conflict(project_id,user_id) do update set role=excluded.role",
+            "on conflict(project_id,user_id) do update set role=excluded.role "
+            "where excluded.role='OWNER' or project_members.role<>'OWNER' "
+            "or exists(select 1 from project_members o where o.project_id=excluded.project_id "
+            "and o.role='OWNER' and o.user_id<>excluded.user_id)",
             (user[0], email, user[0]),
         )
         connection.execute(

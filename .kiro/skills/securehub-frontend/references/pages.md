@@ -10,8 +10,8 @@ Action-result messages (saved, created, queued, failed) go through `const notify
 - Logo: `<BrandLogo variant="lockup" height={56} />` on the white form panel, never on the photo. Below 1024 px the photo panel is hidden.
 - Email/password works for providers `database` and `cognito`; any other provider shows a notice and disables the form. Target provider is AWS Cognito; `/v1/auth/challenge`, `/password/forgot` and `/password/reset` are planned, not in the backend yet (`docs/design-docs/frontend/screen-action-api-map.md`).
 - Challenges: `SOFTWARE_TOKEN_MFA`, `SMS_MFA`, `EMAIL_OTP`, `NEW_PASSWORD_REQUIRED`. `MFA_SETUP` with a Cognito `setupUri` shows authenticator enrolment (`TotpSetupForm`: lazy QR via `qrcode.react`, manual setup key, code → `confirmSignIn` verifies the TOTP and signs in); without one it keeps an honest "contact your workspace owner" message. Unknown challenges are rejected by `parseSignInResult`. The challenge session stays in an HttpOnly cookie.
-- "Forgot password?" only when config `passwordReset` is true. "Create an account" only when config `signUp` is true (Cognito self-registration, opt-in via `VITE_COGNITO_SIGNUP`): `SignUpForm` is a login-card step — email, password, an emailed confirmation code, then sign-in.
-- "Continue with your organization" is a real Cognito hosted-UI redirect (`identity_provider=Google`), shown only when the backend reports Cognito and `VITE_COGNITO_GOOGLE_LOGIN=true`. The on-demand `cognitoOAuth.ts` builds the request with an OAuth `state` and a PKCE `S256` challenge, checks the state on return, exchanges the code with the verifier, and clears the callback from the address bar; the backend still verifies the token before issuing the session cookie. The app client must list the exact callback URLs (`<origin>/`) and allow the authorization-code grant. No fake SSO, SAML or remember-me.
+- "Forgot password?" only when config `passwordReset` is true. "Create an account" only when config `signUp` is true (Cognito self-registration): `SignUpForm` is a login-card step — email, password, an emailed confirmation code, then sign-in.
+- "Continue with your organization" is a real Cognito hosted-UI redirect (`identity_provider=Google`), shown whenever the backend reports Cognito. The on-demand `cognitoOAuth.ts` builds the request with an OAuth `state` and a PKCE `S256` challenge, checks the state on return, exchanges the code with the verifier, and clears the callback from the address bar; the backend still verifies the token before issuing the session cookie. The app client must list the exact callback URLs (`<origin>/`) and allow the authorization-code grant. No fake SSO, SAML or remember-me.
 - No static `<link rel=preload>` for the photo (`index.html` is shared by every route; measured no LCP gain). No 3D capability or journey images. Originals: `docs/design-docs/frontend/login-brand/source-originals/`.
 
 ## Projects (`/projects`)
@@ -48,8 +48,3 @@ Action-result messages (saved, created, queued, failed) go through `const notify
 - Only `OWNER` sees membership and invitation controls. Everyone manages their own notification preferences.
 - Partial member-load failures are listed (`Could not load members for: …`), not hidden. Do not show people outside projects the caller can open.
 - Telegram linking returns a URL only.
-
-## Knowledge base (`/projects/:id/views/knowledge-base`)
-
-- Project references: `OWNER` or `EDITOR`. Global references: only when the API returns `globalDocuments.canManage`. A global reference supersedes a duplicate project reference.
-- The backend fetches, validates and hashes references; never fetch or render their contents in the browser.

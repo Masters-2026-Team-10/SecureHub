@@ -93,8 +93,8 @@ jobs:
 
           echo "==> build web"
           docker build \
-            --build-arg "VITE_COGNITO_USER_POOL_ID=${{ secrets.VITE_COGNITO_USER_POOL_ID }}" \
-            --build-arg "VITE_COGNITO_USER_POOL_CLIENT_ID=${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}" \
+            --build-arg "COGNITO_USER_POOL_ID=${{ secrets.VITE_COGNITO_USER_POOL_ID }}" \
+            --build-arg "COGNITO_USER_POOL_CLIENT_ID=${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}" \
             -t "$registry/web:$IMAGE_VERSION" -f frontend/web/Dockerfile frontend/web
           docker push "$registry/web:$IMAGE_VERSION"
           build_and_push platform . backend/Dockerfile
@@ -198,11 +198,11 @@ jobs:
       - name: Write production environment file
         run: |
           printf '%s\n' "${{ secrets.ENV_CLOUD }}" > .env.cloud
-          if [ -n "${{ secrets.VITE_COGNITO_USER_POOL_ID }}" ] && ! grep -q '^VITE_COGNITO_USER_POOL_ID=' .env.cloud; then
-            printf 'VITE_COGNITO_USER_POOL_ID=%s\n' "${{ secrets.VITE_COGNITO_USER_POOL_ID }}" >> .env.cloud
+          if [ -n "${{ secrets.VITE_COGNITO_USER_POOL_ID }}" ] && ! grep -q '^COGNITO_USER_POOL_ID=' .env.cloud; then
+            printf 'COGNITO_USER_POOL_ID=%s\n' "${{ secrets.VITE_COGNITO_USER_POOL_ID }}" >> .env.cloud
           fi
-          if [ -n "${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}" ] && ! grep -q '^VITE_COGNITO_USER_POOL_CLIENT_ID=' .env.cloud; then
-            printf 'VITE_COGNITO_USER_POOL_CLIENT_ID=%s\n' "${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}" >> .env.cloud
+          if [ -n "${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}" ] && ! grep -q '^COGNITO_USER_POOL_CLIENT_ID=' .env.cloud; then
+            printf 'COGNITO_USER_POOL_CLIENT_ID=%s\n' "${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}" >> .env.cloud
           fi
           chmod 600 .env.cloud
       - name: Upload deployment files

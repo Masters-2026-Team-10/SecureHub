@@ -13,9 +13,9 @@ const ssoMocks = vi.hoisted(() => ({
   organizationSignIn: vi.fn(),
 }));
 
-// LoginPage reads its flags from authenticationApi.configuration(), which derives
-// passwordReset/signUp from build-time env. Tests serve the workspace config here
-// instead, so the env gate itself stays covered by cognito.test.ts.
+// LoginPage reads its config from authenticationApi.configuration(). Tests
+// serve the workspace config here, so the provider gate itself stays covered by
+// cognito.test.ts.
 const configMocks = vi.hoisted(() => ({
   configuration: vi.fn(),
   passthrough: null as null | (() => Promise<unknown>),
@@ -202,25 +202,18 @@ it("disables the form for providers without password sign-in", async () => {
   expect(screen.getByRole("button", { name: "Sign in" })).toBeDisabled();
 });
 
-it("keeps organization sign-in hidden until the workspace enables it", async () => {
+it("shows organization sign-in for Cognito workspaces", async () => {
   fakeAuthApi({ "/v1/auth/config": { provider: "cognito" } });
   render(<LoginPage onLogin={vi.fn()} />);
   await waitFor(() =>
     expect(screen.getByRole("button", { name: "Sign in" })).toBeEnabled(),
   );
   expect(
-    screen.queryByRole("button", { name: "Continue with your organization" }),
-  ).not.toBeInTheDocument();
+    screen.getByRole("button", { name: "Continue with your organization" }),
+  ).toBeInTheDocument();
 });
 
 it("starts Google sign-in from the organization button", async () => {
-  for (const [key, value] of Object.entries({
-    VITE_COGNITO_FORCE_TEST: "true",
-    VITE_COGNITO_USER_POOL_ID: "ap-southeast-2_TestPool",
-    VITE_COGNITO_USER_POOL_CLIENT_ID: "test-client-id",
-    VITE_COGNITO_GOOGLE_LOGIN: "true",
-  }))
-    vi.stubEnv(key, value);
   fakeAuthApi({ "/v1/auth/config": { provider: "cognito" } });
   render(<LoginPage onLogin={vi.fn()} />);
 

@@ -15,7 +15,7 @@ import { LoginStory } from "./LoginStory";
 import { PasswordResetForm } from "./PasswordResetForm";
 import { SignInForm } from "./SignInForm";
 import { SignUpForm } from "./SignUpForm";
-import { isCognitoEnabled, isOrganizationSignInEnabled } from "./cognito";
+import { isCognitoEnabled } from "./cognito";
 
 /** Providers that accept an email and password on this page. */
 const PASSWORD_PROVIDERS = new Set(["database", "cognito"]);
@@ -77,11 +77,8 @@ export function LoginPage({
   const providerMatches =
     import.meta.env.MODE === "test" ||
     (config.provider === "cognito") === isCognitoEnabled();
-  // Organization (Google) sign-in only for a Cognito workspace that enabled it.
-  const organizationSignIn =
-    config.provider === "cognito" &&
-    providerMatches &&
-    isOrganizationSignInEnabled();
+  // Organization (Google) sign-in is part of the Cognito login experience.
+  const organizationSignIn = config.provider === "cognito" && providerMatches;
   const unavailable = [
     !organizationSignIn && "Single sign-on is not available in this workspace.",
     !passwordReset && "Password reset is not available in this workspace.",

@@ -16,6 +16,7 @@ from backend.domains.projects.project_service import (
     actor,
     create_invitation,
     db,
+    ensure_owner_remains,
     github_default_branch,
     membership,
     require_platform_admin,
@@ -109,6 +110,7 @@ def remove_member(project:str,user_id:str,x_demo_user:str|None=Header(None)):
     u,_=membership(project,x_demo_user,owner=True)
     if str(u[0])==user_id: raise HTTPException(400,"owners cannot remove themselves")
     with db() as c:
+        ensure_owner_remains(c,project,user_id,None)
         row=c.execute("delete from project_members where project_id=%s and user_id=%s returning user_id",(project,user_id)).fetchone()
         if not row: raise HTTPException(404,"member not found")
         c.execute("update notification_preferences set telegram=false where project_id=%s and user_id=%s",(project,user_id))
@@ -120,6 +122,7 @@ def change_role(project:str,user_id:str,payload:RoleIn,x_demo_user:str|None=Head
     u,_=membership(project,x_demo_user,owner=True)
     if str(u[0])==user_id and payload.role!="OWNER": raise HTTPException(400,"owners cannot demote themselves")
     with db() as c:
+        ensure_owner_remains(c,project,user_id,payload.role)
         row=c.execute("update project_members set role=%s where project_id=%s and user_id=%s returning user_id",(payload.role,project,user_id)).fetchone()
         if not row: raise HTTPException(404,"member not found")
     return {"saved":True}

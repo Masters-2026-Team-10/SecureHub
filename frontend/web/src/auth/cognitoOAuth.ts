@@ -20,8 +20,7 @@ interface HostedConfig {
 
 /**
  * Cognito's default hosted-UI prefix is the pool ID without its underscore, so
- * `ap-southeast-2_9VfPyC4Wx` maps to the regional domain below. A custom domain
- * overrides it through VITE_COGNITO_DOMAIN.
+ * `ap-southeast-2_9VfPyC4Wx` maps to the regional domain below.
  */
 function defaultDomain(poolId: string): string {
   const [region, id] = poolId.split("_", 2).map((part) => part.trim());
@@ -32,10 +31,7 @@ function defaultDomain(poolId: string): string {
 function hostedConfig(): HostedConfig | null {
   const pool = cognitoPoolConfig();
   if (!pool) return null;
-  const override = (import.meta.env.VITE_COGNITO_DOMAIN || "")
-    .trim()
-    .replace(/\/+$/, "");
-  const domain = override || defaultDomain(pool.userPoolId);
+  const domain = defaultDomain(pool.userPoolId);
   if (!domain) return null;
   return { clientId: pool.userPoolClientId, domain };
 }

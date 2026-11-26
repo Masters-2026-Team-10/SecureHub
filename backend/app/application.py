@@ -27,11 +27,13 @@ def create_app() -> FastAPI:
     """Build the control-plane API with all domain-owned routes."""
     from backend.shared.securehub.config import get_settings
     from backend.shared.securehub.observability import install_observability
+    from backend.shared.securehub.telemetry import configure_telemetry, instrument_fastapi
 
     if os.environ.get("SERVICE_NAME") != "platform":
         os.environ["SERVICE_NAME"] = "platform"
         get_settings.cache_clear()
     settings = get_settings()
+    configure_telemetry("platform")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -60,6 +62,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     install_observability(app)
+    instrument_fastapi(app)
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -78,7 +81,6 @@ def create_app() -> FastAPI:
         return {
             "service": "platform",
             "contract": "v1",
-            "demoAuth": settings.demo_auth_enabled,
             "scanProvider": settings.scan_provider,
         }
 
