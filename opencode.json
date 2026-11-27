@@ -1,17 +1,13 @@
 {
+  "$schema": "https://app.kilo.ai/config.json",
   "mcp": {
-    "servers": {
-      "playwright": {
-        "type": "local",
-        "command": [
-          "npx",
-          "@playwright/mcp@latest"
-        ],
-        "disabled": false,
-        "timeout": {
-          "startup": 90000
-        }
-      }
+    "playwright": {
+      "type": "local",
+      "enabled": true,
+      "command": [
+        "npx",
+        "@playwright/mcp@latest"
+      ]
     }
   }
 }

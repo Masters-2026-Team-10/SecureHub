@@ -32,6 +32,11 @@ export class ApiError extends Error {
   }
 }
 
+function getApiBaseUrl(): string {
+  // Use VITE_API_URL if set (e.g., in production), otherwise use same-origin /api
+  return import.meta.env.VITE_API_URL ?? "/api";
+}
+
 export async function apiRequest<T = unknown>(
   path: string,
   options: RequestInit & { timeoutMs?: number } = {},
@@ -58,9 +63,10 @@ export async function apiRequest<T = unknown>(
           timedOut = true;
           controller.abort();
         }, timeoutMs);
+  const baseUrl = getApiBaseUrl();
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(`${baseUrl}${path}`, {
       ...requestOptions,
       credentials: "include",
       signal: controller.signal,
