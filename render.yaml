@@ -113,6 +113,7 @@ services:
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
     plan: starter
+    dockerCommand: python -m backend.workers.scans.outbox_relay
     envVars:
       - key: DATABASE_URL
         sync: false
@@ -141,6 +142,7 @@ services:
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
     plan: starter
+    dockerCommand: python -m backend.workers.scans.recovery
     envVars:
       - key: DATABASE_URL
         sync: false
@@ -167,6 +169,7 @@ services:
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
     plan: starter
+    dockerCommand: python -m backend.workers.scans.events
     envVars:
       - key: DATABASE_URL
         sync: false
@@ -195,6 +198,7 @@ services:
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
     plan: starter
+    dockerCommand: python -m backend.workers.findings.ingest_consumer
     envVars:
       - key: DATABASE_URL
         sync: false
