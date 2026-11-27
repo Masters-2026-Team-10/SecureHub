@@ -12,5 +12,9 @@ RUN pip install --no-cache-dir -r requirements.txt && \
 # Copy complete backend source tree
 COPY backend ./backend
 
-# Unified entrypoint - starts the platform service
-CMD ["python", "-m", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Copy entrypoint script
+COPY backend/docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
+
+# Entrypoint runs migrations at container startup, then starts server
+ENTRYPOINT ["/docker-entrypoint.sh"]
