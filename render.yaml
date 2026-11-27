@@ -20,9 +20,9 @@ services:
     envVars:
       - key: API_PROXY_TARGET
         value: http://securehub-api:8000
-      - key: VITE_COGNITO_USER_POOL_ID
+      - key: COGNITO_USER_POOL_ID
         sync: false
-      - key: VITE_COGNITO_USER_POOL_CLIENT_ID
+      - key: COGNITO_USER_POOL_CLIENT_ID
         sync: false
 
   # ========== BACKEND: PLATFORM API ==========
