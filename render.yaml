@@ -1,0 +1,254 @@
+
+# ========== DATABASES ==========
+# databases:
+#   - name: securehub-postgres
+#     plan: 0.5c-1g
+#     postgresMajorVersion: "16"
+#     diskSizeGB: 10
+#   # Use external PostgreSQL (set DATABASE_URL via sync: false below)
+
+# ========== SERVICES ==========
+services:
+
+  # ========== FRONTEND ==========
+  - type: web
+    name: securehub-frontend
+    runtime: docker
+    dockerfilePath: ./frontend/web/Dockerfile
+    dockerContext: ./frontend/web
+    plan: starter
+    envVars:
+      - key: API_PROXY_TARGET
+        value: http://securehub-api:8000
+      - key: VITE_COGNITO_USER_POOL_ID
+        sync: false
+      - key: VITE_COGNITO_USER_POOL_CLIENT_ID
+        sync: false
+
+  # ========== BACKEND: PLATFORM API ==========
+  - type: web
+    name: securehub-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: standard
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+
+      - key: RABBITMQ_URL
+        sync: false
+
+      - key: INTERNAL_TOKEN
+        generateValue: true
+
+      - key: SESSION_SECRET
+        generateValue: true
+
+      - key: SECUREHUB_ENV
+        value: production
+
+      - key: PORT
+        value: "8000"
+
+      - key: SERVICE_NAME
+        value: platform
+
+      - key: AI_SERVICE_URL
+        value: http://localhost:8000
+
+      - key: SCANS_SERVICE_URL
+        value: http://localhost:8000
+
+      - key: PUBLIC_URL
+        value: https://securehub-frontend.onrender.com
+
+      # Authentication
+      - key: AUTH_PROVIDER
+        value: database
+
+      - key: LOCAL_DEMO_PASSWORD
+        sync: false
+
+      - key: COGNITO_USER_POOL_ID
+        sync: false
+
+      - key: COGNITO_USER_POOL_CLIENT_ID
+        sync: false
+
+      # AI
+      - key: AI_BASE_URL
+        sync: false
+
+      - key: AI_API_KEY
+        sync: false
+
+      - key: AI_MODEL
+        value: qwen2.5-coder:7b
+
+      - key: AI_TIMEOUT_SECONDS
+        value: "300"
+
+      - key: AI_MAX_FINDINGS
+        value: "50"
+
+      - key: AI_MAX_OUTPUT_TOKENS
+        value: "2000"
+
+      - key: AI_AUTO_ANALYZE
+        value: "false"
+
+  # ========== BACKEND: BACKGROUND WORKERS ==========
+
+  # Outbox Relay
+  - type: worker
+    name: securehub-outbox-relay
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: starter
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: RABBITMQ_URL
+        sync: false
+      - key: INTERNAL_TOKEN
+        fromService:
+          name: securehub-api
+          type: web
+          envVarKey: INTERNAL_TOKEN
+      - key: SECUREHUB_ENV
+        value: production
+      - key: SERVICE_NAME
+        value: scans-outbox-relay
+      - key: AI_SERVICE_URL
+        value: https://securehub-api.onrender.com
+      - key: SCANS_SERVICE_URL
+        value: https://securehub-api.onrender.com
+      - key: LOCAL_DEMO_PASSWORD
+        sync: false
+
+  # Recovery Worker
+  - type: worker
+    name: securehub-recovery
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: starter
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: INTERNAL_TOKEN
+        fromService:
+          name: securehub-api
+          type: web
+          envVarKey: INTERNAL_TOKEN
+      - key: SECUREHUB_ENV
+        value: production
+      - key: SERVICE_NAME
+        value: scans-recovery
+      - key: AI_SERVICE_URL
+        value: https://securehub-api.onrender.com
+      - key: SCANS_SERVICE_URL
+        value: https://securehub-api.onrender.com
+      - key: LOCAL_DEMO_PASSWORD
+        sync: false
+
+  # Events Worker
+  - type: worker
+    name: securehub-events
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: starter
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: RABBITMQ_URL
+        sync: false
+      - key: INTERNAL_TOKEN
+        fromService:
+          name: securehub-api
+          type: web
+          envVarKey: INTERNAL_TOKEN
+      - key: SECUREHUB_ENV
+        value: production
+      - key: SERVICE_NAME
+        value: scans-events
+      - key: AI_SERVICE_URL
+        value: https://securehub-api.onrender.com
+      - key: SCANS_SERVICE_URL
+        value: https://securehub-api.onrender.com
+      - key: LOCAL_DEMO_PASSWORD
+        sync: false
+
+  # Findings Consumer
+  - type: worker
+    name: securehub-findings-consumer
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: starter
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: RABBITMQ_URL
+        sync: false
+      - key: INTERNAL_TOKEN
+        fromService:
+          name: securehub-api
+          type: web
+          envVarKey: INTERNAL_TOKEN
+      - key: SECUREHUB_ENV
+        value: production
+      - key: SERVICE_NAME
+        value: findings-consumer
+      - key: AI_SERVICE_URL
+        value: https://securehub-api.onrender.com
+      - key: SCANS_SERVICE_URL
+        value: https://securehub-api.onrender.com
+      - key: LOCAL_DEMO_PASSWORD
+        sync: false
+
+  # ========== SCANNER WORKERS ==========
+
+  # Semgrep - SAST
+  - type: worker
+    name: securehub-semgrep
+    runtime: docker
+    dockerfilePath: ./services/scanners/semgrep/Dockerfile
+    dockerContext: .
+    plan: standard
+    envVars:
+      - key: RABBITMQ_URL
+        sync: false
+      - key: INTERNAL_TOKEN
+        fromService:
+          name: securehub-api
+          type: web
+          envVarKey: INTERNAL_TOKEN
+      - key: SCAN_SERVICE_URL
+        value: https://securehub-api.onrender.com
+      - key: SCANNER_TYPE
+        value: SAST
+
+  # OWASP ZAP - DAST
+  - type: worker
+    name: securehub-zap
+    runtime: docker
+    dockerfilePath: ./services/scanners/zap/Dockerfile
+    dockerContext: .
+    plan: standard
+    envVars:
+      - key: RABBITMQ_URL
+        sync: false
+      - key: INTERNAL_TOKEN
+        fromService:
+          name: securehub-api
+          type: web
+          envVarKey: INTERNAL_TOKEN
+      - key: SCAN_SERVICE_URL
+        value: https://securehub-api.onrender.com
+      - key: SCANNER_TYPE
+        value: DAST
