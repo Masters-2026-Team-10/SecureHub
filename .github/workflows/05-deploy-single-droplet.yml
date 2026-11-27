@@ -79,10 +79,6 @@ jobs:
           AI_MAX_FINDINGS=50
           AI_MAX_OUTPUT_TOKENS=2000
           AI_AUTO_ANALYZE=false
-          GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}
-          GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}
-          GITHUB_APP_ID=${{ secrets.GITHUB_APP_ID }}
-          GITHUB_PRIVATE_KEY=${{ secrets.GITHUB_PRIVATE_KEY }}
           TELEGRAM_BOT_TOKEN=${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_BOT_USERNAME=${{ secrets.TELEGRAM_BOT_USERNAME }}
           TELEGRAM_MODE=webhook
