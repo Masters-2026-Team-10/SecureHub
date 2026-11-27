@@ -18,8 +18,11 @@ services:
     dockerContext: ./frontend/web
     plan: starter
     envVars:
-      - key: API_PROXY_TARGET
-        value: http://securehub-api:8000
+      - key: API_PROXY_HOSTPORT
+        fromService:
+          name: securehub-api
+          type: web
+          property: hostport
       - key: AUTH_PROVIDER
         value: cognito
       - key: COGNITO_USER_POOL_ID
