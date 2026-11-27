@@ -34,6 +34,10 @@ services:
     dockerfilePath: ./frontend/web/Dockerfile
     dockerContext: ./frontend/web
     plan: starter
+    dockerBuildArgs:
+      - AUTH_PROVIDER
+      - COGNITO_USER_POOL_ID
+      - COGNITO_USER_POOL_CLIENT_ID
     envVars:
       - key: API_PROXY_HOSTPORT
         fromService:
