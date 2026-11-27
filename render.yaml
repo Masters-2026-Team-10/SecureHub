@@ -131,8 +131,8 @@ services:
         value: https://securehub-api.onrender.com
       - key: SCANS_SERVICE_URL
         value: https://securehub-api.onrender.com
-      - key: LOCAL_DEMO_PASSWORD
-        sync: false
+      - key: AUTH_PROVIDER
+        value: cognito
 
   # Recovery Worker
   - type: worker
@@ -157,8 +157,8 @@ services:
         value: https://securehub-api.onrender.com
       - key: SCANS_SERVICE_URL
         value: https://securehub-api.onrender.com
-      - key: LOCAL_DEMO_PASSWORD
-        sync: false
+      - key: AUTH_PROVIDER
+        value: cognito
 
   # Events Worker
   - type: worker
@@ -185,8 +185,8 @@ services:
         value: https://securehub-api.onrender.com
       - key: SCANS_SERVICE_URL
         value: https://securehub-api.onrender.com
-      - key: LOCAL_DEMO_PASSWORD
-        sync: false
+      - key: AUTH_PROVIDER
+        value: cognito
 
   # Findings Consumer
   - type: worker
@@ -213,8 +213,8 @@ services:
         value: https://securehub-api.onrender.com
       - key: SCANS_SERVICE_URL
         value: https://securehub-api.onrender.com
-      - key: LOCAL_DEMO_PASSWORD
-        sync: false
+      - key: AUTH_PROVIDER
+        value: cognito
 
   # ========== SCANNER WORKERS ==========
 
