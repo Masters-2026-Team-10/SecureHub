@@ -34,6 +34,22 @@ Static checks need no credentials:
 ./infrastructure/scripts/validate-preprod.sh
 ```
 
+## Destroying it
+
+Only the preprod owner (`BHAARATH002`, checked by GitHub user ID as well as name) can destroy the cluster, and only from a manual run on `master` while `PREPROD_ENABLED` is `true`. It takes two runs of the workflow:
+
+1. **Preview:** `operation: destroy-preview`, `confirm_destroy: destroy securehub-preprod`. The run summary lists what will be destroyed and gives the run ID. The encrypted plan is kept for one day.
+2. **Destroy:** after checking the preview, `operation: destroy`, `confirm_destroy: destroy securehub-preprod`, `preview_run_id: <that run ID>`. The run applies exactly the reviewed plan, then commits the emptied encrypted state to `tfstate`, even if it fails part-way.
+
+The destroy run refuses to go ahead when:
+- the preview is older than 24 hours, failed, was started by someone else, or ran on a different `master` commit;
+- the state changed after the preview;
+- someone other than the owner starts the run or re-runs it.
+
+Block-storage volumes (Postgres, RabbitMQ, certificates) are kept and listed in the summary. They cost USD 0.10 per GiB-month until you delete them in the DigitalOcean console. A later apply and deploy re-uses them.
+
+The owner check is in this workflow file. Repository admins can still change the file through a reviewed pull request, or delete the cluster in the DigitalOcean console with access to that account.
+
 ## State
 
 OpenTofu encrypts the state with `PREPROD_TOFU_STATE_PASSPHRASE` (PBKDF2 + AES-GCM, `enforced = true`). The workflow commits the encrypted `preprod.tfstate` to the orphan `tfstate` branch after every apply, including a failed one, and refuses to commit a file that is not encrypted. Losing the passphrase makes the state unreadable.

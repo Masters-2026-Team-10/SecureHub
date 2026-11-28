@@ -6,6 +6,11 @@ name: SecureHub 8 - Preprod infrastructure
 #
 #   pull_request       validate + plan only, so reviewers see the change
 #   workflow_dispatch  plan, or apply when run on master with operation=apply
+#   workflow_dispatch  destroy, in two runs, master only, preprod owner only:
+#                        1. destroy-preview: typed confirmation, then tofu plan
+#                           -destroy; the encrypted plan is kept for 1 day
+#                        2. destroy: typed confirmation again plus the preview
+#                           run ID; applies exactly the reviewed plan
 #
 # Flow: validate (no secrets) and preflight run first. Preflight fails before
 # anything touches DigitalOcean when a secret or variable is missing, the token
@@ -35,10 +40,18 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: "plan shows changes; apply makes them (master only)"
+        description: "plan / apply; destroy-preview then destroy to remove the cluster (master only)"
         type: choice
-        options: [plan, apply]
+        options: [plan, apply, destroy-preview, destroy]
         default: plan
+      confirm_destroy:
+        description: "destroy-preview and destroy only: type  destroy securehub-preprod"
+        type: string
+        default: ""
+      preview_run_id:
+        description: "destroy only: run ID of the destroy-preview you checked"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -52,6 +65,13 @@ env:
   MODULE_DIR: infrastructure/digitalocean/doks
   STATE_DIR: tfstate
   STATE_FILE: preprod.tfstate
+  # Only this GitHub account may run destroy. The numeric ID survives a
+  # username change; changing the owner needs a reviewed change to this file.
+  DESTROY_OWNER_LOGIN: BHAARATH002
+  DESTROY_OWNER_ID: "22793886"
+  DESTROY_CONFIRMATION: destroy securehub-preprod
+  DESTROY_PLAN_ARTIFACT: preprod-destroy-plan
+  DESTROY_PREVIEW_MAX_AGE_HOURS: "24"
 
 jobs:
   validate:
@@ -163,13 +183,13 @@ jobs:
   apply-blocked:
     name: Apply blocked
     needs: preflight
-    if: ${{ needs.preflight.outputs.enabled != 'true' && github.event_name == 'workflow_dispatch' && inputs.operation == 'apply' }}
+    if: ${{ needs.preflight.outputs.enabled != 'true' && github.event_name == 'workflow_dispatch' && inputs.operation != 'plan' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Refuse apply while preprod is plan-only
+      - name: Refuse changes while preprod is plan-only
         run: |
-          echo "::error::Apply blocked: PREPROD_ENABLED is not 'true'. Set it to true under Settings > Secrets and variables > Actions > Variables, then run again."
+          echo "::error::${{ inputs.operation }} blocked: PREPROD_ENABLED is not 'true'. Set it to true under Settings > Secrets and variables > Actions > Variables, then run again."
           exit 1
 
   apply:
@@ -212,21 +232,7 @@ jobs:
         if: ${{ always() && steps.init.outcome == 'success' }}
         working-directory: ${{ env.STATE_DIR }}
         run: |
-          set -eu
-          [ -f "$STATE_FILE" ] || { echo "No state file written"; exit 0; }
-          if ! grep -q '"encrypted_data"' "$STATE_FILE"; then
-            echo "::error::$STATE_FILE is not encrypted; refusing to commit it"
-            exit 1
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$STATE_FILE"
-          if git diff --cached --quiet; then
-            echo "State unchanged"
-            exit 0
-          fi
-          git commit -q -m "state: preprod apply from ${GITHUB_SHA::12} (run $GITHUB_RUN_ID)"
-          git push -q origin HEAD:tfstate
+          "$GITHUB_WORKSPACE/infrastructure/scripts/commit-preprod-state.sh" "$STATE_FILE" apply
       - name: Summarise outputs
         working-directory: ${{ env.MODULE_DIR }}
         run: |
@@ -235,4 +241,202 @@ jobs:
             echo '```'
             tofu output -no-color
             echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  destroy-preview:
+    name: Destroy preview
+    needs: [validate, preflight]
+    if: ${{ needs.preflight.outputs.enabled == 'true' && github.event_name == 'workflow_dispatch' && inputs.operation == 'destroy-preview' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TF_VAR_do_token: ${{ secrets.PREPROD_DIGITALOCEAN_TOKEN }}
+      TF_VAR_state_passphrase: ${{ secrets.PREPROD_TOFU_STATE_PASSPHRASE }}
+      TF_VAR_region: ${{ vars.PREPROD_DO_REGION || 'sgp1' }}
+    steps:
+      # Both the account that started the run and the account that triggered
+      # this attempt are checked, so a re-run by someone else is refused too.
+      - name: Only the preprod owner may destroy
+        env:
+          SENDER_ID: ${{ github.event.sender.id }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          CONFIRM: ${{ inputs.confirm_destroy }}
+        run: |
+          if [ "$SENDER_ID" != "$DESTROY_OWNER_ID" ] || [ "$ACTOR" != "$DESTROY_OWNER_LOGIN" ] || [ "$TRIGGERING_ACTOR" != "$DESTROY_OWNER_LOGIN" ]; then
+            echo "::error::Destroy refused: only $DESTROY_OWNER_LOGIN may destroy preprod (requested by $TRIGGERING_ACTOR)."
+            exit 1
+          fi
+          if [ "$CONFIRM" != "$DESTROY_CONFIRMATION" ]; then
+            echo "::error::Destroy refused: confirm_destroy must be exactly '$DESTROY_CONFIRMATION'."
+            exit 1
+          fi
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check out encrypted state
+        uses: actions/checkout@v7
+        with:
+          ref: tfstate
+          path: ${{ env.STATE_DIR }}
+          persist-credentials: false
+      - name: Set up OpenTofu
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - name: Init
+        id: init
+        working-directory: ${{ env.MODULE_DIR }}
+        run: tofu init -input=false -backend-config="path=$GITHUB_WORKSPACE/$STATE_DIR/$STATE_FILE"
+      - name: Plan the destroy
+        working-directory: ${{ env.MODULE_DIR }}
+        run: |
+          set -o pipefail
+          tofu plan -destroy -input=false -no-color -out=destroy.tfplan | tee destroy-plan.txt
+          git -C "$GITHUB_WORKSPACE/$STATE_DIR" rev-parse HEAD > state-commit.txt
+      # The plan file is encrypted by OpenTofu (plan encryption is enforced).
+      - name: Keep the reviewed plan for the destroy run
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.DESTROY_PLAN_ARTIFACT }}
+          path: |
+            ${{ env.MODULE_DIR }}/destroy.tfplan
+            ${{ env.MODULE_DIR }}/state-commit.txt
+          retention-days: 1
+          if-no-files-found: error
+      - name: Summarise the preview
+        working-directory: ${{ env.MODULE_DIR }}
+        run: |
+          {
+            echo '### Preprod destroy preview'
+            echo '```'
+            grep -E '^  # |^Plan:|^No changes' destroy-plan.txt || true
+            echo '```'
+            echo "Block-storage volumes (Postgres, RabbitMQ, certificates) are not in this plan and are kept."
+            echo
+            echo "If this is what you expect, run this workflow again on master with:"
+            echo
+            echo "- operation: \`destroy\`"
+            echo "- confirm_destroy: \`$DESTROY_CONFIRMATION\`"
+            echo "- preview_run_id: \`$GITHUB_RUN_ID\`"
+            echo
+            echo "The preview expires after $DESTROY_PREVIEW_MAX_AGE_HOURS hours, or as soon as master or the state changes."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  destroy:
+    name: Destroy
+    needs: [validate, preflight]
+    if: ${{ needs.preflight.outputs.enabled == 'true' && github.event_name == 'workflow_dispatch' && inputs.operation == 'destroy' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # push the encrypted state to the tfstate branch
+      actions: read   # read the preview run and its plan artifact
+    env:
+      TF_VAR_do_token: ${{ secrets.PREPROD_DIGITALOCEAN_TOKEN }}
+      TF_VAR_state_passphrase: ${{ secrets.PREPROD_TOFU_STATE_PASSPHRASE }}
+      TF_VAR_region: ${{ vars.PREPROD_DO_REGION || 'sgp1' }}
+    steps:
+      # Both the account that started the run and the account that triggered
+      # this attempt are checked, so a re-run by someone else is refused too.
+      - name: Only the preprod owner may destroy
+        env:
+          SENDER_ID: ${{ github.event.sender.id }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          CONFIRM: ${{ inputs.confirm_destroy }}
+        run: |
+          if [ "$SENDER_ID" != "$DESTROY_OWNER_ID" ] || [ "$ACTOR" != "$DESTROY_OWNER_LOGIN" ] || [ "$TRIGGERING_ACTOR" != "$DESTROY_OWNER_LOGIN" ]; then
+            echo "::error::Destroy refused: only $DESTROY_OWNER_LOGIN may destroy preprod (requested by $TRIGGERING_ACTOR)."
+            exit 1
+          fi
+          if [ "$CONFIRM" != "$DESTROY_CONFIRMATION" ]; then
+            echo "::error::Destroy refused: confirm_destroy must be exactly '$DESTROY_CONFIRMATION'."
+            exit 1
+          fi
+      - name: Check the reviewed preview run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_RUN_ID: ${{ inputs.preview_run_id }}
+        run: |
+          case "$PREVIEW_RUN_ID" in
+            ''|*[!0-9]*) echo "::error::preview_run_id must be the numeric run ID of a destroy-preview run."; exit 1 ;;
+          esac
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIEW_RUN_ID") || {
+            echo "::error::Run $PREVIEW_RUN_ID was not found."; exit 1; }
+          fail() { echo "::error::Preview run $PREVIEW_RUN_ID cannot be used: $1"; exit 1; }
+          [ "$(echo "$run" | jq -r .path)" = ".github/workflows/08-preprod-infra.yml" ] || fail "it is not a run of this workflow."
+          [ "$(echo "$run" | jq -r .event)" = "workflow_dispatch" ] || fail "it was not started manually."
+          [ "$(echo "$run" | jq -r .head_branch)" = "master" ] || fail "it did not run on master."
+          [ "$(echo "$run" | jq -r .conclusion)" = "success" ] || fail "it did not succeed."
+          [ "$(echo "$run" | jq -r .actor.id)" = "$DESTROY_OWNER_ID" ] || fail "it was not started by $DESTROY_OWNER_LOGIN."
+          [ "$(echo "$run" | jq -r .head_sha)" = "$GITHUB_SHA" ] || fail "master has changed since the preview; run destroy-preview again."
+          created=$(date -d "$(echo "$run" | jq -r .created_at)" +%s)
+          [ $(( $(date +%s) - created )) -le $(( DESTROY_PREVIEW_MAX_AGE_HOURS * 3600 )) ] || fail "it is older than $DESTROY_PREVIEW_MAX_AGE_HOURS hours."
+      - name: Download the reviewed plan
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.DESTROY_PLAN_ARTIFACT }}
+          run-id: ${{ inputs.preview_run_id }}
+          github-token: ${{ github.token }}
+          path: reviewed-plan
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check out encrypted state
+        uses: actions/checkout@v7
+        with:
+          ref: tfstate
+          path: ${{ env.STATE_DIR }}
+      - name: Set up OpenTofu
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - name: Init
+        id: init
+        working-directory: ${{ env.MODULE_DIR }}
+        run: tofu init -input=false -backend-config="path=$GITHUB_WORKSPACE/$STATE_DIR/$STATE_FILE"
+      - name: Check the state has not changed since the preview
+        run: |
+          current=$(git -C "$STATE_DIR" rev-parse HEAD)
+          if [ "$current" != "$(cat reviewed-plan/state-commit.txt)" ]; then
+            echo "::error::The state changed after the preview (another apply ran). Run destroy-preview again."
+            exit 1
+          fi
+      # Applies the exact plan that was reviewed; OpenTofu also refuses a plan
+      # that no longer matches the state.
+      - name: Destroy
+        working-directory: ${{ env.MODULE_DIR }}
+        run: tofu apply -input=false -no-color "$GITHUB_WORKSPACE/reviewed-plan/destroy.tfplan"
+      # Runs even when destroy fails part-way, so state matches what is left.
+      - name: Commit encrypted state
+        if: ${{ always() && steps.init.outcome == 'success' }}
+        working-directory: ${{ env.STATE_DIR }}
+        run: |
+          "$GITHUB_WORKSPACE/infrastructure/scripts/commit-preprod-state.sh" "$STATE_FILE" destroy
+      # Volumes are kept on purpose (destroy_all_associated_resources = false)
+      # and the token has no block-storage delete scope, so list them instead.
+      - name: List kept block-storage volumes
+        if: ${{ always() }}
+        env:
+          DO_TOKEN: ${{ secrets.PREPROD_DIGITALOCEAN_TOKEN }}
+          REGION: ${{ vars.PREPROD_DO_REGION || 'sgp1' }}
+        run: |
+          volumes=$(curl -sS -H "Authorization: Bearer $DO_TOKEN" \
+            "https://api.digitalocean.com/v2/volumes?region=$REGION&per_page=200" |
+            jq -r '.volumes[]? | select(.name | startswith("pvc-")) | "\(.name)  \(.size_gigabytes) GiB"')
+          {
+            echo '### Kept volumes'
+            if [ -n "$volumes" ]; then
+              echo 'These still cost USD 0.10 per GiB-month. A new apply and deploy re-uses them; delete them in the DigitalOcean console (Volumes) to remove the data for good.'
+              echo '```'
+              echo "$volumes"
+              echo '```'
+            else
+              echo 'None.'
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
