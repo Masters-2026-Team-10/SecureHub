@@ -47,6 +47,19 @@ export default defineConfig(({ mode }) => ({
           ) {
             return "amplify-auth";
           }
+          // Browser tracing loads only when enabled and idle; two chunks keep
+          // each within the per-chunk budget.
+          if (
+            norm.includes("@opentelemetry/exporter-") ||
+            norm.includes("@opentelemetry/otlp-") ||
+            norm.includes("@opentelemetry/instrumentation") ||
+            norm.includes("/node_modules/web-vitals/")
+          ) {
+            return "otel-export";
+          }
+          if (norm.includes("/node_modules/@opentelemetry/")) {
+            return "otel-sdk";
+          }
           return undefined;
         },
       },

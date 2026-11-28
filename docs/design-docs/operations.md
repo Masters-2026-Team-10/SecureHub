@@ -10,4 +10,11 @@
 - Rotate secrets by stopping services, updating `.env` without printing values, updating dependent credentials, restarting, and validating readiness.
 - Ordinary startup never regenerates `.env`. The file is mode 0600 and ignored.
 
+## Telemetry
+
+- Traces, metrics and logs go to the team's Grafana Cloud stack through the OpenTelemetry Collector. Setup, tokens, dashboards and alerts are described in [observability-grafana-cloud.md](observability-grafana-cloud.md).
+- `doctor` reports whether telemetry is exported to Grafana Cloud or only summarized in the collector log, and whether the collector is healthy.
+- The production deploy prints the collector mode, and the smoke test checks the browser telemetry path `/otlp/v1/traces`.
+- To rotate a Grafana token, revoke it in grafana.com → Access policies, issue a new one, update the GitHub secret (or local `.env`) and redeploy (or restart the collector).
+
 Recovery limits: no point-in-time recovery, off-site copy, automated retention cleanup, or restore verification exists in the baseline.

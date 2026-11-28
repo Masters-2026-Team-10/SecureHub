@@ -95,6 +95,17 @@ doctor() {
   else
     echo "[missing] openspec CLI. The OpenSpec skills need it; install it from https://github.com/Fission-AI/OpenSpec."
   fi
+  # Telemetry goes to Grafana Cloud only when a token is configured; the value is never printed.
+  if grep -q '^GRAFANA_CLOUD_OTLP_TOKEN=..*' "$ROOT/.env" 2>/dev/null; then
+    echo "[ok] Telemetry export: Grafana Cloud (token set in .env)"
+  else
+    echo "[optional] Telemetry export: collector log only; set GRAFANA_CLOUD_OTLP_TOKEN in .env to send to Grafana Cloud"
+  fi
+  if curl -fsS --max-time 2 http://127.0.0.1:13133/ >/dev/null 2>&1; then
+    echo "[ok] OpenTelemetry Collector"
+  else
+    echo "[info] OpenTelemetry Collector is not running (start it with: local up)"
+  fi
   df -h "$ROOT" | tail -1
 }
 confirm() { printf '%s [type yes]: ' "$1"; read answer; [ "$answer" = yes ] || { echo cancelled; exit 1; }; }
@@ -110,7 +121,7 @@ case "$cmd:$sub" in
   local:backup) need_docker; mkdir -p "$ROOT/backups"; stamp=$(date -u +%Y%m%dT%H%M%SZ); $COMPOSE exec -T postgres pg_dump -U securehub securehub | gzip > "$ROOT/backups/db-$stamp.sql.gz"; echo "Created backups/db-$stamp.sql.gz" ;;
   local:restore) need_docker; [ -n "${3:-}" ] || { echo "usage: ./scripts/local_setup/securehub local restore FILE"; exit 2; }; confirm "Overwrite the local database?"; gunzip -c "$3" | $COMPOSE exec -T postgres psql -U securehub securehub ;;
   local:reset) need_docker; confirm "Delete all SecureHub local volumes?"; $COMPOSE down -v ;;
-  configure:integrations) generate_env; echo "Edit $ROOT/.env. Required live values: OIDC client credentials, GitHub App credentials, AI provider key, Telegram token, DigitalOcean token/domain. Secrets are never printed." ;;
+  configure:integrations) generate_env; echo "Edit $ROOT/.env. Required live values: OIDC client credentials, GitHub App credentials, AI provider key, Telegram token, DigitalOcean token/domain. Optional: GRAFANA_CLOUD_OTLP_TOKEN (your own write-only token) to send telemetry to Grafana Cloud. Secrets are never printed." ;;
   cloud:plan) terraform -chdir="$ROOT/infrastructure/digitalocean" init -backend=false; terraform -chdir="$ROOT/infrastructure/digitalocean" validate; terraform -chdir="$ROOT/infrastructure/digitalocean" plan ;;
   cloud:deploy) echo "Cloud deployment is not implemented. Review cloud plan and infrastructure/digitalocean/README.md; do not apply billable changes without explicit authorization."; exit 2 ;;
   cloud:status) terraform -chdir="$ROOT/infrastructure/digitalocean" output ;;
