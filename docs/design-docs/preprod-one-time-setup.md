@@ -11,7 +11,7 @@ Manual, one-time steps that must be done before the preprod infrastructure workf
 | 2. DigitalOcean | Account with 2FA, billing alert, scoped API token |
 | 3. State passphrase | Key that encrypts the OpenTofu state |
 | 4. App secrets | Five random application secrets |
-| 5. GitHub | Registry pull token, private packages allowed, `master` ruleset, `tfstate` branch |
+| 5. GitHub | Registry pull token, private packages allowed, `tfstate` branch |
 | 6. Grafana Cloud | `preprod` telemetry token |
 | 7. Optional | Cognito app client, Telegram bot |
 | 8. GitHub secrets and variables | Every `PREPROD_*` value added |
@@ -120,18 +120,9 @@ PREPROD_KEDA_RABBITMQ_PASSWORD=<paste>
 1. Open https://github.com/organizations/Masters-2026-Team-10/settings/packages.
 2. Under **Package creation**, tick **Private**, then **Save**.
 
-**5c. Protect `master`**
-1. Repo → **Settings** → **Rules** → **Rulesets** → **New ruleset** → **New branch ruleset**.
-2. Fill in:
-   - Name `master`
-   - Enforcement **Active**
-   - Target branches: **Add target** → **Include by pattern** → `master`
-   - Tick **Require a pull request before merging**
-   - Tick **Require status checks to pass** and add `SecureHub Build, Test and Acceptance`
-   - Tick **Block force pushes**
-3. Click **Create**.
+**5c. Protect `master`** (skip on the GitHub Free plan)
 
-If a similar ruleset already exists, leave it.
+GitHub doesn't enforce rulesets or branch protection on private repositories in Free organizations; the settings page shows a warning and the API returns 403. There is nothing useful to create until the organization upgrades. After an upgrade, create a branch ruleset for `master` that requires a pull request, blocks force pushes, and requires the CI job checks by their reported names (for example `1 - Backend validation / Compile, unit test and validate launchers`), not the workflow name.
 
 **5d. Encrypted-state branch** (once per repository; skip if `git ls-remote --heads origin tfstate` already shows it)
 ```sh
