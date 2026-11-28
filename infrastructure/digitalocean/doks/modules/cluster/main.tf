@@ -2,17 +2,17 @@ data "digitalocean_kubernetes_versions" "current" {
   version_prefix = var.kubernetes_version_prefix
 }
 
-resource "digitalocean_vpc" "preprod" {
+resource "digitalocean_vpc" "this" {
   name     = var.name
   region   = var.region
   ip_range = var.vpc_ip_range
 }
 
-resource "digitalocean_kubernetes_cluster" "preprod" {
+resource "digitalocean_kubernetes_cluster" "this" {
   name     = var.name
   region   = var.region
   version  = data.digitalocean_kubernetes_versions.current.latest_version
-  vpc_uuid = digitalocean_vpc.preprod.id
+  vpc_uuid = digitalocean_vpc.this.id
 
   ha                   = false
   auto_upgrade         = true
@@ -24,8 +24,8 @@ resource "digitalocean_kubernetes_cluster" "preprod" {
   destroy_all_associated_resources = false
 
   maintenance_policy {
-    day        = "sunday"
-    start_time = "18:00" # UTC, 02:00 in Singapore
+    day        = var.maintenance_day
+    start_time = var.maintenance_start_time
   }
 
   node_pool {
@@ -53,13 +53,13 @@ resource "digitalocean_firewall" "public_web" {
     }
   }
 
-  depends_on = [digitalocean_kubernetes_cluster.preprod]
+  depends_on = [digitalocean_kubernetes_cluster.this]
 }
 
-resource "digitalocean_project" "preprod" {
+resource "digitalocean_project" "this" {
   name        = var.name
-  description = "SecureHub preprod on DigitalOcean Kubernetes."
+  description = "SecureHub ${var.environment} on DigitalOcean Kubernetes."
   purpose     = "Web Application"
-  environment = "Staging"
-  resources   = [digitalocean_kubernetes_cluster.preprod.urn]
+  environment = var.project_environment
+  resources   = [digitalocean_kubernetes_cluster.this.urn]
 }

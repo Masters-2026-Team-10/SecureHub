@@ -1,12 +1,14 @@
 #!/bin/sh
-# Commits the encrypted preprod state to the tfstate branch checkout in the
-# current directory. Refuses a state file that is not encrypted.
+# Commits an environment's encrypted OpenTofu state (<environment>.tfstate) to
+# the tfstate branch checkout in the current directory. Refuses a state file
+# that is not encrypted.
 #
-# Usage: commit-preprod-state.sh <state-file> <operation>
+# Usage: commit-state.sh <environment> <operation>
 set -eu
 
-state_file=$1
+environment=$1
 operation=$2
+state_file="$environment.tfstate"
 
 [ -f "$state_file" ] || { echo "No state file written"; exit 0; }
 if ! grep -q '"encrypted_data"' "$state_file"; then
@@ -21,5 +23,5 @@ if git diff --cached --quiet; then
   echo "State unchanged"
   exit 0
 fi
-git commit -q -m "state: preprod $operation from $(echo "$GITHUB_SHA" | cut -c1-12) (run $GITHUB_RUN_ID)"
+git commit -q -m "state: $environment $operation from $(echo "$GITHUB_SHA" | cut -c1-12) (run $GITHUB_RUN_ID)"
 git push -q origin HEAD:tfstate
