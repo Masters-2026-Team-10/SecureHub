@@ -172,7 +172,7 @@ Repo → **Settings** → **Secrets and variables** → **Actions**.
 
 | Name | Value |
 |---|---|
-| `PREPROD_ENABLED` | `true` to run the preprod workflows; `false` (or unset) skips them |
+| `PREPROD_ENABLED` | `true` allows infra apply and deploys; `false` (or unset) is plan-only |
 | `PREPROD_DUCKDNS_SUBDOMAIN` | `securehub-preprod` |
 | `PREPROD_ACME_EMAIL` | your email (Let's Encrypt expiry notices only) |
 | `PREPROD_DO_REGION` | `sgp1` |
@@ -185,7 +185,7 @@ gh secret list | grep PREPROD_
 gh variable list | grep PREPROD_
 ```
 
-`PREPROD_ENABLED=false` pauses the infra, publish and deploy workflows. It does **not** delete the cluster or stop its billing. When it is `true`, each workflow first checks its secrets and variables are set and lists any missing names before touching DigitalOcean or the cluster.
+With `PREPROD_ENABLED=false`, checks and plans still run, but nothing is applied to DigitalOcean and nothing is deployed to the cluster. A manual apply or deploy fails with an "Apply blocked" message. It does **not** delete the cluster or stop its billing. Either way, each workflow first checks that its secrets and variables are set and lists any missing names before touching DigitalOcean or the cluster.
 
 ## 9. Later (guided when the cluster exists)
 1. Set `PREPROD_ENABLED` to `true`, then run **Actions → SecureHub 8 - Preprod infrastructure → Run workflow** on `master` with `operation: apply`.

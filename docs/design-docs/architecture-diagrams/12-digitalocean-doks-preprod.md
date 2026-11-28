@@ -156,14 +156,15 @@ title Preprod delivery
 start
 :push to master;
 :00 CI: lint, tests, acceptance;
-if (CI succeeded and PREPROD_ENABLED = true?) then (yes)
+if (CI succeeded?) then (yes)
   :09 preprod-publish-images (workflow_run);
   :diff deployed/preprod..HEAD
    against infrastructure/ci/service-map.json;
   if (deployable change?) then (yes)
-    :build and push changed images :<sha>;
+    :build changed images :<sha>;
     :Trivy scan, build provenance;
-    :upload release manifest;
+    if (PREPROD_ENABLED = true?) then (yes)
+    :push images, upload release manifest;
     :10 preprod-deploy (workflow_run);
     :preflight: deploy secrets and variables set,
      deployer kubeconfig accepted;
@@ -174,6 +175,9 @@ if (CI succeeded and PREPROD_ENABLED = true?) then (yes)
       :move tag deployed/preprod;
     else (no)
       :helm rollback;
+    endif
+    else (no)
+      :plan-only: nothing pushed or deployed;
     endif
   else (no)
     :no deploy;
@@ -200,7 +204,7 @@ Because the diff starts at the last successful deploy, a failed deploy is retrie
 
 Infrastructure changes under `infrastructure/digitalocean/doks/` run through a separate workflow (`08-preprod-infra`) that plans on pull requests and applies only when started manually on `master`.
 
-The repository variable `PREPROD_ENABLED` switches all three preprod workflows on (`true`) or off (any other value, or unset). When it is off, they skip without failing; the cluster is not deleted. When it is on, each workflow starts with a preflight job that lists any missing secret or variable by name and stops before anything touches DigitalOcean or the cluster. For `08`, the preflight also checks that DigitalOcean accepts the token and that the `tfstate` branch exists.
+The repository variable `PREPROD_ENABLED` decides whether preprod can change. With `true`, infra apply and deploys run. With any other value, or unset, preprod is plan-only: preflight, `tofu plan`, image builds and scans, and chart rendering still run, but nothing is applied to DigitalOcean, no image is pushed and nothing is deployed. A manual apply or deploy fails with an "Apply blocked" message. Plan-only mode does not delete the cluster. Every workflow starts with a preflight job that lists any missing secret or variable by name and stops before anything touches DigitalOcean or the cluster. For `08`, the preflight also checks that DigitalOcean accepts the token and that the `tfstate` branch exists.
 
 ## Repository layout
 
