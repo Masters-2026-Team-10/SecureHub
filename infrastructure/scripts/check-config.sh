@@ -21,7 +21,8 @@ prefix=$(printf '%s' "$environment" | tr 'a-z-' 'A-Z_')
 
 case "$stage" in
   infra)
-    required="DIGITALOCEAN_TOKEN TOFU_STATE_PASSPHRASE DO_REGION ACME_EMAIL"
+    # The region and sizes live in infrastructure/digitalocean/doks/environments/<env>/values.tfvars.
+    required="DIGITALOCEAN_TOKEN TOFU_STATE_PASSPHRASE ACME_EMAIL"
     optional=""
     ;;
   deploy)
@@ -60,11 +61,6 @@ done
 passphrase=$(value_of TOFU_STATE_PASSPHRASE)
 if [ "$stage" = infra ] && [ -n "$passphrase" ] && [ "${#passphrase}" -lt 16 ]; then
   problem "${prefix}_TOFU_STATE_PASSPHRASE must be at least 16 characters."
-fi
-
-region=$(value_of DO_REGION)
-if [ -n "$region" ] && ! printf '%s' "$region" | grep -Eq '^[a-z]{3}[0-9]$'; then
-  problem "${prefix}_DO_REGION must be a region slug such as sgp1."
 fi
 
 email=$(value_of ACME_EMAIL)

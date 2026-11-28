@@ -25,5 +25,10 @@ output "vpc_id" {
 
 output "node_tag" {
   description = "Droplet tag on every node; the public web firewall targets it."
-  value       = var.name
+  value       = local.name
+}
+
+output "region" {
+  description = "DigitalOcean region the cluster runs in."
+  value       = var.region
 }

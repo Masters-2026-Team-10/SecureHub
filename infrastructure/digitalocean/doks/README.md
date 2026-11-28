@@ -5,14 +5,17 @@ Provisions one DigitalOcean Kubernetes cluster per SecureHub environment. The pr
 These files are separate from the Droplet deployment in `infrastructure/digitalocean/`. They have their own state and share no resources with it.
 
 ```
-modules/cluster/        shared module: VPC, cluster, public-web firewall, project
-environments/<env>/     one root per environment: state encryption, provider,
-                        and the module call with that environment's values
+stack/                          all OpenTofu code, shared by every environment:
+                                versions (state encryption, backend), providers,
+                                variables, main (VPC, cluster, firewall, project), outputs
+environments/<env>/values.tfvars  the only file per environment: region, network
+                                range, Kubernetes version, node size and count,
+                                project environment, maintenance window
 ```
 
-An environment is identified by its folder name. Workflow 08 lists the folders, plans every one on a pull request, and lets you pick one for a manual run. Its GitHub secrets and variables use the name in capitals as a prefix, for example `PREPROD_` for `preprod`.
+An environment is identified by its folder name. The workflow runs the stack with `-var-file=../environments/<env>/values.tfvars` and passes the name itself, so every resource is called `securehub-<env>`. Its GitHub secrets and variables use the name in capitals as a prefix, for example `PREPROD_` for `preprod`.
 
-| Resource (module) | Purpose |
+| Resource (stack) | Purpose |
 |---|---|
 | `digitalocean_vpc.this` | Private network for the nodes (`10.40.0.0/20` in preprod) |
 | `digitalocean_kubernetes_cluster.this` | Free control plane, latest patch of the chosen minor version, one autoscaling node pool, auto and surge upgrades in the maintenance window |
@@ -21,11 +24,17 @@ An environment is identified by its folder name. Workflow 08 lists the folders, 
 
 The cluster keeps its block-storage volumes when it is destroyed (`destroy_all_associated_resources = false`), so the Postgres data can be re-bound to a rebuilt cluster.
 
-**preprod:** `securehub-preprod`, one `s-4vcpu-8gb` node autoscaling 1–2, Kubernetes 1.37.x, upgrades on Sunday 18:00 UTC.
+**preprod** (`environments/preprod/values.tfvars`): `securehub-preprod` in `sgp1`, one `s-4vcpu-8gb` node autoscaling 1–2, Kubernetes 1.37.x, upgrades on Sunday 18:00 UTC.
+
+## Changing an environment
+
+Edit its `values.tfvars` in a pull request. The pull request shows the plan for that environment only. When it merges to `master`, workflow 08 applies it, if `<ENV>_ENABLED` is `true`; otherwise it only plans. A change to `stack/` plans, and on merge applies, every environment.
+
+`validate-tofu.sh` rejects an environment folder that holds anything besides `values.tfvars`, a values file that sets a variable the stack does not declare, or one that sets `environment`, `do_token` or `state_passphrase`.
 
 ## Adding an environment
 
-1. Copy `environments/preprod` to `environments/<env>` and change the values in its `main.tf` (name, sizes, network range, project environment).
+1. Copy `environments/preprod` to `environments/<env>` and edit `values.tfvars` (use a network range that does not overlap another environment).
 2. Add the `<ENV>_` secrets and variables listed in workflow 08.
 3. Add `<env>` to the workflow's `environment` choice.
 
@@ -33,8 +42,9 @@ The cluster keeps its block-storage volumes when it is destroyed (`destroy_all_a
 
 Only the **SecureHub 8 - Infrastructure** workflow applies changes. On a manual run, choose the environment and the operation.
 
-- A pull request touching this folder validates and plans every environment. The plans are in the run summary.
-- **Run workflow** on `master` with `operation: apply` applies the chosen environment.
+- A pull request validates the stack and plans the affected environments. The plans are in the run summary.
+- A merge to `master` applies the affected environments that are switched on.
+- **Run workflow** on `master` with `operation: apply` applies the chosen environment at any time.
 
 The repository variable `<ENV>_ENABLED` controls whether that environment can change. With `true`, apply and destroy are allowed. With any other value, or unset, the environment is plan-only: validation, preflight and plan still run, but a manual apply or destroy fails in the **Blocked** job and nothing changes. Plan-only does not destroy the cluster or stop its billing.
 
@@ -44,7 +54,7 @@ Before plan or apply, and whatever the switch says, a preflight job:
 2. checks DigitalOcean accepts the token, which catches an expired token;
 3. checks the `tfstate` branch exists.
 
-Static checks need no credentials and cover the module and every environment:
+Static checks need no credentials and cover the stack and every environment's values:
 
 ```sh
 ./infrastructure/scripts/validate-tofu.sh

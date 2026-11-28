@@ -14,7 +14,6 @@ SCRIPT = Path(__file__).resolve().parents[2] / "infrastructure" / "scripts" / "c
 INFRA = {
     "DIGITALOCEAN_TOKEN": "dop_v1_unit-test-token-value",
     "TOFU_STATE_PASSPHRASE": "unit-test-passphrase-value",
-    "DO_REGION": "sgp1",
     "ACME_EMAIL": "ops@example.invalid",
 }
 DEPLOY = {
@@ -82,7 +81,6 @@ def test_reports_only_the_missing_name_and_never_the_present_values():
     ("override", "message"),
     [
         ({"TOFU_STATE_PASSPHRASE": "too-short"}, "PREPROD_TOFU_STATE_PASSPHRASE must be at least 16 characters"),
-        ({"DO_REGION": "Singapore"}, "PREPROD_DO_REGION must be a region slug"),
     ],
 )
 def test_rejects_malformed_infra_values(override, message):
