@@ -234,6 +234,8 @@ The repository is private on the GitHub Free plan, which doesn't offer environme
 
 GitHub repository secrets are the only place secret values live; none are committed to git, encrypted or otherwise. Before each Helm release, the deploy workflow writes them into Kubernetes Secrets (`securehub-app`, `ghcr-pull`, `duckdns`, `grafana-cloud`, `keda-rabbitmq`) with `kubectl apply`. The chart references those Secrets by name only, so values never pass through Helm values and never appear in Helm release history. A hash of the secret data is stamped on the pods, so a changed secret rolls the pods that use it on the next deploy.
 
+`.env.example` remains the catalogue of configuration keys; preprod does not read it or a `.env` file. Non-secret keys are set in the committed preprod values file and delivered as a ConfigMap; secret keys come from the `PREPROD_*` secrets above; `DATABASE_URL` and `RABBITMQ_URL` are assembled from in-cluster service names; `LOCAL_DEMO_PASSWORD`, `MINIO_ROOT_PASSWORD` and `REDIS_URL` are unused in preprod. A unit test fails when `.env.example` gains a key that preprod does not account for.
+
 ## Existing environments
 
 | Environment | Relationship to preprod |
