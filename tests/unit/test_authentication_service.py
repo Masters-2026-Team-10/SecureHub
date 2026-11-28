@@ -266,3 +266,18 @@ def test_aws_cognito_jwt_is_verified_but_not_accepted_as_an_api_session():
         "https://cognito-idp.ap-southeast-2.amazonaws.com/ap-southeast-2_test_pool",
     )
 
+
+
+@pytest.mark.parametrize(
+    ("environment", "secure"),
+    [("local", False), ("LOCAL", False), ("production", True), ("preprod", True), ("staging", True)],
+)
+def test_session_cookie_is_https_only_outside_local(environment, secure):
+    with patch.dict(os.environ, {"SECUREHUB_ENV": environment, "SESSION_HOURS": "2"}):
+        assert auth_service.session_cookie_options() == (secure, 7200)
+
+
+def test_session_cookie_defaults_to_local_when_environment_is_unset():
+    with patch.dict(os.environ, {"SESSION_HOURS": "12"}):
+        os.environ.pop("SECUREHUB_ENV", None)
+        assert auth_service.session_cookie_options() == (False, 43200)
