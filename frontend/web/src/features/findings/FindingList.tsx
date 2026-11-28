@@ -1,9 +1,11 @@
+import { memo } from "react";
 import { ChevronRight } from "lucide-react";
 import { SeverityBadge } from "../../components/SeverityBadge";
 import { REVIEW_STATE_LABELS, scannerName } from "../../lib/format";
 import type { Finding } from "../../types/domain";
 
-export function FindingList({
+// Memoised: typing in the search box re-renders the page, not thousands of rows.
+export const FindingList = memo(function FindingList({
   findings,
   selectedId,
   empty = "No findings match the current project and search.",
@@ -45,4 +47,4 @@ export function FindingList({
       ))}
     </div>
   );
-}
+});
