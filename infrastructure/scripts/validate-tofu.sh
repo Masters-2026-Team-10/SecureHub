@@ -40,12 +40,16 @@ for dir in "$DOKS"/environments/*/; do
   extra=$(find "$dir" -mindepth 1 ! -name values.tfvars | sed "s|^$dir||")
   [ -z "$extra" ] || problem "$environment: only values.tfvars belongs in the environment folder, found: $extra"
 
-  for key in $(sed -n 's/^[[:space:]]*\([a-z0-9_]*\)[[:space:]]*=.*/\1/p' "$values"); do
+  keys=$(sed -n 's/^[[:space:]]*\([a-z0-9_]*\)[[:space:]]*=.*/\1/p' "$values")
+  while read -r key; do
+    [ -n "$key" ] || continue
     case " $reserved " in
       *" $key "*) problem "$environment: $key must not be set in values.tfvars" ;;
     esac
     printf '%s\n' "$declared" | grep -qx "$key" || problem "$environment: $key is not a variable of the stack"
-  done
+  done <<EOF_KEYS
+$keys
+EOF_KEYS
   echo "checked: $environment"
 done
 [ "$found" -gt 0 ] || problem "No environment under $DOKS/environments"
