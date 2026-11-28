@@ -230,6 +230,10 @@ Workflow files stay in `.github/workflows/` because GitHub only loads them from 
 
 The repository is private on the GitHub Free plan, which doesn't offer environment secrets or required reviewers there. Preprod secrets are therefore repository secrets with a `PREPROD_` prefix, separate from the existing ones. Infrastructure changes apply only through a manual run on `master`. No cluster-admin credential is stored in GitHub; the infrastructure workflow requests a short-lived kubeconfig when it installs cluster-scoped charts. The manual setup is in [preprod-one-time-setup.md](../preprod-one-time-setup.md).
 
+### Secret delivery
+
+GitHub repository secrets are the only place secret values live; none are committed to git, encrypted or otherwise. Before each Helm release, the deploy workflow writes them into Kubernetes Secrets (`securehub-app`, `ghcr-pull`, `duckdns`, `grafana-cloud`, `keda-rabbitmq`) with `kubectl apply`. The chart references those Secrets by name only, so values never pass through Helm values and never appear in Helm release history. A hash of the secret data is stamped on the pods, so a changed secret rolls the pods that use it on the next deploy.
+
 ## Existing environments
 
 | Environment | Relationship to preprod |
