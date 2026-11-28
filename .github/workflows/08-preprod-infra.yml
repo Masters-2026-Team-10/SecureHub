@@ -102,12 +102,16 @@ jobs:
         env:
           DO_TOKEN: ${{ secrets.PREPROD_DIGITALOCEAN_TOKEN }}
         run: |
+          # kubernetes:read is a scope the token already needs; /v2/account would
+          # need account:read, which the custom-scoped token deliberately lacks.
           status=$(curl -sS -o /dev/null -w '%{http_code}' \
-            -H "Authorization: Bearer $DO_TOKEN" https://api.digitalocean.com/v2/account)
-          if [ "$status" != "200" ]; then
-            echo "::error::DigitalOcean rejected PREPROD_DIGITALOCEAN_TOKEN (HTTP $status). It may have expired; create a new one and update the secret."
-            exit 1
-          fi
+            -H "Authorization: Bearer $DO_TOKEN" https://api.digitalocean.com/v2/kubernetes/options)
+          case "$status" in
+            200) ;;
+            401) echo "::error::PREPROD_DIGITALOCEAN_TOKEN is invalid or expired. Create a new one and update the secret."; exit 1 ;;
+            403) echo "::error::PREPROD_DIGITALOCEAN_TOKEN is missing a scope. Compare it with docs/design-docs/preprod-one-time-setup.md (§2c)."; exit 1 ;;
+            *) echo "::error::DigitalOcean API returned HTTP $status."; exit 1 ;;
+          esac
       - name: Check the tfstate branch exists
         env:
           GH_TOKEN: ${{ github.token }}
