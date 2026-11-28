@@ -30,4 +30,4 @@ SecureHub has no observability beyond `/health`, `/ready`, and container logs (i
 - `backend/domains/scans/orchestration.py`, `scans/workers/*`, `findings/findings_consumer.py`, `scans/scans_service.py`, `telegram/telegram_service.py`
 - Alembic revision `0023` adds `outbox_events.trace_headers`
 - `backend/requirements.txt` gains pinned OpenTelemetry packages
-- Later phases: `services/scanners/`, `infrastructure/observability/`, compose files, `frontend/web`, deployment workflows, and docs
+- Later phases: `services/scanners/`, `observability/`, compose files, `frontend/web`, deployment workflows, and docs

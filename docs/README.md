@@ -12,6 +12,7 @@ This directory is the entrypoint to SecureHub's architecture documentation. The 
 | [08-entity-relationship-diagram.md](08-entity-relationship-diagram.md) | ER diagram | Core data model and relationships: users, projects/members, repositories, DAST targets, scans, jobs (fencing tokens and leases), findings, outbox events, notifications, and AI requests. |
 | [../api-specification.md](../api-specification.md) | Specification | Resource-oriented REST contract: endpoint catalog and minimum roles, gateway authentication with per-service authorization, idempotency keys, and rate-limit behavior. Migrated to `openspec/specs/api/spec.md`. |
 | [../observability.md](../observability.md) | Specification | Structured logging, distributed tracing with end-to-end correlation IDs, and metrics for answering "what happened to this scan?". Migrated to `openspec/specs/observability/spec.md`. |
+| [design-docs/observability-grafana-cloud.md](design-docs/observability-grafana-cloud.md) | Operations guide | How traces, metrics and logs reach Grafana Cloud, which tokens go where, and how the dashboards and alert rules are applied. |
 | [architecture-gap-work-items.md](architecture-gap-work-items.md) | Gap analysis | Ordered work items mapping each target-architecture capability above to the current (transitional) code, with file/symbol/migration evidence. Migrated to `openspec/changes/architecture-gap-work-items/`. |
 
 ## Scope of the logical diagram

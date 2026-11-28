@@ -5,12 +5,7 @@ from unittest.mock import patch
 
 import pytest
 from fastapi import HTTPException
-from opentelemetry import metrics, trace
-from opentelemetry.sdk.metrics import MeterProvider
-from opentelemetry.sdk.metrics.export import InMemoryMetricReader
-from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import SimpleSpanProcessor
-from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+from opentelemetry import trace
 
 os.environ.setdefault("DATABASE_URL", "postgresql://unused:unused@localhost/unused")
 from backend.domains.scans import orchestration
@@ -20,24 +15,11 @@ from backend.shared.securehub.observability import correlation_id
 # Per-entity identifiers must never become metric attributes (series cardinality).
 FORBIDDEN_METRIC_ATTRIBUTES = {"project_id", "scan_id", "job_id", "attempt_id", "user_id", "worker_id"}
 
-_spans = InMemorySpanExporter()
-_metric_reader = InMemoryMetricReader()
-
-
-@pytest.fixture(scope="module", autouse=True)
-def sdk_providers():
-    # Global providers can be set once per process; the proxy instruments in
-    # telemetry.py start delegating to these as soon as they are installed.
-    tracer_provider = TracerProvider()
-    tracer_provider.add_span_processor(SimpleSpanProcessor(_spans))
-    trace.set_tracer_provider(tracer_provider)
-    metrics.set_meter_provider(MeterProvider(metric_readers=[_metric_reader]))
-    yield
-
 
 @pytest.fixture(autouse=True)
-def clear_spans():
-    _spans.clear()
+def providers(span_exporter, metric_reader):
+    global _spans, _metric_reader
+    _spans, _metric_reader = span_exporter, metric_reader
     yield
 
 
@@ -176,3 +158,14 @@ def test_server_spans_record_the_url_without_its_query_string():
     assert len(server) == 1
     assert all("one-time-secret" not in str(value) for value in server[0].attributes.values())
     assert server[0].attributes["http.url"] == "http://testserver/callback/cognito"
+
+
+def test_known_counter_series_start_at_zero_for_each_process(metric_reader):
+    telemetry._prime_counters("scans-recovery")
+    statuses = {p.attributes.get("status") for p in _points("securehub.scan.transitions")}
+    reasons = {p.attributes.get("reason") for p in _points("securehub.scan.recoveries")}
+    assert {"FAILED", "RETRY_WAIT"} <= statuses
+    assert "LEASE_EXPIRED" in reasons
+    for name in ("securehub.scan.transitions", "securehub.scan.recoveries"):
+        for point in _points(name):
+            assert not FORBIDDEN_METRIC_ATTRIBUTES & set(point.attributes)
