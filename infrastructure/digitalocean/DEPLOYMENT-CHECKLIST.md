@@ -57,6 +57,8 @@ Telemetry secrets are optional; without them the stack still deploys:
 
 See `docs/design-docs/observability-grafana-cloud.md` for how to create them.
 
+**Production export is off by default.** To turn it on, set the repository variable `OBSERVABILITY_EXPORT_ENABLED=true` (Settings → Secrets and variables → Actions → Variables) and redeploy. Until then, the Droplet's collector only summarizes telemetry in its own log, and the deployed web app does not load browser tracing. Repository variable `OBSERVABILITY_EXPORT_ENABLED` is optional; leave it unset to keep export off.
+
 ## 3. GitHub repository variables
 
 | Variable name         | Required | Value                                                     |

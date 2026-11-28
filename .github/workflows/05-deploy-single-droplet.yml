@@ -90,8 +90,8 @@ jobs:
           PUBLIC_URL=${{ vars.PUBLIC_URL }}
           COGNITO_USER_POOL_ID=${{ secrets.VITE_COGNITO_USER_POOL_ID }}
           COGNITO_USER_POOL_CLIENT_ID=${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}
-          GRAFANA_CLOUD_OTLP_TOKEN=${{ secrets.GRAFANA_CLOUD_OTLP_TOKEN }}
-          VITE_OTEL_ENABLED=true
+          GRAFANA_CLOUD_OTLP_TOKEN=${{ vars.OBSERVABILITY_EXPORT_ENABLED == 'true' && secrets.GRAFANA_CLOUD_OTLP_TOKEN || '' }}
+          VITE_OTEL_ENABLED=${{ vars.OBSERVABILITY_EXPORT_ENABLED == 'true' && 'true' || 'false' }}
           VITE_OTEL_SAMPLE_RATE=1
           EOF
           chmod 600 .env.cloud
@@ -163,6 +163,7 @@ jobs:
 
       - name: Check the OpenTelemetry Collector
         env:
+          EXPORT_ENABLED: ${{ vars.OBSERVABILITY_EXPORT_ENABLED }}
           SSH_HOST: ${{ secrets.DROPLET_SSH_HOST }}
           SSH_USER: ${{ secrets.DROPLET_SSH_USER || 'root' }}
         run: |
@@ -179,7 +180,12 @@ jobs:
           echo "Collector: $state"
           case "$state" in
             running\ cloud*) ;;
-            running\ debug*) echo "::warning::GRAFANA_CLOUD_OTLP_TOKEN is not set; the collector only logs telemetry locally." ;;
+            running\ debug*)
+              if [ "$EXPORT_ENABLED" = true ]; then
+                echo "::warning::OBSERVABILITY_EXPORT_ENABLED is true but GRAFANA_CLOUD_OTLP_TOKEN is empty; the collector only logs telemetry locally."
+              else
+                echo "::notice::Grafana Cloud export is off. Set the repository variable OBSERVABILITY_EXPORT_ENABLED=true and redeploy to turn it on."
+              fi ;;
             *) echo "::error::The OpenTelemetry Collector is not running."; exit 1 ;;
           esac
 
