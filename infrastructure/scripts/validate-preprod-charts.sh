@@ -10,6 +10,10 @@ trap 'rm -rf "$OUT"' EXIT
 
 command -v helm >/dev/null 2>&1 || { echo "helm is required" >&2; exit 1; }
 
+# Helm resolves the pinned upstream charts in Chart.lock through these repositories.
+helm repo add kedacore https://kedacore.github.io/charts --force-update >/dev/null
+helm repo add traefik https://traefik.github.io/charts --force-update >/dev/null
+
 # Placeholder tags and host: only the rendering is checked here.
 APP_SETTINGS="--set-string host=preprod.example.invalid \
   --set-string images.platform.tag=validate --set-string images.web.tag=validate \
