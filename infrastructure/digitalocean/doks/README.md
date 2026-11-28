@@ -15,6 +15,14 @@ The cluster keeps its block-storage volumes when it is destroyed (`destroy_all_a
 
 ## Running it
 
+The repository variable `PREPROD_ENABLED` switches preprod on. With any value other than `true`, or unset, the workflow's plan and apply jobs are skipped; only the credential-free validation runs. Switching it off pauses the workflows. It does not destroy the cluster or stop its billing.
+
+Before plan or apply, a preflight job:
+
+1. runs `infrastructure/scripts/check-preprod-config.sh infra`, which lists every missing secret or variable by name,
+2. checks DigitalOcean accepts the token, which catches an expired token,
+3. checks the `tfstate` branch exists.
+
 Only the **SecureHub 8 - Preprod infrastructure** workflow applies changes:
 
 - A pull request touching this folder runs validate and plan. The plan is in the run summary.

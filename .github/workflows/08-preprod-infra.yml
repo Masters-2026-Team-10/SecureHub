@@ -7,6 +7,11 @@ name: SecureHub 8 - Preprod infrastructure
 #   pull_request       validate + plan only, so reviewers see the change
 #   workflow_dispatch  plan, or apply when run on master with operation=apply
 #
+# Flow: validate (no secrets) and preflight run first. Preflight skips the run
+# when PREPROD_ENABLED is not "true", and fails before anything touches
+# DigitalOcean when a secret or variable is missing, the token is rejected or
+# the tfstate branch is absent. Plan or apply runs only after both pass.
+#
 # State is encrypted by OpenTofu and committed to the orphan `tfstate` branch.
 # The concurrency group serialises every run that reads or writes it.
 #
@@ -15,6 +20,7 @@ name: SecureHub 8 - Preprod infrastructure
 #   PREPROD_TOFU_STATE_PASSPHRASE  Passphrase that encrypts state and plans
 #
 # Required repository variables:
+#   PREPROD_ENABLED                "true" runs preprod workflows; anything else skips them
 #   PREPROD_DO_REGION              DigitalOcean region slug (sgp1)
 
 on:
@@ -23,6 +29,7 @@ on:
     paths:
       - infrastructure/digitalocean/doks/**
       - infrastructure/scripts/validate-preprod.sh
+      - infrastructure/scripts/check-preprod-config.sh
       - .github/workflows/08-preprod-infra.yml
   workflow_dispatch:
     inputs:
@@ -61,10 +68,62 @@ jobs:
       - name: Format, init and validate
         run: ./infrastructure/scripts/validate-preprod.sh
 
+  preflight:
+    name: Preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      enabled: ${{ steps.switch.outputs.enabled }}
+    steps:
+      - name: Check the preprod switch
+        id: switch
+        env:
+          PREPROD_ENABLED: ${{ vars.PREPROD_ENABLED }}
+        run: |
+          if [ "$PREPROD_ENABLED" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::PREPROD_ENABLED is not 'true'; preprod plan and apply are skipped."
+            echo "Preprod is switched off (PREPROD_ENABLED is not 'true'); plan and apply were skipped." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Check out SecureHub
+        if: ${{ steps.switch.outputs.enabled == 'true' }}
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check secrets and variables are set
+        if: ${{ steps.switch.outputs.enabled == 'true' }}
+        env:
+          PREPROD_DIGITALOCEAN_TOKEN: ${{ secrets.PREPROD_DIGITALOCEAN_TOKEN }}
+          PREPROD_TOFU_STATE_PASSPHRASE: ${{ secrets.PREPROD_TOFU_STATE_PASSPHRASE }}
+          PREPROD_DO_REGION: ${{ vars.PREPROD_DO_REGION }}
+        run: ./infrastructure/scripts/check-preprod-config.sh infra
+      - name: Check the DigitalOcean token is accepted
+        if: ${{ steps.switch.outputs.enabled == 'true' }}
+        env:
+          DO_TOKEN: ${{ secrets.PREPROD_DIGITALOCEAN_TOKEN }}
+        run: |
+          status=$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $DO_TOKEN" https://api.digitalocean.com/v2/account)
+          if [ "$status" != "200" ]; then
+            echo "::error::DigitalOcean rejected PREPROD_DIGITALOCEAN_TOKEN (HTTP $status). It may have expired; create a new one and update the secret."
+            exit 1
+          fi
+      - name: Check the tfstate branch exists
+        if: ${{ steps.switch.outputs.enabled == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh api "repos/$GITHUB_REPOSITORY/branches/tfstate" --silent 2>/dev/null; then
+            echo "::error::The tfstate branch is missing. Create it as described in docs/design-docs/preprod-one-time-setup.md (§5d)."
+            exit 1
+          fi
+
   plan:
     name: Plan
-    needs: validate
-    if: ${{ github.event_name == 'pull_request' || inputs.operation == 'plan' }}
+    needs: [validate, preflight]
+    if: ${{ needs.preflight.outputs.enabled == 'true' && (github.event_name == 'pull_request' || inputs.operation == 'plan') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -102,8 +161,8 @@ jobs:
 
   apply:
     name: Apply
-    needs: validate
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.operation == 'apply' && github.ref == 'refs/heads/master' }}
+    needs: [validate, preflight]
+    if: ${{ needs.preflight.outputs.enabled == 'true' && github.event_name == 'workflow_dispatch' && inputs.operation == 'apply' && github.ref == 'refs/heads/master' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
