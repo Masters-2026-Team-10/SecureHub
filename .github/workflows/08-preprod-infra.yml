@@ -1,0 +1,166 @@
+name: SecureHub 8 - Preprod infrastructure
+
+# Provisions the preprod DigitalOcean Kubernetes cluster with OpenTofu
+# (infrastructure/digitalocean/doks). Independent of CI and of the Droplet
+# workflows 04/05: it never builds images or deploys the app.
+#
+#   pull_request       validate + plan only, so reviewers see the change
+#   workflow_dispatch  plan, or apply when run on master with operation=apply
+#
+# State is encrypted by OpenTofu and committed to the orphan `tfstate` branch.
+# The concurrency group serialises every run that reads or writes it.
+#
+# Required repository secrets:
+#   PREPROD_DIGITALOCEAN_TOKEN     Custom-scoped DigitalOcean API token
+#   PREPROD_TOFU_STATE_PASSPHRASE  Passphrase that encrypts state and plans
+#
+# Required repository variables:
+#   PREPROD_DO_REGION              DigitalOcean region slug (sgp1)
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - infrastructure/digitalocean/doks/**
+      - infrastructure/scripts/validate-preprod.sh
+      - .github/workflows/08-preprod-infra.yml
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "plan shows changes; apply makes them (master only)"
+        type: choice
+        options: [plan, apply]
+        default: plan
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preprod-tofu-state
+  cancel-in-progress: false
+
+env:
+  TOFU_VERSION: "1.13.10"
+  MODULE_DIR: infrastructure/digitalocean/doks
+  STATE_DIR: tfstate
+  STATE_FILE: preprod.tfstate
+
+jobs:
+  validate:
+    name: Validate OpenTofu module
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+      - name: Set up OpenTofu
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - name: Format, init and validate
+        run: ./infrastructure/scripts/validate-preprod.sh
+
+  plan:
+    name: Plan
+    needs: validate
+    if: ${{ github.event_name == 'pull_request' || inputs.operation == 'plan' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TF_VAR_do_token: ${{ secrets.PREPROD_DIGITALOCEAN_TOKEN }}
+      TF_VAR_state_passphrase: ${{ secrets.PREPROD_TOFU_STATE_PASSPHRASE }}
+      TF_VAR_region: ${{ vars.PREPROD_DO_REGION || 'sgp1' }}
+    steps:
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+      - name: Check out encrypted state
+        uses: actions/checkout@v7
+        with:
+          ref: tfstate
+          path: ${{ env.STATE_DIR }}
+          persist-credentials: false
+      - name: Set up OpenTofu
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - name: Init
+        working-directory: ${{ env.MODULE_DIR }}
+        run: tofu init -input=false -backend-config="path=$GITHUB_WORKSPACE/$STATE_DIR/$STATE_FILE"
+      - name: Plan
+        working-directory: ${{ env.MODULE_DIR }}
+        run: |
+          set -o pipefail
+          tofu plan -input=false -no-color | tee plan.txt
+          {
+            echo '### Preprod OpenTofu plan'
+            echo '```'
+            grep -E '^  # |^Plan:|^No changes' plan.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  apply:
+    name: Apply
+    needs: validate
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.operation == 'apply' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # push the encrypted state to the tfstate branch
+    env:
+      TF_VAR_do_token: ${{ secrets.PREPROD_DIGITALOCEAN_TOKEN }}
+      TF_VAR_state_passphrase: ${{ secrets.PREPROD_TOFU_STATE_PASSPHRASE }}
+      TF_VAR_region: ${{ vars.PREPROD_DO_REGION || 'sgp1' }}
+    steps:
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check out encrypted state
+        uses: actions/checkout@v7
+        with:
+          ref: tfstate
+          path: ${{ env.STATE_DIR }}
+      - name: Set up OpenTofu
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - name: Init
+        id: init
+        working-directory: ${{ env.MODULE_DIR }}
+        run: tofu init -input=false -backend-config="path=$GITHUB_WORKSPACE/$STATE_DIR/$STATE_FILE"
+      - name: Apply
+        working-directory: ${{ env.MODULE_DIR }}
+        run: tofu apply -input=false -auto-approve -no-color
+      # Runs even when apply fails part-way, so resources that were created are
+      # not lost from state.
+      - name: Commit encrypted state
+        if: ${{ always() && steps.init.outcome == 'success' }}
+        working-directory: ${{ env.STATE_DIR }}
+        run: |
+          set -eu
+          [ -f "$STATE_FILE" ] || { echo "No state file written"; exit 0; }
+          if ! grep -q '"encrypted_data"' "$STATE_FILE"; then
+            echo "::error::$STATE_FILE is not encrypted; refusing to commit it"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$STATE_FILE"
+          if git diff --cached --quiet; then
+            echo "State unchanged"
+            exit 0
+          fi
+          git commit -q -m "state: preprod apply from ${GITHUB_SHA::12} (run $GITHUB_RUN_ID)"
+          git push -q origin HEAD:tfstate
+      - name: Summarise outputs
+        working-directory: ${{ env.MODULE_DIR }}
+        run: |
+          {
+            echo '### Preprod cluster'
+            echo '```'
+            tofu output -no-color
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
