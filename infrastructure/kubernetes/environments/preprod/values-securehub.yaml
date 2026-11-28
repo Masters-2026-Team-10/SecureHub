@@ -10,9 +10,8 @@ images:
   registry: ghcr.io/masters-2026-team-10
 
 config:
-  # "production" turns on secure cookies; the telemetry environment label is
-  # set separately by OTEL_DEPLOYMENT_ENVIRONMENT.
-  SECUREHUB_ENV: production
+  # Any value other than "local" keeps the session cookie HTTPS-only (#100).
+  SECUREHUB_ENV: preprod
   AUTH_PROVIDER: cognito
   COGNITO_USER_POOL_ID: ""
   COGNITO_USER_POOL_CLIENT_ID: ""

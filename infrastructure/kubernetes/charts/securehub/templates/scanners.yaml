@@ -31,7 +31,8 @@ spec:
             - {name: SCAN_SERVICE_URL, value: "http://platform:8000"}
             - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector:4318"}
             - {name: OTEL_DEPLOYMENT_ENVIRONMENT, value: preprod}
-            - {name: SECUREHUB_ENV, value: production}
+            - name: SECUREHUB_ENV
+              valueFrom: {configMapKeyRef: {name: securehub-config, key: SECUREHUB_ENV}}
             - name: INTERNAL_TOKEN
               valueFrom: {secretKeyRef: {name: {{ $.Values.secrets.app }}, key: INTERNAL_TOKEN}}
             - name: RABBITMQ_URL
