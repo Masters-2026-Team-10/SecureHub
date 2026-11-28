@@ -191,6 +191,29 @@ With `PREPROD_ENABLED=false`, checks and plans still run, but nothing is applied
 1. Set `PREPROD_ENABLED` to `true`, then run **Actions → SecureHub 8 - Preprod infrastructure → Run workflow** on `master` with `operation: apply`.
 2. Then create `PREPROD_KUBECONFIG_DEPLOYER` with the deployer-kubeconfig script added alongside the Helm charts.
 
+## 10. Destroying preprod (only BHAARATH002)
+
+Only `BHAARATH002` can run a destroy, and only while `PREPROD_ENABLED` is `true`. It takes two runs of **Actions → SecureHub 8 - Preprod infrastructure → Run workflow** on `master`:
+
+1. **Preview.**
+   - Set `operation: destroy-preview` and `confirm_destroy: destroy securehub-preprod`.
+   - Open the run summary and check the list: the cluster, firewall, VPC and project (`4 to destroy`).
+   - Note the run ID the summary shows.
+2. **Destroy.** Within 24 hours, run again with:
+   - `operation: destroy`,
+   - `confirm_destroy: destroy securehub-preprod`,
+   - `preview_run_id: <the run ID from step 1>`.
+   
+   It removes exactly what the preview showed. If `master` or the state changed in between, it refuses; run a new preview.
+
+**What destroy removes:** everything OpenTofu created (the cluster and its nodes, the firewall, the VPC and the project). After this, the node's ~$48/month charge stops.
+
+**What it does not remove:** the block-storage volumes for Postgres, RabbitMQ and the TLS certificates. Kubernetes creates them when the app is deployed, not OpenTofu, and they are kept on purpose so the data survives a rebuild. They cost about $0.60/month together. The destroy run lists them under **Kept volumes**.
+- **To keep the data:** do nothing. A later apply and deploy re-uses the volumes.
+- **To delete the data for good:** in the DigitalOcean console open **Volumes**, find the `pvc-…` volumes listed in the run summary, choose **More → Destroy** on each, and confirm. This cannot be undone. Check that the bill reaches $0 under **Billing** the next day.
+
+The DuckDNS name `securehub-preprod.duckdns.org` stays registered (free) and points at an unused IP until the cluster is rebuilt.
+
 ## Reminders
 - **Day 83:** regenerate the DigitalOcean token, GHCR pull token and Grafana token, then paste the new values over the same GitHub secrets.
 - The DuckDNS token doesn't expire.
