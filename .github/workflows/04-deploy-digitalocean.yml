@@ -15,10 +15,6 @@ name: SecureHub 4 - Deploy to DigitalOcean
 #   SSH_USER                   SSH user (default: root)
 #   ENV_CLOUD                  Full contents of the production .env.cloud file; include
 #                              GRAFANA_CLOUD_OTLP_TOKEN to send telemetry to Grafana Cloud
-#                              (used only when OBSERVABILITY_EXPORT_ENABLED is true)
-# Optional repository variable:
-#   OBSERVABILITY_EXPORT_ENABLED  "true" sends production telemetry and browser traces
-#                                 to Grafana Cloud; anything else keeps them local
 #
 # Required repository variables:
 #   TF_VAR_domain              Base domain managed in DigitalOcean DNS
@@ -100,7 +96,7 @@ jobs:
           docker build \
             --build-arg "COGNITO_USER_POOL_ID=${{ secrets.VITE_COGNITO_USER_POOL_ID }}" \
             --build-arg "COGNITO_USER_POOL_CLIENT_ID=${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}" \
-            --build-arg "VITE_OTEL_ENABLED=${{ vars.OBSERVABILITY_EXPORT_ENABLED == 'true' && 'true' || 'false' }}" \
+            --build-arg "VITE_OTEL_ENABLED=true" \
             --build-arg "VITE_OTEL_SAMPLE_RATE=1" \
             -t "$registry/web:$IMAGE_VERSION" -f frontend/web/Dockerfile frontend/web
           docker push "$registry/web:$IMAGE_VERSION"
@@ -205,10 +201,6 @@ jobs:
       - name: Write production environment file
         run: |
           printf '%s\n' "${{ secrets.ENV_CLOUD }}" > .env.cloud
-          # Grafana Cloud export stays off until the repository variable turns it on.
-          if [ "${{ vars.OBSERVABILITY_EXPORT_ENABLED }}" != "true" ]; then
-            sed -i '/^GRAFANA_CLOUD_OTLP_TOKEN=/d' .env.cloud
-          fi
           if [ -n "${{ secrets.VITE_COGNITO_USER_POOL_ID }}" ] && ! grep -q '^COGNITO_USER_POOL_ID=' .env.cloud; then
             printf 'COGNITO_USER_POOL_ID=%s\n' "${{ secrets.VITE_COGNITO_USER_POOL_ID }}" >> .env.cloud
           fi

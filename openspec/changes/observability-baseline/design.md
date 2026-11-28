@@ -51,9 +51,6 @@ Dashboards (`observability/grafana/dashboards/`) and one alert rule group (`graf
 
 The collector copies `service.name`, `deployment.environment` and `rabbitmq.queue.name` from resource attributes onto metric datapoints, because Grafana Cloud does not put resource attributes on series. A `signaltometrics` connector turns browser web-vital spans into LCP, INP and CLS histograms before trace sampling.
 
-### Production export is opt-in
-The deploy workflows pass the Grafana Cloud token and enable browser tracing only when the repository variable `OBSERVABILITY_EXPORT_ENABLED` is `true`. Otherwise the Droplet's collector runs in log-only mode. Dashboards and alerts are applied regardless, so they are ready when export is turned on.
-
 ### Phased delivery
 1. Backend foundation (this change's first PR).
 2. Scanner workers propagate context into claim, heartbeat, and result calls.
