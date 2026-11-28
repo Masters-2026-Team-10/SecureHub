@@ -7,10 +7,11 @@ name: SecureHub 8 - Preprod infrastructure
 #   pull_request       validate + plan only, so reviewers see the change
 #   workflow_dispatch  plan, or apply when run on master with operation=apply
 #
-# Flow: validate (no secrets) and preflight run first. Preflight skips the run
-# when PREPROD_ENABLED is not "true", and fails before anything touches
-# DigitalOcean when a secret or variable is missing, the token is rejected or
-# the tfstate branch is absent. Plan or apply runs only after both pass.
+# Flow: validate (no secrets) and preflight run first. Preflight fails before
+# anything touches DigitalOcean when a secret or variable is missing, the token
+# is rejected or the tfstate branch is absent. Plan (read-only) then always
+# runs. Apply runs only when PREPROD_ENABLED is "true"; a manual apply while it
+# is not fails in the apply-blocked job without changing anything.
 #
 # State is encrypted by OpenTofu and committed to the orphan `tfstate` branch.
 # The concurrency group serialises every run that reads or writes it.
@@ -20,7 +21,7 @@ name: SecureHub 8 - Preprod infrastructure
 #   PREPROD_TOFU_STATE_PASSPHRASE  Passphrase that encrypts state and plans
 #
 # Required repository variables:
-#   PREPROD_ENABLED                "true" runs preprod workflows; anything else skips them
+#   PREPROD_ENABLED                "true" allows apply; anything else is plan-only
 #   PREPROD_DO_REGION              DigitalOcean region slug (sgp1)
 
 on:
@@ -84,23 +85,20 @@ jobs:
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::PREPROD_ENABLED is not 'true'; preprod plan and apply are skipped."
-            echo "Preprod is switched off (PREPROD_ENABLED is not 'true'); plan and apply were skipped." >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice::PREPROD_ENABLED is not 'true'; plan only, apply is blocked."
+            echo "Preprod is in plan-only mode (PREPROD_ENABLED is not 'true'); apply is blocked." >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Check out SecureHub
-        if: ${{ steps.switch.outputs.enabled == 'true' }}
         uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Check secrets and variables are set
-        if: ${{ steps.switch.outputs.enabled == 'true' }}
         env:
           PREPROD_DIGITALOCEAN_TOKEN: ${{ secrets.PREPROD_DIGITALOCEAN_TOKEN }}
           PREPROD_TOFU_STATE_PASSPHRASE: ${{ secrets.PREPROD_TOFU_STATE_PASSPHRASE }}
           PREPROD_DO_REGION: ${{ vars.PREPROD_DO_REGION }}
         run: ./infrastructure/scripts/check-preprod-config.sh infra
       - name: Check the DigitalOcean token is accepted
-        if: ${{ steps.switch.outputs.enabled == 'true' }}
         env:
           DO_TOKEN: ${{ secrets.PREPROD_DIGITALOCEAN_TOKEN }}
         run: |
@@ -111,7 +109,6 @@ jobs:
             exit 1
           fi
       - name: Check the tfstate branch exists
-        if: ${{ steps.switch.outputs.enabled == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -123,7 +120,7 @@ jobs:
   plan:
     name: Plan
     needs: [validate, preflight]
-    if: ${{ needs.preflight.outputs.enabled == 'true' && (github.event_name == 'pull_request' || inputs.operation == 'plan') }}
+    if: ${{ github.event_name == 'pull_request' || inputs.operation == 'plan' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -158,6 +155,18 @@ jobs:
             grep -E '^  # |^Plan:|^No changes' plan.txt || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  apply-blocked:
+    name: Apply blocked
+    needs: preflight
+    if: ${{ needs.preflight.outputs.enabled != 'true' && github.event_name == 'workflow_dispatch' && inputs.operation == 'apply' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Refuse apply while preprod is plan-only
+        run: |
+          echo "::error::Apply blocked: PREPROD_ENABLED is not 'true'. Set it to true under Settings > Secrets and variables > Actions > Variables, then run again."
+          exit 1
 
   apply:
     name: Apply

@@ -15,9 +15,9 @@ The cluster keeps its block-storage volumes when it is destroyed (`destroy_all_a
 
 ## Running it
 
-The repository variable `PREPROD_ENABLED` switches preprod on. With any value other than `true`, or unset, the workflow's plan and apply jobs are skipped; only the credential-free validation runs. Switching it off pauses the workflows. It does not destroy the cluster or stop its billing.
+The repository variable `PREPROD_ENABLED` controls whether changes can be made. With `true`, apply is allowed. With any other value, or unset, preprod is plan-only: validation, preflight and plan still run, but a manual apply fails in the **Apply blocked** job and nothing is changed. Plan-only mode does not destroy the cluster or stop its billing.
 
-Before plan or apply, a preflight job:
+Before plan or apply, and whatever the switch says, a preflight job:
 
 1. runs `infrastructure/scripts/check-preprod-config.sh infra`, which lists every missing secret or variable by name,
 2. checks DigitalOcean accepts the token, which catches an expired token,
