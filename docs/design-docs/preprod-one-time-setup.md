@@ -172,6 +172,7 @@ Repo → **Settings** → **Secrets and variables** → **Actions**.
 
 | Name | Value |
 |---|---|
+| `PREPROD_ENABLED` | `true` to run the preprod workflows; `false` (or unset) skips them |
 | `PREPROD_DUCKDNS_SUBDOMAIN` | `securehub-preprod` |
 | `PREPROD_ACME_EMAIL` | your email (Let's Encrypt expiry notices only) |
 | `PREPROD_DO_REGION` | `sgp1` |
@@ -184,8 +185,10 @@ gh secret list | grep PREPROD_
 gh variable list | grep PREPROD_
 ```
 
+`PREPROD_ENABLED=false` pauses the infra, publish and deploy workflows. It does **not** delete the cluster or stop its billing. When it is `true`, each workflow first checks its secrets and variables are set and lists any missing names before touching DigitalOcean or the cluster.
+
 ## 9. Later (guided when the cluster exists)
-1. Run **Actions → 08-preprod-infra → Run workflow** on `master`.
+1. Set `PREPROD_ENABLED` to `true`, then run **Actions → SecureHub 8 - Preprod infrastructure → Run workflow** on `master` with `operation: apply`.
 2. Then create `PREPROD_KUBECONFIG_DEPLOYER` with the deployer-kubeconfig script added alongside the Helm charts.
 
 ## Reminders
