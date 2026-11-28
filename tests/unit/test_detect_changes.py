@@ -60,9 +60,10 @@ def test_changes_outside_images_and_chart_do_not_release(changed):
     assert selection == detect_changes.Selection(images=[], release=False)
 
 
-def test_chart_change_releases_without_rebuilding_images():
+@pytest.mark.parametrize("environment", ["preprod", "prod"])
+def test_environment_values_change_releases_without_rebuilding_images(environment):
     selection = detect_changes.select(
-        ["infrastructure/kubernetes/environments/preprod/values-securehub.yaml"], SERVICE_MAP
+        [f"infrastructure/kubernetes/environments/{environment}/values-securehub.yaml"], SERVICE_MAP
     )
 
     assert selection == detect_changes.Selection(images=[], release=True)

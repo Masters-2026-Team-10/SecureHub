@@ -48,6 +48,6 @@
   },
   "releasePaths": [
     "infrastructure/kubernetes/charts/securehub/**",
-    "infrastructure/kubernetes/environments/preprod/**"
+    "infrastructure/kubernetes/environments/**"
   ]
 }
