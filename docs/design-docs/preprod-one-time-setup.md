@@ -108,11 +108,13 @@ PREPROD_KEDA_RABBITMQ_PASSWORD=<paste>
    - Expiration **90 days**
    - Scopes: tick **only `read:packages`**
 3. Click **Generate token** and copy the `ghp_…` value into Passwords → `SecureHub preprod – GHCR pull token` (Username = your GitHub username).
-4. Check it:
+4. Check it. Paste the token at the prompt (nothing is shown) rather than piping the clipboard, which may hold other text:
    ```sh
-   pbpaste | docker login ghcr.io -u YOUR_GITHUB_USERNAME --password-stdin
+   read -s -p "GHCR token: " T; echo
+   echo "$T" | docker login ghcr.io -u YOUR_GITHUB_USERNAME --password-stdin
+   unset T
    ```
-   Copy the token first; you should see `Login Succeeded`.
+   You should see `Login Succeeded`. Use your GitHub username, not your email.
 
 **5b. Allow private packages in the org** (needs org owner)
 1. Open https://github.com/organizations/Masters-2026-Team-10/settings/packages.
