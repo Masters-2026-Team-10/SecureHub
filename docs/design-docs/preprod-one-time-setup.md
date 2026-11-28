@@ -175,6 +175,7 @@ Repo → **Settings** → **Secrets and variables** → **Actions**.
 | `PREPROD_DUCKDNS_SUBDOMAIN` | `securehub-preprod` |
 | `PREPROD_ACME_EMAIL` | your email (Let's Encrypt expiry notices only) |
 | `PREPROD_DO_REGION` | `sgp1` |
+| `PREPROD_GHCR_PULL_USERNAME` | the GitHub username that owns the §5a token |
 | `PREPROD_COGNITO_USER_POOL_ID`, `PREPROD_COGNITO_USER_POOL_CLIENT_ID` | optional, from §7 |
 
 Check from Terminal (names only, never values):
