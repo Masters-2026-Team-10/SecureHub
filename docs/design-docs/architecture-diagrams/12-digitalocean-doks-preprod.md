@@ -152,7 +152,7 @@ start
 if (CI succeeded?) then (yes)
   :09 publish-images (workflow_run);
   :diff deployed/preprod..HEAD
-   against infrastructure/ci/service-map.yaml;
+   against infrastructure/ci/service-map.json;
   if (deployable change?) then (yes)
     :build and push changed images :<sha>;
     :Trivy scan, build provenance;
@@ -179,13 +179,13 @@ stop
 
 | Changed path | Image rebuilt | Workloads rolled |
 | --- | --- | --- |
-| `backend/**`, `alembic.ini` | `platform` | migration Job, `platform-api`, four workers |
-| `frontend/web/**` | `web` | `web` |
-| `services/scanners/runtime.py`, `services/scanners/securehub_messaging.py` | `semgrep-worker`, `zap-worker` | both scanners |
+| `backend/**` | `platform` | migration Job, `platform-api`, four workers |
+| `frontend/web` files copied by its Dockerfile (`src/**`, `public/**`, `nginx.conf`, build config) | `web` | `web` |
+| `services/scanners/runtime.py`, `securehub_messaging.py`, `scanner_telemetry.py` | `semgrep-worker`, `zap-worker` | both scanners |
 | `services/scanners/semgrep/**` | `semgrep-worker` | `semgrep-worker` |
 | `services/scanners/zap/**` | `zap-worker` | `zap-worker` |
 | `infrastructure/kubernetes/**` | none | Helm upgrade with current tags |
-| Documentation and tests only | none | none |
+| Documentation, tests, compose and workflow files only | none | none |
 
 Because the diff starts at the last successful deploy, a failed deploy is retried by the next run. Migrations run before the new pods start and must stay compatible with the previous release (expand, then contract).
 
@@ -203,7 +203,7 @@ infrastructure/
     charts/cluster-bootstrap/ namespaces, Pod Security labels, deployer RBAC
     environments/preprod/     per-chart values for preprod
   ci/
-    service-map.yaml          path to image to workload mapping
+    service-map.json          path to image to workload mapping
     actions/detect-changes/   composite action used by workflow 09
   scripts/                    preprod helper scripts
 ```
