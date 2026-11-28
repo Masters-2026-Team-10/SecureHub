@@ -176,7 +176,7 @@ Repo → **Settings** → **Secrets and variables** → **Actions**.
 | `PREPROD_ENABLED` | `true` allows infra apply and deploys; `false` (or unset) is plan-only |
 | `PREPROD_DUCKDNS_SUBDOMAIN` | `securehub-preprod` |
 | `PREPROD_ACME_EMAIL` | your email (Let's Encrypt expiry notices only) |
-| `PREPROD_DO_REGION` | `sgp1` |
+| `PREPROD_DO_REGION` | no longer used: the region is in `infrastructure/digitalocean/doks/environments/preprod/values.tfvars`. You can delete this variable. |
 | `PREPROD_GHCR_PULL_USERNAME` | the GitHub username that owns the §5a token |
 | `PREPROD_COGNITO_USER_POOL_ID`, `PREPROD_COGNITO_USER_POOL_CLIENT_ID` | optional, from §7 |
 

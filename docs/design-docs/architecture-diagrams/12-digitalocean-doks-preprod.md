@@ -202,7 +202,7 @@ stop
 
 Because the diff starts at the last successful deploy, a failed deploy is retried by the next run. Migrations run before the new pods start and must stay compatible with the previous release (expand, then contract).
 
-Infrastructure changes under `infrastructure/digitalocean/doks/` run through a separate workflow (`08-infrastructure`) that plans every environment on pull requests and applies only when started manually on `master` for one chosen environment.
+Infrastructure changes under `infrastructure/digitalocean/doks/` run through a separate workflow (`08-infrastructure`). A pull request plans the affected environments: all of them when the shared stack changes, otherwise those whose `values.tfvars` changed. A merge to `master` applies them while `<ENV>_ENABLED` is `true` and only plans them otherwise. A manual run plans, applies or (owner only) destroys one chosen environment.
 
 The repository variable `PREPROD_ENABLED` decides whether preprod can change. With `true`, infra apply and deploys run. With any other value, or unset, preprod is plan-only: preflight, `tofu plan`, image builds and scans, and chart rendering still run, but nothing is applied to DigitalOcean, no image is pushed and nothing is deployed. A manual apply or deploy fails with an "Apply blocked" message. Plan-only mode does not delete the cluster. Every workflow starts with a preflight job that lists any missing secret or variable by name and stops before anything touches DigitalOcean or the cluster. For `08`, the preflight also checks that DigitalOcean accepts the token and that the `tfstate` branch exists.
 
@@ -211,8 +211,9 @@ The repository variable `PREPROD_ENABLED` decides whether preprod can change. Wi
 ```text
 infrastructure/
   digitalocean/doks/
-    modules/cluster/          OpenTofu module: VPC, DOKS cluster and node pool, project, firewall (80/443)
-    environments/preprod/     OpenTofu root for preprod (state encryption, preprod sizes)
+    stack/                    all OpenTofu code, shared: VPC, DOKS cluster and node pool, project,
+                              firewall (80/443), state encryption
+    environments/preprod/     values.tfvars only: region, network range, sizes, maintenance window
   kubernetes/
     charts/securehub/         application chart
     charts/securehub-data/    PostgreSQL and RabbitMQ
@@ -229,7 +230,7 @@ infrastructure/
   10-deploy.yml               deploy to an environment (preprod automatically after CI)
 ```
 
-An environment is a folder name: `environments/preprod` under both `digitalocean/doks/` and `kubernetes/`. Its GitHub secrets and variables carry the name in capitals as a prefix (`PREPROD_`), so a later `prod` only needs its two folders, `PROD_*` secrets and variables, and an entry in the workflows' `environment` choices. Workflow files stay in `.github/workflows/` because GitHub only loads them from there. Dockerfiles stay with the service that owns them.
+An environment is a folder name: `environments/preprod` under both `digitalocean/doks/` (one `values.tfvars`) and `kubernetes/` (one values file per chart). The code is shared, so environments cannot drift apart structurally. Its GitHub secrets and variables carry the name in capitals as a prefix (`PREPROD_`), so a later `prod` only needs copies of the two folders with its own values, `PROD_*` secrets and variables, and an entry in the workflows' `environment` choices. Workflow files stay in `.github/workflows/` because GitHub only loads them from there. Dockerfiles stay with the service that owns them.
 
 ## Access and permissions
 
@@ -243,7 +244,7 @@ An environment is a folder name: `environments/preprod` under both `digitalocean
 | GHCR pull token | `read:packages` | Kubernetes Secret `ghcr-pull` |
 | Application secrets | Session, internal token, database, RabbitMQ, AI, Telegram, Cognito | Repository secrets `PREPROD_*`, applied as Kubernetes Secrets |
 
-The repository is private on the GitHub Free plan, which doesn't offer environment secrets or required reviewers there. Preprod secrets are therefore repository secrets with a `PREPROD_` prefix, separate from the existing ones. Infrastructure changes apply only through a manual run on `master`. No cluster-admin credential is stored in GitHub; the infrastructure workflow requests a short-lived kubeconfig when it installs cluster-scoped charts. The manual setup is in [preprod-one-time-setup.md](../preprod-one-time-setup.md).
+The repository is private on the GitHub Free plan, which doesn't offer environment secrets or required reviewers there. Preprod secrets are therefore repository secrets with a `PREPROD_` prefix, separate from the existing ones. Infrastructure changes apply only from `master`: automatically after a merge while `PREPROD_ENABLED` is `true`, or through a manual run. No cluster-admin credential is stored in GitHub; the infrastructure workflow requests a short-lived kubeconfig when it installs cluster-scoped charts. The manual setup is in [preprod-one-time-setup.md](../preprod-one-time-setup.md).
 
 ### Secret delivery
 
