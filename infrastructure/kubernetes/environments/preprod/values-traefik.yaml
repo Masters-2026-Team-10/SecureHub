@@ -1,0 +1,3 @@
+# The Let's Encrypt contact email is set from PREPROD_ACME_EMAIL by the
+# infrastructure workflow; everything else is in charts/traefik/values.yaml.
+{}

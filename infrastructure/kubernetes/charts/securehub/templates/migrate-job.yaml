@@ -1,0 +1,58 @@
+# Runs Alembic before the new API and workers start. Migrations must stay
+# compatible with the previous release (expand first, contract later).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+  labels: {{- include "securehub.labels" (dict "name" "migrate") | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        {{- include "securehub.labels" (dict "name" "migrate") | nindent 8 }}
+        securehub.io/postgres-client: "true"
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      imagePullSecrets: [{name: {{ .Values.imagePullSecret }}}]
+      securityContext: {{- include "securehub.podSecurity" . | nindent 8 }}
+      containers:
+        - name: migrate
+          image: {{ include "securehub.image" (dict "root" . "key" "platform") }}
+          # Retries while PostgreSQL restarts or a new pod's network policy
+          # takes effect; a real migration error still fails after the retries.
+          command:
+            - sh
+            - -c
+            - |
+              cd /app/backend
+              for attempt in $(seq 1 30); do
+                python -m alembic -c alembic.ini upgrade head && exit 0
+                echo "migration attempt $attempt failed; retrying in 5 s"
+                sleep 5
+              done
+              exit 1
+          # The ConfigMap is not created until after this hook, so only the
+          # secret (DATABASE_URL) and explicit values are used.
+          envFrom:
+            - secretRef: {name: {{ .Values.secrets.app }}}
+          env:
+            - {name: SERVICE_NAME, value: migrate}
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+            - {name: OTEL_SDK_DISABLED, value: "true"}
+          resources:
+            requests: {cpu: 50m, memory: 192Mi}
+            limits: {memory: 384Mi}
+          securityContext:
+            {{- include "securehub.containerSecurity" . | nindent 12 }}
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {}

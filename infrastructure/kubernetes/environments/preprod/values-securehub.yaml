@@ -1,0 +1,12 @@
+# Preprod settings for the securehub chart. Secrets are never here: the deploy
+# workflow creates them from PREPROD_* GitHub secrets. The workflow also sets
+# host, the image tags, the Cognito IDs and PLATFORM_ADMIN_EMAILS from
+# PREPROD_* variables.
+config:
+  SECUREHUB_ENV: production
+  AUTH_PROVIDER: cognito
+  OTEL_DEPLOYMENT_ENVIRONMENT: preprod
+otelCollector:
+  tracePercent: "100"
+scannerScaling:
+  maxReplicas: 2

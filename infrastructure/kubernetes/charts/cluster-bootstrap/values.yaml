@@ -1,0 +1,13 @@
+# Namespace that holds every SecureHub workload.
+namespace: securehub
+
+# Pod Security Admission level. `baseline` because the web image runs nginx as
+# root on port 80; every other pod is hardened further in its own spec.
+podSecurity: baseline
+
+# Namespaces whose pods may reach SecureHub pods (ingress controller, KEDA).
+ingressNamespace: traefik
+kedaNamespace: keda
+
+deployer:
+  name: securehub-deployer

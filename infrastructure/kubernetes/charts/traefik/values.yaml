@@ -1,0 +1,53 @@
+traefik:
+  # One pod bound to the node's ports 80/443 (opened by the OpenTofu firewall).
+  # ClusterIP, not LoadBalancer: a DigitalOcean load balancer would cost $12/month.
+  deployment:
+    replicas: 1
+  service:
+    spec:
+      type: ClusterIP
+  # hostPort cannot surge: the old pod must stop before the new one binds.
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 0
+  ports:
+    web:
+      hostPort: 80
+      http:
+        redirections:
+          entryPoint:
+            to: websecure
+            scheme: https
+            permanent: true
+    websecure:
+      hostPort: 443
+  ingressClass:
+    enabled: true
+    isDefaultClass: true
+    name: traefik
+  # The certificate store survives restarts on a retained volume, so Let's
+  # Encrypt rate limits are never hit by redeploys.
+  persistence:
+    enabled: true
+    size: 1Gi
+    storageClass: do-block-storage-retain
+  podSecurityContext:
+    runAsGroup: 65532
+    runAsNonRoot: true
+    runAsUser: 65532
+    fsGroup: 65532
+    seccompProfile:
+      type: RuntimeDefault
+  certificatesResolvers:
+    letsencrypt:
+      acme:
+        # Set from the PREPROD_ACME_EMAIL variable by the infrastructure workflow.
+        email: ""
+        storage: /data/acme.json
+        httpChallenge:
+          entryPoint: web
+  resources:
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {memory: 192Mi}

@@ -1,0 +1,6 @@
+# Preprod sizes for PostgreSQL and RabbitMQ. Volumes are retained, so data
+# survives pod restarts, deploys, node replacement and a cluster destroy.
+postgres:
+  storage: 5Gi
+rabbitmq:
+  storage: 1Gi

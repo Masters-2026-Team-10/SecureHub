@@ -1,0 +1,5 @@
+apiVersion: v2
+name: securehub
+description: SecureHub services on Kubernetes - API, workers, web, scanners (scaled to zero by KEDA) and the telemetry collector.
+type: application
+version: 0.1.0

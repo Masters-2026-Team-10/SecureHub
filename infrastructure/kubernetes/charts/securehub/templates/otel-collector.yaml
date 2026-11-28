@@ -1,0 +1,90 @@
+# Kubernetes-only overrides merged after the repository's collector files:
+# pod security forbids the host /proc and /sys mounts the hostmetrics receiver
+# needs, so the metrics pipeline runs without it. The collector still validates
+# the unused receiver, so its root path is pointed at one that exists.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: otel-collector-kubernetes
+  labels: {{- include "securehub.labels" (dict "name" "otel-collector") | nindent 4 }}
+data:
+  kubernetes.yaml: |
+    receivers:
+      hostmetrics:
+        root_path: /
+    service:
+      pipelines:
+        metrics:
+          receivers: [otlp, rabbitmq, signaltometrics]
+          processors: [memory_limiter, resource/environment, transform/metric_labels, batch]
+          exporters: [otlp_http/grafana_cloud]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: otel-collector
+  labels: {{- include "securehub.labels" (dict "name" "otel-collector") | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {{- include "securehub.selector" (dict "name" "otel-collector") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "securehub.labels" (dict "name" "otel-collector") | nindent 8 }}
+        securehub.io/rabbitmq-admin-client: "true"
+        securehub.io/internet-egress: "true"
+      annotations: {{- include "securehub.restartAnnotations" . | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {{- include "securehub.podSecurity" . | nindent 8 }}
+      containers:
+        - name: otel-collector
+          image: {{ .Values.otelCollector.image }}
+          args:
+            - --config=/etc/securehub-otel/otel-collector.yaml
+            - --config=/etc/securehub-otel/pipelines-cloud.yaml
+            - --config=/etc/securehub-otel-kubernetes/kubernetes.yaml
+          env:
+            - name: GRAFANA_CLOUD_OTLP_ENDPOINT
+              valueFrom: {configMapKeyRef: {name: securehub-config, key: GRAFANA_CLOUD_OTLP_ENDPOINT}}
+            - name: GRAFANA_CLOUD_INSTANCE_ID
+              valueFrom: {configMapKeyRef: {name: securehub-config, key: GRAFANA_CLOUD_INSTANCE_ID}}
+            - name: GRAFANA_CLOUD_OTLP_TOKEN
+              valueFrom: {secretKeyRef: {name: {{ .Values.secrets.grafana }}, key: GRAFANA_CLOUD_OTLP_TOKEN}}
+            - name: OTEL_DEPLOYMENT_ENVIRONMENT
+              valueFrom: {configMapKeyRef: {name: securehub-config, key: OTEL_DEPLOYMENT_ENVIRONMENT}}
+            - {name: OTEL_TRACE_SAMPLE_PERCENT, value: {{ .Values.otelCollector.tracePercent | quote }}}
+            - name: RABBITMQ_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ .Values.secrets.app }}, key: RABBITMQ_PASSWORD}}
+          ports:
+            - {name: otlp-http, containerPort: 4318}
+            - {name: health, containerPort: 13133}
+          readinessProbe:
+            httpGet: {path: /, port: health}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /, port: health}
+            periodSeconds: 30
+          resources: {{- toYaml .Values.otelCollector.resources | nindent 12 }}
+          securityContext:
+            {{- include "securehub.containerSecurity" . | nindent 12 }}
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - {name: config, mountPath: /etc/securehub-otel, readOnly: true}
+            - {name: kubernetes-config, mountPath: /etc/securehub-otel-kubernetes, readOnly: true}
+      volumes:
+        - name: config
+          configMap: {name: {{ .Values.otelCollector.configMap }}}
+        - name: kubernetes-config
+          configMap: {name: otel-collector-kubernetes}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: otel-collector
+  labels: {{- include "securehub.labels" (dict "name" "otel-collector") | nindent 4 }}
+spec:
+  selector: {{- include "securehub.selector" (dict "name" "otel-collector") | nindent 4 }}
+  ports:
+    - {name: otlp-http, port: 4318, targetPort: otlp-http}

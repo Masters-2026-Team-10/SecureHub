@@ -1,0 +1,69 @@
+{{- range $name, $spec := .Values.backend }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels: {{- include "securehub.labels" (dict "name" $name) | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {{- include "securehub.selector" (dict "name" $name) | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "securehub.labels" (dict "name" $name) | nindent 8 }}
+        securehub.io/postgres-client: "true"
+        securehub.io/rabbitmq-client: "true"
+        {{- if $spec.internetEgress }}
+        securehub.io/internet-egress: "true"
+        {{- end }}
+      annotations: {{- include "securehub.restartAnnotations" $ | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets: [{name: {{ $.Values.imagePullSecret }}}]
+      securityContext: {{- include "securehub.podSecurity" $ | nindent 8 }}
+      containers:
+        - name: {{ $name }}
+          image: {{ include "securehub.image" (dict "root" $ "key" "platform") }}
+          {{- with $spec.command }}
+          command: {{ toJson . }}
+          {{- end }}
+          envFrom:
+            - configMapRef: {name: securehub-config}
+            - secretRef: {name: {{ $.Values.secrets.app }}}
+          env:
+            - {name: SERVICE_NAME, value: {{ $spec.serviceName | default $name | quote }}}
+          {{- if $spec.service }}
+          ports:
+            - {name: http, containerPort: 8000}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          {{- end }}
+          resources: {{- toYaml ($spec.resources | default $.Values.workerResources) | nindent 12 }}
+          securityContext:
+            {{- include "securehub.containerSecurity" $ | nindent 12 }}
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+{{- if $spec.service }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $spec.service }}
+  labels: {{- include "securehub.labels" (dict "name" $name) | nindent 4 }}
+spec:
+  selector: {{- include "securehub.selector" (dict "name" $name) | nindent 4 }}
+  ports:
+    - {name: http, port: 8000, targetPort: http}
+{{- end }}
+{{- end }}
