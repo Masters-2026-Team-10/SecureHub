@@ -1,3 +1,0 @@
-# Upstream kedacore/keda values go under `keda:`. Environment settings live in
-# infrastructure/kubernetes/environments/<env>/values-keda.yaml.
-keda: {}

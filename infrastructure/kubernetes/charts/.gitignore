@@ -1,2 +1,0 @@
-# Upstream charts are fetched by `helm dependency build` from Chart.lock.
-*/charts/

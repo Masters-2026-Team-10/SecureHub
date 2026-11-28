@@ -308,6 +308,17 @@ jobs:
             echo '### Cluster add-ons'
             helm list -A -o json | jq -r '.[] | "- \(.name) (\(.namespace)): \(.status), chart \(.chart)"'
           } >> "$GITHUB_STEP_SUMMARY"
+      # Nodes, add-on pods, KEDA's metrics API, the securehub namespace and the
+      # deployer token, and the node answering on ports 80/443 from outside.
+      - name: Verify the cluster
+        run: |
+          set -o pipefail
+          ./infrastructure/scripts/verify-preprod-cluster.sh | tee "$RUNNER_TEMP/verify.txt"
+      - name: Summarise the verification
+        if: ${{ always() }}
+        run: |
+          [ -f "$RUNNER_TEMP/verify.txt" ] || exit 0
+          { echo '### Cluster verification'; echo '```'; cat "$RUNNER_TEMP/verify.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   destroy-preview:
     name: Destroy preview

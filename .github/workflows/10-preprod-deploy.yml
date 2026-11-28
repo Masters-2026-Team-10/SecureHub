@@ -7,7 +7,9 @@ name: SecureHub 10 - Preprod deploy
 #   render     lints and renders both charts; runs even when preprod is off
 #   deploy     only when PREPROD_ENABLED is "true", on master:
 #                Secrets from PREPROD_* -> securehub-data -> securehub
-#                (migrations run first) -> smoke test -> deployed/preprod tag
+#                (migrations run first) -> verification -> deployed/preprod tag
+#              Verification: workloads, KEDA scalers, Let's Encrypt certificate,
+#              scripts/smoke-test.sh and scanner network isolation.
 #              Services whose image did not change keep the tag already running.
 #
 # workflow_dispatch redeploys the running tags, for example after rotating a
@@ -217,6 +219,7 @@ jobs:
               exit 1
             fi
             args="$args --set-string images.$key.tag=$tag"
+            [ "$image" = platform ] && echo "platform_tag=$tag" >> "$GITHUB_OUTPUT"
             echo "| $image | \`$tag\` |" >> "$RUNNER_TEMP/tags.md"
           done
           echo "args=$args" >> "$GITHUB_OUTPUT"
@@ -239,24 +242,30 @@ jobs:
             --set-string config.PLATFORM_ADMIN_EMAILS="$PLATFORM_ADMIN_EMAILS" \
             --rollback-on-failure --wait --timeout 15m
       # A first deploy waits for DNS and the Let's Encrypt certificate.
-      - name: Smoke test
-        id: smoke
+      # Workloads, KEDA scalers, the Let's Encrypt certificate (waits for DNS
+      # and issuance on a first deploy), the smoke test and scanner isolation.
+      - name: Verify the deployment
+        id: verify
         if: ${{ steps.plan.outputs.release == 'true' }}
+        env:
+          PLATFORM_TAG: ${{ steps.tags.outputs.platform_tag }}
         run: |
-          for attempt in $(seq 1 20); do
-            if BASE_URL="https://$HOST" ./scripts/smoke-test.sh; then exit 0; fi
-            echo "Attempt $attempt failed; retrying in 15 s"
-            sleep 15
-          done
-          exit 1
-      - name: Roll back after a failed smoke test
-        if: ${{ failure() && steps.smoke.outcome == 'failure' }}
+          set -o pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/securehub-platform:$PLATFORM_TAG"
+          ./infrastructure/scripts/verify-preprod-deploy.sh "$HOST" "$image" | tee "$RUNNER_TEMP/verify.txt"
+      - name: Summarise the verification
+        if: ${{ always() && steps.verify.outcome != 'skipped' }}
+        run: |
+          [ -f "$RUNNER_TEMP/verify.txt" ] || exit 0
+          { echo '### Deploy verification'; echo '```'; cat "$RUNNER_TEMP/verify.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Roll back after a failed verification
+        if: ${{ failure() && steps.verify.outcome == 'failure' }}
         run: |
           if [ "$(helm history securehub -n "$NAMESPACE" -o json | jq length)" -gt 1 ]; then
             helm rollback securehub -n "$NAMESPACE" --wait --timeout 10m
-            echo "::error::Smoke test failed; rolled back to the previous release."
+            echo "::error::Verification failed; rolled back to the previous release."
           else
-            echo "::error::Smoke test failed on the first release; nothing to roll back to."
+            echo "::error::Verification failed on the first release; nothing to roll back to."
           fi
       - name: Mark the deployed commit
         if: ${{ steps.plan.outputs.release == 'true' }}

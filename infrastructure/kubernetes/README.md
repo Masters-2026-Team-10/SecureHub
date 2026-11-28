@@ -36,12 +36,26 @@ Each chart's own `values.yaml` holds only its structure: which processes exist, 
 
 ## Checks
 
+Before merge, with no cluster needed:
+
 ```sh
 ./infrastructure/scripts/validate-preprod-charts.sh   # helm lint + render, kubeconform if installed
 ```
 
-The charts were also rehearsed end to end on a local k3s cluster:
-- all pods became ready and `scripts/smoke-test.sh` passed through Traefik;
-- one queued SAST message scaled `semgrep-worker` from zero in about 10 s;
-- from a scanner pod, PostgreSQL, the RabbitMQ admin port and `169.254.169.254` were unreachable;
-- the deployer account could deploy only inside `securehub`.
+**After every `apply`**, workflow 08 runs `infrastructure/scripts/verify-preprod-cluster.sh` with the short-lived admin credential. It checks:
+- the nodes are Ready;
+- every pod in kube-system, keda and traefik is Ready;
+- KEDA's metrics API is available;
+- the `securehub` namespace enforces `baseline` and has the default-deny policy and the deployer token;
+- the node answers on ports 80 and 443 from the internet, which proves the firewall and Traefik's hostPort.
+
+**After every deploy**, workflow 10 runs `infrastructure/scripts/verify-preprod-deploy.sh` with the deployer credential. It checks:
+- every always-on workload and both data stores are rolled out;
+- both KEDA scalers are Ready;
+- the public name serves a valid Let's Encrypt certificate (it waits up to 5 minutes for DNS and issuance on a first deploy);
+- `scripts/smoke-test.sh` passes against the public URL;
+- a short-lived pod with the scanner network labels can reach the API, AMQP and the internet, but not PostgreSQL, the RabbitMQ management API or `169.254.169.254`.
+
+A failed deploy check rolls back to the previous release, and `deployed/preprod` stays where it was. Results appear in the run summary.
+
+Both scripts were run on a local k3s cluster, the deploy check as the deployer account. Every check passed except those that need the public DigitalOcean node: its external IP, DNS, the Let's Encrypt certificate and the HTTPS smoke test.

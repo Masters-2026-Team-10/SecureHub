@@ -1,4 +1,0 @@
-# Upstream traefik/traefik values go under `traefik:`. Environment settings,
-# including the Service type (upstream defaults to LoadBalancer), live in
-# infrastructure/kubernetes/environments/<env>/values-traefik.yaml.
-traefik: {}

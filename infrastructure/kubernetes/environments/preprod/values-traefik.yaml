@@ -1,6 +1,8 @@
 # Traefik for preprod: one pod bound to the node's ports 80/443 (opened by the
 # OpenTofu firewall), certificates from Let's Encrypt. The contact email is set
-# from PREPROD_ACME_EMAIL by the infrastructure workflow.
+# from PREPROD_ACME_EMAIL by the infrastructure workflow. The wrapper chart has
+# no values of its own; upstream defaults to a LoadBalancer Service, so always
+# install it with this file.
 traefik:
   deployment:
     replicas: 1
