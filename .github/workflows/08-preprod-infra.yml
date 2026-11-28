@@ -28,6 +28,11 @@ name: SecureHub 8 - Preprod infrastructure
 # Required repository variables:
 #   PREPROD_ENABLED                "true" allows apply; anything else is plan-only
 #   PREPROD_DO_REGION              DigitalOcean region slug (sgp1)
+#   PREPROD_ACME_EMAIL             Let's Encrypt contact for the Traefik add-on
+#
+# After a successful apply, the add-ons job installs the cluster-wide charts
+# (cluster-bootstrap, KEDA, Traefik) with a 20-minute admin credential. The
+# token therefore also needs the kubernetes:access_cluster scope.
 
 on:
   pull_request:
@@ -36,6 +41,13 @@ on:
       - infrastructure/digitalocean/doks/**
       - infrastructure/scripts/validate-preprod.sh
       - infrastructure/scripts/check-preprod-config.sh
+      - infrastructure/scripts/validate-preprod-charts.sh
+      - infrastructure/kubernetes/charts/cluster-bootstrap/**
+      - infrastructure/kubernetes/charts/keda/**
+      - infrastructure/kubernetes/charts/traefik/**
+      - infrastructure/kubernetes/environments/preprod/values-cluster-bootstrap.yaml
+      - infrastructure/kubernetes/environments/preprod/values-keda.yaml
+      - infrastructure/kubernetes/environments/preprod/values-traefik.yaml
       - .github/workflows/08-preprod-infra.yml
   workflow_dispatch:
     inputs:
@@ -62,6 +74,9 @@ concurrency:
 
 env:
   TOFU_VERSION: "1.13.10"
+  HELM_VERSION: v4.3.2
+  CHARTS: infrastructure/kubernetes/charts
+  VALUES: infrastructure/kubernetes/environments/preprod
   MODULE_DIR: infrastructure/digitalocean/doks
   STATE_DIR: tfstate
   STATE_FILE: preprod.tfstate
@@ -88,6 +103,12 @@ jobs:
           tofu_wrapper: false
       - name: Format, init and validate
         run: ./infrastructure/scripts/validate-preprod.sh
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - name: Lint and render the charts
+        run: ./infrastructure/scripts/validate-preprod-charts.sh
 
   preflight:
     name: Preflight
@@ -117,6 +138,7 @@ jobs:
           PREPROD_DIGITALOCEAN_TOKEN: ${{ secrets.PREPROD_DIGITALOCEAN_TOKEN }}
           PREPROD_TOFU_STATE_PASSPHRASE: ${{ secrets.PREPROD_TOFU_STATE_PASSPHRASE }}
           PREPROD_DO_REGION: ${{ vars.PREPROD_DO_REGION }}
+          PREPROD_ACME_EMAIL: ${{ vars.PREPROD_ACME_EMAIL }}
         run: ./infrastructure/scripts/check-preprod-config.sh infra
       - name: Check the DigitalOcean token is accepted
         env:
@@ -241,6 +263,48 @@ jobs:
             echo '```'
             tofu output -no-color
             echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  addons:
+    name: Cluster add-ons
+    needs: apply
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - name: Install doctl
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets.PREPROD_DIGITALOCEAN_TOKEN }}
+      - name: Connect with a short-lived admin credential
+        run: |
+          umask 077
+          doctl kubernetes cluster kubeconfig show securehub-preprod --expiry-seconds 1200 > "$RUNNER_TEMP/kubeconfig"
+          echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
+      - name: Install cluster-bootstrap, KEDA and Traefik
+        env:
+          ACME_EMAIL: ${{ vars.PREPROD_ACME_EMAIL }}
+        run: |
+          helm dependency build "$CHARTS/keda" >/dev/null
+          helm dependency build "$CHARTS/traefik" >/dev/null
+          helm upgrade --install cluster-bootstrap "$CHARTS/cluster-bootstrap" -n kube-system \
+            -f "$VALUES/values-cluster-bootstrap.yaml" --rollback-on-failure --wait --timeout 5m
+          helm upgrade --install keda "$CHARTS/keda" -n keda --create-namespace \
+            -f "$VALUES/values-keda.yaml" --rollback-on-failure --wait --timeout 10m
+          helm upgrade --install traefik "$CHARTS/traefik" -n traefik --create-namespace \
+            -f "$VALUES/values-traefik.yaml" \
+            --set-string traefik.certificatesResolvers.letsencrypt.acme.email="$ACME_EMAIL" \
+            --rollback-on-failure --wait --timeout 10m
+          {
+            echo '### Cluster add-ons'
+            helm list -A -o json | jq -r '.[] | "- \(.name) (\(.namespace)): \(.status), chart \(.chart)"'
           } >> "$GITHUB_STEP_SUMMARY"
 
   destroy-preview:
