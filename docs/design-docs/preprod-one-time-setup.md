@@ -65,6 +65,7 @@ gh auth status   # if not logged in: gh auth login
    | tag | create, read |
    | regions, sizes, actions | read |
    | droplet, block_storage, load_balancer | read |
+   | image, snapshot | read (DigitalOcean asks for these as required scopes) |
 
    If the page says a scope requires another one, tick it.
 3. Click **Generate Token**.

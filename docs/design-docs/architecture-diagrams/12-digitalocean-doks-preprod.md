@@ -220,7 +220,7 @@ Workflow files stay in `.github/workflows/` because GitHub only loads them from 
 
 | Principal | Scope | Stored in |
 | --- | --- | --- |
-| DigitalOcean API token (custom scopes, expiring) | create/read/update/delete: kubernetes, vpc, firewall; create/read/update: project; create/read: tag; read: regions, sizes, actions, droplet, block_storage, load_balancer | Repository secret `PREPROD_DIGITALOCEAN_TOKEN` |
+| DigitalOcean API token (custom scopes, expiring) | create/read/update/delete: kubernetes, vpc, firewall; create/read/update: project; create/read: tag; read: regions, sizes, actions, droplet, block_storage, load_balancer, image, snapshot | Repository secret `PREPROD_DIGITALOCEAN_TOKEN` |
 | DuckDNS token | Update the `securehub-preprod` record | Repository secret `PREPROD_DUCKDNS_TOKEN` |
 | OpenTofu state passphrase | Encrypts state and plans | Repository secret `PREPROD_TOFU_STATE_PASSPHRASE`, plus an offline copy |
 | Kubernetes ServiceAccount `securehub-deployer` | Namespaced Role in `securehub` only | Repository secret `PREPROD_KUBECONFIG_DEPLOYER` |
