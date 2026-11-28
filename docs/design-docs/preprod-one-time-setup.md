@@ -1,0 +1,198 @@
+# Preprod one-time setup
+
+Manual, one-time steps that must be done before the preprod infrastructure workflow can provision DigitalOcean Kubernetes. See [12-digitalocean-doks-preprod.md](architecture-diagrams/12-digitalocean-doks-preprod.md) for the design. This page lists names and where values come from. It never contains the values themselves.
+
+## Checklist
+
+| Step | What you end up with |
+|---|---|
+| 0. Mac tools | `doctl`, `helm`, `tofu`, `gh`, `kubectl`, `openssl` installed |
+| 1. DuckDNS | Sub-domain `securehub-preprod` and its token |
+| 2. DigitalOcean | Account with 2FA, billing alert, scoped API token |
+| 3. State passphrase | Key that encrypts the OpenTofu state |
+| 4. App secrets | Five random application secrets |
+| 5. GitHub | Registry pull token, private packages allowed, `master` ruleset, `tfstate` branch |
+| 6. Grafana Cloud | `preprod` telemetry token |
+| 7. Optional | Cognito app client, Telegram bot |
+| 8. GitHub secrets and variables | Every `PREPROD_*` value added |
+| 9. After the cluster exists | Deployer kubeconfig secret |
+
+Rules:
+- Every value goes into the **Passwords** app first, in an entry named `SecureHub preprod – …`.
+- Never paste a value into chat, an issue, a commit or a screenshot.
+- In GitHub, use **Repository** secrets and variables only. Don't touch the existing unprefixed secrets, `DOMAIN`/`PUBLIC_URL`, or the `staging - …` environments.
+
+## 0. Mac tools (≈10 min)
+```sh
+brew install doctl helm opentofu kubectl
+gh auth status   # if not logged in: gh auth login
+```
+
+## 1. DuckDNS (≈5 min)
+1. Open https://www.duckdns.org and sign in with GitHub.
+2. Copy the **token** shown at the top into Passwords → `SecureHub preprod – DuckDNS token` → Password.
+3. Under **domains**, add the sub-domain `securehub-preprod`. If it's taken, choose another name and use it everywhere below.
+4. Verify the token in Terminal. This also points the name at a placeholder, so your own IP isn't published:
+   ```sh
+   read -s -p "DuckDNS token: " T; echo
+   curl -s "https://www.duckdns.org/update?domains=securehub-preprod&token=$T&ip=127.0.0.1&verbose=true"; echo
+   unset T
+   ```
+   Expect `OK`, `127.0.0.1` and `UPDATED`. The cluster later replaces the IP automatically.
+
+## 2. DigitalOcean (≈15 min)
+**2a. Account**
+1. Open https://cloud.digitalocean.com/registrations/new and sign up.
+2. Verify your email and add a payment card.
+3. If it offers to create a Droplet or project, **skip it**. OpenTofu creates the project.
+4. Turn on 2FA: avatar (top right) → **My Account** → **Security** → **Two-factor authentication** → set up with an authenticator app. Save the backup codes in Passwords.
+
+**2b. Billing alert:** **Billing** (left menu) → **Billing Alerts** → On → **$60** → Save.
+
+**2c. API token**
+1. Open **API** (left menu) → **Tokens** tab → **Generate New Token**.
+2. Fill in:
+   - Name `securehub-preprod-tofu`
+   - Expiration **90 days**
+   - **Custom Scopes**, ticked as below:
+
+   | Resource | Tick |
+   |---|---|
+   | kubernetes | create, read, update, delete |
+   | vpc | create, read, update, delete |
+   | firewall | create, read, update, delete |
+   | project | create, read, update |
+   | tag | create, read |
+   | regions, sizes, actions | read |
+   | droplet, block_storage, load_balancer | read |
+
+   If the page says a scope requires another one, tick it.
+3. Click **Generate Token**.
+4. Copy the `dop_v1_…` value (shown once) into Passwords → `SecureHub preprod – DigitalOcean token` → Password. Scopes can't be edited later; to change them, delete the token and create a new one.
+5. Check it in Terminal:
+   ```sh
+   doctl auth init --context securehub-preprod   # paste the token
+   doctl auth switch --context securehub-preprod
+   doctl kubernetes options versions             # lists versions = OK
+   doctl vpcs list                               # succeeds = OK
+   ```
+
+## 3. State passphrase (1 min)
+```sh
+openssl rand -base64 32 | pbcopy
+```
+This generates the passphrase and copies it to your clipboard without showing it.
+
+Paste it into Passwords → `SecureHub preprod – Tofu state passphrase` → Password. Also keep a second offline copy (e.g. printed). **If it's lost, the infrastructure state can't be read.**
+
+## 4. App secrets (3 min)
+Do this five times. Each run generates a value and copies it straight to your clipboard:
+```sh
+openssl rand -base64 32 | pbcopy
+```
+After each run, paste into Passwords → `SecureHub preprod – App secrets` → Notes, on its own line:
+```
+PREPROD_SESSION_SECRET=<paste>
+PREPROD_INTERNAL_TOKEN=<paste>
+PREPROD_POSTGRES_PASSWORD=<paste>
+PREPROD_RABBITMQ_PASSWORD=<paste>
+PREPROD_KEDA_RABBITMQ_PASSWORD=<paste>
+```
+
+## 5. GitHub (≈15 min)
+**5a. Container-registry pull token** (lets the cluster download your private images)
+1. On github.com: avatar → **Settings** → **Developer settings** (bottom of the left menu) → **Personal access tokens** → **Tokens (classic)** → **Generate new token** → **Generate new token (classic)**.
+2. Fill in:
+   - Note `securehub-preprod-ghcr-pull`
+   - Expiration **90 days**
+   - Scopes: tick **only `read:packages`**
+3. Click **Generate token** and copy the `ghp_…` value into Passwords → `SecureHub preprod – GHCR pull token` (Username = your GitHub username).
+4. Check it:
+   ```sh
+   pbpaste | docker login ghcr.io -u YOUR_GITHUB_USERNAME --password-stdin
+   ```
+   Copy the token first; you should see `Login Succeeded`.
+
+**5b. Allow private packages in the org** (needs org owner)
+1. Open https://github.com/organizations/Masters-2026-Team-10/settings/packages.
+2. Under **Package creation**, tick **Private**, then **Save**.
+
+**5c. Protect `master`**
+1. Repo → **Settings** → **Rules** → **Rulesets** → **New ruleset** → **New branch ruleset**.
+2. Fill in:
+   - Name `master`
+   - Enforcement **Active**
+   - Target branches: **Add target** → **Include by pattern** → `master`
+   - Tick **Require a pull request before merging**
+   - Tick **Require status checks to pass** and add `SecureHub Build, Test and Acceptance`
+   - Tick **Block force pushes**
+3. Click **Create**.
+
+If a similar ruleset already exists, leave it.
+
+**5d. Encrypted-state branch** (once per repository; skip if `git ls-remote --heads origin tfstate` already shows it)
+```sh
+tree=$(git hash-object -t tree /dev/null)
+git push origin "$(git commit-tree "$tree" -m 'chore: init encrypted OpenTofu state branch')":refs/heads/tfstate
+```
+
+## 6. Grafana Cloud (≈5 min)
+1. Open https://grafana.com → sign in → **My Account**.
+2. Left menu → **Security** → **Access Policies**.
+3. Find **`securehub-otlp-writer`**. Its scopes should be exactly `metrics:write`, `logs:write`, `traces:write`.
+4. On that policy → **Add token** → name `preprod`, expiry about 90 days → **Create**.
+5. Copy it into Passwords → `SecureHub preprod – Grafana OTLP token`.
+6. Check it with the curl under **"Token check from a shell"** in `docs/design-docs/observability-grafana-cloud.md`, using the new token. Expect `200`.
+
+## 7. Optional
+**Cognito**, only if preprod should use Cognito sign-in:
+1. AWS Console → **Cognito** → **User pools** → your pool (ap-southeast-2) → **App clients** → **Create app client**.
+2. Choose a public client with no client secret. Copy the other settings from the existing client.
+3. Set the callback and sign-out URLs to `https://securehub-preprod.duckdns.org/...`, matching the existing client's paths.
+4. Save the Client ID.
+
+**Telegram:**
+1. In Telegram, message **@BotFather** → `/newbot` → name it e.g. *SecureHub Preprod*.
+2. Copy the token into Passwords.
+
+## 8. Add to GitHub (≈10 min)
+Repo → **Settings** → **Secrets and variables** → **Actions**.
+
+**Secrets tab → Repository secrets → New repository secret** (Name, paste Secret, **Add secret**):
+
+| Name | From |
+|---|---|
+| `PREPROD_DIGITALOCEAN_TOKEN` | §2c |
+| `PREPROD_DUCKDNS_TOKEN` | DuckDNS entry |
+| `PREPROD_TOFU_STATE_PASSPHRASE` | §3 |
+| `PREPROD_GHCR_PULL_TOKEN` | §5a |
+| `PREPROD_SESSION_SECRET` | §4 |
+| `PREPROD_INTERNAL_TOKEN` | §4 |
+| `PREPROD_POSTGRES_PASSWORD` | §4 |
+| `PREPROD_RABBITMQ_PASSWORD` | §4 |
+| `PREPROD_KEDA_RABBITMQ_PASSWORD` | §4 |
+| `PREPROD_GRAFANA_CLOUD_OTLP_TOKEN` | §6 |
+| `PREPROD_TELEGRAM_BOT_TOKEN`, `PREPROD_AI_API_KEY` | optional |
+
+**Variables tab → Repository variables → New repository variable:**
+
+| Name | Value |
+|---|---|
+| `PREPROD_DUCKDNS_SUBDOMAIN` | `securehub-preprod` |
+| `PREPROD_ACME_EMAIL` | your email (Let's Encrypt expiry notices only) |
+| `PREPROD_DO_REGION` | `sgp1` |
+| `PREPROD_COGNITO_USER_POOL_ID`, `PREPROD_COGNITO_USER_POOL_CLIENT_ID` | optional, from §7 |
+
+Check from Terminal (names only, never values):
+```sh
+gh secret list | grep PREPROD_
+gh variable list | grep PREPROD_
+```
+
+## 9. Later (guided when the cluster exists)
+1. Run **Actions → 08-preprod-infra → Run workflow** on `master`.
+2. Then create `PREPROD_KUBECONFIG_DEPLOYER` with the deployer-kubeconfig script added alongside the Helm charts.
+
+## Reminders
+- **Day 83:** regenerate the DigitalOcean token, GHCR pull token and Grafana token, then paste the new values over the same GitHub secrets.
+- The DuckDNS token doesn't expire.
