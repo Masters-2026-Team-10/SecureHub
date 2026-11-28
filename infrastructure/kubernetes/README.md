@@ -1,6 +1,13 @@
-# SecureHub on Kubernetes (preprod)
+# SecureHub on Kubernetes
 
-Helm charts and preprod values for SecureHub on DigitalOcean Kubernetes. The design is in [`12-digitalocean-doks-preprod.md`](../../docs/design-docs/architecture-diagrams/12-digitalocean-doks-preprod.md). The cluster itself is created by [`infrastructure/digitalocean/doks`](../digitalocean/doks/README.md).
+Helm charts and per-environment values for SecureHub on DigitalOcean Kubernetes. The design is in [`12-digitalocean-doks-preprod.md`](../../docs/design-docs/architecture-diagrams/12-digitalocean-doks-preprod.md). Each environment's cluster is created by [`infrastructure/digitalocean/doks`](../digitalocean/doks/README.md).
+
+```
+charts/                 shared charts (below)
+environments/<env>/     values-<chart>.yaml for one environment, e.g. environments/preprod/
+```
+
+An environment is identified by its folder name, which must match its folder under `infrastructure/digitalocean/doks/environments/`. Its GitHub secrets and variables use the name in capitals as a prefix (`PREPROD_` for preprod).
 
 | Chart | Installed by | Namespace | Contents |
 |---|---|---|---|
@@ -10,18 +17,20 @@ Helm charts and preprod values for SecureHub on DigitalOcean Kubernetes. The des
 | `charts/securehub-data` | workflow 10 | `securehub` | PostgreSQL 16 and RabbitMQ 3.13 on retained volumes, and the read-only `keda` RabbitMQ user |
 | `charts/securehub` | workflow 10 | `securehub` | API, four workers, web, scanners (KEDA 0–2), migrations, collector, DuckDNS updater, ingress, network policies |
 
-Each chart's own `values.yaml` holds only its structure: which processes exist, their commands, queue and Secret names, and pinned images. Everything specific to preprod lives in `environments/preprod/values-<chart>.yaml`: registry, configuration, sizes, scaling, storage class, Traefik ports and Let's Encrypt. Secrets are never in these files or in Helm values. Workflow 10 creates the Kubernetes Secrets from the `PREPROD_*` GitHub secrets (`infrastructure/scripts/preprod_secrets.py`), and the charts reference them by name.
+Each chart's own `values.yaml` holds only its structure: which processes exist, their commands, queue and Secret names, and pinned images. Everything specific to an environment lives in `environments/<env>/values-<chart>.yaml`: registry, configuration, sizes, scaling, storage class, Traefik ports and Let's Encrypt. Secrets are never in these files or in Helm values. Workflow 10 creates the Kubernetes Secrets from the environment's `<ENV>_*` GitHub secrets (`infrastructure/scripts/render_secrets.py <env>`), and the charts reference them by name.
 
 ## Delivery
 
 1. **CI** (workflow 00) passes on `master`.
-2. **Workflow 09** builds only the images whose inputs changed since the `deployed/preprod` tag (`infrastructure/ci/service-map.json`). It scans each with Trivy. When `PREPROD_ENABLED` is `true`, it pushes them to GHCR tagged with the commit SHA and attests them.
-3. **Workflow 10** applies the Secrets, then `securehub-data`, then `securehub`:
+2. **Workflow 09** builds only the images whose inputs changed since the automatically deployed environment's `deployed/<env>` tag (`infrastructure/ci/service-map.json`). Images are built once per commit, not per environment; the web image has that environment's Cognito IDs baked in. It scans each with Trivy. When `<ENV>_ENABLED` is `true`, it pushes them to GHCR tagged with the commit SHA and attests them.
+3. **Workflow 10** deploys to the automatically deployed environment (`AUTO_DEPLOY_ENVIRONMENT`, currently preprod), or to the environment chosen on a manual run. It applies the Secrets, then `securehub-data`, then `securehub`:
    - the migration hook runs first;
    - services whose image did not change keep their running tag;
-   - it uses `--rollback-on-failure`, then runs `scripts/smoke-test.sh`, then moves `deployed/preprod`.
+   - it uses `--rollback-on-failure`, then verifies the deployment, then moves `deployed/<env>`.
    
-   A failed smoke test rolls back to the previous release.
+   A failed verification rolls back to the previous release.
+
+To add an environment, copy `environments/preprod` here and under `infrastructure/digitalocean/doks/environments/`, change the values (including `SECUREHUB_ENV` and `OTEL_DEPLOYMENT_ENVIRONMENT`, which must equal the folder name), add the `<ENV>_` secrets and variables, and add the name to the `environment` choices in workflows 08 and 10.
 
 ## Behaviour worth knowing
 
@@ -39,23 +48,23 @@ Each chart's own `values.yaml` holds only its structure: which processes exist, 
 Before merge, with no cluster needed:
 
 ```sh
-./infrastructure/scripts/validate-preprod-charts.sh   # helm lint + render, kubeconform if installed
+./infrastructure/scripts/validate-charts.sh   # every chart, every environment: helm lint + render, kubeconform if installed
 ```
 
-**After every `apply`**, workflow 08 runs `infrastructure/scripts/verify-preprod-cluster.sh` with the short-lived admin credential. It checks:
+**After every `apply`**, workflow 08 runs `infrastructure/scripts/verify-cluster.sh <env>` with the short-lived admin credential. It checks:
 - the nodes are Ready;
 - every pod in kube-system, keda and traefik is Ready;
 - KEDA's metrics API is available;
-- the `securehub` namespace enforces `baseline` and has the default-deny policy and the deployer token;
+- the `securehub` namespace enforces the pod-security level in the environment's values (`baseline` in preprod) and has the default-deny policy and the deployer token;
 - the node answers on ports 80 and 443 from the internet, which proves the firewall and Traefik's hostPort.
 
-**After every deploy**, workflow 10 runs `infrastructure/scripts/verify-preprod-deploy.sh` with the deployer credential. It checks:
+**After every deploy**, workflow 10 runs `infrastructure/scripts/verify-deploy.sh <env> <host> <image>` with the deployer credential. It checks:
 - every always-on workload and both data stores are rolled out;
 - both KEDA scalers are Ready;
 - the public name serves a valid Let's Encrypt certificate (it waits up to 5 minutes for DNS and issuance on a first deploy);
 - `scripts/smoke-test.sh` passes against the public URL;
 - a short-lived pod with the scanner network labels can reach the API, AMQP and the internet, but not PostgreSQL, the RabbitMQ management API or `169.254.169.254`.
 
-A failed deploy check rolls back to the previous release, and `deployed/preprod` stays where it was. Results appear in the run summary.
+A failed deploy check rolls back to the previous release, and `deployed/<env>` stays where it was. Results appear in the run summary.
 
 Both scripts were run on a local k3s cluster, the deploy check as the deployer account. Every check passed except those that need the public DigitalOcean node: its external IP, DNS, the Let's Encrypt certificate and the HTTPS smoke test.

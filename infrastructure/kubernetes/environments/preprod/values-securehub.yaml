@@ -4,7 +4,7 @@
 # PREPROD_* variables.
 #
 # Every key in .env.example is either in `config` below, in the app secret,
-# set per workload, or listed as unused in tests/unit/test_preprod_env_coverage.py.
+# set per workload, or listed as unused in tests/unit/test_env_coverage.py.
 
 images:
   registry: ghcr.io/masters-2026-team-10

@@ -1,15 +1,21 @@
 #!/bin/sh
-# One-time setup after the cluster exists: stores a kubeconfig for the
-# namespaced securehub-deployer account in the PREPROD_KUBECONFIG_DEPLOYER
-# repository secret. The credential is never printed.
+# One-time setup after an environment's cluster exists: stores a kubeconfig for
+# the namespaced securehub-deployer account in the <ENV>_KUBECONFIG_DEPLOYER
+# repository secret (PREPROD_KUBECONFIG_DEPLOYER for preprod). The credential
+# is never printed.
 #
 # Needs doctl (authenticated with a token that has kubernetes:access_cluster),
 # kubectl, gh (logged in with access to the repository) and jq.
 #
-# Usage: infrastructure/scripts/create-deployer-kubeconfig.sh
+# Usage: infrastructure/scripts/create-deployer-kubeconfig.sh <environment>
 set -eu
 
-CLUSTER=${CLUSTER:-securehub-preprod}
+ENVIRONMENT=${1:-}
+case "$ENVIRONMENT" in
+  ''|*[!a-z0-9-]*) echo "usage: $0 <environment>   (for example: $0 preprod)" >&2; exit 2 ;;
+esac
+SECRET_NAME="$(printf '%s' "$ENVIRONMENT" | tr 'a-z-' 'A-Z_')_KUBECONFIG_DEPLOYER"
+CLUSTER=${CLUSTER:-securehub-$ENVIRONMENT}
 NAMESPACE=securehub
 ACCOUNT=securehub-deployer
 REPOSITORY=${REPOSITORY:-Masters-2026-Team-10/SecureHub}
@@ -57,5 +63,5 @@ if KUBECONFIG="$work/deployer" kubectl auth can-i create namespaces >/dev/null 2
   exit 1
 fi
 
-gh secret set PREPROD_KUBECONFIG_DEPLOYER --repo "$REPOSITORY" < "$work/deployer"
-echo "PREPROD_KUBECONFIG_DEPLOYER updated (namespace $NAMESPACE only)."
+gh secret set "$SECRET_NAME" --repo "$REPOSITORY" < "$work/deployer"
+echo "$SECRET_NAME updated (namespace $NAMESPACE only)."

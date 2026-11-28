@@ -1,18 +1,22 @@
-name: SecureHub 9 - Preprod publish images
+name: SecureHub 9 - Publish images
 
 # Continuous delivery, step 1 of 2. Runs only after CI succeeds on master
 # (workflow_run), never calls CI and is never called by it: the commit SHA and
-# the images built from it are the only contract.
+# the images built from it are the only contract. Images are built once per
+# commit and deployed to environments by workflow 10.
 #
-#   detect   images whose inputs changed since the deployed/preprod tag
-#            (infrastructure/ci/service-map.json); a missing tag selects all
+#   detect   images whose inputs changed since deployed/<env> of the
+#            automatically deployed environment (infrastructure/ci/
+#            service-map.json); a missing tag selects all
 #   build    builds and Trivy-scans each changed image on every run; pushes it
 #            to GHCR, tagged with the commit SHA and attested, only when
-#            PREPROD_ENABLED is "true"
+#            <ENV>_ENABLED is "true"
 #   manifest uploads release-manifest.json, which workflow 10 deploys
 #
-# Repository variables: PREPROD_ENABLED, PREPROD_COGNITO_USER_POOL_ID,
-# PREPROD_COGNITO_USER_POOL_CLIENT_ID (baked into the web image at build time).
+# The web image has the Cognito IDs baked in at build time, so it is built for
+# AUTO_DEPLOY_ENVIRONMENT. An environment with a different Cognito pool needs
+# its own web build. Variables: <ENV>_ENABLED, <ENV>_COGNITO_USER_POOL_ID,
+# <ENV>_COGNITO_USER_POOL_CLIENT_ID.
 
 on:
   workflow_run:
@@ -30,11 +34,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: preprod-publish-images
+  group: publish-images
   cancel-in-progress: false
 
 env:
-  DEPLOYED_TAG: deployed/preprod
+  # The environment that CI deploys to automatically (workflow 10 uses the same).
+  AUTO_DEPLOY_ENVIRONMENT: preprod
   TRIVY_IMAGE: aquasec/trivy:0.58.1
 
 jobs:
@@ -49,22 +54,31 @@ jobs:
       release: ${{ steps.changes.outputs.release }}
       matrix: ${{ steps.changes.outputs.matrix }}
       push: ${{ steps.switch.outputs.push }}
+      prefix: ${{ steps.target.outputs.prefix }}
     steps:
+      - name: Name the target environment
+        id: target
+        run: |
+          {
+            echo "prefix=$(printf '%s' "$AUTO_DEPLOY_ENVIRONMENT" | tr 'a-z-' 'A-Z_')"
+            echo "deployed_tag=deployed/$AUTO_DEPLOY_ENVIRONMENT"
+          } >> "$GITHUB_OUTPUT"
       - name: Resolve the commit to release
         id: sha
         env:
           RUN_SHA: ${{ github.event.workflow_run.head_sha }}
         run: echo "sha=${RUN_SHA:-$GITHUB_SHA}" >> "$GITHUB_OUTPUT"
-      - name: Check the preprod switch
+      - name: Check the environment switch
         id: switch
         env:
-          PREPROD_ENABLED: ${{ vars.PREPROD_ENABLED }}
+          ENABLED: ${{ vars[format('{0}_ENABLED', steps.target.outputs.prefix)] }}
+          PREFIX: ${{ steps.target.outputs.prefix }}
         run: |
-          if [ "$PREPROD_ENABLED" = "true" ]; then
+          if [ "$ENABLED" = "true" ]; then
             echo "push=true" >> "$GITHUB_OUTPUT"
           else
             echo "push=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::PREPROD_ENABLED is not 'true'; images are built and scanned but not pushed."
+            echo "::notice::${PREFIX}_ENABLED is not 'true'; images are built and scanned but not pushed."
           fi
       - name: Check out SecureHub
         uses: actions/checkout@v7
@@ -76,7 +90,7 @@ jobs:
         id: changes
         uses: ./infrastructure/ci/actions/detect-changes
         with:
-          base-ref: ${{ env.DEPLOYED_TAG }}
+          base-ref: ${{ steps.target.outputs.deployed_tag }}
           head-ref: ${{ steps.sha.outputs.sha }}
           force-all: ${{ inputs.force_all || 'false' }}
 
@@ -111,8 +125,8 @@ jobs:
         id: args
         env:
           IMAGE: ${{ matrix.image }}
-          COGNITO_USER_POOL_ID: ${{ vars.PREPROD_COGNITO_USER_POOL_ID }}
-          COGNITO_USER_POOL_CLIENT_ID: ${{ vars.PREPROD_COGNITO_USER_POOL_CLIENT_ID }}
+          COGNITO_USER_POOL_ID: ${{ vars[format('{0}_COGNITO_USER_POOL_ID', needs.detect.outputs.prefix)] }}
+          COGNITO_USER_POOL_CLIENT_ID: ${{ vars[format('{0}_COGNITO_USER_POOL_CLIENT_ID', needs.detect.outputs.prefix)] }}
         run: |
           {
             echo "args<<EOF"
@@ -140,8 +154,8 @@ jobs:
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ env.SHA }}
-          cache-from: type=gha,scope=preprod-${{ matrix.image }}
-          cache-to: type=gha,scope=preprod-${{ matrix.image }},mode=max
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,scope=${{ matrix.image }},mode=max
       - name: Scan for HIGH and CRITICAL vulnerabilities
         env:
           IMAGE: ${{ steps.name.outputs.image }}

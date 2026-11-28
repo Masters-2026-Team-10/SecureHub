@@ -1,13 +1,14 @@
 #!/bin/sh
-# Verifies a preprod deploy with the namespaced deployer kubeconfig in
+# Verifies an environment's deploy with the namespaced deployer kubeconfig in
 # KUBECONFIG. Checks workloads, autoscaling, HTTPS, the app's smoke test and
 # scanner network isolation. Prints one line per check; fails if any fails.
 #
-# Usage: verify-preprod-deploy.sh <host> <platform-image>
+# Usage: verify-deploy.sh <environment> <host> <platform-image>
 set -u
 
-host=$1
-probe_image=$2
+environment=${1:?usage: verify-deploy.sh <environment> <host> <platform-image>}
+host=${2:?usage: verify-deploy.sh <environment> <host> <platform-image>}
+probe_image=${3:?usage: verify-deploy.sh <environment> <host> <platform-image>}
 namespace=securehub
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
 failures=0
@@ -97,7 +98,7 @@ else
 fi
 
 if [ "$failures" -gt 0 ]; then
-  echo "Deploy verification: $failures check(s) failed"
+  echo "Deploy verification ($environment): $failures check(s) failed"
   exit 1
 fi
-echo "Deploy verification: PASS"
+echo "Deploy verification ($environment): PASS"

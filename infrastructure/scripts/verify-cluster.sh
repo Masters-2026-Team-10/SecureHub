@@ -1,8 +1,15 @@
 #!/bin/sh
-# Verifies the preprod cluster after an infrastructure apply. Runs with the
-# short-lived admin kubeconfig in KUBECONFIG; reads only, changes nothing.
+# Verifies an environment's cluster after an infrastructure apply. Runs with
+# the short-lived admin kubeconfig in KUBECONFIG; reads only, changes nothing.
 # Prints one line per check and fails if any check fails.
+#
+# Usage: verify-cluster.sh <environment>
 set -u
+
+environment=${1:?usage: verify-cluster.sh <environment>}
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
+# The pod-security level this environment's values ask for.
+expected_level=$(awk '/^podSecurity:/ {print $2}' "$root/infrastructure/kubernetes/environments/$environment/values-cluster-bootstrap.yaml")
 
 failures=0
 pass() { echo "PASS  $1"; }
@@ -20,10 +27,10 @@ check "KEDA external metrics API available" \
   kubectl wait --for=condition=Available apiservice/v1beta1.external.metrics.k8s.io --timeout=120s
 
 level=$(kubectl get namespace securehub -o jsonpath='{.metadata.labels.pod-security\.kubernetes\.io/enforce}' 2>/dev/null)
-if [ "$level" = baseline ]; then
+if [ -n "$level" ] && [ "$level" = "$expected_level" ]; then
   pass "securehub namespace enforces pod security '$level'"
 else
-  fail "securehub namespace pod security is '${level:-missing}', expected baseline"
+  fail "securehub namespace pod security is '${level:-missing}', expected '${expected_level:-unset}'"
 fi
 check "default-deny network policy in securehub" kubectl get networkpolicy default-deny -n securehub
 token=$(kubectl get secret securehub-deployer-token -n securehub -o jsonpath='{.data.token}' 2>/dev/null)
@@ -49,7 +56,7 @@ else
 fi
 
 if [ "$failures" -gt 0 ]; then
-  echo "Cluster verification: $failures check(s) failed"
+  echo "Cluster verification ($environment): $failures check(s) failed"
   exit 1
 fi
-echo "Cluster verification: PASS"
+echo "Cluster verification ($environment): PASS"
