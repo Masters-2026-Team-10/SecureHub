@@ -1,7 +1,11 @@
+# Structure of the SecureHub deployment. Environment settings (registry,
+# configuration, sizes, scaling) live in
+# infrastructure/kubernetes/environments/<env>/values-securehub.yaml.
+
 # Image per service. The deploy workflow sets each tag to the commit SHA the
 # image was built from; unchanged services keep the tag already running.
 images:
-  registry: ghcr.io/masters-2026-team-10
+  registry: ""
   platform: {repository: securehub-platform, tag: ""}
   web: {repository: securehub-web, tag: ""}
   semgrepWorker: {repository: securehub-semgrep-worker, tag: ""}
@@ -22,50 +26,13 @@ secretsChecksum: ""
 host: ""
 
 # Non-secret settings shared by the backend pods (become a ConfigMap).
-# Every key in .env.example is either here, in the app secret, set per
-# workload, or listed as unused in tests/unit/test_preprod_env_coverage.py.
-config:
-  # "production" turns on secure cookies; the telemetry environment label is
-  # set separately by OTEL_DEPLOYMENT_ENVIRONMENT.
-  SECUREHUB_ENV: production
-  AUTH_PROVIDER: cognito
-  COGNITO_USER_POOL_ID: ""
-  COGNITO_USER_POOL_CLIENT_ID: ""
-  SESSION_HOURS: "12"
-  PLATFORM_ADMIN_EMAILS: ""
-  SCAN_PROVIDER: local
-  SCAN_PROVIDERS_ALLOWED: local
-  PORT: "8000"
-  AI_BASE_URL: ""
-  AI_MODEL: qwen2.5-coder:7b
-  AI_PROBE_TIMEOUT_SECONDS: "2"
-  AI_TIMEOUT_SECONDS: "300"
-  AI_MAX_FINDINGS: "50"
-  AI_MAX_OUTPUT_TOKENS: "2000"
-  AI_AUTO_ANALYZE: "true"
-  AI_REDACT_SECRETS: "true"
-  AI_REDACT_PII: "true"
-  AI_REQUIRE_HUMAN_REVIEW: "true"
-  AI_MIN_CONFIDENCE: "0.6"
-  AI_MONTHLY_TOKEN_BUDGET: "100000"
-  TELEGRAM_BOT_USERNAME: ""
-  TELEGRAM_MODE: polling
-  GRAFANA_CLOUD_OTLP_ENDPOINT: https://otlp-gateway-prod-ap-southeast-1.grafana.net/otlp
-  GRAFANA_CLOUD_INSTANCE_ID: "1935954"
-  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
-  OTEL_DEPLOYMENT_ENVIRONMENT: preprod
-  AI_SERVICE_URL: http://platform:8000
-  SCANS_SERVICE_URL: http://platform:8000
-  PYTHONDONTWRITEBYTECODE: "1"
+config: {}
 
 # Backend processes, all from the platform image.
 backend:
   platform-api:
     service: platform
     internetEgress: true
-    resources:
-      requests: {cpu: 100m, memory: 384Mi}
-      limits: {memory: 512Mi}
   outbox-relay:
     serviceName: scans-outbox-relay
     command: [python, -m, backend.workers.scans.outbox_relay]
@@ -76,16 +43,13 @@ backend:
     command: [python, -m, backend.workers.scans.events]
   findings-consumer:
     command: [python, -m, backend.workers.findings.ingest_consumer]
-workerResources:
-  requests: {cpu: 50m, memory: 192Mi}
-  limits: {memory: 384Mi}
+# Default for backend processes without their own resources.
+workerResources: {}
 
 web:
-  resources:
-    requests: {cpu: 20m, memory: 64Mi}
-    limits: {memory: 128Mi}
+  resources: {}
 
-# Scanner workers: KEDA scales each from 0 to maxReplicas by queue depth.
+# Scanner workers: KEDA scales each by its queue depth.
 scanners:
   semgrep-worker:
     image: semgrepWorker
@@ -97,23 +61,19 @@ scanners:
     queue: securehub.scanner.dast
 scannerScaling:
   minReplicas: 0
-  maxReplicas: 2
-  pollingInterval: 15
+  maxReplicas: 1
+  pollingInterval: 30
   cooldownPeriod: 300
   # Above the Semgrep (300 s) and ZAP (240 s) timeouts, so a running scan can finish.
   terminationGracePeriodSeconds: 330
-scannerResources:
-  requests: {cpu: 250m, memory: 1Gi}
-  limits: {memory: 1536Mi}
+scannerResources: {}
 
 otelCollector:
   image: otel/opentelemetry-collector-contrib:0.165.0
   # Created by the deploy workflow from the repository's observability/ files.
   configMap: otel-collector-config
   tracePercent: "100"
-  resources:
-    requests: {cpu: 50m, memory: 128Mi}
-    limits: {memory: 256Mi}
+  resources: {}
 
 duckdns:
   image: curlimages/curl:8.10.1

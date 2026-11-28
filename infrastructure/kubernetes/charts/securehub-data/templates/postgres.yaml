@@ -61,7 +61,9 @@ spec:
         name: data
       spec:
         accessModes: [ReadWriteOnce]
-        storageClassName: {{ .Values.storageClass }}
+        {{- with .Values.storageClass }}
+        storageClassName: {{ . }}
+        {{- end }}
         resources:
           requests:
             storage: {{ .Values.postgres.storage }}

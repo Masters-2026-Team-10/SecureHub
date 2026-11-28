@@ -1,2 +1,4 @@
+# `baseline`, not `restricted`, because the web image runs nginx as root on
+# port 80; every other pod is hardened further in its own spec.
 namespace: securehub
 podSecurity: baseline

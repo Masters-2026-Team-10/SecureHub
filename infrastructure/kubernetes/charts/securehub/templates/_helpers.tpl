@@ -12,7 +12,7 @@ app.kubernetes.io/part-of: securehub
 {{/* Full image reference; fails the render if the tag was not provided. */}}
 {{- define "securehub.image" -}}
 {{- $image := index .root.Values.images .key -}}
-{{- printf "%s/%s:%s" .root.Values.images.registry $image.repository (required (printf "images.%s.tag is required" .key) $image.tag) -}}
+{{- printf "%s/%s:%s" (required "images.registry is required" .root.Values.images.registry) $image.repository (required (printf "images.%s.tag is required" .key) $image.tag) -}}
 {{- end -}}
 
 {{- define "securehub.restartAnnotations" -}}

@@ -69,6 +69,7 @@ def config_keys(values_file: Path) -> set[str]:
 
 
 def chart_config_keys() -> set[str]:
+    # The chart ships an empty `config`; the environment file holds the values.
     return config_keys(CHART / "values.yaml") | config_keys(ENVIRONMENT / "values-securehub.yaml")
 
 

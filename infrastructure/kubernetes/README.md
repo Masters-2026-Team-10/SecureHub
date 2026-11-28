@@ -10,7 +10,7 @@ Helm charts and preprod values for SecureHub on DigitalOcean Kubernetes. The des
 | `charts/securehub-data` | workflow 10 | `securehub` | PostgreSQL 16 and RabbitMQ 3.13 on retained volumes, and the read-only `keda` RabbitMQ user |
 | `charts/securehub` | workflow 10 | `securehub` | API, four workers, web, scanners (KEDA 0–2), migrations, collector, DuckDNS updater, ingress, network policies |
 
-`environments/preprod/values-<chart>.yaml` holds the preprod settings. Secrets are never in these files or in Helm values. Workflow 10 creates the Kubernetes Secrets from the `PREPROD_*` GitHub secrets (`infrastructure/scripts/preprod_secrets.py`), and the charts reference them by name.
+Each chart's own `values.yaml` holds only its structure: which processes exist, their commands, queue and Secret names, and pinned images. Everything specific to preprod lives in `environments/preprod/values-<chart>.yaml`: registry, configuration, sizes, scaling, storage class, Traefik ports and Let's Encrypt. Secrets are never in these files or in Helm values. Workflow 10 creates the Kubernetes Secrets from the `PREPROD_*` GitHub secrets (`infrastructure/scripts/preprod_secrets.py`), and the charts reference them by name.
 
 ## Delivery
 

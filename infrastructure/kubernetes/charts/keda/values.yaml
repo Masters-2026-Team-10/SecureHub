@@ -1,11 +1,3 @@
-keda:
-  resources:
-    operator:
-      requests: {cpu: 50m, memory: 96Mi}
-      limits: {memory: 256Mi}
-    metricServer:
-      requests: {cpu: 25m, memory: 64Mi}
-      limits: {memory: 192Mi}
-    webhooks:
-      requests: {cpu: 10m, memory: 32Mi}
-      limits: {memory: 128Mi}
+# Upstream kedacore/keda values go under `keda:`. Environment settings live in
+# infrastructure/kubernetes/environments/<env>/values-keda.yaml.
+keda: {}
