@@ -58,7 +58,7 @@ gh auth status   # if not logged in: gh auth login
 
    | Resource | Tick |
    |---|---|
-   | kubernetes | create, read, update, delete |
+   | kubernetes | create, read, update, delete, **access_cluster** (downloads the cluster login used to install add-ons and create the deploy credential) |
    | vpc | create, read, update, delete |
    | firewall | create, read, update, delete |
    | project | create, read, update |
@@ -77,6 +77,7 @@ gh auth status   # if not logged in: gh auth login
    doctl kubernetes options versions             # lists versions = OK
    doctl vpcs list                               # succeeds = OK
    ```
+   To confirm `access_cluster` is ticked (once a cluster exists): `doctl kubernetes cluster kubeconfig show securehub-preprod >/dev/null && echo OK`. A `403 Forbidden` means the scope is missing; create a new token with it.
 
 ## 3. State passphrase (1 min)
 ```sh
