@@ -3,13 +3,17 @@
 # The workflow maps each one into the environment under its own name. Only
 # names are ever printed, never values.
 #
-# Usage: check-preprod-config.sh infra|deploy
+# Usage: check-preprod-config.sh infra|deploy [--warn-only]
+#   --warn-only  report problems as warnings and succeed; used while preprod is
+#                switched off, before every deploy credential exists.
 set -eu
 
 stage=${1:-}
+level=error
+[ "${2:-}" = "--warn-only" ] && level=warning
 case "$stage" in
   infra)
-    required="PREPROD_DIGITALOCEAN_TOKEN PREPROD_TOFU_STATE_PASSPHRASE PREPROD_DO_REGION"
+    required="PREPROD_DIGITALOCEAN_TOKEN PREPROD_TOFU_STATE_PASSPHRASE PREPROD_DO_REGION PREPROD_ACME_EMAIL"
     optional=""
     ;;
   deploy)
@@ -18,10 +22,10 @@ case "$stage" in
       PREPROD_RABBITMQ_PASSWORD PREPROD_KEDA_RABBITMQ_PASSWORD
       PREPROD_DUCKDNS_TOKEN PREPROD_DUCKDNS_SUBDOMAIN PREPROD_ACME_EMAIL
       PREPROD_GRAFANA_CLOUD_OTLP_TOKEN"
-    optional="PREPROD_COGNITO_USER_POOL_ID PREPROD_COGNITO_USER_POOL_CLIENT_ID"
+    optional="PREPROD_COGNITO_USER_POOL_ID PREPROD_COGNITO_USER_POOL_CLIENT_ID PREPROD_PLATFORM_ADMIN_EMAILS"
     ;;
   *)
-    echo "usage: $0 infra|deploy" >&2
+    echo "usage: $0 infra|deploy [--warn-only]" >&2
     exit 2
     ;;
 esac
@@ -32,7 +36,7 @@ value_of() {
 
 problems=0
 problem() {
-  echo "::error::$1"
+  echo "::$level::$1"
   problems=$((problems + 1))
 }
 
@@ -62,6 +66,7 @@ fi
 
 if [ "$problems" -gt 0 ]; then
   echo "Preprod $stage configuration: $problems problem(s); nothing was changed." >&2
+  [ "$level" = warning ] && exit 0
   exit 1
 fi
 echo "Preprod $stage configuration: PASS"

@@ -14,6 +14,7 @@ INFRA = {
     "PREPROD_DIGITALOCEAN_TOKEN": "dop_v1_unit-test-token-value",
     "PREPROD_TOFU_STATE_PASSPHRASE": "unit-test-passphrase-value",
     "PREPROD_DO_REGION": "sgp1",
+    "PREPROD_ACME_EMAIL": "ops@example.invalid",
 }
 DEPLOY = {
     "PREPROD_KUBECONFIG_DEPLOYER": "unit-test-kubeconfig",
@@ -31,9 +32,9 @@ DEPLOY = {
 }
 
 
-def run(stage: str, values: dict[str, str]) -> subprocess.CompletedProcess[str]:
+def run(stage: str, values: dict[str, str], *flags: str) -> subprocess.CompletedProcess[str]:
     env = {"PATH": os.environ["PATH"], **values}
-    return subprocess.run(["sh", str(SCRIPT), stage], env=env, capture_output=True, text=True, check=False)
+    return subprocess.run(["sh", str(SCRIPT), stage, *flags], env=env, capture_output=True, text=True, check=False)
 
 
 @pytest.mark.parametrize(("stage", "values"), [("infra", INFRA), ("deploy", DEPLOY)])
@@ -97,3 +98,11 @@ def test_optional_cognito_names_only_warn():
 
 def test_unknown_stage_is_a_usage_error():
     assert run("prod", INFRA).returncode == 2
+
+
+def test_warn_only_reports_missing_names_as_warnings_and_succeeds():
+    result = run("deploy", {}, "--warn-only")
+
+    assert result.returncode == 0
+    assert "::warning::PREPROD_KUBECONFIG_DEPLOYER is not set" in result.stdout
+    assert "::error::" not in result.stdout
