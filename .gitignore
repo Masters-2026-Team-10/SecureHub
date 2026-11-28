@@ -11,6 +11,9 @@ __pycache__/
 *.tfvars
 !*.tfvars.example
 .terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
 backend.hcl
 graphify-out/
 playwright-report/

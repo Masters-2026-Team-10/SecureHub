@@ -1,0 +1,45 @@
+name: Detect changed services
+description: >-
+  Select the images to rebuild and whether a release is needed for the commits
+  between the last deployed ref and the released commit. The caller must check
+  out the repository with full history and tags (fetch-depth: 0).
+
+inputs:
+  base-ref:
+    description: Last deployed ref, for example deployed/preprod. A missing ref selects every image.
+    required: true
+  head-ref:
+    description: Commit being released.
+    required: true
+  force-all:
+    description: Rebuild every image regardless of changes.
+    required: false
+    default: "false"
+
+outputs:
+  images:
+    description: JSON array of image names to rebuild.
+    value: ${{ steps.detect.outputs.images }}
+  release:
+    description: "true when a Helm release is needed."
+    value: ${{ steps.detect.outputs.release }}
+  matrix:
+    description: 'JSON build matrix: {"include": [{"image", "context", "dockerfile"}]}.'
+    value: ${{ steps.detect.outputs.matrix }}
+
+runs:
+  using: composite
+  steps:
+    - id: detect
+      shell: bash
+      env:
+        BASE_REF: ${{ inputs.base-ref }}
+        HEAD_REF: ${{ inputs.head-ref }}
+        FORCE_ALL: ${{ inputs.force-all }}
+      run: |
+        set -euo pipefail
+        args=(--base "$BASE_REF" --head "$HEAD_REF")
+        if [ "$FORCE_ALL" = "true" ]; then
+          args+=(--force-all)
+        fi
+        python3 "$GITHUB_WORKSPACE/infrastructure/ci/detect_changes.py" "${args[@]}"

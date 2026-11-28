@@ -1,0 +1,53 @@
+{
+  "images": {
+    "platform": {
+      "context": ".",
+      "dockerfile": "backend/Dockerfile",
+      "paths": ["backend/**"],
+      "workloads": ["migrate", "platform-api", "outbox-relay", "recovery", "scans-events", "findings-consumer"]
+    },
+    "web": {
+      "context": "frontend/web",
+      "dockerfile": "frontend/web/Dockerfile",
+      "paths": [
+        "frontend/web/Dockerfile",
+        "frontend/web/nginx.conf",
+        "frontend/web/package.json",
+        "frontend/web/package-lock.json",
+        "frontend/web/tsconfig.json",
+        "frontend/web/vite.config.ts",
+        "frontend/web/eslint.config.js",
+        "frontend/web/index.html",
+        "frontend/web/src/**",
+        "frontend/web/public/**"
+      ],
+      "workloads": ["web"]
+    },
+    "semgrep-worker": {
+      "context": "services/scanners",
+      "dockerfile": "services/scanners/semgrep/Dockerfile",
+      "paths": [
+        "services/scanners/runtime.py",
+        "services/scanners/securehub_messaging.py",
+        "services/scanners/scanner_telemetry.py",
+        "services/scanners/semgrep/**"
+      ],
+      "workloads": ["semgrep-worker"]
+    },
+    "zap-worker": {
+      "context": "services/scanners",
+      "dockerfile": "services/scanners/zap/Dockerfile",
+      "paths": [
+        "services/scanners/runtime.py",
+        "services/scanners/securehub_messaging.py",
+        "services/scanners/scanner_telemetry.py",
+        "services/scanners/zap/**"
+      ],
+      "workloads": ["zap-worker"]
+    }
+  },
+  "releasePaths": [
+    "infrastructure/kubernetes/charts/securehub/**",
+    "infrastructure/kubernetes/environments/preprod/**"
+  ]
+}
