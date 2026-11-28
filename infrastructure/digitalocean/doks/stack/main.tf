@@ -1,15 +1,20 @@
+locals {
+  # Every resource is named after the environment, e.g. securehub-preprod.
+  name = "securehub-${var.environment}"
+}
+
 data "digitalocean_kubernetes_versions" "current" {
   version_prefix = var.kubernetes_version_prefix
 }
 
 resource "digitalocean_vpc" "this" {
-  name     = var.name
+  name     = local.name
   region   = var.region
   ip_range = var.vpc_ip_range
 }
 
 resource "digitalocean_kubernetes_cluster" "this" {
-  name     = var.name
+  name     = local.name
   region   = var.region
   version  = data.digitalocean_kubernetes_versions.current.latest_version
   vpc_uuid = digitalocean_vpc.this.id
@@ -34,15 +39,15 @@ resource "digitalocean_kubernetes_cluster" "this" {
     auto_scale = true
     min_nodes  = var.min_nodes
     max_nodes  = var.max_nodes
-    tags       = [var.name]
+    tags       = [local.name]
   }
 }
 
 # DOKS manages its own worker firewall; this one only adds the public web ports
 # Traefik binds with hostPort. Everything else stays closed to the internet.
 resource "digitalocean_firewall" "public_web" {
-  name = "${var.name}-public-web"
-  tags = [var.name]
+  name = "${local.name}-public-web"
+  tags = [local.name]
 
   dynamic "inbound_rule" {
     for_each = var.public_ports
@@ -57,7 +62,7 @@ resource "digitalocean_firewall" "public_web" {
 }
 
 resource "digitalocean_project" "this" {
-  name        = var.name
+  name        = local.name
   description = "SecureHub ${var.environment} on DigitalOcean Kubernetes."
   purpose     = "Web Application"
   environment = var.project_environment
