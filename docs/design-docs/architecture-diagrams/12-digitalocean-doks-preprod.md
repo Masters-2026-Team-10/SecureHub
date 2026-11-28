@@ -157,7 +157,7 @@ start
 :push to master;
 :00 CI: lint, tests, acceptance;
 if (CI succeeded?) then (yes)
-  :09 preprod-publish-images (workflow_run);
+  :09 publish-images (workflow_run);
   :diff deployed/preprod..HEAD
    against infrastructure/ci/service-map.json;
   if (deployable change?) then (yes)
@@ -165,7 +165,7 @@ if (CI succeeded?) then (yes)
     :Trivy scan, build provenance;
     if (PREPROD_ENABLED = true?) then (yes)
     :push images, upload release manifest;
-    :10 preprod-deploy (workflow_run);
+    :10 deploy to preprod (workflow_run);
     :preflight: deploy secrets and variables set,
      deployer kubeconfig accepted;
     :keep current tags for unchanged services;
@@ -202,7 +202,7 @@ stop
 
 Because the diff starts at the last successful deploy, a failed deploy is retried by the next run. Migrations run before the new pods start and must stay compatible with the previous release (expand, then contract).
 
-Infrastructure changes under `infrastructure/digitalocean/doks/` run through a separate workflow (`08-preprod-infra`) that plans on pull requests and applies only when started manually on `master`.
+Infrastructure changes under `infrastructure/digitalocean/doks/` run through a separate workflow (`08-infrastructure`) that plans every environment on pull requests and applies only when started manually on `master` for one chosen environment.
 
 The repository variable `PREPROD_ENABLED` decides whether preprod can change. With `true`, infra apply and deploys run. With any other value, or unset, preprod is plan-only: preflight, `tofu plan`, image builds and scans, and chart rendering still run, but nothing is applied to DigitalOcean, no image is pushed and nothing is deployed. A manual apply or deploy fails with an "Apply blocked" message. Plan-only mode does not delete the cluster. Every workflow starts with a preflight job that lists any missing secret or variable by name and stops before anything touches DigitalOcean or the cluster. For `08`, the preflight also checks that DigitalOcean accepts the token and that the `tfstate` branch exists.
 
@@ -210,19 +210,26 @@ The repository variable `PREPROD_ENABLED` decides whether preprod can change. Wi
 
 ```text
 infrastructure/
-  digitalocean/doks/          OpenTofu: VPC, DOKS cluster and node pool, project, firewall (80/443)
+  digitalocean/doks/
+    modules/cluster/          OpenTofu module: VPC, DOKS cluster and node pool, project, firewall (80/443)
+    environments/preprod/     OpenTofu root for preprod (state encryption, preprod sizes)
   kubernetes/
     charts/securehub/         application chart
-    charts/keda/              wrapper chart for KEDA (pinned)
-    charts/cluster-bootstrap/ namespaces, Pod Security labels, deployer RBAC
+    charts/securehub-data/    PostgreSQL and RabbitMQ
+    charts/keda/, traefik/    wrapper charts (pinned upstream versions)
+    charts/cluster-bootstrap/ namespace, Pod Security labels, network policies, deployer RBAC
     environments/preprod/     per-chart values for preprod
   ci/
     service-map.json          path to image to workload mapping
     actions/detect-changes/   composite action used by workflow 09
-  scripts/                    preprod helper scripts
+  scripts/                    environment-neutral helpers; each takes the environment name
+.github/workflows/
+  08-infrastructure.yml       OpenTofu plan/apply/destroy for a chosen environment
+  09-publish-images.yml       build, scan and publish changed images (once per commit)
+  10-deploy.yml               deploy to an environment (preprod automatically after CI)
 ```
 
-Workflow files stay in `.github/workflows/` because GitHub only loads them from there. Dockerfiles stay with the service that owns them.
+An environment is a folder name: `environments/preprod` under both `digitalocean/doks/` and `kubernetes/`. Its GitHub secrets and variables carry the name in capitals as a prefix (`PREPROD_`), so a later `prod` only needs its two folders, `PROD_*` secrets and variables, and an entry in the workflows' `environment` choices. Workflow files stay in `.github/workflows/` because GitHub only loads them from there. Dockerfiles stay with the service that owns them.
 
 ## Access and permissions
 

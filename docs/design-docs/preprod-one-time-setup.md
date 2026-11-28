@@ -193,20 +193,20 @@ With `PREPROD_ENABLED=false`, checks and plans still run, but nothing is applied
 2. **Optional:** add the repository variable `PREPROD_PLATFORM_ADMIN_EMAILS` with the email(s) that should be platform admins, separated by commas.
 3. Set `PREPROD_ENABLED` to `true`.
 4. **Create the cluster:**
-   - Run **Actions → SecureHub 8 - Preprod infrastructure → Run workflow** on `master` with `operation: plan`, and check the summary says `4 to add`.
+   - Run **Actions → SecureHub 8 - Infrastructure → Run workflow** on `master` with `environment: preprod` and `operation: plan`, and check the summary says `4 to add`.
    - Run it again with `operation: apply`. About 10 minutes: the cluster, then the add-ons KEDA and Traefik.
 5. **Store the deploy credential.** From the repository folder on your Mac:
    ```sh
    doctl auth switch --context securehub-preprod
-   ./infrastructure/scripts/create-deployer-kubeconfig.sh
+   ./infrastructure/scripts/create-deployer-kubeconfig.sh preprod
    ```
    It prints `PREPROD_KUBECONFIG_DEPLOYER updated (namespace securehub only).` The credential itself is never shown.
-6. **First deploy:** run **Actions → SecureHub 9 - Preprod publish images → Run workflow** on `master` with `force_all` ticked. When it finishes, **SecureHub 10 - Preprod deploy** starts by itself.
+6. **First deploy:** run **Actions → SecureHub 9 - Publish images → Run workflow** on `master` with `force_all` ticked. When it finishes, **SecureHub 10 - Deploy** starts by itself and deploys to preprod.
 7. Open `https://securehub-preprod.duckdns.org`. The first visit can take a few minutes while DNS updates and the certificate is issued.
 
 ## 10. Destroying preprod (only BHAARATH002)
 
-Only `BHAARATH002` can run a destroy, and only while `PREPROD_ENABLED` is `true`. It takes two runs of **Actions → SecureHub 8 - Preprod infrastructure → Run workflow** on `master`:
+Only `BHAARATH002` can run a destroy, and only while `PREPROD_ENABLED` is `true`. It takes two runs of **Actions → SecureHub 8 - Infrastructure → Run workflow** on `master`, both with `environment: preprod`:
 
 1. **Preview.**
    - Set `operation: destroy-preview` and `confirm_destroy: destroy securehub-preprod`.
