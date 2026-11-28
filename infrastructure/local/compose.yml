@@ -106,10 +106,16 @@ services:
         AUTH_PROVIDER: ${AUTH_PROVIDER:-database}
         COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID:-}
         COGNITO_USER_POOL_CLIENT_ID: ${COGNITO_USER_POOL_CLIENT_ID:-}
+        VITE_OTEL_ENABLED: ${VITE_OTEL_ENABLED:-false}
+        VITE_OTEL_SAMPLE_RATE: ${VITE_OTEL_SAMPLE_RATE:-1}
     ports: [8080:80]
     depends_on: {platform: {condition: service_healthy}}
     networks: [control]
     mem_limit: 128m
+
+  otel-collector:
+    # Host-only health port for `securehub doctor`.
+    ports: ["127.0.0.1:13133:13133"]
 
   acceptance:
     image: curlimages/curl:8.10.1

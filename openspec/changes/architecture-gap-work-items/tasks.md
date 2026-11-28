@@ -37,10 +37,10 @@ This change is a tracking document; its tasks represent the implementation of th
 
 ## 6. WI-6 — Observability baseline
 
-- [ ] 6.1 Add OpenTelemetry SDKs to each service + a Collector; propagate end-to-end correlation IDs (request/project/scan/conversation)
-- [ ] 6.2 Emit metrics (latency, errors, queue depth, scan lifecycle) and structured logs
-- [ ] 6.3 Deploy Prometheus + Loki + Tempo + Grafana with dashboards and alert rules
-- [ ] 6.4 Never export raw secrets, credentials, or private finding evidence as labels/logs
+- [x] 6.1 Add OpenTelemetry SDKs to each service + a Collector; propagate end-to-end correlation IDs (request/project/scan/conversation)
+- [x] 6.2 Emit metrics (latency, errors, queue depth, scan lifecycle) and structured logs
+- [x] 6.3 Grafana Cloud (managed Prometheus, Loki and Tempo) with dashboards and alert rules as code; see the `observability-baseline` change
+- [x] 6.4 Never export raw secrets, credentials, or private finding evidence as labels/logs
 
 ## 7. WI-7 — Gateway authentication + per-service authorization
 

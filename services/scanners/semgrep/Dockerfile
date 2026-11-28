@@ -1,7 +1,8 @@
 FROM semgrep/semgrep:1.88.0
 WORKDIR /app
-RUN python3 -m pip install --no-cache-dir pika==1.4.4
-COPY runtime.py securehub_messaging.py ./
+RUN python3 -m pip install --no-cache-dir pika==1.4.4 \
+    opentelemetry-sdk==1.45.2 opentelemetry-exporter-otlp-proto-http==1.45.2
+COPY runtime.py securehub_messaging.py scanner_telemetry.py ./
 COPY semgrep/worker.py ./worker.py
 COPY semgrep/rules/securehub/ /rules/securehub/
 COPY semgrep/rules/gitlab/ /rules/gitlab/
