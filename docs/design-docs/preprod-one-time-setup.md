@@ -10,18 +10,17 @@ Manual, one-time steps that must be done before the preprod infrastructure workf
 | 1. DuckDNS | Sub-domain `securehub-preprod` and its token |
 | 2. DigitalOcean | Account with 2FA, billing alert, scoped API token |
 | 3. State passphrase | Key that encrypts the OpenTofu state |
-| 4. Preprod env file | One `.env` text holding every preprod setting and secret |
+| 4. App secrets | Five random application secrets |
 | 5. GitHub | Registry pull token, private packages allowed, `tfstate` branch |
 | 6. Grafana Cloud | `preprod` telemetry token |
 | 7. Optional | Cognito app client, Telegram bot |
-| 8. GitHub secrets | Three repository secrets added |
+| 8. GitHub secrets and variables | Every `PREPROD_*` value added |
 | 9. After the cluster exists | Deployer kubeconfig secret |
 
 Rules:
-- Configuration lives in **one place: three GitHub repository secrets** (a fourth is added after the cluster exists). There are no GitHub variables and no committed settings files.
-- Keep the master copy of each value in the **Passwords** app, in an entry named `SecureHub preprod – …`.
+- Every value goes into the **Passwords** app first, in an entry named `SecureHub preprod – …`.
 - Never paste a value into chat, an issue, a commit or a screenshot.
-- Don't touch the existing unprefixed secrets, the `DOMAIN`/`PUBLIC_URL` variables, or the `staging - …` environments; they belong to the Droplet and Render.
+- In GitHub, use **Repository** secrets and variables only. Don't touch the existing unprefixed secrets, `DOMAIN`/`PUBLIC_URL`, or the `staging - …` environments.
 
 ## 0. Mac tools (≈10 min)
 ```sh
@@ -87,46 +86,19 @@ This generates the passphrase and copies it to your clipboard without showing it
 
 Paste it into Passwords → `SecureHub preprod – Tofu state passphrase` → Password. Also keep a second offline copy (e.g. printed). **If it's lost, the infrastructure state can't be read.**
 
-## 4. Preprod env file (≈10 min)
-Everything the preprod app needs lives in one `.env`-style text, kept as a Passwords note and pasted into a single GitHub secret in §8. It starts from `.env.example`; preprod only needs the keys below.
-
-1. In Passwords, create a note entry `SecureHub preprod – PREPROD_ENV`.
-2. Paste this template into its **Notes** field:
-   ```
-   SECUREHUB_ENV=preprod
-   PUBLIC_URL=https://securehub-preprod.duckdns.org
-   AUTH_PROVIDER=database
-   PLATFORM_ADMIN_EMAILS=<your email>
-   SESSION_HOURS=12
-   SESSION_SECRET=<generate>
-   INTERNAL_TOKEN=<generate>
-   POSTGRES_PASSWORD=<generate>
-   RABBITMQ_PASSWORD=<generate>
-   KEDA_RABBITMQ_PASSWORD=<generate>
-   SCAN_PROVIDER=local
-   SCAN_PROVIDERS_ALLOWED=local
-   AI_BASE_URL=
-   AI_API_KEY=
-   TELEGRAM_BOT_TOKEN=
-   TELEGRAM_MODE=polling
-   TELEGRAM_WEBHOOK_SECRET=<generate>
-   GRAFANA_CLOUD_OTLP_ENDPOINT=https://otlp-gateway-prod-ap-southeast-1.grafana.net/otlp
-   GRAFANA_CLOUD_INSTANCE_ID=1935954
-   GRAFANA_CLOUD_OTLP_TOKEN=<from §6>
-   OTEL_DEPLOYMENT_ENVIRONMENT=preprod
-   DUCKDNS_SUBDOMAIN=securehub-preprod
-   DUCKDNS_TOKEN=<from §1>
-   ACME_EMAIL=<your email>
-   GHCR_PULL_USERNAME=<your GitHub username>
-   GHCR_PULL_TOKEN=<from §5a>
-   ```
-3. Replace each `<generate>` with a fresh random value. Run this once per value; it copies the value straight to your clipboard without showing it, then paste:
-   ```sh
-   openssl rand -base64 32 | tr -d '/+=' | pbcopy
-   ```
-4. Fill the other `<…>` placeholders as you finish §5a and §6. Leave `AI_*` and `TELEGRAM_BOT_TOKEN` empty unless you use them; for Cognito sign-in, set `AUTH_PROVIDER=cognito` and add `COGNITO_USER_POOL_ID` and `COGNITO_USER_POOL_CLIENT_ID` from §7.
-
-The deploy workflow adds `DATABASE_URL` and `RABBITMQ_URL` itself (they point at in-cluster services), stops with a list of any missing required keys, and ignores keys preprod does not use (`LOCAL_DEMO_PASSWORD`, `MINIO_ROOT_PASSWORD`, `REDIS_URL`).
+## 4. App secrets (3 min)
+Do this five times. Each run generates a value and copies it straight to your clipboard:
+```sh
+openssl rand -base64 32 | pbcopy
+```
+After each run, paste into Passwords → `SecureHub preprod – App secrets` → Notes, on its own line:
+```
+PREPROD_SESSION_SECRET=<paste>
+PREPROD_INTERNAL_TOKEN=<paste>
+PREPROD_POSTGRES_PASSWORD=<paste>
+PREPROD_RABBITMQ_PASSWORD=<paste>
+PREPROD_KEDA_RABBITMQ_PASSWORD=<paste>
+```
 
 ## 5. GitHub (≈15 min)
 **5a. Container-registry pull token** (lets the cluster download your private images)
@@ -177,22 +149,40 @@ git push origin "$(git commit-tree "$tree" -m 'chore: init encrypted OpenTofu st
 1. In Telegram, message **@BotFather** → `/newbot` → name it e.g. *SecureHub Preprod*.
 2. Copy the token into Passwords.
 
-## 8. Add to GitHub (≈5 min)
-Repo → **Settings** → **Secrets and variables** → **Actions** → **Secrets** tab → **New repository secret**:
+## 8. Add to GitHub (≈10 min)
+Repo → **Settings** → **Secrets and variables** → **Actions**.
+
+**Secrets tab → Repository secrets → New repository secret** (Name, paste Secret, **Add secret**):
+
+| Name | From |
+|---|---|
+| `PREPROD_DIGITALOCEAN_TOKEN` | §2c |
+| `PREPROD_DUCKDNS_TOKEN` | DuckDNS entry |
+| `PREPROD_TOFU_STATE_PASSPHRASE` | §3 |
+| `PREPROD_GHCR_PULL_TOKEN` | §5a |
+| `PREPROD_SESSION_SECRET` | §4 |
+| `PREPROD_INTERNAL_TOKEN` | §4 |
+| `PREPROD_POSTGRES_PASSWORD` | §4 |
+| `PREPROD_RABBITMQ_PASSWORD` | §4 |
+| `PREPROD_KEDA_RABBITMQ_PASSWORD` | §4 |
+| `PREPROD_GRAFANA_CLOUD_OTLP_TOKEN` | §6 |
+| `PREPROD_TELEGRAM_BOT_TOKEN`, `PREPROD_AI_API_KEY` | optional |
+
+**Variables tab → Repository variables → New repository variable:**
 
 | Name | Value |
 |---|---|
-| `PREPROD_ENV` | The whole text of the `SecureHub preprod – PREPROD_ENV` note (§4) |
-| `PREPROD_DIGITALOCEAN_TOKEN` | §2c |
-| `PREPROD_TOFU_STATE_PASSPHRASE` | §3 |
+| `PREPROD_DUCKDNS_SUBDOMAIN` | `securehub-preprod` |
+| `PREPROD_ACME_EMAIL` | your email (Let's Encrypt expiry notices only) |
+| `PREPROD_DO_REGION` | `sgp1` |
+| `PREPROD_GHCR_PULL_USERNAME` | the GitHub username that owns the §5a token |
+| `PREPROD_COGNITO_USER_POOL_ID`, `PREPROD_COGNITO_USER_POOL_CLIENT_ID` | optional, from §7 |
 
 Check from Terminal (names only, never values):
 ```sh
 gh secret list | grep PREPROD_
+gh variable list | grep PREPROD_
 ```
-You should see exactly those three. If you added separate `PREPROD_*` secrets or variables earlier, delete them: `gh secret delete NAME` / `gh variable delete NAME`.
-
-**Changing a value later:** edit the Passwords note, paste the whole text into `PREPROD_ENV` again (GitHub secrets are write-only, so it is always a full replace), then re-run the deploy workflow.
 
 ## 9. Later (guided when the cluster exists)
 1. Run **Actions → 08-preprod-infra → Run workflow** on `master`.

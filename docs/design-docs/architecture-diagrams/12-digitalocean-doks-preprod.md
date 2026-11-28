@@ -221,18 +221,20 @@ Workflow files stay in `.github/workflows/` because GitHub only loads them from 
 | Principal | Scope | Stored in |
 | --- | --- | --- |
 | DigitalOcean API token (custom scopes, expiring) | create/read/update/delete: kubernetes, vpc, firewall; create/read/update: project; create/read: tag; read: regions, sizes, actions, droplet, block_storage, load_balancer, image, snapshot | Repository secret `PREPROD_DIGITALOCEAN_TOKEN` |
+| DuckDNS token | Update the `securehub-preprod` record | Repository secret `PREPROD_DUCKDNS_TOKEN` |
 | OpenTofu state passphrase | Encrypts state and plans | Repository secret `PREPROD_TOFU_STATE_PASSPHRASE`, plus an offline copy |
 | Kubernetes ServiceAccount `securehub-deployer` | Namespaced Role in `securehub` only | Repository secret `PREPROD_KUBECONFIG_DEPLOYER` |
-| Preprod configuration | Every app setting and secret, plus the DuckDNS, registry-pull, Grafana and KEDA credentials, as one `.env` text | Repository secret `PREPROD_ENV`, applied as Kubernetes Secrets |
 | `GITHUB_TOKEN` | `packages: write` in the publish workflow | Issued per run |
+| GHCR pull token | `read:packages` | Kubernetes Secret `ghcr-pull` |
+| Application secrets | Session, internal token, database, RabbitMQ, AI, Telegram, Cognito | Repository secrets `PREPROD_*`, applied as Kubernetes Secrets |
 
 The repository is private on the GitHub Free plan, which doesn't offer environment secrets or required reviewers there. Preprod secrets are therefore repository secrets with a `PREPROD_` prefix, separate from the existing ones. Infrastructure changes apply only through a manual run on `master`. No cluster-admin credential is stored in GitHub; the infrastructure workflow requests a short-lived kubeconfig when it installs cluster-scoped charts. The manual setup is in [preprod-one-time-setup.md](../preprod-one-time-setup.md).
 
-### Configuration and secret delivery
+### Secret delivery
 
-All preprod configuration lives in one place: three GitHub repository secrets (`PREPROD_ENV`, `PREPROD_DIGITALOCEAN_TOKEN`, `PREPROD_TOFU_STATE_PASSPHRASE`), plus `PREPROD_KUBECONFIG_DEPLOYER` once the cluster exists. There are no GitHub variables, no committed settings files and no encrypted secret files in git.
+GitHub repository secrets are the only place secret values live; none are committed to git, encrypted or otherwise. Before each Helm release, the deploy workflow writes them into Kubernetes Secrets (`securehub-app`, `ghcr-pull`, `duckdns`, `grafana-cloud`, `keda-rabbitmq`) with `kubectl apply`. The chart references those Secrets by name only, so values never pass through Helm values and never appear in Helm release history. A hash of the secret data is stamped on the pods, so a changed secret rolls the pods that use it on the next deploy.
 
-`PREPROD_ENV` holds the preprod `.env` text, started from `.env.example`. Before each Helm release the deploy workflow writes it to a temporary file, checks that required keys are present, adds `DATABASE_URL` and `RABBITMQ_URL` (built from in-cluster service names), and creates the Kubernetes Secret `securehub-env`, which every app pod loads with `envFrom`. The registry pull Secret, the DuckDNS Secret and the KEDA credentials are derived from keys in the same text. The image publish workflow reads the build-time `VITE_*` and Cognito keys from it too. The chart references Secrets by name only, so values never pass through Helm values or Helm release history. A hash of the data is stamped on the pods, so a changed value rolls the pods on the next deploy. Keys preprod does not use (`LOCAL_DEMO_PASSWORD`, `MINIO_ROOT_PASSWORD`, `REDIS_URL`) are ignored.
+`.env.example` remains the catalogue of configuration keys; preprod does not read it or a `.env` file. Non-secret keys are set in the committed preprod values file and delivered as a ConfigMap; secret keys come from the `PREPROD_*` secrets above; `DATABASE_URL` and `RABBITMQ_URL` are assembled from in-cluster service names; `LOCAL_DEMO_PASSWORD`, `MINIO_ROOT_PASSWORD` and `REDIS_URL` are unused in preprod. A unit test fails when `.env.example` gains a key that preprod does not account for.
 
 ## Existing environments
 
