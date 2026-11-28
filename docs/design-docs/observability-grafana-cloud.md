@@ -28,7 +28,8 @@ The endpoint and instance ID are identifiers, not credentials. They are committe
    4. Ignore the separate Prometheus, Loki, Tempo, Graphite and Alloy pages: the OTLP gateway feeds all three backends.
 3. **Service account for dashboards and alerts.** In the stack, go to **Administration → Users and access → Service accounts**.
    1. Create `securehub-provisioner` with the **Editor** role.
-   2. Add a token and store it as the GitHub secret **`GRAFANA_SA_TOKEN`**.
+   2. Open the account's role picker and also add the fixed role **Alerting Provisioning Writer**. Editor alone can save dashboards but not alert rules: the apply step fails with HTTP 403 (`alert.provisioning:write` needed). If that fixed role is not offered, use the **Admin** role instead.
+   3. Add a token and store it as the GitHub secret **`GRAFANA_SA_TOKEN`**.
 4. **Teammates (optional).** Invite them under grafana.com → Org settings → Members, as Viewer or Editor.
 
 ## Where each value goes

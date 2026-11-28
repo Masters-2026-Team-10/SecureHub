@@ -53,7 +53,7 @@ Telemetry secrets are optional; without them the stack still deploys:
 | Secret name                | Required | Notes                                                    |
 | -------------------------- | -------- | -------------------------------------------------------- |
 | `GRAFANA_CLOUD_OTLP_TOKEN` | No       | Write-only Grafana Cloud token; without it the collector only logs telemetry locally and the deploy prints a warning |
-| `GRAFANA_SA_TOKEN`         | No       | Grafana service-account token (Editor) used by workflow 07 to apply dashboards and alerts |
+| `GRAFANA_SA_TOKEN`         | No       | Grafana service-account token (Editor + Alerting Provisioning Writer, or Admin) used by workflow 07 to apply dashboards and alerts |
 
 See `docs/design-docs/observability-grafana-cloud.md` for how to create them.
 
