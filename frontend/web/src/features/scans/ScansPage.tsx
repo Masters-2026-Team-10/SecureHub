@@ -411,6 +411,9 @@ export function ProjectScans({
 
   const openCreate = () => {
     setEditingId("");
+    setDrafts({});
+    setRetainedRepo(null);
+    branchEditedFor.current = {};
     setFieldErrors({});
     setFormOpen(true);
   };
