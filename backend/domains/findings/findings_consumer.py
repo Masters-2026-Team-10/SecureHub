@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import time
 import uuid
 from datetime import datetime, timezone
@@ -11,6 +12,9 @@ from typing import Any
 
 from backend.shared.securehub.database import connect
 from backend.shared.securehub.messaging import declare_topology, open_connection
+from backend.shared.securehub.telemetry import consumer_span, events_consumed, findings_ingested, trace_headers
+
+logger = logging.getLogger(__name__)
 
 
 def _canonical(value: Any) -> bytes:
@@ -108,10 +112,12 @@ def process_event(event: dict[str, Any]) -> None:
         }
         connection.execute(
             "insert into outbox_events(aggregate_type,aggregate_id,event_type,event_version,exchange_name,"
-            "routing_key,payload,deduplication_key) values('scan',%s,'FindingsIngested',1,'securehub.scanner',"
-            "'events.findings-ingested.v1',%s::jsonb,%s) on conflict(deduplication_key) do nothing",
-            (scan_id, json.dumps(completed), f"findings-ingested:{attempt_id}"),
+            "routing_key,payload,deduplication_key,trace_headers) values('scan',%s,'FindingsIngested',1,"
+            "'securehub.scanner','events.findings-ingested.v1',%s::jsonb,%s,%s::jsonb) "
+            "on conflict(deduplication_key) do nothing",
+            (scan_id, json.dumps(completed), f"findings-ingested:{attempt_id}", json.dumps(trace_headers())),
         )
+    findings_ingested.add(inserted_count, {"outcome": outcome})
 
 
 def run() -> None:
@@ -125,17 +131,25 @@ def run() -> None:
             channel.basic_qos(prefetch_count=1)
 
             def on_message(ch, method, properties, body):
-                try:
-                    process_event(json.loads(body))
-                    ch.basic_ack(method.delivery_tag)
-                except Exception as exc:
-                    print(f"findings event processing error ({type(exc).__name__})", flush=True)
-                    ch.basic_nack(method.delivery_tag, requeue=True)
+                attributes = {"event_type": "FindingsIngestRequested"}
+                with consumer_span("process FindingsIngestRequested", properties.headers) as span:
+                    try:
+                        event = json.loads(body)
+                        span.set_attribute("securehub.scan_id", str(event.get("scanId", "")))
+                        process_event(event)
+                        ch.basic_ack(method.delivery_tag)
+                        events_consumed.add(1, {**attributes, "outcome": "processed"})
+                    except Exception as exc:
+                        logger.warning(
+                            "findings event processing error", extra={"error_type": type(exc).__name__}
+                        )
+                        ch.basic_nack(method.delivery_tag, requeue=True)
+                        events_consumed.add(1, {**attributes, "outcome": "requeued"})
 
             channel.basic_consume(queue="securehub.findings.ingest", on_message_callback=on_message)
             channel.start_consuming()
         except Exception as exc:
-            print(f"findings consumer reconnecting ({type(exc).__name__})", flush=True)
+            logger.warning("findings consumer reconnecting", extra={"error_type": type(exc).__name__})
             time.sleep(3)
 
 

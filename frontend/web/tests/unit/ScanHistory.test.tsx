@@ -258,3 +258,39 @@ it("opens results for an incomplete scan and explains its coverage gap", async (
   );
   expect(onView).toHaveBeenCalledWith(scan);
 });
+
+const runningScan: Scan = {
+  id: "scan-7",
+  targetType: "SAST",
+  target: "repo/example",
+  status: "RUNNING",
+  createdAt: "2026-10-02T00:00:00Z",
+  findingCount: 0,
+};
+
+function renderDetail(scan: Scan, onCancel?: (scan: Scan) => Promise<void>) {
+  return render(
+    <MemoryRouter initialEntries={[`/?scanDetail=${scan.id}`]}>
+      <ScanHistory scans={[scan]} onCancel={onCancel} />
+    </MemoryRouter>,
+  );
+}
+
+it("cancels an active scan from its detail when the role allows it", async () => {
+  const onCancel = vi.fn().mockResolvedValue(undefined);
+  renderDetail(runningScan, onCancel);
+  await userEvent.click(screen.getByRole("button", { name: "Cancel scan" }));
+  expect(onCancel).toHaveBeenCalledWith(runningScan);
+});
+
+it("offers no cancel without permission or once a scan has finished", () => {
+  const { unmount } = renderDetail(runningScan);
+  expect(
+    screen.queryByRole("button", { name: "Cancel scan" }),
+  ).not.toBeInTheDocument();
+  unmount();
+  renderDetail({ ...runningScan, status: "SUCCEEDED" }, vi.fn());
+  expect(
+    screen.queryByRole("button", { name: "Cancel scan" }),
+  ).not.toBeInTheDocument();
+});

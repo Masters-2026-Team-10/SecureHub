@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import signal
 import socket
@@ -15,17 +16,22 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable
 
+from scanner_telemetry import configure_telemetry, job_duration, job_span, jobs_in_flight
 from securehub_messaging import declare_topology, open_connection
 
+logger = logging.getLogger("securehub.scanner")
 
-def _post_json(url: str, payload: dict[str, Any], timeout: int = 20) -> dict[str, Any]:
+
+def _post_json(
+    url: str,
+    payload: dict[str, Any],
+    timeout: int = 20,
+    trace_headers: dict[str, str] | None = None,
+) -> dict[str, Any]:
     body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
-    request = urllib.request.Request(
-        url,
-        data=body,
-        headers={"Authorization": "Bearer " + os.environ["INTERNAL_TOKEN"], "Content-Type": "application/json"},
-        method="POST",
-    )
+    headers = {**(trace_headers or {}), "Content-Type": "application/json"}
+    headers["Authorization"] = "Bearer " + os.environ["INTERNAL_TOKEN"]
+    request = urllib.request.Request(url, data=body, headers=headers, method="POST")
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return json.loads(response.read())
 
@@ -81,20 +87,44 @@ def _process_delivery(
     body: bytes,
     scanner_type: str,
     run_scan: Callable[[dict[str, Any], threading.Event], tuple[dict[str, Any], dict[str, Any]]],
+    headers: dict[str, Any] | None = None,
 ) -> bool:
-    """Claim, run, heartbeat, and submit one job; return whether it was handled."""
+    """Trace and time one job; return whether the delivery was handled."""
 
     event = json.loads(body)
+    attributes = {"scan_type": scanner_type}
+    started = time.monotonic()
+    outcome = "ERROR"
+    jobs_in_flight.add(1, attributes)
+    try:
+        with job_span(scanner_type, headers, event) as (span, trace_headers):
+            handled, outcome = _run_job(event, scanner_type, run_scan, trace_headers)
+            span.set_attribute("securehub.outcome", outcome)
+            return handled
+    finally:
+        jobs_in_flight.add(-1, attributes)
+        job_duration.record(time.monotonic() - started, {**attributes, "outcome": outcome})
+
+
+def _run_job(
+    event: dict[str, Any],
+    scanner_type: str,
+    run_scan: Callable[[dict[str, Any], threading.Event], tuple[dict[str, Any], dict[str, Any]]],
+    trace_headers: dict[str, str],
+) -> tuple[bool, str]:
+    """Claim, run, heartbeat, and submit one job; return (handled, outcome)."""
+
     job_id = str(event["jobId"])
     base_url = _scan_service_url()
     try:
         claim = _post_json(
             f"{base_url}/api/internal/scanner-jobs/{job_id}/claim",
             {"workerId": f"{socket.gethostname()}:{os.getpid()}:{uuid.uuid4()}", "scanType": scanner_type},
+            trace_headers=trace_headers,
         )
     except urllib.error.HTTPError as exc:
         if exc.code in {404, 409}:
-            return True
+            return True, "NOT_CLAIMED"
         raise
 
     cancel_event = threading.Event()
@@ -109,6 +139,7 @@ def _process_delivery(
                 state = _post_json(
                     f"{base_url}/api/internal/scanner-jobs/{job_id}/heartbeat",
                     {"attemptId": claim["attemptId"], "fencingToken": claim["fencingToken"]},
+                    trace_headers=trace_headers,
                 )
                 errors = 0
                 if state.get("deadlineExceeded"):
@@ -158,11 +189,16 @@ def _process_delivery(
         "failureCode": normalized.get("failureCode"),
     }
     try:
-        _post_json(f"{base_url}/api/internal/scanner-jobs/{job_id}/result", result_payload, timeout=90)
-        return True
+        _post_json(
+            f"{base_url}/api/internal/scanner-jobs/{job_id}/result",
+            result_payload,
+            timeout=90,
+            trace_headers=trace_headers,
+        )
+        return True, outcome
     except urllib.error.HTTPError as exc:
         if exc.code in {404, 409}:
-            return True
+            return True, outcome
         raise
 
 
@@ -181,9 +217,12 @@ def consume(scanner_type: str, run_scan: Callable[..., tuple[dict[str, Any], dic
             def on_message(ch, method, properties, body):
                 def work() -> None:
                     try:
-                        ack = _process_delivery(body, scanner_type, run_scan)
+                        ack = _process_delivery(body, scanner_type, run_scan, properties.headers)
                     except Exception as exc:
-                        print(f"{scanner_type} worker delivery error ({type(exc).__name__})", flush=True)
+                        logger.warning(
+                            "scanner delivery error; message requeued",
+                            extra={"scan_type": scanner_type, "error_type": type(exc).__name__},
+                        )
                         ack = False
                     if ack:
                         callback = lambda: ch.basic_ack(method.delivery_tag)
@@ -194,16 +233,19 @@ def consume(scanner_type: str, run_scan: Callable[..., tuple[dict[str, Any], dic
                 threading.Thread(target=work, name=f"{scanner_type.lower()}-job", daemon=True).start()
 
             channel.basic_consume(queue=queue, on_message_callback=on_message)
-            print(f"{scanner_type} worker consuming {routing}", flush=True)
+            logger.info("scanner worker consuming", extra={"scan_type": scanner_type, "routing_key": routing})
             channel.start_consuming()
         except Exception as exc:
-            print(f"{scanner_type} worker reconnecting ({type(exc).__name__})", flush=True)
+            logger.warning(
+                "scanner worker reconnecting", extra={"scan_type": scanner_type, "error_type": type(exc).__name__}
+            )
             time.sleep(3)
 
 
 def serve_health(scanner_type: str, run_scan: Callable[..., tuple[dict[str, Any], dict[str, Any]]]) -> None:
     """Run the worker queue consumer beside a small HTTP health endpoint."""
 
+    configure_telemetry(f"{scanner_type.lower()}-worker")
     threading.Thread(
         target=consume,
         args=(scanner_type, run_scan),

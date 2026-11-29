@@ -146,12 +146,9 @@ export function FindingDetail({
   const identifiers = getSecurityIdentifiers(finding);
   const copyAdvisory = async () => {
     if (!result || !analysis) return;
-    const text = [
-      `Model: ${analysis.model}`,
-      result.summary,
-      result.rationale,
-      ...result.remediation,
-    ].join("\n");
+    const text = [result.summary, result.rationale, ...result.remediation].join(
+      "\n",
+    );
     await navigator.clipboard.writeText(text).catch(() => undefined);
     setCopied(true);
   };
@@ -179,32 +176,26 @@ export function FindingDetail({
           </span>
         )}
       </div>
-      <div className="inline">
-        {canReview ? (
-          <>
-            {!analysis && !historyLoading && (
-              <button
-                className="primary"
-                disabled={aiBusy || saving}
-                onClick={explain}
-              >
-                {aiBusy ? "Analyzing…" : "Explain with AI"}
-              </button>
-            )}
+      {canReview && (
+        <div className="inline">
+          {!analysis && !historyLoading && (
             <button
-              className="secondary"
-              disabled={saving}
-              onClick={() => setAssigning(!assigning)}
+              className="primary"
+              disabled={aiBusy || saving}
+              onClick={explain}
             >
-              Assign reviewer
+              {aiBusy ? "Analyzing…" : "Explain with AI"}
             </button>
-          </>
-        ) : (
-          <p>
-            Editors and Owners can change review state or request AI analysis.
-          </p>
-        )}
-      </div>
+          )}
+          <button
+            className="secondary"
+            disabled={saving}
+            onClick={() => setAssigning(!assigning)}
+          >
+            Assign reviewer
+          </button>
+        </div>
+      )}
       {assigning && canReview && (
         <div className="inline">
           <select
@@ -274,9 +265,6 @@ export function FindingDetail({
         <section className="findings-ai">
           <h3>AI advisory</h3>
           <p>Advisory: does not change findings.</p>
-          <p>
-            <b>Model: {analysis.model}</b>
-          </p>
           <pre>{result.summary}</pre>
           <p>{result.rationale}</p>
           <h4>Remediation</h4>

@@ -5,6 +5,7 @@ import { BrowserRouter } from "react-router";
 import App from "./App";
 import { AuthProvider } from "./auth/AuthProvider";
 import { ToastProvider } from "./components/Toaster";
+import { scheduleTelemetry } from "./observability/scheduleTelemetry";
 import "./styles/fonts.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
@@ -36,3 +37,5 @@ createRoot(root).render(
     </BrowserRouter>
   </React.StrictMode>,
 );
+
+scheduleTelemetry();

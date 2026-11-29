@@ -34,19 +34,15 @@ vi.mock("../../src/auth/cognitoSdk", () => ({
 
 import { apiRequest } from "../../src/api/client";
 import { authenticationApi } from "../../src/api/endpoints/authentication";
-import {
-  isCognitoEnabled,
-  isCognitoSignUpEnabled,
-  isOrganizationSignInEnabled,
-} from "../../src/auth/cognito";
+import { isCognitoEnabled } from "../../src/auth/cognito";
 
 describe("Cognito authentication integration", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv("VITE_COGNITO_FORCE_TEST", "true");
-    vi.stubEnv("VITE_AUTH_PROVIDER", "cognito");
-    vi.stubEnv("VITE_COGNITO_USER_POOL_ID", "ap-southeast-2_TestPool");
-    vi.stubEnv("VITE_COGNITO_USER_POOL_CLIENT_ID", "test-client-id-123");
+    vi.stubEnv("AUTH_PROVIDER", "cognito");
+    vi.stubEnv("COGNITO_USER_POOL_ID", "ap-southeast-2_TestPool");
+    vi.stubEnv("COGNITO_USER_POOL_CLIENT_ID", "test-client-id-123");
   });
 
   afterEach(() => {
@@ -59,32 +55,18 @@ describe("Cognito authentication integration", () => {
   });
 
   it("keeps older builds working when only the pool IDs are set", () => {
-    vi.stubEnv("VITE_AUTH_PROVIDER", "");
+    vi.stubEnv("AUTH_PROVIDER", "");
     expect(isCognitoEnabled()).toBe(true);
   });
 
-  it("reads the root .env names shared with the backend", () => {
-    vi.stubEnv("VITE_AUTH_PROVIDER", "");
-    vi.stubEnv("VITE_COGNITO_USER_POOL_ID", "");
-    vi.stubEnv("VITE_COGNITO_USER_POOL_CLIENT_ID", "");
-    vi.stubEnv("AUTH_PROVIDER", "cognito");
-    vi.stubEnv("COGNITO_USER_POOL_ID", "ap-southeast-2_RootPool");
-    vi.stubEnv("COGNITO_USER_POOL_CLIENT_ID", "root-client-id");
+  it("requires both pool IDs before enabling Cognito", () => {
+    vi.stubEnv("COGNITO_USER_POOL_CLIENT_ID", "");
 
-    expect(isCognitoEnabled()).toBe(true);
-  });
-
-  it("offers organization sign-in only when the workspace enables it", () => {
-    vi.stubEnv("VITE_COGNITO_GOOGLE_LOGIN", "");
-    expect(isOrganizationSignInEnabled()).toBe(false);
-    vi.stubEnv("VITE_COGNITO_GOOGLE_LOGIN", "true");
-    expect(isOrganizationSignInEnabled()).toBe(true);
-    vi.stubEnv("VITE_COGNITO_GOOGLE_LOGIN", "false");
-    expect(isOrganizationSignInEnabled()).toBe(false);
+    expect(isCognitoEnabled()).toBe(false);
   });
 
   it("stays on database mode when the build selects it explicitly", () => {
-    vi.stubEnv("VITE_AUTH_PROVIDER", "database");
+    vi.stubEnv("AUTH_PROVIDER", "database");
     expect(isCognitoEnabled()).toBe(false);
   });
 
@@ -466,12 +448,7 @@ describe("Cognito authentication integration", () => {
     ).rejects.toThrow("Password does not conform to policy");
   });
 
-  it("advertises self sign-up only when VITE_COGNITO_SIGNUP enables it", async () => {
-    vi.stubEnv("VITE_COGNITO_SIGNUP", "");
-    expect(isCognitoSignUpEnabled()).toBe(false);
-    vi.stubEnv("VITE_COGNITO_SIGNUP", "true");
-    expect(isCognitoSignUpEnabled()).toBe(true);
-
+  it("advertises self sign-up for Cognito workspaces", async () => {
     sdkMocks.fetchAuthSession.mockResolvedValue({});
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(JSON.stringify({ provider: "cognito" }), {

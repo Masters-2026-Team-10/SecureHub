@@ -1,6 +1,6 @@
 # SecureHub product and frontend understanding
 
-Rechecked 2026-10-10 21:31 +0800 against **`origin/master` `7dcaffc`** (merge of PR #11 `architecture-2`, 2026-10-10 21:11 +0800). `git fetch origin master` and `git ls-remote origin refs/heads/master` both returned that SHA, so the remote-tracking reference is current. Branch `Frontend_Enhancement_1` is rebased onto it (0 ahead, 0 behind). Local `master` (`49085fe`) is still 47 commits behind and was not used.
+Rechecked  against **`origin/master` `7dcaffc`** (merge of PR #11 `architecture-2`, ). `git fetch origin master` and `git ls-remote origin refs/heads/master` both returned that SHA, so the remote-tracking reference is current. Branch `Frontend_Enhancement_1` is rebased onto it (0 ahead, 0 behind). Local `master` (`49085fe`) is still 47 commits behind and was not used.
 
 PR #11 changed only `docs/`. `git diff 20cfb06 origin/master -- frontend/web backend contracts` is empty, so the product/API baseline is `7dcaffc` and its frontend/backend trees match `20cfb06`. Routes in `backend/services/*/routes.py` were re-listed this pass; no cancel, scan-by-id, or scan-specific findings endpoints exist.
 
@@ -9,21 +9,21 @@ PR #11 changed only `docs/`. `git diff 20cfb06 origin/master -- frontend/web bac
 ## Sources read
 
 - Guidance: `AGENTS.md`, `frontend/web/AGENTS.md`, `.apm/skills/securehub-engineering-standards/SKILL.md` and `references/typescript-react.md`, Graphify queries over `graphify-out/graph.json`.
-- Architecture package (entrypoint replaces the former `docs/architecture.md` and `docs/acceptance.md`): `docs/design-docs/architecture-diagrams/README.md`, `05-logical-architecture.md`, `06-scan-creation.md`, `07-worker-claim.md`, `08-entity-relationship-diagram.md`, `docs/design-docs/api-specification.md`, `docs/observability.md`, `docs/exec-plans/architecture-gap-work-items.md`, `docs/design-docs/repository-structure.md`.
+- Architecture package (entrypoint replaces the former `docs/architecture.md` and `docs/acceptance.md`): `docs/design-docs/architecture-diagrams/README.md`, `05-logical-architecture.md`, `06-scan-creation.md`, `07-worker-claim.md`, `08-entity-relationship-diagram.md`, `openspec/specs/api/spec.md` (was `docs/design-docs/api-specification.md`), `openspec/specs/observability/spec.md` (was `docs/observability.md`), `openspec/changes/architecture-gap-work-items/` (was `docs/exec-plans/architecture-gap-work-items.md`), `docs/design-docs/repository-structure.md`.
 - Product docs: `README.md` ("How SecureHub works", "Using the current UI", "Current implementation status").
 - Code: `frontend/web/src/**`; `backend/services/*/routes.py` and `*_service.py`; `backend/shared/securehub/{security,contracts}.py`; `frontend/web/{nginx.conf,vite.config.ts}`.
 - Proposal: `MTech SE Project Proposal_Application Security Testing Platform.docx` (Google Drive) and `…Proposal.pdf` (OneDrive, 7 pages). Both were read; the content is the same. The Cellini/Team 10 proposal and empty templates were excluded.
-- Previous brief `SecureHub_Frontend_Redesign_Prompt.txt` (the brief that produced the rejected "premium" redesign) and `SecureHub_UI_References_2026-10-07/` (47 screenshots; a sample was re-opened in this pass). The older `SecureHub_UI_References_2026-10-06.zip` contains the same first 35 screenshots.
+- Previous brief `SecureHub_Frontend_Redesign_Prompt.txt` (the brief that produced the rejected "premium" redesign) and `SecureHub_UI_References_/` (47 screenshots; a sample was re-opened in this pass). The older `SecureHub_UI_References_.zip` contains the same first 35 screenshots.
 - **Not accessible:** the 44 Facebook reel links. The first link resolves (HTTP 200, redirect to a reel page), but playback needs the Facebook player and a signed-in session. Video content is not described anywhere in these documents.
 
 ## Users and roles
 
 | Role | What they do in SecureHub | Enforcement |
 |---|---|---|
-| Owner | Manages project, members, sources, scan profiles, policies, integrations, AI provider; full triage | `membership(..., owner=True)` in `backend/shared/securehub/security.py` |
-| Editor | Registers sources, configures and launches scans, triages, assigns, comments, requests AI analysis | `membership(..., write=True)` rejects Viewers |
-| Viewer | Reads dashboards, findings, evidence, reports, AI history; uses project chat; sets own notification preferences | Any membership |
-| Platform admin | Maintains global knowledge references | Allowlist in `is_platform_admin`, never client input |
+| Owner | Everything an Editor does, plus invites people, changes roles and removes members | `membership(..., owner=True)` in `backend/shared/securehub/security.py` |
+| Editor | Registers sources, configures, runs and cancels scans, confirms DAST authorization, triages, assigns, comments, requests new AI analysis | `membership(..., write=True)` rejects Viewers |
+| Viewer | Reads dashboards, scans, findings, evidence and existing AI advice; exports; asks project chat (answers only); sees people and roles; sets own notification preferences | Any membership |
+| Platform admin | Reads platform service health | Allowlist in `is_platform_admin`, never client input |
 
 Personas used in design work: **security analyst** (triage, evidence), **developer** (fix guidance, verification scan), **project lead** (coverage, posture, reporting). Every route under `/projects/:projectId` is project-scoped, so project context must stay visible.
 
@@ -47,7 +47,7 @@ The same Scans and Findings content is reachable from two places (project tab an
 
 | Journey | Implemented | Limits the UI must respect |
 |---|---|---|
-| Sign in / sign out | Yes — local database users or the selected AWS Cognito user pool (email/password, MFA challenges, password reset, opt-in self sign-up via `VITE_COGNITO_SIGNUP`); both modes use a SecureHub `HttpOnly` `SameSite=Lax` cookie, `/v1/auth/me`, and logout revokes the server session. | No OIDC/SSO redirects or CSRF token; database signup/password-reset endpoints do not exist |
+| Sign in / sign out | Yes — local database users or the selected AWS Cognito user pool (email/password, MFA challenges, password reset, self sign-up for Cognito); both modes use a SecureHub `HttpOnly` `SameSite=Lax` cookie, `/v1/auth/me`, and logout revokes the server session. | No OIDC/SSO redirects or CSRF token; database signup/password-reset endpoints do not exist |
 | Project and team | Yes — create project; list members; Owner invites (may return a one-time password for database mode). Cognito identities link to existing users by verified email; pending Cognito invitations are accepted at first sign-in. | Invitation email delivery is not implemented. A Cognito signup without an invitation has no project membership and never becomes Owner automatically. Role change and removal exist in the API (`PUT`/`DELETE …/members/{user_id}`) but **no UI calls them**. Registered-user picker — not implemented. Read-only check of `routes.py`, `project_service.py`, `models.py`, and `security.py` on 11 October 2026: `POST /v1/projects` accepts `{name}` only; members/invitations are per-project; inviting an unknown email in database auth can create an account; there is no user directory. The dialog says “Member selection is not available in this version.” No `/users` call, no scraped memberships, no silent invitations. |
 | Source registration | Yes — public GitHub HTTPS repositories can be registered from the Scans form or Sources; authorized website URLs via DAST profiles | No GitHub App, private repos, uploads, or GitHub account/org discovery. Registration does not contact GitHub |
 | Scan configuration and launch | Yes — one Scan type dropdown; one source+schedule form; Semgrep (repository) and ZAP (URL); profiles; MANUAL/DAILY/WEEKLY/MONTHLY UTC schedules; Edit frequency popup; pause/resume; run now | In-process dispatch (`scan_runtime.submit`). No cancel, no idempotency key. UI now guards the in-flight save/run for that operation only |
@@ -96,8 +96,8 @@ The architecture package describes the **target**. `docs/exec-plans/architecture
 ## Documentation discrepancies found (not edited; outside this frontend task)
 
 - `README.md` lines 8 and 1018 link to `docs/acceptance.md`, which PR #11 deleted. Present on `7dcaffc`.
-- `docs/design-docs/architecture-diagrams/README.md` links `../observability.md`, `architecture-gap-work-items.md` and `../../README.md`; the files are at `docs/observability.md`, `docs/exec-plans/architecture-gap-work-items.md` and the repository root (three levels up).
-- `docs/exec-plans/architecture-gap-work-items.md` uses links relative to `docs/` from inside `docs/exec-plans/`; 25 relative links do not resolve.
+- `docs/design-docs/architecture-diagrams/README.md` links `../observability.md`, `architecture-gap-work-items.md` and `../../README.md`; the files are at `openspec/specs/observability/spec.md` (was `docs/observability.md`), `openspec/changes/architecture-gap-work-items/` (was `docs/exec-plans/architecture-gap-work-items.md`) and the repository root (three levels up).
+- `openspec/changes/architecture-gap-work-items/` (was `docs/exec-plans/architecture-gap-work-items.md`) uses links relative to `docs/` from inside `docs/exec-plans/`; 25 relative links do not resolve.
 - The API specification's paths omit `/api/v1` and the `projects/{project}` scope used by every real route.
 - README says Owners "can change or remove members"; true for the API, but the UI has no control for it.
 - README says Viewers may request AI analysis; `analyze_finding`/`analyze_scan` use `membership(..., write=True)`, so Viewers get 403. The "Explain with AI" button is not role-gated.

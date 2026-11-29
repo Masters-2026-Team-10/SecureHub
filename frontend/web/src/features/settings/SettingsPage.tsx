@@ -6,7 +6,7 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { useSearchParams } from "react-router";
 import { IconAction } from "../../components/IconAction";
 import { Modal } from "../../components/Modal";
@@ -235,6 +235,53 @@ function UsersSettings({
       setSaving(false);
     }
   };
+  const [confirmRemoveId, setConfirmRemoveId] = useState("");
+  // The API refuses an Owner removing themselves; hide that action.
+  const canRemove = (
+    person: VisiblePerson,
+    access: VisiblePerson["projects"][number],
+  ) => access.canEdit && person.email !== callerEmail;
+  const canRemoveSelected = Boolean(
+    selected?.projects.some((access) => canRemove(selected, access)),
+  );
+  const removeAccess = async (
+    person: VisiblePerson,
+    access: VisiblePerson["projects"][number],
+  ) => {
+    if (!access.userId || !access.canEdit || saving) return;
+    setSaving(true);
+    try {
+      await projectsApi.removeMember(access.projectId, access.userId);
+      const withoutAccess = (item: VisiblePerson) => ({
+        ...item,
+        projects: item.projects.filter(
+          (entry) => entry.projectId !== access.projectId,
+        ),
+      });
+      setPeople((current) =>
+        current
+          .map((item) => (item.key === person.key ? withoutAccess(item) : item))
+          .filter((item) => item.projects.length),
+      );
+      setSelected((current) => {
+        if (!current || current.key !== person.key) return current;
+        const next = withoutAccess(current);
+        return next.projects.length ? next : null;
+      });
+      notify(
+        `${person.email} no longer has access to ${access.projectName}.`,
+        "success",
+      );
+    } catch (error) {
+      notify(
+        error instanceof Error ? error.message : "Could not remove access.",
+        "danger",
+      );
+    } finally {
+      setSaving(false);
+      setConfirmRemoveId("");
+    }
+  };
   const openInvite = (email = "", excludeProjectIds: string[] = []) => {
     const available = ownedProjects.filter(
       (item) => !excludeProjectIds.includes(item.id),
@@ -459,6 +506,7 @@ function UsersSettings({
                       type="button"
                       className="linkbutton"
                       onClick={() => {
+                        setConfirmRemoveId("");
                         setSelected(person);
                       }}
                     >
@@ -497,6 +545,11 @@ function UsersSettings({
               <tr>
                 <th>Project</th>
                 <th>Role</th>
+                {canRemoveSelected && (
+                  <th>
+                    <span className="sr-only">Access</span>
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -506,6 +559,7 @@ function UsersSettings({
                   <td>
                     {access.canEdit ? (
                       <select
+                        className="access-role"
                         aria-label={`Role in ${access.projectName}`}
                         value={access.role}
                         disabled={
@@ -531,6 +585,41 @@ function UsersSettings({
                       access.role
                     )}
                   </td>
+                  {canRemoveSelected && (
+                    <td>
+                      {canRemove(selected, access) &&
+                        (confirmRemoveId === access.projectId ? (
+                          <div className="modal-actions">
+                            <button
+                              type="button"
+                              className="primary danger"
+                              disabled={saving}
+                              onClick={() =>
+                                void removeAccess(selected, access)
+                              }
+                            >
+                              {saving ? "Removing…" : "Confirm removal"}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={saving}
+                              onClick={() => setConfirmRemoveId("")}
+                            >
+                              Keep
+                            </button>
+                          </div>
+                        ) : (
+                          <IconAction
+                            label={`Remove from ${access.projectName}`}
+                            tone="danger"
+                            disabled={saving}
+                            onClick={() => setConfirmRemoveId(access.projectId)}
+                          >
+                            <Trash2 size={16} aria-hidden="true" />
+                          </IconAction>
+                        ))}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

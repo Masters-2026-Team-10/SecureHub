@@ -10,10 +10,10 @@ This directory is the entrypoint to SecureHub's architecture documentation. The 
 | [06-scan-creation.md](06-scan-creation.md) | Sequence diagram | Scan creation and transactional outbox, worker claim, report persistence, Findings ingestion, and final scan status. |
 | [07-worker-claim.md](07-worker-claim.md) | Sequence diagram | Lease expiry recovery: RabbitMQ redelivery, DB-authoritative claim checks, recovery scheduling, a new fenced attempt, and stale result handling. |
 | [08-entity-relationship-diagram.md](08-entity-relationship-diagram.md) | ER diagram | Current scanner tables from migration `018`: requests, jobs, attempts, DB-only raw JSON result evidence, outbox/inbox, and finding lineage. |
-| [../scanner-orchestration.md](../scanner-orchestration.md) | Implementation reference | Table responsibilities, state meanings, event flow, retry/recovery behavior, raw-report storage, and local migration workflow. |
-| [../api-specification.md](../api-specification.md) | Specification | Resource-oriented REST contract: endpoint catalog and minimum roles, gateway authentication with per-service authorization, idempotency keys, and rate-limit behavior. |
-| [../observability.md](../observability.md) | Specification | Structured logging, distributed tracing with end-to-end correlation IDs, and metrics for answering "what happened to this scan?" |
-| [architecture-gap-work-items.md](architecture-gap-work-items.md) | Gap analysis | Ordered work items mapping each target-architecture capability above to the current (transitional) code, with file/symbol/migration evidence. |
+| [../scanner-orchestration.md](../scanner-orchestration.md) | Implementation reference | Table responsibilities, state meanings, event flow, retry/recovery behavior, raw-report storage, and local migration workflow. Migrated to `openspec/specs/scanner-orchestration/spec.md`. |
+| [../api-specification.md](../api-specification.md) | Specification | Resource-oriented REST contract: endpoint catalog and minimum roles, gateway authentication with per-service authorization, idempotency keys, and rate-limit behavior. Migrated to `openspec/specs/api/spec.md`. |
+| [../observability.md](../observability.md) | Specification | Structured logging, distributed tracing with end-to-end correlation IDs, and metrics for answering "what happened to this scan?". Migrated to `openspec/specs/observability/spec.md`. |
+| [architecture-gap-work-items.md](architecture-gap-work-items.md) | Gap analysis | Ordered work items mapping each target-architecture capability above to the current (transitional) code, with file/symbol/migration evidence. Migrated to `openspec/changes/architecture-gap-work-items/`. |
 
 ## Scope of the logical diagram
 

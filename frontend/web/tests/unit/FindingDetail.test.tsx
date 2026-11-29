@@ -127,7 +127,7 @@ it("does not show AI loading or refetch AI history when the review state changes
   expect(historyReads).toHaveLength(1);
 });
 
-it("shows a stored advisory with its model and without flashing the AI request button", async () => {
+it("shows a stored advisory without its model or flashing the AI request button", async () => {
   let finishHistory: (value: unknown) => void = () => undefined;
   const api = vi.fn(
     () =>
@@ -140,7 +140,7 @@ it("shows a stored advisory with its model and without flashing the AI request b
   expect(screen.queryByRole("button", { name: "Explain with AI" })).toBeNull();
   finishHistory([storedAnalysis]);
   expect(await screen.findByText("Stored summary")).toBeInTheDocument();
-  expect(screen.getByText("Model: security-model")).toBeInTheDocument();
+  expect(screen.queryByText("Model: security-model")).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Explain with AI" })).toBeNull();
   expect(screen.queryByText("Analyzing…")).toBeNull();
 });
@@ -202,4 +202,35 @@ it("shows the same generic toast, not the backend detail, when stored analyses f
   expect(
     await screen.findByRole("button", { name: "Explain with AI" }),
   ).toBeEnabled();
+});
+
+it("shows a Viewer the finding and stored advice without any review actions or role note", async () => {
+  const api = vi.fn().mockResolvedValue([storedAnalysis]);
+  renderDetail(api, { role: "VIEWER" });
+  expect(await screen.findByText("Stored summary")).toBeInTheDocument();
+  for (const name of [
+    "Explain with AI",
+    "Assign reviewer",
+    "Needs review",
+    "To fix",
+    "Accepted",
+  ]) {
+    expect(screen.queryByRole("button", { name })).toBeNull();
+  }
+  expect(screen.queryByText(/Editors and Owners can/)).toBeNull();
+});
+
+it("still gives an Editor every review action the Viewer test checks for", async () => {
+  renderDetail(vi.fn().mockResolvedValue([]));
+  expect(
+    await screen.findByRole("button", { name: "Explain with AI" }),
+  ).toBeInTheDocument();
+  for (const name of [
+    "Assign reviewer",
+    "Needs review",
+    "To fix",
+    "Accepted",
+  ]) {
+    expect(screen.getByRole("button", { name })).toBeInTheDocument();
+  }
 });

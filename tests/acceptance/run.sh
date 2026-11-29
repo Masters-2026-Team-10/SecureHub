@@ -39,10 +39,14 @@ if printf '%s' "$ai_status" | grep -q '"available":true'; then
   conversation=$(printf '%s' "$chat" | sed -n 's/.*"conversationId":"\([^"]*\)".*/\1/p')
   test -n "$conversation"
   curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai/conversations/$conversation/messages" | grep -q '"role":"assistant"'
-else
+elif printf '%s' "$ai_status" | grep -q '"configured":false'; then
   ai_available=0
   curl -sS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"question":"What should I prioritize?"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai/chat" -o /tmp/ai-chat-unavailable -w '%{http_code}' | grep -q 503
   grep -q 'AI unavailable' /tmp/ai-chat-unavailable
+else
+  # A model-list diagnostic cannot establish whether chat completions work.
+  # Avoid a potentially billable hosted-model request in the acceptance suite.
+  ai_available=unknown
 fi
 finding=$(curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
 if [ -n "$finding" ]; then
@@ -58,12 +62,21 @@ if [ -n "$finding" ]; then
     reused_id=$(printf '%s' "$reused" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
     test -n "$analysis_id" && test "$analysis_id" = "$reused_id"
     curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/analyses?finding_id=$finding" | grep -q '"status":"COMPLETED"'
-  else
+  elif [ "$ai_available" = 0 ]; then
     curl -sS -X POST -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings/$finding/analysis?force=true" -o /tmp/ai-analysis-unavailable -w '%{http_code}' | grep -q 503
     grep -q 'AI unavailable' /tmp/ai-analysis-unavailable
   fi
 fi
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/members" | grep -q 'viewer@demo.local'
+# Role matrix: Viewers read and chat but cannot run scans; Editors cannot manage members.
+viewer=$(curl -fsS -H 'X-SecureHub-CLI: 1' -H 'Content-Type: application/json' -d "{\"email\":\"viewer@demo.local\",\"password\":\"$password\"}" "$base/api/v1/auth/login" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+editor=$(curl -fsS -H 'X-SecureHub-CLI: 1' -H 'Content-Type: application/json' -d "{\"email\":\"editor@demo.local\",\"password\":\"$password\"}" "$base/api/v1/auth/login" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+test -n "$viewer" && test -n "$editor"
+curl -fsS -H "X-Demo-User: $viewer" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/members" | grep -q 'editor@demo.local'
+curl -sS -H "X-Demo-User: $viewer" -H 'Content-Type: application/json' -d '{"target_type":"SAST","target":"demo/source"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/scans" -o /tmp/scan-viewer -w '%{http_code}' | grep -q 403
+viewer_chat=$(curl -sS -H "X-Demo-User: $viewer" -H 'Content-Type: application/json' -d '{"question":"What should I prioritize?"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai/chat" -o /tmp/chat-viewer -w '%{http_code}')
+test "$viewer_chat" = 200 || test "$viewer_chat" = 503
+curl -sS -H "X-Demo-User: $editor" -H 'Content-Type: application/json' -d '{"email":"someone@demo.local","role":"VIEWER"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/invitations" -o /tmp/invite-editor -w '%{http_code}' | grep -q 403
 # Service health is platform-admin only; the demo owner is a platform admin in the local stack.
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/platform/service-health" | grep -q '"checkedAt"'
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/notifications" | grep -q 'Welcome to SecureHub'

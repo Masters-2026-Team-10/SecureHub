@@ -33,6 +33,13 @@ const ACTIVE_STATUSES: ReadonlySet<ScanStatus> = new Set([
   "PROCESSING_RESULTS",
   "CANCELLATION_REQUESTED",
 ]);
+// The API finalises queued scans at once and asks running ones to stop; a scan
+// already importing results cannot be cancelled.
+const CANCELLABLE_STATUSES: ReadonlySet<ScanStatus> = new Set([
+  "QUEUED",
+  "RUNNING",
+  "RETRY_WAIT",
+]);
 const COMPLETED_STATUSES: ReadonlySet<ScanStatus> = new Set([
   "SUCCEEDED",
   "CANCELLED",
@@ -101,13 +108,26 @@ export function ScanHistory({
   scans,
   repositories = [],
   onView,
+  onCancel,
   compact = false,
 }: {
   scans: Scan[];
   repositories?: Repository[];
   onView?: (scan: Scan) => void;
+  /** Present only for roles allowed to cancel scans. */
+  onCancel?: (scan: Scan) => Promise<void>;
   compact?: boolean;
 }) {
+  const [cancellingId, setCancellingId] = useState("");
+  const cancel = async (scan: Scan) => {
+    if (!onCancel || cancellingId) return;
+    setCancellingId(scan.id);
+    try {
+      await onCancel(scan);
+    } finally {
+      setCancellingId("");
+    }
+  };
   const [query, setQuery] = useState(""),
     [statusFilter, setStatusFilter] = useState<
       "ALL" | "ACTIVE" | "ATTENTION" | "COMPLETED"
@@ -426,6 +446,15 @@ export function ScanHistory({
                 ? "Waiting for a scanner worker."
                 : "Scanner is running. Status updates automatically."}
             </div>
+          )}
+          {onCancel && CANCELLABLE_STATUSES.has(selected.status) && (
+            <button
+              type="button"
+              onClick={() => void cancel(selected)}
+              disabled={Boolean(cancellingId)}
+            >
+              {cancellingId === selected.id ? "Cancelling…" : "Cancel scan"}
+            </button>
           )}
           {canOpenFindings(selected) && onView && (
             <button

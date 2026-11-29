@@ -14,8 +14,8 @@ name: SecureHub - Deploy to Single Droplet
 #   POSTGRES_PASSWORD        Postgres superuser password (URL-safe: a-z A-Z 0-9 - _)
 #   RABBITMQ_PASSWORD        RabbitMQ default-user password (URL-safe: a-z A-Z 0-9 - _)
 #   LOCAL_DEMO_PASSWORD      Password used to seed demo database accounts
-#   VITE_COGNITO_USER_POOL_ID        Cognito User Pool ID baked into the web build
-#   VITE_COGNITO_USER_POOL_CLIENT_ID Cognito User Pool Client ID baked into the web build
+#   COGNITO_USER_POOL_ID              Cognito User Pool ID baked into the web build
+#   COGNITO_USER_POOL_CLIENT_ID       Cognito User Pool Client ID baked into the web build
 #   (optional: AI_API_KEY for the OpenAI-compatible AI endpoint, TELEGRAM_BOT_TOKEN, etc.)
 #
 # Passwords are inlined into DATABASE_URL and RABBITMQ_URL, so they must be
@@ -58,7 +58,6 @@ jobs:
           DOMAIN=${{ vars.DOMAIN }}
           SECUREHUB_ENV=production
           AUTH_PROVIDER=database
-          DEMO_AUTH_ENABLED=false
           LOCAL_DEMO_PASSWORD=${{ secrets.LOCAL_DEMO_PASSWORD }}
           SESSION_HOURS=12
           SESSION_SECRET=${{ secrets.SESSION_SECRET }}
@@ -91,8 +90,9 @@ jobs:
           PUBLIC_URL=${{ vars.PUBLIC_URL }}
           COGNITO_USER_POOL_ID=${{ secrets.VITE_COGNITO_USER_POOL_ID }}
           COGNITO_USER_POOL_CLIENT_ID=${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}
-          VITE_COGNITO_USER_POOL_ID=${{ secrets.VITE_COGNITO_USER_POOL_ID }}
-          VITE_COGNITO_USER_POOL_CLIENT_ID=${{ secrets.VITE_COGNITO_USER_POOL_CLIENT_ID }}
+          GRAFANA_CLOUD_OTLP_TOKEN=${{ secrets.GRAFANA_CLOUD_OTLP_TOKEN }}
+          VITE_OTEL_ENABLED=true
+          VITE_OTEL_SAMPLE_RATE=1
           EOF
           chmod 600 .env.cloud
 
@@ -105,7 +105,7 @@ jobs:
             --exclude='frontend/web/node_modules' \
             --exclude='graphify-out' \
             -czf securehub-src.tar.gz \
-            backend frontend infrastructure services scripts contracts
+            backend frontend infrastructure observability services scripts contracts
           ls -lh securehub-src.tar.gz
 
       - name: Upload deployment files
@@ -160,6 +160,28 @@ jobs:
              export SECUREHUB_REGISTRY=securehub-local && \
              export IMAGE_VERSION=latest && \
              sh scripts/deploy-droplet.sh"
+
+      - name: Check the OpenTelemetry Collector
+        env:
+          SSH_HOST: ${{ secrets.DROPLET_SSH_HOST }}
+          SSH_USER: ${{ secrets.DROPLET_SSH_USER || 'root' }}
+        run: |
+          set -eu
+          target="$SSH_USER@$SSH_HOST"
+          # Prints "running cloud|debug <error-line-count>"; never prints log contents.
+          state=$(ssh -i ~/.ssh/id_deploy "$target" '
+            id=$(docker ps -q --filter name=otel-collector --filter status=running | head -n 1)
+            [ -n "$id" ] || { echo "stopped"; exit 0; }
+            mode=debug
+            docker inspect --format "{{join .Args \" \"}}" "$id" | grep -q pipelines-cloud.yaml && mode=cloud
+            errors=$(docker logs --since 10m "$id" 2>&1 | grep -ci "\berror\b" || true)
+            echo "running $mode $errors"')
+          echo "Collector: $state"
+          case "$state" in
+            running\ cloud*) ;;
+            running\ debug*) echo "::warning::GRAFANA_CLOUD_OTLP_TOKEN is not set; the collector only logs telemetry locally." ;;
+            *) echo "::error::The OpenTelemetry Collector is not running."; exit 1 ;;
+          esac
 
       - name: Smoke test the hosted environment
         env:

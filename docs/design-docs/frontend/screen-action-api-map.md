@@ -1,8 +1,8 @@
 # Screen and action to API map
 
-Read-only inspection on 2026-10-10 against **`origin/master` `7dcaffc`** (verified with `git ls-remote`) plus the reverted frontend tree. PR #11 changed only `docs/`, so every route and field below was re-checked against code identical to the previous baseline `20cfb06`. Backend files were not edited. Server validation and membership remain authoritative.
+Read-only inspection against **`origin/master` `7dcaffc`** (verified with `git ls-remote`) plus the reverted frontend tree. PR #11 changed only `docs/`, so every route and field below was re-checked against code identical to the previous baseline `20cfb06`. Backend files were not edited. Server validation and membership remain authoritative.
 
-Endpoints described only in `docs/design-docs/api-specification.md` and the architecture package (target, not implemented) are listed separately under "Target-only endpoints". They must not appear as working UI.
+Endpoints described only in `openspec/specs/api/spec.md` (was `docs/design-docs/api-specification.md`) and the architecture package (target, not implemented) are listed separately under "Target-only endpoints". They must not appear as working UI.
 
 Journey order follows domain relationships: identity → project membership → source → scan profile → scan request → findings → advisory AI. It does not follow backend folder names.
 
@@ -51,7 +51,7 @@ Partial-failure rule: `App.tsx` `loadProject` uses `Promise.all` over 16 reads. 
 | Sign out | Top bar | `POST /v1/auth/logout` | SecureHub cookie | 204; cookie deleted and server session revoked | Session | Button shows “Signing out…”; UI clears `user`/`project` even if the call fails | `App.tsx`, `AuthProvider.tsx` |
 | Change password | Top bar key icon → dialog | `POST /v1/auth/password/change` | `{ currentPassword, newPassword }` (each ≥ 8) | 204; the user's other sessions are revoked, this one stays | Database provider; hidden for Cognito accounts | Mismatch and same-password caught client-side; wrong current password → 400 “Current password is incorrect.” (not 401, so the session survives) | `ChangePasswordDialog.tsx`, `auth_service.py` (`change_password`) |
 
-Database provider: no signup or password reset exists — those remain Owner invitations. Cognito sign-up appears only when `VITE_COGNITO_SIGNUP=true`; a completed Cognito sign-in exchanges its verified ID token for the same server-side session cookie used by SecureHub APIs. New Cognito users gain project membership only from a pending invitation for their verified email; registration never grants Owner by itself.
+Database provider: no signup or password reset exists — those remain Owner invitations. Cognito sign-up appears whenever the Cognito provider is active; a completed Cognito sign-in exchanges its verified ID token for the same server-side session cookie used by SecureHub APIs. New Cognito users gain project membership only from a pending invitation for their verified email; registration never grants Owner by itself.
 
 ## Projects and membership
 
@@ -59,7 +59,7 @@ Database provider: no signup or password reset exists — those remain Owner inv
 |---|---|---|---|---|---|---|---|
 | List workspaces | Projects, header switcher | `GET /v1/projects` | — | `id`, `name`, `role` | Signed-in user; membership filtered | Empty → create form; error banner | `projects.ts`, `project_service.py` |
 | Create project | Projects “New project” dialog | `POST /v1/projects` | `{ name }` 2–120 chars | Created project; UI then `choose(id)` | Any signed-in user | Dialog error; name kept; refresh-fail is not a second create | `ProjectsPage.tsx` |
-| Select registered users at create | **Not implemented** | No application-wide user directory | — | — | — | Dialog: “Member selection is not available in this version.” | `routes.py`, `project_service.py`, `models.py`, `security.py` (2026-10-11) |
+| Select registered users at create | **Not implemented** | No application-wide user directory | — | — | — | Dialog: “Member selection is not available in this version.” | `routes.py`, `project_service.py`, `models.py`, `security.py` () |
 | Open project | Tile / switcher | local navigate | — | Loads the project batch below | Member | Unknown id → 403 on the batch | `routes.ts` |
 | Project overview counts | Dashboard (also unused fields) | `GET /v1/projects/{id}/dashboard` | — | `role`, `scanCount`, `severityCounts`, `limitations[]` | Member | The page currently derives KPIs from the findings/scans arrays, not these counts | `projects/routes.py` |
 | Team list | Settings | `GET /v1/projects/{id}/members` | — | `members[]`, `invitations[]` | Member | — | `projects/routes.py` |
@@ -152,21 +152,32 @@ Webhook `POST /api/v1/telegram/webhook` is not a UI action.
 
 ## Permission reminder (code, not README)
 
-`membership(..., write=True)` rejects Viewers. `owner=True` requires Owner.
+`membership(..., write=True)` rejects Viewers. `owner=True` requires Owner. Any signed-in user can create a project and becomes its Owner. `tests/unit/test_role_access_matrix.py` locks this table in.
 
 | Action | Viewer | Editor | Owner |
 |---|---|---|---|
-| Read project, scans, findings, evidence, reports snapshot | Yes | Yes | Yes |
-| Notification prefs, Telegram link | Yes | Yes | Yes |
-| Add source, run scan, change review state, assign, comment POST, AI analysis POST | 403 | Yes | Yes |
-| Invite / change roles | 403 | 403 | Yes |
-| Global knowledge documents | read | read | read; write if platform admin |
+| View projects, overview, metrics, recent activity | Yes | Yes | Yes |
+| View scan configurations, schedules, history and details | Yes | Yes | Yes |
+| Add a repository or change its branch | 403 | Yes | Yes |
+| Create, edit, enable, pause or delete scan configurations and schedules | 403 | Yes | Yes |
+| Run or cancel scans | 403 | Yes | Yes |
+| Configure and confirm DAST target authorization | 403 | Yes | Yes |
+| View, search and filter findings, evidence and existing AI advice | Yes | Yes | Yes |
+| Export filtered findings and analysis (client-side) | Yes | Yes | Yes |
+| Assign a reviewer, change review state, accept a finding, comment | 403 | Yes | Yes |
+| Request a new AI explanation (`POST …/analysis`) | 403 | Yes | Yes |
+| Project AI chat (answers from project data only, never acts) | Yes | Yes | Yes |
+| View people and their roles | Yes | Yes | Yes |
+| Invite, change roles, remove members | 403 | 403 | Yes |
+| Own notification preferences, mark read, link Telegram | Yes | Yes | Yes |
+| Change own password, sign out | Yes | Yes | Yes |
+
+A role change, removal or invitation that would leave a project without an Owner returns 409.
 
 ## Backend limitations the UI must not fake
 
 | Desired interaction | Backend today | Frontend alternative |
 |---|---|---|
-| Cancel a running scan | No endpoint | Show status + age only |
 | False-positive state | Not in `FindingUpdateIn` | Use Accept, or leave Needs review; show AI assessment as text |
 | Comment thread | POST only | Do not render a fake history. Optional: POST-and-confirm without a list |
 | More than 50 findings | `limit`/`offset` exist, unused | Send `limit=100`; if 100 returned, say “Showing the first 100. Narrow filters or open a scan.” |

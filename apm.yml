@@ -23,6 +23,12 @@ dependencies:
         - core-web-vitals
         - performance
     - Fission-AI/OpenSpec#3e4d5f0769e2857c8eb54f149cbf5e4f703fa04c
-  mcp: []
+  mcp:
+    - name: playwright
+      registry: false
+      transport: stdio
+      command: npx
+      args:
+        - '@playwright/mcp@latest'
 includes: auto
 scripts: {}
