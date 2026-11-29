@@ -13,7 +13,8 @@ sys.path.insert(0, SHARED)
 sys.path.insert(0, PROJECT_SERVICE)
 
 from backend.domains.projects import project_service
-from backend.domains.projects.schemas import InviteIn
+from backend.domains.projects import routes as project_routes
+from backend.domains.projects.schemas import InviteIn, RepositoryIn
 
 
 class FakeCursor:
@@ -121,6 +122,44 @@ def test_repository_validation_preserves_github_contract():
         project_service.validate_repository_url("https://example.com/repository.git")
     with pytest.raises(HTTPException, match="invalid branch name"):
         project_service.validate_branch_name("feature name")
+
+
+@pytest.mark.parametrize("legacy_name", [None, "Configuration label"])
+def test_add_repository_derives_name_from_clone_url(monkeypatch, legacy_name):
+    connection = FakeConnection()
+    monkeypatch.setattr(
+        project_routes,
+        "membership",
+        lambda *_args, **_kwargs: (("owner-id", "owner@example.com", "Owner"), "OWNER"),
+    )
+    monkeypatch.setattr(project_routes, "db", lambda: connection)
+    payload = RepositoryIn(
+        name=legacy_name,
+        clone_url="https://github.com/acme/payments.git",
+        default_branch="main",
+    )
+
+    result = project_routes.add_repository("project-id", payload)
+
+    insert = next(
+        (query, params)
+        for query, params in connection.cursor.statements
+        if query.startswith("insert into repositories")
+    )
+    assert result["name"] == "acme/payments"
+    assert insert[1][2] == "acme/payments"
+    assert insert[1][3] == "https://github.com/acme/payments.git"
+
+
+@pytest.mark.parametrize(
+    ("clone_url", "expected"),
+    [
+        ("https://github.com/acme/payments.git", "acme/payments"),
+        ("https://www.github.com/acme/payments.git", "acme/payments"),
+    ],
+)
+def test_github_repository_slug_uses_owner_and_repository(clone_url, expected):
+    assert project_service.github_repository_slug(clone_url) == expected
 
 
 class FakeGithubResponse:

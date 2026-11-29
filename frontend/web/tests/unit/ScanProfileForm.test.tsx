@@ -85,4 +85,8 @@ it("keeps SAST fields on the code form and does not offer a repository picker", 
   expect(
     screen.queryByText(/Connect repositories under Sources/i),
   ).not.toBeInTheDocument();
+  expect(screen.getByLabelText("Configuration name")).toBeInTheDocument();
+  expect(
+    screen.getByText("Name shown for this saved scan configuration."),
+  ).toBeInTheDocument();
 });

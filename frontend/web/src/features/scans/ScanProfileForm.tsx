@@ -46,24 +46,20 @@ export function ScanProfileForm({
   const fields = (
     <>
       <label>
-        Name
+        Configuration name
         <input
-          aria-label="Name"
+          aria-label="Configuration name"
           aria-invalid={Boolean(errors.name)}
           value={draft.name}
           disabled={disabled || saving}
           onChange={(event) => onChange({ ...draft, name: event.target.value })}
           placeholder={
             type.targetKind === "repository"
-              ? "Production repository"
+              ? "Production code scans"
               : "Customer portal"
           }
         />
-        <small>
-          {type.targetKind === "repository"
-            ? "Used as the repository name and the saved configuration name."
-            : "Name of this website scan configuration."}
-        </small>
+        <small>Name shown for this saved scan configuration.</small>
         {errors.name && (
           <small className="field-error" role="alert">
             {errors.name}

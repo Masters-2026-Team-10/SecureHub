@@ -61,7 +61,7 @@ const profile: ScanProfile = {
 
 const repo = {
   id: "repo-1",
-  name: "Example",
+  name: "org/example",
   cloneUrl: "https://github.com/org/example.git",
   defaultBranch: "main",
 };
@@ -107,6 +107,30 @@ async function openCreateForm() {
     screen.getByRole("button", { name: "Add configuration" }),
   );
 }
+
+it("shows the SAST configuration name separately from its repository and branch", () => {
+  renderScans({ repos: [repo], profiles: [profile] });
+
+  expect(screen.getByText("Example")).toBeInTheDocument();
+  expect(screen.getByText("org/example · branch: main")).toBeInTheDocument();
+});
+
+it("keeps the DAST target visible even when it matches the configuration name", () => {
+  const target = "https://example.com";
+  renderScans({
+    profiles: [
+      {
+        ...profile,
+        scanType: "DAST",
+        name: target,
+        targetUrl: target,
+        repositoryId: undefined,
+      },
+    ],
+  });
+
+  expect(screen.getAllByText(target)).toHaveLength(2);
+});
 
 it("uses one Scan type dropdown and one save action without a repository picker", async () => {
   renderScans();
@@ -162,11 +186,14 @@ it("fills the branch GitHub reports for a public repository", async () => {
 it("keeps in-progress values when switching types and resets them on project change", async () => {
   const view = renderScans();
   await openCreateForm();
-  await userEvent.type(screen.getByLabelText("Name"), "Alpha repo");
+  await userEvent.type(
+    screen.getByLabelText("Configuration name"),
+    "Alpha repo",
+  );
   await userEvent.selectOptions(screen.getByLabelText("Scan type"), "DAST");
-  await userEvent.type(screen.getByLabelText("Name"), "Portal");
+  await userEvent.type(screen.getByLabelText("Configuration name"), "Portal");
   await userEvent.selectOptions(screen.getByLabelText("Scan type"), "SAST");
-  expect(screen.getByLabelText("Name")).toHaveValue("Alpha repo");
+  expect(screen.getByLabelText("Configuration name")).toHaveValue("Alpha repo");
   view.rerender(
     <ProjectScans
       projectId="p2"
@@ -191,7 +218,7 @@ it("prevents a second save while the first request is pending", async () => {
   );
   renderScans();
   await openCreateForm();
-  await userEvent.type(screen.getByLabelText("Name"), "Example");
+  await userEvent.type(screen.getByLabelText("Configuration name"), "Example");
   await userEvent.type(
     screen.getByLabelText("Public GitHub repository URL"),
     "https://github.com/org/example.git",
@@ -217,7 +244,7 @@ it("edits the saved configuration for a duplicate source and sends a full PUT", 
     reload,
   });
   await openCreateForm();
-  await userEvent.type(screen.getByLabelText("Name"), "Example");
+  await userEvent.type(screen.getByLabelText("Configuration name"), "Example");
   await userEvent.type(
     screen.getByLabelText("Public GitHub repository URL"),
     "https://github.com/org/example.git",
@@ -465,7 +492,7 @@ it("reports a saved configuration when the following refresh fails", async () =>
     reload: vi.fn().mockRejectedValue(new Error("offline")),
   });
   await openCreateForm();
-  await userEvent.type(screen.getByLabelText("Name"), "Example");
+  await userEvent.type(screen.getByLabelText("Configuration name"), "Example");
   await userEvent.type(
     screen.getByLabelText("Public GitHub repository URL"),
     "https://github.com/org/example.git",

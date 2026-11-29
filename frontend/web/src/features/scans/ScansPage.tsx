@@ -438,12 +438,14 @@ export function ProjectScans({
     (profile) => listFilter === "ALL" || profile.scanType === listFilter,
   );
   const sourceLabel = (profile: ScanProfile) => {
-    if (profile.repositoryName) return profile.repositoryName;
     if (profile.repositoryId) {
       const repo = repos.find(
         (item) => String(item.id) === String(profile.repositoryId),
       );
-      return repo?.name || profile.repositoryId;
+      const name = repo?.name || profile.repositoryName || profile.repositoryId;
+      return repo?.defaultBranch
+        ? `${name} · branch: ${repo.defaultBranch}`
+        : name;
     }
     return profile.targetUrl || "Website target";
   };
@@ -530,7 +532,7 @@ export function ProjectScans({
                     >
                       <td data-label="Name / target">
                         <b>{profile.name}</b>
-                        {source !== profile.name && <small>{source}</small>}
+                        <small>{source}</small>
                       </td>
                       <td data-label="Scan type">
                         {typeLabel(profile.scanType)}

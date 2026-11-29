@@ -18,6 +18,7 @@ from backend.domains.projects.project_service import (
     db,
     ensure_owner_remains,
     github_default_branch,
+    github_repository_slug,
     membership,
     require_platform_admin,
     validate_branch_name,
@@ -138,11 +139,12 @@ def add_repository(project:str,payload:RepositoryIn,x_demo_user:str|None=Header(
     u,_=membership(project,x_demo_user,write=True)
     validate_repository_url(payload.clone_url)
     validate_branch_name(payload.default_branch)
+    repository_name=github_repository_slug(payload.clone_url)
     rid=uuid.uuid4()
     try:
-        with db() as c: c.execute("insert into repositories(id,project_id,name,clone_url,default_branch,created_by) values(%s,%s,%s,%s,%s,%s)",(rid,project,payload.name.strip(),payload.clone_url,payload.default_branch,u[0]))
+        with db() as c: c.execute("insert into repositories(id,project_id,name,clone_url,default_branch,created_by) values(%s,%s,%s,%s,%s,%s)",(rid,project,repository_name,payload.clone_url,payload.default_branch,u[0]))
     except psycopg.errors.UniqueViolation: raise HTTPException(409,"repository is already connected to this project")
-    return {"id":rid,"name":payload.name.strip(),"cloneUrl":payload.clone_url,"defaultBranch":payload.default_branch,"provider":"GITHUB_PUBLIC","approved":True}
+    return {"id":rid,"name":repository_name,"cloneUrl":payload.clone_url,"defaultBranch":payload.default_branch,"provider":"GITHUB_PUBLIC","approved":True}
 
 @router.get("/api/v1/projects/{project}/repositories/default-branch")
 def repository_default_branch(project:str,clone_url:str,x_demo_user:str|None=Header(None)):
