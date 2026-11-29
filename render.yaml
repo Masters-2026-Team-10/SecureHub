@@ -10,6 +10,21 @@
 # ========== SERVICES ==========
 services:
 
+  # RabbitMQ (private service - internal only)
+  # Other services connect via: amqp://securehub:<password>@securehub-rabbitmq:5672/
+  # Set RABBITMQ_DEFAULT_PASS on this service, then set RABBITMQ_URL on each consumer service.
+  - type: pserv
+    name: securehub-rabbitmq
+    runtime: docker
+    dockerfilePath: ./infrastructure/rabbitmq/Dockerfile
+    dockerContext: ./infrastructure/rabbitmq
+    plan: starter
+    envVars:
+      - key: RABBITMQ_DEFAULT_USER
+        value: securehub
+      - key: RABBITMQ_DEFAULT_PASS
+        sync: false
+
   # ========== FRONTEND ==========
   - type: web
     name: securehub-frontend
