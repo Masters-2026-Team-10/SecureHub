@@ -5,8 +5,9 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
 } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router";
+import { Navigate, useLocation, useNavigate, useRoutes } from "react-router";
 import { apiRequest } from "./api/client";
 import { projectsApi } from "./api/endpoints/projects";
 import { scansApi } from "./api/endpoints/scans";
@@ -45,14 +46,15 @@ import { FINDINGS_LIMIT } from "./api/limits";
 import { accountLabel } from "./lib/format";
 import { sortProjects } from "./features/projects/projectList";
 import {
+  ROUTES,
   activeDestination,
   isProjectDestination,
-  legacyPathRedirect,
   pagePath,
   projectPath,
   resolveRoute,
   type Page,
   type ProjectTab,
+  type RouteView,
 } from "./routes";
 
 const NO_PROJECTS_ASSIGNED = "No projects assigned";
@@ -86,14 +88,16 @@ const ProjectsPage = lazyPage(PAGE_LOADERS.projects);
 const Settings = lazyPage(PAGE_LOADERS.settings);
 const ChangePasswordDialog = lazyPage(PAGE_LOADERS.changePassword);
 
-/** The code chunk a route renders, so it can download alongside the route's data. */
-function pageLoader(page: Page | "Not Found", tab: ProjectTab) {
-  if (page === "Project" || page === "Dashboard")
-    return tab === "Settings" ? PAGE_LOADERS.settings : PAGE_LOADERS.workspace;
-  const byPage: Partial<Record<Page, () => Promise<unknown>>> = {
-    Projects: PAGE_LOADERS.projects,
-  };
-  return page === "Not Found" ? undefined : byPage[page];
+function NotFoundView({ onGoProjects }: { onGoProjects: () => void }) {
+  return (
+    <section className="card">
+      <h1>Page not found</h1>
+      <p>This address does not match a SecureHub page.</p>
+      <button className="primary" onClick={onGoProjects}>
+        Go to projects
+      </button>
+    </section>
+  );
 }
 
 function destinationPath(destination: string, projectId: string, search = "") {
@@ -125,15 +129,17 @@ export default function App() {
   } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const route = resolveRoute(location.pathname);
+  const route = resolveRoute(location.pathname, location.search);
+  const view: RouteView = route?.view ?? "Not Found";
   const routeProjectId = route?.projectId || "";
-  const page = route?.page || "Not Found";
+  const page: Page | "Not Found" =
+    view === "Login" || view === "Not Found" ? "Not Found" : view;
   const projectTab = route?.tab || "Overview";
   useEffect(() => {
-    if (location.pathname === "/login") return;
+    if (!route?.chunk) return;
     // Errors surface through the lazy page and its error boundary.
-    void pageLoader(page, projectTab)?.().catch(() => undefined);
-  }, [location.pathname, page, projectTab]);
+    void PAGE_LOADERS[route.chunk]().catch(() => undefined);
+  }, [location.pathname, route?.chunk]);
   const [selectedScan, setSelectedScan] = useState<Scan | null>(null),
     [projects, setProjects] = useState<Project[]>([]),
     [projectsStatus, setProjectsStatus] = useState<
@@ -205,14 +211,14 @@ export default function App() {
   }, [workspaceProjectId, projectsStatus]);
   useEffect(() => {
     const scanId = new URLSearchParams(location.search).get("scan");
-    if (route?.page === "Project" && route.tab === "Findings") {
+    if (route?.view === "Project" && route.tab === "Findings") {
       setSelectedScan(
         scanId
           ? scans.find((scan) => String(scan.id) === scanId) || null
           : null,
       );
     }
-  }, [location.search, route?.page, route?.tab, scans]);
+  }, [location.search, route?.view, route?.tab, scans]);
   const loadProjects = useCallback(
     () =>
       projectsApi
@@ -518,17 +524,48 @@ export default function App() {
     }).catch((problem) => setError(problem.message));
     void loadResources(SHELL_RESOURCES);
   };
-  if (!sessionReady) return <LoadingState />;
-  if (!user && location.pathname !== "/login")
-    return (
-      <Navigate
-        to="/login"
-        replace
-        state={{ from: location.pathname + location.search }}
+  const workspaceElement =
+    pageReady && projectTab !== "Settings" && projectTab !== "Sources" ? (
+      <ProjectWorkspace
+        projectId={projectId}
+        project={project}
+        tab={projectTab}
+        setTab={(tab) => navigate(projectPath(projectId, tab as ProjectTab))}
+        repos={data.repos}
+        scans={scans}
+        scanProfiles={data.scanProfiles}
+        scanTypes={data.scanTypes}
+        findings={findings}
+        members={data.members}
+        dashboard={data.dashboard}
+        selectedScan={selectedScan}
+        setSelectedScan={setSelectedScan}
+        onViewScan={viewScan}
+        findingsCapped={findings.length >= FINDINGS_LIMIT}
+        insights={data.insights}
+        api={api}
+        reload={reloadPage}
+        reloadProfiles={reloadProfiles}
+        onProfileUpdated={applyProfileUpdate}
       />
-    );
-  if (!user)
-    return (
+    ) : null;
+  const settingsElement =
+    pageReady && view === "Project" && projectTab === "Settings" ? (
+      <Settings
+        projectId={projectId}
+        project={project}
+        projects={projects}
+        notifications={notifications}
+        telegram={data.telegram}
+        callerEmail={user}
+        api={api}
+        reload={reloadPage}
+        onChooseProject={chooseProject}
+      />
+    ) : null;
+  const routeElements: Record<string, ReactNode> = {
+    Dashboard: workspaceElement,
+    Login: (
       <LoginPage
         notice={loginNotice}
         onLogin={(session) => {
@@ -546,21 +583,55 @@ export default function App() {
           );
         }}
       />
+    ),
+    Projects: (
+      <ProjectsPage
+        projects={projects}
+        status={projectsStatus}
+        choose={chooseProject}
+        reload={loadProjects}
+        onCreated={rememberProject}
+      />
+    ),
+    Project: workspaceElement,
+    ProjectOverview: workspaceElement,
+    ProjectSources: null,
+    ProjectScans: workspaceElement,
+    ProjectFindings: workspaceElement,
+    ProjectSettings: settingsElement,
+    WorkspaceScans: null,
+    WorkspaceFindings: null,
+    WorkspaceReports: null,
+    WorkspaceInsights: null,
+    WorkspaceSettings: null,
+    NotFound: <NotFoundView onGoProjects={() => navigate("/projects")} />,
+  };
+  const renderedRoute = useRoutes(
+    ROUTES.map(({ id, path }) => ({
+      id,
+      path,
+      element: routeElements[id] ?? null,
+    })),
+  );
+  if (!sessionReady) return <LoadingState />;
+  if (!user && view !== "Login")
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: location.pathname + location.search }}
+      />
     );
-  if (location.pathname === "/login") return <Navigate to="/" replace />;
-  const legacy = legacyPathRedirect(location.pathname, location.search);
+  if (user && view === "Login") return <Navigate to="/" replace />;
+  if (view === "Login") return renderedRoute;
   const currentLocation = location.pathname + location.search;
-  if (legacy && legacy !== currentLocation) {
-    return <Navigate to={legacy} replace />;
+  if (route?.redirectTo && route.redirectTo !== currentLocation) {
+    return <Navigate to={route.redirectTo} replace />;
   }
-  if (location.pathname === "/") {
+  if (view === "Dashboard") {
     if (projectsStatus === "loading") return <LoadingState />;
-    if (projectsStatus === "error") {
-      return <Navigate to="/projects" replace />;
-    }
-  }
-  if (projectsStatus === "ready") {
-    if (location.pathname === "/") {
+    if (projectsStatus === "error") return <Navigate to="/projects" replace />;
+    if (projectsStatus === "ready") {
       const firstProjectId = rankedProjects[0]
         ? String(rankedProjects[0].id)
         : "";
@@ -570,8 +641,10 @@ export default function App() {
         <Navigate to="/projects?notice=no-projects" replace />
       );
     }
+  }
+  if (projectsStatus === "ready") {
     const askingToSelect =
-      location.pathname === "/projects" &&
+      view === "Projects" &&
       new URLSearchParams(location.search).get("notice") === "select-project";
     if (askingToSelect && workspaceProjectId) {
       return (
@@ -663,76 +736,7 @@ export default function App() {
             {!pageReady &&
               !["Projects", "Not Found"].includes(page) &&
               !error && <LoadingState />}
-            {page === "Projects" && (
-              <ProjectsPage
-                projects={projects}
-                status={projectsStatus}
-                choose={chooseProject}
-                reload={loadProjects}
-                onCreated={rememberProject}
-              />
-            )}
-            {page === "Project" && pageReady && projectTab === "Settings" && (
-              <Settings
-                projectId={projectId}
-                project={project}
-                projects={projects}
-                notifications={notifications}
-                telegram={data.telegram}
-                callerEmail={user}
-                api={api}
-                reload={reloadPage}
-                onChooseProject={chooseProject}
-              />
-            )}
-            {page === "Project" &&
-              pageReady &&
-              projectTab !== "Settings" &&
-              projectTab !== "Sources" && (
-                <ProjectWorkspace
-                  projectId={projectId}
-                  project={project}
-                  tab={projectTab}
-                  setTab={(tab) =>
-                    navigate(projectPath(projectId, tab as ProjectTab))
-                  }
-                  repos={data.repos}
-                  scans={scans}
-                  scanProfiles={data.scanProfiles}
-                  scanTypes={data.scanTypes}
-                  findings={findings}
-                  members={data.members}
-                  dashboard={data.dashboard}
-                  selectedScan={selectedScan}
-                  setSelectedScan={setSelectedScan}
-                  onViewScan={viewScan}
-                  findingsCapped={findings.length >= FINDINGS_LIMIT}
-                  insights={data.insights}
-                  api={api}
-                  reload={reloadPage}
-                  reloadProfiles={reloadProfiles}
-                  onProfileUpdated={applyProfileUpdate}
-                />
-              )}
-            {(page === "Reports" || page === "Insights") &&
-              workspaceProjectId && (
-                <Navigate
-                  to={projectPath(workspaceProjectId, "Overview")}
-                  replace
-                />
-              )}
-            {page === "Not Found" && (
-              <section className="card">
-                <h1>Page not found</h1>
-                <p>This address does not match a SecureHub page.</p>
-                <button
-                  className="primary"
-                  onClick={() => navigate("/projects")}
-                >
-                  Go to projects
-                </button>
-              </section>
-            )}
+            {renderedRoute}
           </Suspense>
         </PageErrorBoundary>
       </main>
