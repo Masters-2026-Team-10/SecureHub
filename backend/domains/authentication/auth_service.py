@@ -14,7 +14,7 @@ from backend.shared.securehub.config import get_settings
 from backend.shared.securehub.database import connect
 from backend.domains.authentication.schemas import CognitoSessionIn, LoginIn, PasswordChangeIn
 from backend.shared.securehub.security import actor as resolve_actor
-from backend.shared.securehub.security import password_hash, password_valid
+from backend.shared.securehub.security import csrf_token_for_session, password_hash, password_valid
 from backend.shared.securehub.security import verify_cognito_token
 
 
@@ -230,6 +230,15 @@ def change_password(credential: str | None, payload: PasswordChangeIn) -> None:
             "delete from auth_sessions where user_id=%s and token_hash<>%s",
             (user[0], hashlib.sha256(str(credential).encode()).hexdigest()),
         )
+
+
+def csrf_token(credential: str | None) -> str:
+    """Return the CSRF proof bound to the caller's live session."""
+
+    if not credential:
+        raise HTTPException(401, "authentication required")
+    current_user(credential)
+    return csrf_token_for_session(credential)
 
 
 def revoke_session(credential: str | None) -> None:

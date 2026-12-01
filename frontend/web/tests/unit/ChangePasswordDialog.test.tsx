@@ -25,7 +25,8 @@ it("changes the password and reports that other sessions ended", async () => {
   expect(await screen.findByRole("status")).toHaveTextContent(
     "Password changed.",
   );
-  const [url, init] = fetchMock.mock.calls[0];
+  // The client may first acquire its CSRF proof; the change is the last call.
+  const [url, init] = fetchMock.mock.calls.at(-1)!;
   expect(url).toBe("/api/v1/auth/password/change");
   expect(JSON.parse(String(init?.body))).toEqual({
     currentPassword: "old-password",
@@ -46,12 +47,14 @@ it("checks the new password locally before calling the server", async () => {
 });
 
 it("shows the server message when the current password is wrong", async () => {
-  vi.spyOn(globalThis, "fetch").mockResolvedValue(
-    new Response(JSON.stringify({ detail: "Current password is incorrect." }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    }),
-  );
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+    if (String(input).endsWith("/v1/auth/csrf"))
+      return new Response(null, { status: 204 });
+    return new Response(
+      JSON.stringify({ detail: "Current password is incorrect." }),
+      { status: 400, headers: { "Content-Type": "application/json" } },
+    );
+  });
   render(<ChangePasswordDialog open onClose={vi.fn()} />);
   await fill("not-my-password", "new-password-1", "new-password-1");
   await waitFor(() =>

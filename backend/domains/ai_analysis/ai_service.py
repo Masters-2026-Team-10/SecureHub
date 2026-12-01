@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -347,6 +348,7 @@ def telegram_chat(project: str, payload: TelegramChatIn) -> dict[str, Any]:
         raise HTTPException(
             429,
             f"AI request would exceed the project monthly token budget; {max(0, remaining)} token(s) remain",
+            headers={"Retry-After": str(monthly_budget_retry_after())},
         )
     answer, usage, model = run_security_chat(messages, context)
     findings = context.get("findings", []) if isinstance(context, dict) else []
@@ -404,6 +406,21 @@ def usage_tokens(usage: dict[str, Any] | None) -> int:
         + usage.get("output_tokens", usage.get("completion_tokens", 0))
         or 0
     )
+
+
+def monthly_budget_reset(now: datetime | None = None) -> datetime:
+    """Return the next calendar-month boundary used by the usage query."""
+
+    current = now or datetime.now(timezone.utc)
+    start = current.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    return (start + timedelta(days=32)).replace(day=1)
+
+
+def monthly_budget_retry_after(now: datetime | None = None) -> int:
+    """Seconds until the monthly token budget resets, at least one."""
+
+    current = now or datetime.now(timezone.utc)
+    return max(1, math.ceil((monthly_budget_reset(current) - current).total_seconds()))
 
 
 def monthly_ai_usage(project: str) -> int:
@@ -485,6 +502,7 @@ def create_analysis(project: str, user: Any, scan_id: str | None = None, finding
             429,
             f"AI request would exceed the project monthly token budget; "
             f"{max(0, guardrails['monthlyTokenBudget'] - tokens)} token(s) remain",
+            headers={"Retry-After": str(monthly_budget_retry_after())},
         )
     try:
         result, usage, model = ai_analysis(context)
@@ -575,10 +593,7 @@ def _usage_projection(project: str, rules: dict[str, Any], can_manage: bool) -> 
         "tokensUsed": used,
         "tokensRemaining": max(0, budget - used),
         "usagePercent": round(min(100, used * 100 / budget), 1),
-        "usageResetsAt": (
-            datetime.now(timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-            + timedelta(days=32)
-        ).replace(day=1),
+        "usageResetsAt": monthly_budget_reset(),
         "canManage": can_manage,
     }
 
@@ -749,6 +764,7 @@ def chat_for_user(project: str, payload: ChatIn, user: Any) -> dict[str, Any]:
         raise HTTPException(
             429,
             f"AI request would exceed the project monthly token budget; {max(0, remaining)} token(s) remain",
+            headers={"Retry-After": str(monthly_budget_retry_after())},
         )
     try:
         answer, usage, model = run_security_chat(messages, context)

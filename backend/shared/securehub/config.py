@@ -11,6 +11,19 @@ def _csv(value: str) -> frozenset[str]:
     return frozenset(item.strip().lower() for item in value.split(",") if item.strip())
 
 
+def _positive_int(name: str, default: int) -> int:
+    """Read a positive integer setting so a typo cannot disable a control."""
+
+    raw = os.getenv(name)
+    try:
+        value = default if raw is None else int(raw)
+    except ValueError as exc:
+        raise RuntimeError(f"{name} must be a positive integer") from exc
+    if value <= 0:
+        raise RuntimeError(f"{name} must be a positive integer")
+    return value
+
+
 @dataclass(frozen=True, slots=True)
 class Settings:
     """Environment-backed settings with production invariants checked once."""
@@ -23,6 +36,9 @@ class Settings:
     allowed_scan_providers: frozenset[str]
     public_url: str
     port: int
+    rate_limit_requests: int
+    rate_limit_interval_seconds: int
+    trusted_proxy_addresses: frozenset[str]
 
     @classmethod
     def from_environment(cls) -> "Settings":
@@ -55,6 +71,13 @@ class Settings:
             allowed_scan_providers=allowed,
             public_url=os.getenv("PUBLIC_URL", "http://localhost:8080"),
             port=port,
+            rate_limit_requests=_positive_int("API_RATE_LIMIT_REQUESTS", 120),
+            rate_limit_interval_seconds=_positive_int("API_RATE_LIMIT_INTERVAL_SECONDS", 60),
+            trusted_proxy_addresses=frozenset(
+                item.strip()
+                for item in os.getenv("TRUSTED_PROXY_ADDRESSES", "").split(",")
+                if item.strip()
+            ),
         )
 
 

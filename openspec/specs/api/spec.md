@@ -27,11 +27,36 @@ Operations that create expensive jobs accept a client-supplied `Idempotency-Key`
 - **THEN** the request is rejected with a conflict (409)
 
 ### Requirement: Informative rate-limit responses
-Rate-limited responses are informative, returning `429` with a `Retry-After` header.
+Rate-limited responses are informative, returning `429` with a `Retry-After` header stating how many seconds the caller must wait before retrying.
 
 #### Scenario: Rate limit exceeded
 - **WHEN** a client exceeds its rate limit or quota
 - **THEN** the response is `429` with `Retry-After`
+- **AND** the JSON body carries a `detail` message
+
+#### Scenario: AI monthly token budget is exhausted
+- **WHEN** an AI request would exceed the project's monthly token budget
+- **THEN** the response is `429` with `Retry-After` set to the whole seconds until the next calendar-month reset (at least `1`)
+- **AND** the same reset instant is reported as `usageResetsAt` by the AI guardrail settings
+
+### Requirement: Configurable broad API rate limiting
+The platform applies one broad request limit to every `/api/` path, keyed by the session credential when the request carries one and by the client address otherwise. Limits are configured per process with validated positive integers: `API_RATE_LIMIT_REQUESTS` (default `120` requests) and `API_RATE_LIMIT_INTERVAL_SECONDS` (default `60` seconds). Counters are process-local fixed windows; a restart clears them and separately running API processes do not share them. Client addresses are taken from `X-Forwarded-For` only when the immediate peer is a trusted proxy in the deployment chain, configurable with `TRUSTED_PROXY_ADDRESSES` (comma-separated addresses or CIDR blocks) and defaulting to loopback and private container networks.
+
+#### Scenario: Configured allowance applies to a caller
+- **WHEN** a caller sends more than `API_RATE_LIMIT_REQUESTS` API requests within `API_RATE_LIMIT_INTERVAL_SECONDS`
+- **THEN** the excess requests are rejected with `429` and `Retry-After` until the window resets
+
+#### Scenario: Invalid configuration stops startup
+- **WHEN** a rate-limit setting is not a positive integer
+- **THEN** platform startup fails with an actionable configuration error
+
+#### Scenario: Counters are local to one process
+- **WHEN** the platform process restarts or another API process serves the request
+- **THEN** previously counted requests do not reduce the new process's allowance
+
+#### Scenario: Callers behind the reverse-proxy chain are distinguished
+- **WHEN** an anonymous request arrives through a trusted proxy
+- **THEN** the limit is keyed by the forwarded client address, not the proxy address
 
 ### Requirement: Request validation and payload size limits
 Request validation and payload size limits are enforced at the gateway and again in the service.

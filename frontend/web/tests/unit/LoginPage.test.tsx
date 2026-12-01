@@ -61,6 +61,8 @@ it("shows an accessible loader while authentication is pending", async () => {
         headers: { "Content-Type": "application/json" },
       });
     }
+    if (String(input).endsWith("/auth/csrf"))
+      return new Response(null, { status: 204 });
     return new Promise<Response>((resolve) => {
       finishLogin = resolve;
     });

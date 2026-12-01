@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 
+SESSION_COOKIE = "securehub_session"
+
 SERVICE_PATHS = (
     "authentication",
     "projects",
@@ -47,6 +49,28 @@ def route_is_owned(path: str, service: str) -> bool:
     # ``/api/v1/openapi-status`` is owned by the platform, so passing ``service``
     # to ``owner`` must not make it appear owned by every service.
     return not path.startswith("/api/") or owner(path) == service
+
+
+def session_cookie(headers) -> str | None:
+    """Return the browser session cookie value, when the request carries one."""
+
+    cookie = next((v for k, v in headers.items() if k.lower() == "cookie"), "")
+    if not isinstance(cookie, str):
+        return None
+    for item in cookie.split(";"):
+        key, separator, value = item.strip().partition("=")
+        if separator and key == SESSION_COOKIE and value:
+            return value
+    return None
+
+
+def bearer_token(headers) -> str | None:
+    """Return the explicit bearer token value, when the request carries one."""
+
+    auth = next((v for k, v in headers.items() if k.lower() == "authorization"), "")
+    if isinstance(auth, str) and auth.lower().startswith("bearer "):
+        return auth[7:].strip() or None
+    return None
 
 
 def add_session_header(headers, session=None):

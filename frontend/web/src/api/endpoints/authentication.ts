@@ -1,4 +1,4 @@
-import { apiRequest } from "../client";
+import { apiRequest, clearCsrfProof, ensureCsrfProof } from "../client";
 import type { LoginSession, SessionUser } from "../../types/domain";
 import {
   cognitoConfirmPasswordReset,
@@ -105,15 +105,20 @@ export const authenticationApi = {
   },
   currentUser: () =>
     apiRequest<SessionUser>("/v1/auth/me", {}, undefined, parseCurrentUser),
-  login: async (email: string, password: string) =>
-    isCognitoEnabled()
-      ? exchangeCognitoSession(await cognitoSignIn(email, password))
-      : apiRequest<SignInResult>(
+  login: async (email: string, password: string) => {
+    const result = isCognitoEnabled()
+      ? await exchangeCognitoSession(await cognitoSignIn(email, password))
+      : await apiRequest<SignInResult>(
           "/v1/auth/login",
           post({ email, password }),
           undefined,
           parseSignInResult,
-        ),
+        );
+    // Prime the proof for the new session; unsafe requests also acquire it on
+    // demand, so a slow token round trip never blocks signing in.
+    if (result.kind === "session") void ensureCsrfProof();
+    return result;
+  },
   respondToChallenge: async (answer: ChallengeAnswer) =>
     isCognitoEnabled()
       ? exchangeCognitoSession(await cognitoRespondToChallenge(answer))
@@ -149,6 +154,7 @@ export const authenticationApi = {
     try {
       await apiRequest<void>("/v1/auth/logout", { method: "POST" });
     } finally {
+      clearCsrfProof();
       if (isCognitoEnabled()) {
         await cognitoSignOut().catch(() => undefined);
       }

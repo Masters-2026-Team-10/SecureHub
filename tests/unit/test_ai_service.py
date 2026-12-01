@@ -1,4 +1,5 @@
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -8,7 +9,7 @@ sys.path.insert(0, str(ROOT / "backend" / "shared"))
 sys.path.insert(0, str(ROOT / "backend" / "domains" / "ai_analysis"))
 
 from backend.domains.ai_analysis import ai_service
-from backend.domains.ai_analysis.schemas import ChatIn
+from backend.domains.ai_analysis.schemas import ChatIn, TelegramChatIn
 
 
 class _ModelsResponse:
@@ -362,3 +363,77 @@ def test_chat_is_read_only_for_project_state(monkeypatch):
     )
     assert "where project_id=%s and id=%s" in finding_query
     assert finding_params == ["project-id", "finding-id"]
+
+
+def test_monthly_budget_retry_after_counts_to_the_next_calendar_month():
+    now = datetime(2026, 1, 31, 12, 0, tzinfo=timezone.utc)
+    assert ai_service.monthly_budget_reset(now) == datetime(2026, 2, 1, tzinfo=timezone.utc)
+    assert ai_service.monthly_budget_retry_after(now) == 12 * 3600
+    # Rounding upward keeps a retry from landing just before the reset.
+    assert ai_service.monthly_budget_retry_after(
+        datetime(2026, 12, 31, 23, 59, 59, 500000, tzinfo=timezone.utc)
+    ) == 1
+
+
+def test_analysis_budget_rejection_reports_the_monthly_retry(monkeypatch):
+    monkeypatch.setattr(ai_service, "analysis_items", lambda *_args, **_kwargs: [{"id": "finding-1"}])
+    monkeypatch.setattr(ai_service, "require_ai_available", lambda: None)
+    monkeypatch.setattr(
+        ai_service,
+        "guardrails_for",
+        lambda _project: {"redactPii": False, "redactSecrets": False, "monthlyTokenBudget": 10, "minConfidence": 0},
+    )
+    monkeypatch.setattr(ai_service, "monthly_ai_usage", lambda _project: 10)
+
+    with pytest.raises(ai_service.HTTPException) as error:
+        ai_service.create_analysis("project-id", ("user-id", "user@example.com", "Owner"))
+
+    assert error.value.status_code == 429
+    assert int(error.value.headers["Retry-After"]) >= 1
+
+
+def test_chat_budget_rejection_reports_the_monthly_retry(monkeypatch):
+    connection = _RecordingConnection()
+    monkeypatch.setattr(ai_service, "db", lambda: connection)
+    monkeypatch.setattr(
+        ai_service,
+        "guardrails_for",
+        lambda _project: {"redactPii": False, "monthlyTokenBudget": 100},
+    )
+    monkeypatch.setattr(ai_service, "require_ai_available", lambda: None)
+    monkeypatch.setattr(ai_service, "monthly_ai_usage", lambda _project: 100)
+    monkeypatch.setattr(ai_service, "run_security_chat", lambda *_args: pytest.fail("budget was exceeded"))
+
+    with pytest.raises(ai_service.HTTPException) as error:
+        ai_service.chat_for_user(
+            "project-id",
+            ChatIn(question="Is this finding exploitable?"),
+            ("viewer-id", "viewer@example.com", "Viewer"),
+        )
+
+    assert error.value.status_code == 429
+    assert int(error.value.headers["Retry-After"]) >= 1
+
+
+def test_telegram_budget_rejection_reports_the_monthly_retry(monkeypatch):
+    class _TelegramConnection(_RecordingConnection):
+        def fetchone(self):
+            return ("user-id", "user@example.com", "Owner")
+
+    monkeypatch.setattr(ai_service, "db", lambda: _TelegramConnection())
+    monkeypatch.setattr(
+        ai_service,
+        "guardrails_for",
+        lambda _project: {"redactPii": False, "monthlyTokenBudget": 100},
+    )
+    monkeypatch.setattr(ai_service, "require_ai_available", lambda: None)
+    monkeypatch.setattr(ai_service, "monthly_ai_usage", lambda _project: 100)
+
+    with pytest.raises(ai_service.HTTPException) as error:
+        ai_service.telegram_chat(
+            "project-id",
+            TelegramChatIn(user_id="11111111-1111-1111-1111-111111111111", question="Summarize risk"),
+        )
+
+    assert error.value.status_code == 429
+    assert int(error.value.headers["Retry-After"]) >= 1

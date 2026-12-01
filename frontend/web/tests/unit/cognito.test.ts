@@ -166,9 +166,13 @@ describe("Cognito authentication integration", () => {
         }),
       }),
     );
-    expect(fetchSpy).toHaveBeenNthCalledWith(
-      2,
-      "/api/v1/projects",
+    // Signing in also primes the CSRF proof; the workspace request still uses
+    // the HttpOnly session and never a browser-held token.
+    const projectsCall = fetchSpy.mock.calls.find(
+      ([input]) => String(input) === "/api/v1/projects",
+    );
+    expect(projectsCall).toBeDefined();
+    expect(projectsCall![1]).toEqual(
       expect.objectContaining({
         credentials: "include",
         headers: expect.not.objectContaining({
@@ -176,6 +180,11 @@ describe("Cognito authentication integration", () => {
         }),
       }),
     );
+    expect(
+      fetchSpy.mock.calls.filter(
+        ([input]) => String(input) === "/api/v1/auth/cognito/session",
+      ),
+    ).toHaveLength(1);
     expect(sdkMocks.signOut).toHaveBeenCalledOnce();
   });
 
