@@ -27,7 +27,6 @@ export type SaveScanResult =
   | { status: "duplicate"; profile: ScanProfile }
   | {
       status: "repo-saved-profile-failed";
-      repository: Repository;
       error: string;
     }
   | { status: "load-failed"; error: string }
@@ -45,13 +44,11 @@ export async function saveScanConfiguration({
   projectId,
   draft,
   targetKind,
-  retainedRepositoryId,
   api,
 }: {
   projectId: string;
   draft: ScanSetupDraft;
   targetKind: "repository" | "url";
-  retainedRepositoryId?: string | null;
   api: ScanSetupApi;
 }): Promise<SaveScanResult> {
   const invalid = validateDraft(draft, targetKind);
@@ -79,51 +76,18 @@ export async function saveScanConfiguration({
     }
   }
 
-  let repositories: Repository[];
-  try {
-    repositories = await api.listRepositories(projectId);
-  } catch (error) {
-    return sourceLoadFailure(error);
-  }
-
-  const url = draft.clone_url.trim();
-  const retained = repositories.find(
-    (item) => item.id === retainedRepositoryId && item.cloneUrl === url,
-  );
-  let repository = retained ?? findRepositoryByUrl(repositories, url);
-  if (repository) {
-    const profile = await api.createProfile(
-      projectId,
-      sastPayload(draft, repository.id),
-    );
-    return { status: "saved", profile };
-  }
-
-  try {
-    repository = await api.createRepository(projectId, {
-      name: draft.name.trim(),
-      clone_url: url,
-      default_branch: draft.default_branch.trim(),
-    });
-  } catch (error) {
-    if (!conflict(error)) throw error;
-    const latest = await api
-      .listRepositories(projectId)
-      .catch(() => repositories);
-    repository = findRepositoryByUrl(latest, url);
-    if (!repository) throw error;
-  }
-
+  const resolved = await resolveScanRepository(projectId, draft, api);
+  if (resolved.status === "load-failed") return resolved;
   try {
     const profile = await api.createProfile(
       projectId,
-      sastPayload(draft, repository.id),
+      sastPayload(draft, resolved.repository.id),
     );
     return { status: "saved", profile };
   } catch (error) {
+    if (resolved.status === "found") throw error;
     return {
       status: "repo-saved-profile-failed",
-      repository,
       error: messageOf(
         error,
         "Repository added; scan configuration could not be saved",
@@ -132,9 +96,44 @@ export async function saveScanConfiguration({
   }
 }
 
-function sourceLoadFailure(error: unknown): SaveScanResult {
+export async function resolveScanRepository(
+  projectId: string,
+  draft: ScanSetupDraft,
+  api: Pick<ScanSetupApi, "listRepositories" | "createRepository">,
+): Promise<
+  | { status: "found" | "registered"; repository: Repository }
+  | { status: "load-failed"; error: string }
+> {
+  let repositories: Repository[];
+  try {
+    repositories = await api.listRepositories(projectId);
+  } catch (error) {
+    return sourceLoadFailure(error);
+  }
+
+  const url = draft.clone_url.trim();
+  const existing = findRepositoryByUrl(repositories, url);
+  if (existing) return { status: "found", repository: existing };
+
+  try {
+    const repository = await api.createRepository(projectId, {
+      name: draft.name.trim(),
+      clone_url: url,
+      default_branch: draft.default_branch.trim(),
+    });
+    return { status: "registered", repository };
+  } catch (error) {
+    if (!conflict(error)) throw error;
+    const latest = await api.listRepositories(projectId).catch(() => []);
+    const repository = findRepositoryByUrl(latest, url);
+    if (!repository) throw error;
+    return { status: "found", repository };
+  }
+}
+
+function sourceLoadFailure(error: unknown) {
   return {
-    status: "load-failed",
+    status: "load-failed" as const,
     error: messageOf(
       error,
       "Could not load existing sources. The form was not saved.",

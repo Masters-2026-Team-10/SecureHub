@@ -148,7 +148,7 @@ it("keeps a registered repository when profile creation fails", async () => {
   });
   expect(result).toMatchObject({
     status: "repo-saved-profile-failed",
-    repository: repo,
+    error: "profile down",
   });
 });
 

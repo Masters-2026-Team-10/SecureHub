@@ -4,7 +4,10 @@ import { IconAction } from "../../components/IconAction";
 import { Modal } from "../../components/Modal";
 import { useToast } from "../../components/Toaster";
 import { ScanProfileForm } from "./ScanProfileForm";
-import { saveScanConfiguration } from "./saveScanConfiguration";
+import {
+  resolveScanRepository,
+  saveScanConfiguration,
+} from "./saveScanConfiguration";
 import { useDetectedDefaultBranch } from "./useDetectedDefaultBranch";
 import {
   dastPayload,
@@ -27,6 +30,11 @@ import type {
 } from "./scan.types";
 import type { ProjectRole, Repository } from "../../types/domain";
 import "./Scans.css";
+
+const repositoryApi = {
+  listRepositories: projectsApi.repositories,
+  createRepository: projectsApi.addRepository,
+};
 
 interface ProjectScansProps {
   projectId: string;
@@ -63,14 +71,13 @@ export function ProjectScans({
   const [deleteCandidate, setDeleteCandidate] = useState<ScanProfile | null>(
     null,
   );
-  const [retainedRepo, setRetainedRepo] = useState<{
-    id: string;
-    url: string;
-  } | null>(null);
   const [highlightId, setHighlightId] = useState("");
   const [editing, setEditing] = useState<{
     id: string;
     draft: ScanSetupDraft;
+    originalUrl: string;
+    originalBranch: string;
+    branchEdited: boolean;
   } | null>(null);
   const editingId = editing?.id;
   const [fieldErrors, setFieldErrors] = useState<DraftFieldErrors>({});
@@ -94,7 +101,6 @@ export function ProjectScans({
   useEffect(() => {
     setDrafts({});
     setScanType("");
-    setRetainedRepo(null);
     setHighlightId("");
     setEditing(null);
     setSaving(false);
@@ -114,16 +120,38 @@ export function ProjectScans({
   const draft =
     editing?.draft ??
     ((selected && drafts[selected.id]) || emptyDraft(selected?.id || "SAST"));
+  const repositoryChanged =
+    editing !== null && draft.clone_url.trim() !== editing.originalUrl;
+  const detectBranch =
+    formOpen &&
+    (!editingId || repositoryChanged) &&
+    selected?.targetKind === "repository" &&
+    !readOnly;
   const detectedBranch = useDetectedDefaultBranch(
     projectId,
     draft.clone_url,
-    formOpen &&
-      !editingId &&
-      selected?.targetKind === "repository" &&
-      !readOnly,
+    detectBranch,
   );
   useEffect(() => {
-    if (editingId || !selected || !detectedBranch) return;
+    if (!detectBranch || !selected || !detectedBranch) return;
+    if (editingId) {
+      setEditing((current) => {
+        if (
+          !current ||
+          current.id !== editingId ||
+          current.branchEdited ||
+          current.originalUrl === detectedBranch.url ||
+          current.draft.clone_url.trim() !== detectedBranch.url ||
+          current.draft.default_branch === detectedBranch.branch
+        )
+          return current;
+        return {
+          ...current,
+          draft: { ...current.draft, default_branch: detectedBranch.branch },
+        };
+      });
+      return;
+    }
     setDrafts((current) => {
       const currentDraft = current[selected.id];
       if (!currentDraft) return current;
@@ -140,7 +168,7 @@ export function ProjectScans({
         },
       };
     });
-  }, [detectedBranch, selected, editingId]);
+  }, [detectBranch, detectedBranch, selected, editingId]);
 
   useEffect(() => {
     if (selected && !scanType) setScanType(selected.id);
@@ -152,7 +180,26 @@ export function ProjectScans({
   const changeDraft = (next: ScanSetupDraft) => {
     setFieldErrors({});
     if (editing) {
-      setEditing({ ...editing, draft: next });
+      const url = next.clone_url.trim();
+      if (url !== editing.draft.clone_url.trim()) {
+        setEditing({
+          ...editing,
+          branchEdited: false,
+          draft: {
+            ...next,
+            default_branch:
+              url === editing.originalUrl ? editing.originalBranch : "",
+          },
+        });
+      } else {
+        setEditing({
+          ...editing,
+          draft: next,
+          branchEdited:
+            editing.branchEdited ||
+            next.default_branch !== editing.draft.default_branch,
+        });
+      }
       return;
     }
     const previous = drafts[next.scan_type] ?? emptyDraft(next.scan_type);
@@ -161,9 +208,6 @@ export function ProjectScans({
       delete branchEditedFor.current[next.scan_type];
     } else if (next.default_branch !== previous.default_branch) {
       branchEditedFor.current[next.scan_type] = next.clone_url.trim();
-    }
-    if (retainedRepo && next.clone_url.trim() !== retainedRepo.url) {
-      setRetainedRepo(null);
     }
     setDrafts((current) => ({ ...current, [next.scan_type]: next }));
   };
@@ -192,6 +236,7 @@ export function ProjectScans({
     const originType = selected.id;
     const originProject = projectId;
     if (editingId) {
+      let registeredRepository = false;
       try {
         const current = profiles.find((item) => item.id === editingId);
         if (!current) {
@@ -201,9 +246,24 @@ export function ProjectScans({
           );
           return;
         }
+        let repositoryId = String(current.repositoryId || "");
+        if (selected.targetKind === "repository" && repositoryChanged) {
+          const resolved = await resolveScanRepository(
+            projectId,
+            draft,
+            repositoryApi,
+          );
+          if (!stillThisProject()) return;
+          if (resolved.status === "load-failed") {
+            announce(resolved.error, "danger");
+            return;
+          }
+          repositoryId = resolved.repository.id;
+          registeredRepository = resolved.status === "registered";
+        }
         const payload =
           selected.targetKind === "repository"
-            ? sastPayload(draft, String(current.repositoryId || ""))
+            ? sastPayload(draft, repositoryId)
             : dastPayload(draft);
         const saved = await scansApi.updateProfile(
           projectId,
@@ -215,14 +275,25 @@ export function ProjectScans({
         setEditing(null);
         setFormOpen(false);
         setHighlightId(saved.id);
-        notify("Scan configuration updated", "info");
-        await reload();
+        try {
+          await reload();
+          if (stillThisProject()) notify("Scan configuration updated", "info");
+        } catch {
+          if (!stillThisProject()) return;
+          setNeedsRefresh(true);
+          announce(
+            "Scan configuration updated. Refresh the list to see the latest details.",
+            "danger",
+          );
+        }
       } catch (error) {
         if (!stillThisProject()) return;
         announce(
-          error instanceof Error
-            ? error.message
-            : "Could not update the scan configuration.",
+          registeredRepository
+            ? "Repository added. The configuration could not be updated. Try saving again."
+            : error instanceof Error
+              ? error.message
+              : "Could not update the scan configuration.",
           "danger",
         );
       } finally {
@@ -235,13 +306,8 @@ export function ProjectScans({
         projectId,
         draft,
         targetKind: selected.targetKind,
-        retainedRepositoryId:
-          retainedRepo && retainedRepo.url === draft.clone_url.trim()
-            ? retainedRepo.id
-            : null,
         api: {
-          listRepositories: projectsApi.repositories,
-          createRepository: projectsApi.addRepository,
+          ...repositoryApi,
           listProfiles: scansApi.profiles,
           createProfile: scansApi.createProfile,
         },
@@ -262,10 +328,6 @@ export function ProjectScans({
         return;
       }
       if (result.status === "repo-saved-profile-failed") {
-        setRetainedRepo({
-          id: result.repository.id,
-          url: result.repository.cloneUrl,
-        });
         announce(
           "Repository added; scan configuration could not be saved. Retry saves only the configuration.",
           "danger",
@@ -279,7 +341,6 @@ export function ProjectScans({
         [originType]: emptyDraft(originType),
       }));
       delete branchEditedFor.current[originType];
-      setRetainedRepo(null);
       try {
         await reload();
         if (!stillThisProject()) return;
@@ -371,7 +432,14 @@ export function ProjectScans({
       (item) => String(item.id) === String(profile.repositoryId || ""),
     );
     setScanType(profile.scanType);
-    setEditing({ id: profile.id, draft: profileToDraft(profile, repository) });
+    const original = profileToDraft(profile, repository);
+    setEditing({
+      id: profile.id,
+      draft: original,
+      originalUrl: original.clone_url.trim(),
+      originalBranch: original.default_branch,
+      branchEdited: false,
+    });
     setHighlightId(profile.id);
     setFieldErrors({});
     setFormOpen(true);
@@ -627,7 +695,7 @@ export function ProjectScans({
               onSave={() => void save()}
               errors={fieldErrors}
               detectedBranch={
-                detectedBranch?.url === draft.clone_url.trim()
+                detectBranch && detectedBranch?.url === draft.clone_url.trim()
                   ? detectedBranch.branch
                   : ""
               }

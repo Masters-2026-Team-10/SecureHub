@@ -71,7 +71,6 @@ export function ScanProfileForm({
         <CodeScanForm
           draft={draft}
           disabled={disabled || saving}
-          editing={editing}
           errors={errors}
           detectedBranch={detectedBranch}
           onChange={onChange}

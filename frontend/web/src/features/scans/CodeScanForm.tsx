@@ -5,14 +5,12 @@ export function CodeScanForm({
   draft,
   onChange,
   disabled,
-  editing = false,
   errors = {},
   detectedBranch = "",
 }: {
   draft: ScanSetupDraft;
   onChange: (draft: ScanSetupDraft) => void;
   disabled?: boolean;
-  editing?: boolean;
   errors?: DraftFieldErrors;
   /** Default branch GitHub reported for the current URL, once known. */
   detectedBranch?: string;
@@ -26,13 +24,12 @@ export function CodeScanForm({
           aria-invalid={Boolean(errors.clone_url)}
           value={draft.clone_url}
           disabled={disabled}
-          readOnly={editing}
           onChange={(event) =>
             onChange({ ...draft, clone_url: event.target.value })
           }
           placeholder="https://github.com/org/repo.git"
         />
-        {!editing && <small>Use an HTTPS github.com URL ending in .git.</small>}
+        <small>Use an HTTPS github.com URL ending in .git.</small>
         {errors.clone_url && (
           <small className="field-error" role="alert">
             {errors.clone_url}
@@ -52,7 +49,7 @@ export function CodeScanForm({
           placeholder="main"
         />
         <small>Branch to scan for this configuration.</small>
-        {!editing && detectedBranch && !errors.default_branch && (
+        {detectedBranch && !errors.default_branch && (
           <small className="field-hint" role="status">
             GitHub reports the default branch as {detectedBranch}.
           </small>
