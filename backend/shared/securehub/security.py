@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import binascii
 import hashlib
+import hmac
 import json
 import os
 import secrets
@@ -20,6 +21,24 @@ DatabaseFactory = Callable[[], Any]
 
 _SHA256_DER_PREFIX = bytes.fromhex("3031300d060960864801650304020105000420")
 _JWKS_CACHE: dict[str, tuple[float, list[dict[str, Any]]]] = {}
+
+# CSRF proof is derived from the session credential itself, so no second
+# server secret or stored synchronizer token is needed.
+_CSRF_CONTEXT = b"securehub-csrf-v1"
+
+
+def csrf_token_for_session(credential: str) -> str:
+    """Derive the CSRF proof bound to one high-entropy session credential."""
+
+    return hmac.new(credential.encode("utf-8"), _CSRF_CONTEXT, hashlib.sha256).hexdigest()
+
+
+def csrf_token_valid(credential: str | None, token: str | None) -> bool:
+    """Compare submitted CSRF proof against the session-derived value."""
+
+    if not credential or not token:
+        return False
+    return secrets.compare_digest(csrf_token_for_session(credential), token)
 
 
 def password_hash(password: str, salt: bytes | None = None) -> str:

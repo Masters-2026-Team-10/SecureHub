@@ -44,6 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (completed) {
           setEmail(completed.user.email);
           setDisplayName(completed.user.displayName);
+          void ensureCsrfProof();
           return;
         }
         try {
@@ -53,6 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (!active) return;
           setEmail(user.email);
           setDisplayName(user.displayName);
+          void ensureCsrfProof();
         } catch {
           if (!active) return;
           clearCsrfToken();
@@ -75,6 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // Clear local session state even if remote revocation fails.
     }
+    clearCsrfProof();
     localStorage.removeItem("user");
     localStorage.removeItem("project");
     setEmail("");
@@ -92,6 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setNotice("");
           setEmail(session.user.email);
           setDisplayName(session.user.displayName);
+          void ensureCsrfProof();
         },
         signOut,
       }}

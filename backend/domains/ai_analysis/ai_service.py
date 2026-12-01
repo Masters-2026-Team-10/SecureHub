@@ -409,6 +409,21 @@ def usage_tokens(usage: dict[str, Any] | None) -> int:
     )
 
 
+def monthly_budget_reset(now: datetime | None = None) -> datetime:
+    """Return the next calendar-month boundary used by the usage query."""
+
+    current = now or datetime.now(timezone.utc)
+    start = current.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    return (start + timedelta(days=32)).replace(day=1)
+
+
+def monthly_budget_retry_after(now: datetime | None = None) -> int:
+    """Seconds until the monthly token budget resets, at least one."""
+
+    current = now or datetime.now(timezone.utc)
+    return max(1, math.ceil((monthly_budget_reset(current) - current).total_seconds()))
+
+
 def monthly_ai_usage(project: str) -> int:
     """Return completed analysis and assistant token usage for this month."""
 

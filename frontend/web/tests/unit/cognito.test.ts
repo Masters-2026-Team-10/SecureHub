@@ -188,6 +188,11 @@ describe("Cognito authentication integration", () => {
         }),
       }),
     );
+    expect(
+      fetchSpy.mock.calls.filter(
+        ([input]) => String(input) === "/api/v1/auth/cognito/session",
+      ),
+    ).toHaveLength(1);
     expect(sdkMocks.signOut).toHaveBeenCalledOnce();
   });
 

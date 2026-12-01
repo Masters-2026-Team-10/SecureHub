@@ -57,6 +57,9 @@ def create_app() -> FastAPI:
             stop_telegram_runtime()
 
     app = FastAPI(title="SecureHub platform", version="0.1.0", lifespan=lifespan)
+    # Starlette applies the last added middleware outermost: CORS wraps the
+    # request controls so rejections still carry CORS headers, limits are
+    # checked before CSRF proof is verified, and session identity runs last.
     app.add_middleware(SessionIdentityMiddleware)
     app.add_middleware(CsrfProtectionMiddleware)
     app.add_middleware(
