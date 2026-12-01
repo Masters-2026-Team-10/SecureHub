@@ -458,6 +458,110 @@ export function ProjectScans({
       : `${frequencyLabel(profile.frequency)} · ${summary}`;
   };
 
+  const renderFormModal = () => (
+    <Modal
+      title={editingId ? "Edit scan configuration" : "New scan configuration"}
+      open={formOpen}
+      onClose={closeForm}
+    >
+      <div className="scan-setup">
+        <label className="scan-type-field">
+          Scan type
+          {!available.length ? (
+            <p className="alert danger" role="status">
+              Scan type metadata is unavailable. The configured scanners
+              cannot be confirmed from this page.
+            </p>
+          ) : (
+            <select
+              aria-label="Scan type"
+              value={selected?.id || ""}
+              disabled={Boolean(editingId) || saving}
+              onChange={(event) => changeType(event.target.value)}
+            >
+              {available.map((item) => (
+                <option
+                  key={item.id}
+                  value={item.id}
+                  disabled={!item.configured}
+                >
+                  {typeLabel(item.id)}
+                  {item.configured ? "" : " (not configured)"}
+                </option>
+              ))}
+            </select>
+          )}
+        </label>
+        {selected && (
+          <p className="field-hint">
+            {selected.description}. A configured scanner is not proof that its
+            worker is healthy.
+          </p>
+        )}
+        {selected && !selected.configured && (
+          <div className="alert danger" role="status">
+            {typeLabel(selected.id)} is not configured in this environment.
+          </div>
+        )}
+        {selected && (
+          <ScanProfileForm
+            embedded
+            draft={{ ...draft, scan_type: selected.id }}
+            type={selected}
+            repositories={repos}
+            disabled={readOnly || !selected.configured}
+            saving={saving}
+            editing={Boolean(editingId)}
+            onChange={(next) =>
+              changeDraft({ ...next, scan_type: selected.id })
+            }
+            onSave={() => void save()}
+            errors={fieldErrors}
+            detectedBranch={
+              detectedBranch?.url === draft.clone_url.trim()
+                ? detectedBranch.branch
+                : ""
+            }
+          />
+        )}
+      </div>
+    </Modal>
+  );
+
+  const renderDeleteModal = () => (
+    <Modal
+      title="Delete scan configuration"
+      open={Boolean(deleteCandidate)}
+      onClose={closeDelete}
+    >
+      <div className="scan-setup">
+        <p>
+          Delete <b>{deleteCandidate?.name}</b>? This removes the saved
+          configuration, cancels its queued scans, and asks running scans to
+          stop. Scan history and findings are kept.
+        </p>
+        <div className="modal-actions">
+          <button
+            type="button"
+            onClick={closeDelete}
+            disabled={Boolean(deletingId)}
+            data-autofocus
+          >
+            Cancel
+          </button>
+          <button
+            className="primary danger"
+            type="button"
+            onClick={() => void deleteProfile()}
+            disabled={Boolean(deletingId)}
+          >
+            {deletingId ? "Deleting…" : "Delete configuration"}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+
   return (
     <>
       <section className="card savedprofiles">
@@ -598,104 +702,8 @@ export function ProjectScans({
           </table>
         </div>
       </section>
-      <Modal
-        title={editingId ? "Edit scan configuration" : "New scan configuration"}
-        open={formOpen}
-        onClose={closeForm}
-      >
-        <div className="scan-setup">
-          <label className="scan-type-field">
-            Scan type
-            {!available.length ? (
-              <p className="alert danger" role="status">
-                Scan type metadata is unavailable. The configured scanners
-                cannot be confirmed from this page.
-              </p>
-            ) : (
-              <select
-                aria-label="Scan type"
-                value={selected?.id || ""}
-                disabled={Boolean(editingId) || saving}
-                onChange={(event) => changeType(event.target.value)}
-              >
-                {available.map((item) => (
-                  <option
-                    key={item.id}
-                    value={item.id}
-                    disabled={!item.configured}
-                  >
-                    {typeLabel(item.id)}
-                    {item.configured ? "" : " (not configured)"}
-                  </option>
-                ))}
-              </select>
-            )}
-          </label>
-          {selected && (
-            <p className="field-hint">
-              {selected.description}. A configured scanner is not proof that its
-              worker is healthy.
-            </p>
-          )}
-          {selected && !selected.configured && (
-            <div className="alert danger" role="status">
-              {typeLabel(selected.id)} is not configured in this environment.
-            </div>
-          )}
-          {selected && (
-            <ScanProfileForm
-              embedded
-              draft={{ ...draft, scan_type: selected.id }}
-              type={selected}
-              repositories={repos}
-              disabled={readOnly || !selected.configured}
-              saving={saving}
-              editing={Boolean(editingId)}
-              onChange={(next) =>
-                changeDraft({ ...next, scan_type: selected.id })
-              }
-              onSave={() => void save()}
-              errors={fieldErrors}
-              detectedBranch={
-                detectedBranch?.url === draft.clone_url.trim()
-                  ? detectedBranch.branch
-                  : ""
-              }
-            />
-          )}
-        </div>
-      </Modal>
-      <Modal
-        title="Delete scan configuration"
-        open={Boolean(deleteCandidate)}
-        onClose={closeDelete}
-      >
-        <div className="scan-setup">
-          <p>
-            Delete <b>{deleteCandidate?.name}</b>? This removes the saved
-            configuration, cancels its queued scans, and asks running scans to
-            stop. Scan history and findings are kept.
-          </p>
-          <div className="modal-actions">
-            <button
-              type="button"
-              onClick={closeDelete}
-              disabled={Boolean(deletingId)}
-              data-autofocus
-            >
-              Cancel
-            </button>
-            <button
-              className="primary danger"
-              type="button"
-              onClick={() => void deleteProfile()}
-              disabled={Boolean(deletingId)}
-            >
-              {deletingId ? "Deleting…" : "Delete configuration"}
-            </button>
-          </div>
-        </div>
-      </Modal>
+      {renderFormModal()}
+      {renderDeleteModal()}
     </>
   );
 }

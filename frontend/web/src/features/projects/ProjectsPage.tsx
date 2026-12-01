@@ -27,6 +27,122 @@ import {
   type ProjectSort,
 } from "./projectList";
 
+interface ReadyViewProps {
+  projects: Project[];
+  filter: string;
+  sort: ProjectSort;
+  visible: Project[];
+  page: ReturnType<typeof paginateProjects>;
+  countLabel: string;
+  updateParams: (next: { q?: string; sort?: ProjectSort; page?: number }) => void;
+}
+
+function ProjectsReadyView({
+  projects,
+  filter,
+  sort,
+  visible,
+  page,
+  countLabel,
+  updateParams,
+}: ReadyViewProps) {
+  return (
+    <>
+      <div className="tabletools">
+        <input
+          aria-label="Filter projects"
+          value={filter}
+          onChange={(event) => updateParams({ q: event.target.value })}
+          placeholder="Filter projects…"
+        />
+        <select
+          aria-label="Sort projects"
+          value={sort}
+          onChange={(event) =>
+            updateParams({ sort: event.target.value as ProjectSort })
+          }
+        >
+          <option value="name">Sort by name</option>
+          <option value="role">Sort by access</option>
+        </select>
+        <span aria-live="polite">{countLabel}</span>
+      </div>
+      {!projects.length ? (
+        <EmptyState>
+          <p>No projects assigned. Use the add button above to create one.</p>
+        </EmptyState>
+      ) : !visible.length ? (
+        <EmptyState>
+          <p>No projects match “{filter.trim()}”.</p>
+        </EmptyState>
+      ) : (
+        <div className="table-scroll">
+          <table className="stacktable project-table">
+            <thead>
+              <tr>
+                <th>Project</th>
+                <th>Your access</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {page.rows.map((project) => (
+                <tr key={project.id}>
+                  <td data-label="Project">
+                    <Link
+                      className="project-name"
+                      to={projectPath(project.id)}
+                    >
+                      <FolderKanban size={18} aria-hidden="true" />
+                      <span>{project.name}</span>
+                    </Link>
+                  </td>
+                  <td data-label="Your access">{projectRoleLabel(project.role)}</td>
+                  <td data-label="Action">
+                    <Link
+                      className="iconbutton ghost project-open"
+                      to={projectPath(project.id)}
+                      aria-label={`Open ${project.name}`}
+                      title={`Open ${project.name}`}
+                    >
+                      <ArrowUpRight size={18} />
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {visible.length > 0 && (
+        <div className="tablepager">
+          <span>
+            {page.start}–{page.end} of {visible.length}
+            {filter.trim() ? " matching" : ""}
+            {visible.length === 1 ? " project" : " projects"}
+          </span>
+          <div>
+            <IconAction
+              label="Previous"
+              disabled={page.page <= 1}
+              onClick={() => updateParams({ page: page.page - 1 })}
+            >
+              <ChevronLeft size={18} />
+            </IconAction>
+            <IconAction
+              label="Next"
+              disabled={page.page >= page.pageCount}
+              onClick={() => updateParams({ page: page.page + 1 })}
+            >
+              <ChevronRight size={18} />
+            </IconAction>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 export function ProjectsPage({
   projects,
   status = "ready",
@@ -117,9 +233,7 @@ export function ProjectsPage({
       await refreshAfterCreate(project);
     } catch (problem: unknown) {
       notify(
-        problem instanceof Error
-          ? problem.message
-          : "Could not create project.",
+        problem instanceof Error ? problem.message : "Could not create project.",
         "danger",
       );
     } finally {
@@ -129,17 +243,9 @@ export function ProjectsPage({
   const countLabel = filter.trim()
     ? `${visible.length} matching project${visible.length === 1 ? "" : "s"}`
     : `${projects.length} project${projects.length === 1 ? "" : "s"}`;
-  return (
+
+  const renderNotices = () => (
     <>
-      <div className="pagehead">
-        <div>
-          <h1>Projects</h1>
-          <p>Applications and services your team is authorized to scan.</p>
-        </div>
-        <IconAction label="Add project" onClick={openDialog}>
-          <Plus size={18} />
-        </IconAction>
-      </div>
       {(params.get("notice") === "no-projects" ||
         (params.get("notice") === "select-project" && !projects.length)) && (
         <div className="alert info" role="status">
@@ -151,6 +257,11 @@ export function ProjectsPage({
           Creating project…
         </div>
       )}
+    </>
+  );
+
+  const renderStatus = () => (
+    <>
       {status === "loading" && <LoadingState />}
       {status === "error" && (
         <ErrorAlert message="Could not load your projects." />
@@ -160,104 +271,32 @@ export function ProjectsPage({
           <RefreshCw size={18} />
         </IconAction>
       )}
+    </>
+  );
+
+  return (
+    <>
+      <div className="pagehead">
+        <div>
+          <h1>Projects</h1>
+          <p>Applications and services your team is authorized to scan.</p>
+        </div>
+        <IconAction label="Add project" onClick={openDialog}>
+          <Plus size={18} />
+        </IconAction>
+      </div>
+      {renderNotices()}
+      {renderStatus()}
       {status === "ready" && (
-        <>
-          <div className="tabletools">
-            <input
-              aria-label="Filter projects"
-              value={filter}
-              onChange={(event) => updateParams({ q: event.target.value })}
-              placeholder="Filter projects…"
-            />
-            <select
-              aria-label="Sort projects"
-              value={sort}
-              onChange={(event) =>
-                updateParams({ sort: event.target.value as ProjectSort })
-              }
-            >
-              <option value="name">Sort by name</option>
-              <option value="role">Sort by access</option>
-            </select>
-            <span aria-live="polite">{countLabel}</span>
-          </div>
-          {!projects.length ? (
-            <EmptyState>
-              <p>
-                No projects assigned. Use the add button above to create one.
-              </p>
-            </EmptyState>
-          ) : !visible.length ? (
-            <EmptyState>
-              <p>No projects match “{filter.trim()}”.</p>
-            </EmptyState>
-          ) : (
-            <div className="table-scroll">
-              <table className="stacktable project-table">
-                <thead>
-                  <tr>
-                    <th>Project</th>
-                    <th>Your access</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {page.rows.map((project) => (
-                    <tr key={project.id}>
-                      <td data-label="Project">
-                        <Link
-                          className="project-name"
-                          to={projectPath(project.id)}
-                        >
-                          <FolderKanban size={18} aria-hidden="true" />
-                          <span>{project.name}</span>
-                        </Link>
-                      </td>
-                      <td data-label="Your access">
-                        {projectRoleLabel(project.role)}
-                      </td>
-                      <td data-label="Action">
-                        <Link
-                          className="iconbutton ghost project-open"
-                          to={projectPath(project.id)}
-                          aria-label={`Open ${project.name}`}
-                          title={`Open ${project.name}`}
-                        >
-                          <ArrowUpRight size={18} />
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          {visible.length > 0 && (
-            <div className="tablepager">
-              <span>
-                {page.start}–{page.end} of {visible.length}
-                {filter.trim() ? " matching" : ""}
-                {visible.length === 1 ? " project" : " projects"}
-              </span>
-              <div>
-                <IconAction
-                  label="Previous"
-                  disabled={page.page <= 1}
-                  onClick={() => updateParams({ page: page.page - 1 })}
-                >
-                  <ChevronLeft size={18} />
-                </IconAction>
-                <IconAction
-                  label="Next"
-                  disabled={page.page >= page.pageCount}
-                  onClick={() => updateParams({ page: page.page + 1 })}
-                >
-                  <ChevronRight size={18} />
-                </IconAction>
-              </div>
-            </div>
-          )}
-        </>
+        <ProjectsReadyView
+          projects={projects}
+          filter={filter}
+          sort={sort}
+          visible={visible}
+          page={page}
+          countLabel={countLabel}
+          updateParams={updateParams}
+        />
       )}
       <Modal
         title="Create project"

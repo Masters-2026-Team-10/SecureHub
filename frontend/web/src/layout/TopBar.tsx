@@ -40,6 +40,59 @@ function pageTitle(page: string, projectTab?: string) {
   return page;
 }
 
+function ProjectContext({
+  showProjectContext,
+  onChooseProject,
+  projects,
+  projectId,
+  projectName,
+  title,
+}: {
+  showProjectContext: boolean;
+  onChooseProject?: (id: string) => void;
+  projects: Project[];
+  projectId?: string;
+  projectName: string;
+  title: string;
+}) {
+  if (!showProjectContext) return <span className="pagetitle">{title}</span>;
+  return (
+    <div className="crumb">
+      {onChooseProject ? (
+        // Render the switch from the first frame (disabled until the list
+        // arrives) so the top bar keeps its size and the page does not shift.
+        <select
+          className="projectswitch"
+          aria-label="Active project"
+          value={projects.length > 0 ? projectId : ""}
+          disabled={projects.length === 0}
+          onChange={(event) => onChooseProject(event.target.value)}
+        >
+          {projects.length > 0 ? (
+            projects.map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.name}
+              </option>
+            ))
+          ) : (
+            <option value="">{projectName}</option>
+          )}
+        </select>
+      ) : (
+        <span className="projectname">{projectName}</span>
+      )}
+      {title !== "Projects" && (
+        <>
+          <span className="crumb-sep" aria-hidden="true">
+            /
+          </span>
+          <span className="pagetitle">{title}</span>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function TopBar({
   page,
   projectTab,
@@ -85,43 +138,14 @@ export function TopBar({
         <Menu size={18} />
       </button>
       <div className="topcontext">
-        {showProjectContext ? (
-          <div className="crumb">
-            {onChooseProject ? (
-              // Render the switch from the first frame (disabled until the list
-              // arrives) so the top bar keeps its size and the page does not shift.
-              <select
-                className="projectswitch"
-                aria-label="Active project"
-                value={projects.length > 0 ? projectId : ""}
-                disabled={projects.length === 0}
-                onChange={(event) => onChooseProject(event.target.value)}
-              >
-                {projects.length > 0 ? (
-                  projects.map((project) => (
-                    <option key={project.id} value={project.id}>
-                      {project.name}
-                    </option>
-                  ))
-                ) : (
-                  <option value="">{projectName}</option>
-                )}
-              </select>
-            ) : (
-              <span className="projectname">{projectName}</span>
-            )}
-            {title !== "Projects" && (
-              <>
-                <span className="crumb-sep" aria-hidden="true">
-                  /
-                </span>
-                <span className="pagetitle">{title}</span>
-              </>
-            )}
-          </div>
-        ) : (
-          <span className="pagetitle">{title}</span>
-        )}
+        <ProjectContext
+          showProjectContext={showProjectContext}
+          onChooseProject={onChooseProject}
+          projects={projects}
+          projectId={projectId}
+          projectName={projectName}
+          title={title}
+        />
       </div>
       <div className="topactions">
         <Search

@@ -283,8 +283,9 @@ function UsersSettings({
     }
   };
   const openInvite = (email = "", excludeProjectIds: string[] = []) => {
+    const excludedProjectIds = new Set(excludeProjectIds);
     const available = ownedProjects.filter(
-      (item) => !excludeProjectIds.includes(item.id),
+      (item) => !excludedProjectIds.has(item.id),
     );
     const preferred =
       available.find((item) => item.id === project.id) || available[0];
@@ -299,8 +300,9 @@ function UsersSettings({
     );
   const invite = async (event: FormEvent) => {
     event.preventDefault();
+    const inviteProjectIdSet = new Set(inviteProjectIds);
     const targets = ownedProjects.filter((item) =>
-      inviteProjectIds.includes(item.id),
+      inviteProjectIdSet.has(item.id),
     );
     if (!targets.length || inviting) return;
     const email = inviteEmail.trim();
@@ -360,6 +362,7 @@ function UsersSettings({
       setInviting(false);
     }
   };
+  const inviteProjectIdSet = new Set(inviteProjectIds);
   return (
     <section className="card">
       <div className="cardtitle">
@@ -434,7 +437,7 @@ function UsersSettings({
                 <label key={item.id}>
                   <input
                     type="checkbox"
-                    checked={inviteProjectIds.includes(item.id)}
+                    checked={inviteProjectIdSet.has(item.id)}
                     onChange={(event) =>
                       toggleInviteProject(item.id, event.target.checked)
                     }

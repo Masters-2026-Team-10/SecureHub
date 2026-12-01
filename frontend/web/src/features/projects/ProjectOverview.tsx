@@ -77,6 +77,49 @@ function highPriorityCount(insights: InsightMetrics) {
   return insights.highPriority;
 }
 
+interface AttentionState {
+  tone: string;
+  label: string;
+  title: string;
+  copy: string;
+  prioritizeScans: boolean;
+}
+
+function getAttention(
+  hasFailures: boolean,
+  hasReviewQueue: boolean,
+  failedScans: number,
+  needsReview: number,
+): AttentionState {
+  const failureCountLabel = `${failedScans} scan${failedScans === 1 ? "" : "s"}`;
+  const failurePronoun = failedScans === 1 ? "its" : "their";
+  if (hasFailures) {
+    return {
+      tone: "danger",
+      label: "Action required",
+      title: `${failedScans} scan${failedScans === 1 ? "" : "s"} failed`,
+      copy: `${failureCountLabel} failed in the last 30 days. Review ${failurePronoun} failure details before configuring another scan.`,
+      prioritizeScans: true,
+    };
+  }
+  if (hasReviewQueue) {
+    return {
+      tone: "warning",
+      label: "Findings need review",
+      title: `${needsReview} finding${needsReview === 1 ? "" : "s"} need review`,
+      copy: "Review these findings and assign ownership where needed.",
+      prioritizeScans: false,
+    };
+  }
+  return {
+    tone: "success",
+    label: "Review queue clear",
+    title: "No findings waiting for review",
+    copy: "No scan failures in the last 30 days.",
+    prioritizeScans: true,
+  };
+}
+
 export function ProjectOverview({
   project,
   headingRef,
@@ -127,32 +170,19 @@ export function ProjectOverview({
   const sourceRisks = (insights.sourceRisk ?? []).slice(0, 3);
   const hasFailures = failedScans > 0;
   const hasReviewQueue = needsReview > 0;
-  const attentionTone = hasFailures
-    ? "danger"
-    : hasReviewQueue
-      ? "warning"
-      : "success";
-  const attentionLabel = hasFailures
-    ? "Action required"
-    : hasReviewQueue
-      ? "Findings need review"
-      : "Review queue clear";
-  const attentionTitle = hasFailures
-    ? `${failedScans} scan${failedScans === 1 ? "" : "s"} failed`
-    : hasReviewQueue
-      ? `${needsReview} finding${needsReview === 1 ? "" : "s"} need review`
-      : "No findings waiting for review";
-  const failureCountLabel = `${failedScans} scan${
-    failedScans === 1 ? "" : "s"
-  }`;
-  const failurePronoun = failedScans === 1 ? "its" : "their";
-  const attentionCopy = hasFailures
-    ? `${failureCountLabel} failed in the last 30 days. Review ${failurePronoun} failure details ` +
-      "before configuring another scan."
-    : hasReviewQueue
-      ? "Review these findings and assign ownership where needed."
-      : "No scan failures in the last 30 days.";
-  const prioritizeScans = hasFailures || !hasReviewQueue;
+  const attention = getAttention(
+    hasFailures,
+    hasReviewQueue,
+    failedScans,
+    needsReview,
+  );
+  const {
+    tone: attentionTone,
+    label: attentionLabel,
+    title: attentionTitle,
+    copy: attentionCopy,
+    prioritizeScans,
+  } = attention;
   const primaryAction = prioritizeScans ? onViewScans : onViewFindings;
   const primaryActionLabel = prioritizeScans ? "View scans" : "View findings";
   const secondaryAction = prioritizeScans ? onViewFindings : onViewScans;
@@ -160,168 +190,76 @@ export function ProjectOverview({
   const severityBreakdownAvailable = severityTotal > 0 || totalFindings === 0;
   const memberCount = members.members?.length || 0;
 
-  return (
-    <div className="project-overview">
-      <div className="pagehead overview-pagehead">
-        <div className="overview-page-title">
-          <p className="overview-eyebrow">Project overview</p>
-          <h1 ref={headingRef} tabIndex={-1}>
-            {project.name}
-          </h1>
-        </div>
-        <div className="overview-head-actions">
-          <span className="overview-context">
-            {repos.length} {repos.length === 1 ? "repository" : "repositories"}
-            <span aria-hidden="true"> · </span>
-            {memberCount} {memberCount === 1 ? "member" : "members"}
-          </span>
-          {project.role === "VIEWER" ? (
-            <button className="secondary" type="button" onClick={onViewScans}>
-              View scans
-            </button>
-          ) : (
-            <button
-              className="primary page-action"
-              type="button"
-              onClick={onConfigureScan}
-            >
-              <Plus size={16} aria-hidden="true" /> Configure a scan
-            </button>
-          )}
-        </div>
-      </div>
-
-      <section
-        className={`overview-hero tone-${attentionTone}`}
-        aria-labelledby="overview-attention-title"
+  const renderHeadAction = () =>
+    project.role === "VIEWER" ? (
+      <button className="secondary" type="button" onClick={onViewScans}>
+        View scans
+      </button>
+    ) : (
+      <button
+        className="primary page-action"
+        type="button"
+        onClick={onConfigureScan}
       >
-        <div className="overview-hero-main">
-          <div className="overview-state-label">
-            {hasFailures ? (
-              <CircleAlert size={15} aria-hidden="true" />
-            ) : hasReviewQueue ? (
-              <CircleAlert size={15} aria-hidden="true" />
-            ) : (
-              <CircleCheck size={15} aria-hidden="true" />
+        <Plus size={16} aria-hidden="true" /> Configure a scan
+      </button>
+    );
+
+  const renderStateIcon = () =>
+    hasFailures || hasReviewQueue ? (
+      <CircleAlert size={15} aria-hidden="true" />
+    ) : (
+      <CircleCheck size={15} aria-hidden="true" />
+    );
+
+  const renderSeverityBreakdown = () =>
+    severityBreakdownAvailable ? (
+      <>
+        {totalFindings === 0 ? (
+          <p className="overview-severity-note">
+            No findings have been recorded yet.
+          </p>
+        ) : (
+          <>
+            {severityTotals.length > 0 && (
+              <div className="overview-severity-bar" aria-hidden="true">
+                {severityTotals.map(({ level, count }) => (
+                  <span
+                    className={`overview-severity-segment severity-${level}`}
+                    key={level}
+                    style={{ flexGrow: count }}
+                  />
+                ))}
+              </div>
             )}
-            <span>{attentionLabel}</span>
-          </div>
-          <h2 id="overview-attention-title" className="overview-hero-title">
-            {attentionTitle}
-          </h2>
-          <p className="overview-hero-copy">{attentionCopy}</p>
-          <div className="overview-hero-actions">
-            <button className="primary" type="button" onClick={primaryAction}>
-              {primaryActionLabel} <ArrowRight size={15} aria-hidden="true" />
-            </button>
-            <button
-              className="secondary"
-              type="button"
-              onClick={secondaryAction}
-            >
-              {secondaryActionLabel}
-            </button>
-          </div>
-        </div>
+            <ul className="overview-severity-legend">
+              {severityTotals.map(({ level, count }) => (
+                <li key={level}>
+                  <span
+                    className={`overview-severity-dot severity-${level}`}
+                    aria-hidden="true"
+                  />
+                  {SEVERITY_LABELS[level]} {count}
+                </li>
+              ))}
+            </ul>
+            {totalFindings > severityTotal && (
+              <p className="overview-severity-note">
+                Project totals are refreshing; severity counts may differ
+                briefly.
+              </p>
+            )}
+          </>
+        )}
+      </>
+    ) : (
+      <p className="overview-severity-note">
+        Severity breakdown is unavailable right now.
+      </p>
+    );
 
-        <section className="overview-severity" aria-labelledby="severity-title">
-          <h2 id="severity-title" className="overview-severity-title">
-            Project findings by severity
-          </h2>
-          <p className="overview-severity-total">
-            <strong>{totalFindings}</strong>
-            <span>total findings</span>
-          </p>
-          {severityBreakdownAvailable ? (
-            <>
-              {totalFindings === 0 ? (
-                <p className="overview-severity-note">
-                  No findings have been recorded yet.
-                </p>
-              ) : (
-                <>
-                  {severityTotals.length > 0 && (
-                    <div className="overview-severity-bar" aria-hidden="true">
-                      {severityTotals.map(({ level, count }) => (
-                        <span
-                          className={`overview-severity-segment severity-${level}`}
-                          key={level}
-                          style={{ flexGrow: count }}
-                        />
-                      ))}
-                    </div>
-                  )}
-                  <ul className="overview-severity-legend">
-                    {severityTotals.map(({ level, count }) => (
-                      <li key={level}>
-                        <span
-                          className={`overview-severity-dot severity-${level}`}
-                          aria-hidden="true"
-                        />
-                        {SEVERITY_LABELS[level]} {count}
-                      </li>
-                    ))}
-                  </ul>
-                  {totalFindings > severityTotal && (
-                    <p className="overview-severity-note">
-                      Project totals are refreshing; severity counts may differ
-                      briefly.
-                    </p>
-                  )}
-                </>
-              )}
-            </>
-          ) : (
-            <p className="overview-severity-note">
-              Severity breakdown is unavailable right now.
-            </p>
-          )}
-        </section>
-      </section>
-
-      <div className="overview-metrics">
-        <section className="overview-metric card">
-          <div className="overview-metric-heading">
-            <h2>High-priority findings</h2>
-            <span className="overview-metric-icon tone-warning">
-              <CircleAlert size={16} aria-hidden="true" />
-            </span>
-          </div>
-          <p className="overview-metric-value">
-            <strong>{highPriority}</strong>
-            <span>Critical or high severity</span>
-          </p>
-        </section>
-        <section className="overview-metric card">
-          <div className="overview-metric-heading">
-            <h2>Scans in progress</h2>
-            <span className="overview-metric-icon tone-info">
-              <Clock3 size={16} aria-hidden="true" />
-            </span>
-          </div>
-          <p className="overview-metric-value">
-            <strong>{activeScans}</strong>
-            <span>Currently active</span>
-          </p>
-        </section>
-        <section className="overview-metric card">
-          <div className="overview-metric-heading">
-            <h2>Failed scans</h2>
-            <span
-              className={`overview-metric-icon ${failedScans ? "tone-danger" : ""}`}
-            >
-              <CircleX size={16} aria-hidden="true" />
-            </span>
-          </div>
-          <p className="overview-metric-value">
-            <strong className={failedScans ? "text-danger" : ""}>
-              {failedScans}
-            </strong>
-            <span>In the last 30 days</span>
-          </p>
-        </section>
-      </div>
-
+  const renderInsightGrids = () => (
+    <>
       <div className="overview-content-grid">
         <section className="card overview-card">
           <div className="overview-section-header">
@@ -506,6 +444,115 @@ export function ProjectOverview({
           )}
         </section>
       </div>
+    </>
+  );
+
+  const renderMetrics = () => (
+    <div className="overview-metrics">
+      <section className="overview-metric card">
+        <div className="overview-metric-heading">
+          <h2>High-priority findings</h2>
+          <span className="overview-metric-icon tone-warning">
+            <CircleAlert size={16} aria-hidden="true" />
+          </span>
+        </div>
+        <p className="overview-metric-value">
+          <strong>{highPriority}</strong>
+          <span>Critical or high severity</span>
+        </p>
+      </section>
+      <section className="overview-metric card">
+        <div className="overview-metric-heading">
+          <h2>Scans in progress</h2>
+          <span className="overview-metric-icon tone-info">
+            <Clock3 size={16} aria-hidden="true" />
+          </span>
+        </div>
+        <p className="overview-metric-value">
+          <strong>{activeScans}</strong>
+          <span>Currently active</span>
+        </p>
+      </section>
+      <section className="overview-metric card">
+        <div className="overview-metric-heading">
+          <h2>Failed scans</h2>
+          <span
+            className={`overview-metric-icon ${failedScans ? "tone-danger" : ""}`}
+          >
+            <CircleX size={16} aria-hidden="true" />
+          </span>
+        </div>
+        <p className="overview-metric-value">
+          <strong className={failedScans ? "text-danger" : ""}>
+            {failedScans}
+          </strong>
+          <span>In the last 30 days</span>
+        </p>
+      </section>
+    </div>
+  );
+
+  return (
+    <div className="project-overview">
+      <div className="pagehead overview-pagehead">
+        <div className="overview-page-title">
+          <p className="overview-eyebrow">Project overview</p>
+          <h1 ref={headingRef} tabIndex={-1}>
+            {project.name}
+          </h1>
+        </div>
+        <div className="overview-head-actions">
+          <span className="overview-context">
+            {repos.length} {repos.length === 1 ? "repository" : "repositories"}
+            <span aria-hidden="true"> · </span>
+            {memberCount} {memberCount === 1 ? "member" : "members"}
+          </span>
+          {renderHeadAction()}
+        </div>
+      </div>
+
+      <section
+        className={`overview-hero tone-${attentionTone}`}
+        aria-labelledby="overview-attention-title"
+      >
+        <div className="overview-hero-main">
+          <div className="overview-state-label">
+            {renderStateIcon()}
+            <span>{attentionLabel}</span>
+          </div>
+          <h2 id="overview-attention-title" className="overview-hero-title">
+            {attentionTitle}
+          </h2>
+          <p className="overview-hero-copy">{attentionCopy}</p>
+          <div className="overview-hero-actions">
+            <button className="primary" type="button" onClick={primaryAction}>
+              {primaryActionLabel} <ArrowRight size={15} aria-hidden="true" />
+            </button>
+            <button
+              className="secondary"
+              type="button"
+              onClick={secondaryAction}
+            >
+              {secondaryActionLabel}
+            </button>
+          </div>
+        </div>
+
+        <section className="overview-severity" aria-labelledby="severity-title">
+          <h2 id="severity-title" className="overview-severity-title">
+            Project findings by severity
+          </h2>
+          <p className="overview-severity-total">
+            <strong>{totalFindings}</strong>
+            <span>total findings</span>
+          </p>
+          {renderSeverityBreakdown()}
+        </section>
+      </section>
+
+      {renderMetrics()}
+
+      {renderInsightGrids()}
     </div>
   );
 }

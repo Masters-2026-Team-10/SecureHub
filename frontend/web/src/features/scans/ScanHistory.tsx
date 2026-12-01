@@ -194,56 +194,138 @@ export function ScanHistory({
       setDescending(false);
     }
   };
+  const renderHeader = () =>
+    !compact ? (
+      <div className="scan-history-header">
+        <div>
+          <h2 className="card-heading">Scan history</h2>
+          <p>Recent SAST and DAST executions for this project.</p>
+        </div>
+        <div
+          className="scan-history-filters"
+          role="group"
+          aria-label="Filter scans by status"
+        >
+          <button
+            type="button"
+            className={statusFilter === "ALL" ? "active" : ""}
+            aria-pressed={statusFilter === "ALL"}
+            onClick={() => setStatusFilter("ALL")}
+          >
+            All scans <span>{scans.length}</span>
+          </button>
+          <button
+            type="button"
+            className={statusFilter === "ACTIVE" ? "active" : ""}
+            aria-pressed={statusFilter === "ACTIVE"}
+            onClick={() => setStatusFilter("ACTIVE")}
+          >
+            Active <span>{statusCounts.active}</span>
+          </button>
+          <button
+            type="button"
+            className={
+              statusFilter === "ATTENTION" ? "active attention" : "attention"
+            }
+            aria-pressed={statusFilter === "ATTENTION"}
+            onClick={() => setStatusFilter("ATTENTION")}
+          >
+            Needs attention <span>{statusCounts.attention}</span>
+          </button>
+          <button
+            type="button"
+            className={statusFilter === "COMPLETED" ? "active" : ""}
+            aria-pressed={statusFilter === "COMPLETED"}
+            onClick={() => setStatusFilter("COMPLETED")}
+          >
+            Completed <span>{statusCounts.completed}</span>
+          </button>
+        </div>
+      </div>
+    ) : null;
+
+  const renderDetail = () =>
+    selected ? (
+      <DetailDrawer title={`Scan ${selected.id}`} onClose={closeDetail}>
+        <div className="detailhead">
+          <div>
+            <span className="overline dark">SCAN ACTIVITY</span>
+            <h2>{selected.target}</h2>
+            <p>
+              {selected.targetType} · {selected.id}
+            </p>
+          </div>
+          <StatusBadge status={selected.status} />
+        </div>
+        <dl className="drawer-facts">
+          <dt>Requested</dt>
+          <dd>{new Date(selected.createdAt).toLocaleString()}</dd>
+          <dt>Completed</dt>
+          <dd>
+            {selected.completedAt
+              ? new Date(selected.completedAt).toLocaleString()
+              : "Pending"}
+          </dd>
+          <dt>Findings</dt>
+          <dd>{findingsTotal(selected)}</dd>
+        </dl>
+        {selected.scannerWarnings && (
+          <div className="alert warn" role="status">
+            <b>Completed with scanner warnings</b>
+            <p>
+              {coverageWarning(selected.scannerWarnings)} Findings may not
+              cover those files.
+            </p>
+          </div>
+        )}
+        {selected.failureReason && (
+          <div
+            className={
+              selected.status === "FAILED" ? "alert danger" : "alert warn"
+            }
+          >
+            <b>
+              {selected.status === "FAILED"
+                ? "Scan failed"
+                : "Coverage warning"}
+            </b>
+            <p>{selected.failureReason}</p>
+          </div>
+        )}
+        {["QUEUED", "RUNNING"].includes(selected.status) && (
+          <div className="alert info" role="status">
+            {selected.status === "QUEUED"
+              ? "Waiting for a scanner worker."
+              : "Scanner is running. Status updates automatically."}
+          </div>
+        )}
+        {onCancel && CANCELLABLE_STATUSES.has(selected.status) && (
+          <button
+            type="button"
+            onClick={() => void cancel(selected)}
+            disabled={Boolean(cancellingId)}
+          >
+            {cancellingId === selected.id ? "Cancelling…" : "Cancel scan"}
+          </button>
+        )}
+        {canOpenFindings(selected) && onView && (
+          <button
+            className="primary"
+            onClick={() => {
+              closeDetail();
+              onView(selected);
+            }}
+          >
+            Open scan results
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        )}
+      </DetailDrawer>
+    ) : null;
+
   return (
     <>
-      {!compact && (
-        <div className="scan-history-header">
-          <div>
-            <h2 className="card-heading">Scan history</h2>
-            <p>Recent SAST and DAST executions for this project.</p>
-          </div>
-          <div
-            className="scan-history-filters"
-            role="group"
-            aria-label="Filter scans by status"
-          >
-            <button
-              type="button"
-              className={statusFilter === "ALL" ? "active" : ""}
-              aria-pressed={statusFilter === "ALL"}
-              onClick={() => setStatusFilter("ALL")}
-            >
-              All scans <span>{scans.length}</span>
-            </button>
-            <button
-              type="button"
-              className={statusFilter === "ACTIVE" ? "active" : ""}
-              aria-pressed={statusFilter === "ACTIVE"}
-              onClick={() => setStatusFilter("ACTIVE")}
-            >
-              Active <span>{statusCounts.active}</span>
-            </button>
-            <button
-              type="button"
-              className={
-                statusFilter === "ATTENTION" ? "active attention" : "attention"
-              }
-              aria-pressed={statusFilter === "ATTENTION"}
-              onClick={() => setStatusFilter("ATTENTION")}
-            >
-              Needs attention <span>{statusCounts.attention}</span>
-            </button>
-            <button
-              type="button"
-              className={statusFilter === "COMPLETED" ? "active" : ""}
-              aria-pressed={statusFilter === "COMPLETED"}
-              onClick={() => setStatusFilter("COMPLETED")}
-            >
-              Completed <span>{statusCounts.completed}</span>
-            </button>
-          </div>
-        </div>
-      )}
+      {renderHeader()}
       <div className="tabletools">
         <input
           aria-label="Filter scans"
@@ -393,83 +475,7 @@ export function ScanHistory({
           </tbody>
         </table>
       </div>
-      {selected && (
-        <DetailDrawer title={`Scan ${selected.id}`} onClose={closeDetail}>
-          <div className="detailhead">
-            <div>
-              <span className="overline dark">SCAN ACTIVITY</span>
-              <h2>{selected.target}</h2>
-              <p>
-                {selected.targetType} · {selected.id}
-              </p>
-            </div>
-            <StatusBadge status={selected.status} />
-          </div>
-          <dl className="drawer-facts">
-            <dt>Requested</dt>
-            <dd>{new Date(selected.createdAt).toLocaleString()}</dd>
-            <dt>Completed</dt>
-            <dd>
-              {selected.completedAt
-                ? new Date(selected.completedAt).toLocaleString()
-                : "Pending"}
-            </dd>
-            <dt>Findings</dt>
-            <dd>{findingsTotal(selected)}</dd>
-          </dl>
-          {selected.scannerWarnings && (
-            <div className="alert warn" role="status">
-              <b>Completed with scanner warnings</b>
-              <p>
-                {coverageWarning(selected.scannerWarnings)} Findings may not
-                cover those files.
-              </p>
-            </div>
-          )}
-          {selected.failureReason && (
-            <div
-              className={
-                selected.status === "FAILED" ? "alert danger" : "alert warn"
-              }
-            >
-              <b>
-                {selected.status === "FAILED"
-                  ? "Scan failed"
-                  : "Coverage warning"}
-              </b>
-              <p>{selected.failureReason}</p>
-            </div>
-          )}
-          {["QUEUED", "RUNNING"].includes(selected.status) && (
-            <div className="alert info" role="status">
-              {selected.status === "QUEUED"
-                ? "Waiting for a scanner worker."
-                : "Scanner is running. Status updates automatically."}
-            </div>
-          )}
-          {onCancel && CANCELLABLE_STATUSES.has(selected.status) && (
-            <button
-              type="button"
-              onClick={() => void cancel(selected)}
-              disabled={Boolean(cancellingId)}
-            >
-              {cancellingId === selected.id ? "Cancelling…" : "Cancel scan"}
-            </button>
-          )}
-          {canOpenFindings(selected) && onView && (
-            <button
-              className="primary"
-              onClick={() => {
-                closeDetail();
-                onView(selected);
-              }}
-            >
-              Open scan results
-              <ArrowRight size={16} aria-hidden="true" />
-            </button>
-          )}
-        </DetailDrawer>
-      )}
+      {renderDetail()}
     </>
   );
 }

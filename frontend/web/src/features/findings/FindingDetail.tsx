@@ -52,11 +52,7 @@ export function FindingDetail({
   reload,
 }: FindingDetailProps) {
   const [analysis, setAnalysis] = useState<Analysis | null>(null),
-    // AI work and finding saves are tracked apart so a review-state save never
-    // shows the AI loading label.
     [aiBusy, setAiBusy] = useState(false),
-    // The finding whose stored advisory lookup has finished. Until it matches the open finding,
-    // show no AI action: the lookup is not an AI request and may find an existing advisory.
     [historyFor, setHistoryFor] = useState<string | null>(null),
     [saving, setSaving] = useState(false),
     [assigning, setAssigning] = useState(false),
@@ -68,7 +64,6 @@ export function FindingDetail({
   useEffect(() => {
     setAssignee(finding?.assignee || members[0]?.email || "");
   }, [finding?.id, finding?.assignee, members]);
-  // Stored analyses belong to the finding, so reload them only when another finding is opened.
   useEffect(() => {
     setAnalysis(null);
     setAssigning(false);
@@ -111,8 +106,6 @@ export function FindingDetail({
         ),
       );
     } catch {
-      // AI availability is only known when the button is used. The API detail names server
-      // configuration (env vars, model ids), so users only see a fixed message.
       notify(AI_UNAVAILABLE, "danger");
     } finally {
       setAiBusy(false);
@@ -132,16 +125,13 @@ export function FindingDetail({
       await reload();
     } catch (error: unknown) {
       notify(
-        error instanceof Error
-          ? error.message
-          : "Could not update the finding.",
+        error instanceof Error ? error.message : "Could not update the finding.",
         "danger",
       );
     } finally {
       setSaving(false);
     }
   };
-  // Never show the previous finding's advisory while this one's lookup is pending.
   const result = historyLoading ? undefined : analysis?.result;
   const identifiers = getSecurityIdentifiers(finding);
   const copyAdvisory = async () => {
@@ -152,6 +142,120 @@ export function FindingDetail({
     await navigator.clipboard.writeText(text).catch(() => undefined);
     setCopied(true);
   };
+
+  const renderIdentifierRow = () => (
+    <div className="identifierrow">
+      {identifiers.map((id) => (
+        <span className="identifier" key={id}>
+          {id}
+        </span>
+      ))}
+      {!identifiers.length && (
+        <span className="identifier muted">
+          No CVE/CWE mapping supplied by scanner
+        </span>
+      )}
+    </div>
+  );
+
+  const renderAiActions = () =>
+    canReview ? (
+      <div className="inline">
+        {!analysis && !historyLoading && (
+          <button
+            className="primary"
+            disabled={aiBusy || saving}
+            onClick={explain}
+          >
+            {aiBusy ? "Analyzing…" : "Explain with AI"}
+          </button>
+        )}
+        <button
+          className="secondary"
+          disabled={saving}
+          onClick={() => setAssigning(!assigning)}
+        >
+          Assign reviewer
+        </button>
+      </div>
+    ) : null;
+
+  const renderAssigning = () =>
+    assigning && canReview ? (
+      <div className="inline">
+        <select
+          aria-label="Assignee"
+          value={assignee}
+          onChange={(event) => setAssignee(event.target.value)}
+        >
+          {members.map((member) => (
+            <option key={member.id || member.email} value={member.email}>
+              {member.displayName} — {member.email}
+            </option>
+          ))}
+        </select>
+        <button
+          className="primary"
+          disabled={!assignee || saving}
+          onClick={() => updateFinding({ assignee })}
+        >
+          Save assignment
+        </button>
+      </div>
+    ) : null;
+
+  const renderReviewState = () =>
+    canReview ? (
+      <div className="inline">
+        <b>Review state:</b>
+        {(Object.entries(REVIEW_STATE_LABELS) as [FindingReviewState, string][]).map(
+          ([value, label]) => (
+            <button
+              key={value}
+              className="secondary"
+              disabled={saving || finding.reviewState === value}
+              onClick={() => updateFinding({ review_state: value })}
+            >
+              {label}
+            </button>
+          ),
+        )}
+      </div>
+    ) : null;
+
+  const renderAiAdvisory = () =>
+    result && analysis ? (
+      <section className="findings-ai">
+        <h3>AI advisory</h3>
+        <p>Advisory: does not change findings.</p>
+        <pre>{result.summary}</pre>
+        <p>{result.rationale}</p>
+        <h4>Remediation</h4>
+        <ol>
+          {result.remediation.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+        <h4>Verification</h4>
+        <ol>
+          {result.verification.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+        <p>
+          Context findings ({result.citations.length})
+          {result.citations.length ? `: ${result.citations.join(", ")}` : ""}
+        </p>
+        <div className="alert warn">{result.limitations.join(" ")}</div>
+        <IconAction
+          label={copied ? "Copied" : "Copy advisory"}
+          onClick={copyAdvisory}
+        >
+          <Copy size={16} />
+        </IconAction>
+      </section>
+    ) : null;
+
   return (
     <div className="findings-detail-inner">
       <SeverityBadge
@@ -164,80 +268,10 @@ export function FindingDetail({
         {scannerName(finding.scanner)} · {finding.ruleId}
         {finding.location ? ` · ${finding.location}` : ""}
       </p>
-      <div className="identifierrow">
-        {identifiers.map((id) => (
-          <span className="identifier" key={id}>
-            {id}
-          </span>
-        ))}
-        {!identifiers.length && (
-          <span className="identifier muted">
-            No CVE/CWE mapping supplied by scanner
-          </span>
-        )}
-      </div>
-      {canReview && (
-        <div className="inline">
-          {!analysis && !historyLoading && (
-            <button
-              className="primary"
-              disabled={aiBusy || saving}
-              onClick={explain}
-            >
-              {aiBusy ? "Analyzing…" : "Explain with AI"}
-            </button>
-          )}
-          <button
-            className="secondary"
-            disabled={saving}
-            onClick={() => setAssigning(!assigning)}
-          >
-            Assign reviewer
-          </button>
-        </div>
-      )}
-      {assigning && canReview && (
-        <div className="inline">
-          <select
-            aria-label="Assignee"
-            value={assignee}
-            onChange={(event) => setAssignee(event.target.value)}
-          >
-            {members.map((member) => (
-              <option key={member.id || member.email} value={member.email}>
-                {member.displayName} — {member.email}
-              </option>
-            ))}
-          </select>
-          <button
-            className="primary"
-            disabled={!assignee || saving}
-            onClick={() => updateFinding({ assignee })}
-          >
-            Save assignment
-          </button>
-        </div>
-      )}
-      {canReview && (
-        <div className="inline">
-          <b>Review state:</b>
-          {(
-            Object.entries(REVIEW_STATE_LABELS) as [
-              FindingReviewState,
-              string,
-            ][]
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              className="secondary"
-              disabled={saving || finding.reviewState === value}
-              onClick={() => updateFinding({ review_state: value })}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
+      {renderIdentifierRow()}
+      {renderAiActions()}
+      {renderAssigning()}
+      {renderReviewState()}
       <dl className="drawer-facts">
         <dt>Scan</dt>
         <dd>{finding.scanId}</dd>
@@ -260,38 +294,7 @@ export function FindingDetail({
           {JSON.stringify(finding.evidence || {}, null, 2)}
         </pre>
       </div>
-      {/* Shown only for an advisory: a stored one, or a new one after "Explain with AI" succeeds. */}
-      {result && analysis && (
-        <section className="findings-ai">
-          <h3>AI advisory</h3>
-          <p>Advisory: does not change findings.</p>
-          <pre>{result.summary}</pre>
-          <p>{result.rationale}</p>
-          <h4>Remediation</h4>
-          <ol>
-            {result.remediation.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-          <h4>Verification</h4>
-          <ol>
-            {result.verification.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-          <p>
-            Context findings ({result.citations.length})
-            {result.citations.length ? `: ${result.citations.join(", ")}` : ""}
-          </p>
-          <div className="alert warn">{result.limitations.join(" ")}</div>
-          <IconAction
-            label={copied ? "Copied" : "Copy advisory"}
-            onClick={copyAdvisory}
-          >
-            <Copy size={16} />
-          </IconAction>
-        </section>
-      )}
+      {renderAiAdvisory()}
     </div>
   );
 }

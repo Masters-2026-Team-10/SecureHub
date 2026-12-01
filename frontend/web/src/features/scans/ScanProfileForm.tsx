@@ -26,7 +26,7 @@ interface Props {
   detectedBranch?: string;
 }
 
-export function ScanProfileForm({
+function ProfileFields({
   draft,
   type,
   repositories,
@@ -37,13 +37,12 @@ export function ScanProfileForm({
   followUp,
   errors = {},
   editing = false,
-  embedded = false,
   detectedBranch = "",
-}: Props) {
+}: Omit<Props, "embedded">) {
   const nameOk =
     draft.name.trim().length >= PROFILE_NAME_MIN &&
     draft.name.trim().length <= PROFILE_NAME_MAX;
-  const fields = (
+  return (
     <>
       <label>
         Name
@@ -113,6 +112,10 @@ export function ScanProfileForm({
       {followUp}
     </>
   );
+}
+
+export function ScanProfileForm({ embedded = false, ...props }: Props) {
+  const fields = <ProfileFields {...props} />;
   if (embedded) return fields;
   return <section className="card scanprofileform">{fields}</section>;
 }

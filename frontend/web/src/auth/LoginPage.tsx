@@ -108,6 +108,85 @@ export function LoginPage({
       });
   };
 
+  const renderConfigWarnings = () => (
+    <>
+      {config.provider === "cognito" && !cognitoConfigured && (
+        <div className="alert info" role="status">
+          Cognito is selected, but the user pool is not configured. Set
+          COGNITO_USER_POOL_ID and COGNITO_USER_POOL_CLIENT_ID in the root .env,
+          then restart Vite or rebuild the web app.
+        </div>
+      )}
+      {config.provider !== "cognito" && isCognitoEnabled() && (
+        <div className="alert info" role="status">
+          The web app is set to Cognito, but the backend is still using database
+          login. Set AUTH_PROVIDER=cognito in the root .env, then restart Vite
+          and the backend (or rebuild the web image).
+        </div>
+      )}
+    </>
+  );
+
+  const renderSignIn = () => {
+    if (step.name !== "sign-in") return null;
+    return (
+      <SignInForm
+        initialEmail={email}
+        enabled={signInEnabled}
+        provider={config.provider}
+        passwordReset={passwordReset}
+        signUp={config.signUp === true}
+        organization={organizationSignIn}
+        notice={step.notice}
+        noticeTone={step.noticeTone}
+        focusOnMount={step.returning}
+        onResult={(result, signedInEmail) => {
+          setEmail(signedInEmail);
+          handleResult(result);
+        }}
+        onForgotPassword={(typedEmail) => {
+          setEmail(typedEmail);
+          setStep({ name: "reset" });
+        }}
+        onCreateAccount={() => setStep({ name: "sign-up" })}
+      />
+    );
+  };
+
+  const renderStep = () => {
+    if (step.name === "challenge") {
+      return (
+        <ChallengeForm
+          challenge={step.challenge}
+          destination={step.destination}
+          setupUri={step.setupUri}
+          allowedMfaTypes={step.allowedMfaTypes}
+          onResult={handleResult}
+          onCancel={() => backToSignIn()}
+        />
+      );
+    }
+    if (step.name === "reset") {
+      return (
+        <PasswordResetForm
+          initialEmail={email}
+          onDone={(resetEmail) => {
+            setEmail(resetEmail);
+            backToSignIn("Password updated. Sign in with your new password.");
+          }}
+          onCancel={() => backToSignIn()}
+        />
+      );
+    }
+    return (
+      <SignUpForm
+        initialEmail={email}
+        onResult={handleResult}
+        onCancel={() => backToSignIn()}
+      />
+    );
+  };
+
   return (
     <div className="login">
       <LoginStory />
@@ -121,71 +200,9 @@ export function LoginPage({
               {configError}
             </div>
           )}
-          {step.name === "sign-in" && (
-            <SignInForm
-              initialEmail={email}
-              enabled={signInEnabled}
-              provider={config.provider}
-              passwordReset={passwordReset}
-              signUp={config.signUp === true}
-              organization={organizationSignIn}
-              notice={step.notice}
-              noticeTone={step.noticeTone}
-              focusOnMount={step.returning}
-              onResult={(result, signedInEmail) => {
-                setEmail(signedInEmail);
-                handleResult(result);
-              }}
-              onForgotPassword={(typedEmail) => {
-                setEmail(typedEmail);
-                setStep({ name: "reset" });
-              }}
-              onCreateAccount={() => setStep({ name: "sign-up" })}
-            />
-          )}
-          {config.provider === "cognito" && !cognitoConfigured && (
-            <div className="alert info" role="status">
-              Cognito is selected, but the user pool is not configured. Set
-              COGNITO_USER_POOL_ID and COGNITO_USER_POOL_CLIENT_ID in the root
-              .env, then restart Vite or rebuild the web app.
-            </div>
-          )}
-          {config.provider !== "cognito" && isCognitoEnabled() && (
-            <div className="alert info" role="status">
-              The web app is set to Cognito, but the backend is still using
-              database login. Set AUTH_PROVIDER=cognito in the root .env, then
-              restart Vite and the backend (or rebuild the web image).
-            </div>
-          )}
-          {step.name === "challenge" && (
-            <ChallengeForm
-              challenge={step.challenge}
-              destination={step.destination}
-              setupUri={step.setupUri}
-              allowedMfaTypes={step.allowedMfaTypes}
-              onResult={handleResult}
-              onCancel={() => backToSignIn()}
-            />
-          )}
-          {step.name === "reset" && (
-            <PasswordResetForm
-              initialEmail={email}
-              onDone={(resetEmail) => {
-                setEmail(resetEmail);
-                backToSignIn(
-                  "Password updated. Sign in with your new password.",
-                );
-              }}
-              onCancel={() => backToSignIn()}
-            />
-          )}
-          {step.name === "sign-up" && (
-            <SignUpForm
-              initialEmail={email}
-              onResult={handleResult}
-              onCancel={() => backToSignIn()}
-            />
-          )}
+          {renderSignIn()}
+          {renderConfigWarnings()}
+          {step.name !== "sign-in" && renderStep()}
           <p className="login-help">
             Need access? Contact your SecureHub workspace owner. {unavailable}
           </p>

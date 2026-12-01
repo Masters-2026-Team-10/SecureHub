@@ -60,8 +60,9 @@ report(
   BUDGET.css,
   css,
 );
+const initialSet = new Set(initial);
 const lazy = assets
-  .filter((f) => f.endsWith(".js") && !initial.includes(f))
+  .filter((f) => f.endsWith(".js") && !initialSet.has(f))
   .map((file) => [file, gzip(file)])
   .sort((a, b) => b[1] - a[1]);
 if (lazy.length)

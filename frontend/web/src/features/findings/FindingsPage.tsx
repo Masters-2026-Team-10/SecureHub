@@ -268,34 +268,69 @@ export function Findings({
       setExporting(false);
     }
   };
-  const activeFilters = [
+  const getActiveFilters = () => [
     typeFilter !== "ALL" && `Type: ${typeFilter}`,
     severityFilter !== "ALL" &&
       `Severity: ${SEVERITY_LABELS[severityFilter as keyof typeof SEVERITY_LABELS] || severityFilter}`,
     filter !== "ALL" &&
       `State: ${REVIEW_STATE_LABELS[filter as keyof typeof REVIEW_STATE_LABELS]}`,
     deferredQuery && `Search: ${deferredQuery}`,
-  ].filter(Boolean);
-  const empty = !scanFindings.length
-    ? scan
-      ? "This scan produced no normalized findings."
-      : "No findings for this project yet. Run a scan to populate the queue."
-    : "No findings match the current filters.";
-  const detail = selected ? (
-    <FindingDetail
-      projectId={projectId}
-      finding={selected}
-      role={projectRole}
-      members={members}
-      api={api}
-      reload={reload}
-    />
-  ) : (
-    <div className="findings-placeholder">
-      <b>Select a finding</b>
-      <p>Open a row to inspect scanner evidence and review state.</p>
-    </div>
-  );
+  ].filter(Boolean) as string[];
+
+  const getEmpty = () =>
+    !scanFindings.length
+      ? scan
+        ? "This scan produced no normalized findings."
+        : "No findings for this project yet. Run a scan to populate the queue."
+      : "No findings match the current filters.";
+
+  const renderDetail = () =>
+    selected ? (
+      <FindingDetail
+        projectId={projectId}
+        finding={selected}
+        role={projectRole}
+        members={members}
+        api={api}
+        reload={reload}
+      />
+    ) : (
+      <div className="findings-placeholder">
+        <b>Select a finding</b>
+        <p>Open a row to inspect scanner evidence and review state.</p>
+      </div>
+    );
+  const renderScanAlert = () =>
+    scan ? (
+      <div
+        className={"alert " + (scan.status === "FAILED" ? "danger" : "info")}
+      >
+        <b>
+          {scan.targetType} scan · {scan.findingCount || 0} finding(s)
+        </b>
+        <p>
+          {scan.failureReason ||
+            (scan.status === "FAILED"
+              ? "No diagnostic was recorded for this older failed scan. Start a new scan to capture the failure reason."
+              : scan.findingCount
+                ? "Select a finding below to inspect the scanner evidence."
+                : "The scanner completed without producing normalized findings.")}
+        </p>
+        {clearScan && (
+          <button className="secondary" onClick={clearScan}>
+            Show all project findings
+          </button>
+        )}
+      </div>
+    ) : null;
+
+  const renderDetailDrawer = () =>
+    !split && selected ? (
+      <DetailDrawer title={`Finding ${selected.title}`} onClose={closeDetail}>
+        {renderDetail()}
+      </DetailDrawer>
+    ) : null;
+
   return (
     <div className="findings-page">
       <div className="pagehead">
@@ -314,28 +349,7 @@ export function Findings({
           onExport={() => void exportFindings()}
         />
       </div>
-      {scan && (
-        <div
-          className={"alert " + (scan.status === "FAILED" ? "danger" : "info")}
-        >
-          <b>
-            {scan.targetType} scan · {scan.findingCount || 0} finding(s)
-          </b>
-          <p>
-            {scan.failureReason ||
-              (scan.status === "FAILED"
-                ? "No diagnostic was recorded for this older failed scan. Start a new scan to capture the failure reason."
-                : scan.findingCount
-                  ? "Select a finding below to inspect the scanner evidence."
-                  : "The scanner completed without producing normalized findings.")}
-          </p>
-          {clearScan && (
-            <button className="secondary" onClick={clearScan}>
-              Show all project findings
-            </button>
-          )}
-        </div>
-      )}
+      {renderScanAlert()}
       {findingsCapped && (
         <p className="capnotice">
           Showing the first {FINDINGS_LIMIT} findings returned by the API.
@@ -431,9 +445,9 @@ export function Findings({
         </label>
         <span className="count">
           {filtered.length} of {scanFindings.length} loaded
-          {activeFilters.length ? ` · ${activeFilters.join(" × ")}` : ""}
+          {getActiveFilters().length ? ` · ${getActiveFilters().join(" × ")}` : ""}
         </span>
-        {Boolean(activeFilters.length) && (
+        {Boolean(getActiveFilters().length) && (
           <IconAction
             label="Reset filters"
             onClick={() => {
@@ -465,17 +479,13 @@ export function Findings({
           <FindingList
             findings={filtered}
             selectedId={selected?.id}
-            empty={empty}
+            empty={getEmpty()}
             onSelect={openDetail}
           />
         </div>
-        {split && <aside className="findings-detail">{detail}</aside>}
+        {split && <aside className="findings-detail">{renderDetail()}</aside>}
       </div>
-      {!split && selected && (
-        <DetailDrawer title={`Finding ${selected.title}`} onClose={closeDetail}>
-          {detail}
-        </DetailDrawer>
-      )}
+      {renderDetailDrawer()}
     </div>
   );
 }
