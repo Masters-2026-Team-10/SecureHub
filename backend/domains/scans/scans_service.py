@@ -136,13 +136,14 @@ def scan_profile_json(row: Any) -> dict[str, Any]:
         "nextRunAt": row[10],
         "updatedAt": row[11],
         "repositoryName": row[12],
+        "branch": row[13],
     }
 
 
 def validate_scan_profile(
     project: str,
     payload: ScanProfileIn,
-) -> tuple[uuid.UUID | None, str | None]:
+) -> tuple[uuid.UUID | None, str | None, str | None]:
     """Validate scanner availability and the target represented by a profile."""
 
     scanner = scanner_registry().get(payload.scan_type)
@@ -161,17 +162,17 @@ def validate_scan_profile(
             raise HTTPException(400, "invalid repository ID") from exc
         with db() as connection:
             repository = connection.execute(
-                "select 1 from repositories where id=%s and project_id=%s and approved=true",
+                "select default_branch from repositories where id=%s and project_id=%s and approved=true",
                 (repository_id, project),
             ).fetchone()
         if not repository:
             raise HTTPException(404, "approved repository not found")
-        return repository_id, None
+        return repository_id, None, repository[0]
     if not payload.authorization_confirmed:
         raise HTTPException(400, "confirm that you own or are authorized to test this website")
     if not payload.target_url:
         raise HTTPException(400, "enter the website URL to scan")
-    return None, validate_scan_target_url(payload.target_url)
+    return None, validate_scan_target_url(payload.target_url), None
 
 
 def profile_next(payload: ScanProfileIn) -> Any:
@@ -191,7 +192,7 @@ def queue_profile_scan(project: str, profile_id: str) -> uuid.UUID:
 
     with db() as connection:
         profile = connection.execute(
-            "select p.scan_type,p.repository_id,p.target_url,r.clone_url,r.default_branch "
+            "select p.scan_type,p.repository_id,p.target_url,r.clone_url,coalesce(p.branch,r.default_branch) "
             "from scan_profiles p left join repositories r on r.id=p.repository_id "
             "where p.id=%s and p.project_id=%s for update of p",
             (profile_id, project),
@@ -361,7 +362,7 @@ def scan_scheduler(stop_event: threading.Event) -> None:
             with db() as connection:
                 rows = connection.execute(
                     "select p.id,p.project_id,p.frequency,p.schedule_hour,p.schedule_day,p.scan_type,"
-                    "p.repository_id,p.target_url,r.clone_url,r.default_branch "
+                    "p.repository_id,p.target_url,r.clone_url,coalesce(p.branch,r.default_branch) "
                     "from scan_profiles p left join repositories r on r.id=p.repository_id "
                     "where p.enabled=true and p.frequency<>'MANUAL' and p.next_run_at<=now() "
                     "order by p.next_run_at limit 10 for update of p skip locked"

@@ -41,11 +41,6 @@ function api(
   return {
     listRepositories: vi.fn().mockResolvedValue([]),
     createRepository: vi.fn().mockResolvedValue(repo),
-    updateRepositoryBranch: vi
-      .fn()
-      .mockImplementation((_projectId: string, id: string, branch: string) =>
-        Promise.resolve({ ...repo, id, defaultBranch: branch }),
-      ),
     listProfiles: vi.fn().mockResolvedValue([]),
     createProfile: vi.fn().mockResolvedValue(profile),
     ...overrides,
@@ -97,51 +92,47 @@ it("reuses an existing repository instead of creating another", async () => {
   );
 });
 
-it("does not create a second profile for an existing source", async () => {
+it("creates another configuration for the same repository on either branch", async () => {
   const client = api({
     listRepositories: vi.fn().mockResolvedValue([repo]),
     listProfiles: vi.fn().mockResolvedValue([profile]),
   });
-  const result = await saveScanConfiguration({
-    projectId: "p1",
-    draft: draft(),
-    targetKind: "repository",
-    api: client,
-  });
-  expect(result).toEqual({
-    status: "duplicate",
-    profile,
-    repository: repo,
-  });
-  expect(client.createProfile).not.toHaveBeenCalled();
+  for (const branch of ["main", "release"]) {
+    const result = await saveScanConfiguration({
+      projectId: "p1",
+      draft: draft({ name: `Scan ${branch}`, default_branch: branch }),
+      targetKind: "repository",
+      api: client,
+    });
+    expect(result.status).toBe("saved");
+    expect(client.createProfile).toHaveBeenLastCalledWith(
+      "p1",
+      expect.objectContaining({ repository_id: repo.id, branch }),
+    );
+  }
+  expect(client.createRepository).not.toHaveBeenCalled();
 });
 
-it("updates a stored branch mismatch before saving the configuration", async () => {
+it("reuses the repository after a concurrent registration", async () => {
   const client = api({
     listRepositories: vi
       .fn()
-      .mockResolvedValue([{ ...repo, defaultBranch: "develop" }]),
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([repo]),
+    createRepository: vi
+      .fn()
+      .mockRejectedValue(new ApiError("already exists", 409)),
   });
   const result = await saveScanConfiguration({
     projectId: "p1",
-    draft: draft({ default_branch: "main" }),
+    draft: draft({ default_branch: "release" }),
     targetKind: "repository",
     api: client,
   });
-  expect(client.updateRepositoryBranch).toHaveBeenCalledWith(
+  expect(result.status).toBe("saved");
+  expect(client.createProfile).toHaveBeenCalledExactlyOnceWith(
     "p1",
-    "repo-1",
-    "main",
-  );
-  expect(result).toMatchObject({
-    status: "saved",
-    repository: { id: "repo-1", defaultBranch: "main" },
-    branchChange: { from: "develop", to: "main" },
-  });
-  expect(client.createRepository).not.toHaveBeenCalled();
-  expect(client.createProfile).toHaveBeenCalledWith(
-    "p1",
-    expect.objectContaining({ repository_id: "repo-1" }),
+    expect.objectContaining({ repository_id: repo.id, branch: "release" }),
   );
 });
 
@@ -161,24 +152,33 @@ it("keeps a registered repository when profile creation fails", async () => {
   });
 });
 
-it("treats a 409 as the existing configuration", async () => {
+it("treats a DAST 409 as the existing website configuration", async () => {
+  const website = {
+    ...profile,
+    scanType: "DAST",
+    targetUrl: "https://example.com",
+  };
   const client = api({
-    listRepositories: vi.fn().mockResolvedValue([repo]),
     createProfile: vi
       .fn()
       .mockRejectedValue(new ApiError("already exists", 409)),
     listProfiles: vi
       .fn()
       .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([profile]),
+      .mockResolvedValueOnce([website]),
   });
   const result = await saveScanConfiguration({
     projectId: "p1",
-    draft: draft(),
-    targetKind: "repository",
+    draft: {
+      ...emptyDraft("DAST"),
+      name: "Portal",
+      target_url: website.targetUrl,
+      authorization_confirmed: true,
+    },
+    targetKind: "url",
     api: client,
   });
-  expect(result.status).toBe("duplicate");
+  expect(result).toEqual({ status: "duplicate", profile: website });
 });
 
 it("sends DAST fields without a repository id", async () => {
