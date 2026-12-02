@@ -32,7 +32,7 @@ vi.mock("../../src/auth/cognitoSdk", () => ({
   resendSignUpCode: sdkMocks.resendSignUpCode,
 }));
 
-import { apiRequest } from "../../src/api/client";
+import { apiRequest, clearCsrfToken } from "../../src/api/client";
 import { authenticationApi } from "../../src/api/endpoints/authentication";
 import {
   isCognitoEnabled,
@@ -42,6 +42,7 @@ import {
 
 describe("Cognito authentication integration", () => {
   beforeEach(() => {
+    clearCsrfToken();
     vi.clearAllMocks();
     vi.stubEnv("VITE_COGNITO_FORCE_TEST", "true");
     vi.stubEnv("VITE_AUTH_PROVIDER", "cognito");
@@ -135,6 +136,12 @@ describe("Cognito authentication integration", () => {
       .spyOn(globalThis, "fetch")
       .mockImplementation(async (input) => {
         const url = String(input);
+        if (url === "/api/v1/auth/csrf-token") {
+          return new Response(JSON.stringify({ csrfToken: "csrf-proof" }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
         if (url === "/api/v1/auth/cognito/session") {
           return new Response(
             JSON.stringify({
@@ -186,6 +193,11 @@ describe("Cognito authentication integration", () => {
     );
     expect(fetchSpy).toHaveBeenNthCalledWith(
       2,
+      "/api/v1/auth/csrf-token",
+      expect.objectContaining({ credentials: "include" }),
+    );
+    expect(fetchSpy).toHaveBeenNthCalledWith(
+      3,
       "/api/v1/projects",
       expect.objectContaining({
         credentials: "include",
@@ -272,19 +284,22 @@ describe("Cognito authentication integration", () => {
         },
       },
     });
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          user: {
-            id: "securehub-user",
-            email: "alice@example.com",
-            displayName: "alice@example.com",
-          },
-          expiresAt: new Date(1900000000 * 1000).toISOString(),
-        }),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      ),
-    );
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const body = String(input).endsWith("/csrf-token")
+        ? { csrfToken: "csrf-proof" }
+        : {
+            user: {
+              id: "securehub-user",
+              email: "alice@example.com",
+              displayName: "alice@example.com",
+            },
+            expiresAt: new Date(1900000000 * 1000).toISOString(),
+          };
+      return new Response(JSON.stringify(body), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
     const done = await authenticationApi.respondToChallenge({
       challenge: "MFA_SETUP",
       code: "123456",
@@ -318,12 +333,29 @@ describe("Cognito authentication integration", () => {
 
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
-      .mockResolvedValue(new Response(null, { status: 204 }));
+      .mockImplementation(async (input) =>
+        String(input).endsWith("/csrf-token")
+          ? new Response(JSON.stringify({ csrfToken: "csrf-proof" }), {
+              status: 200,
+              headers: { "Content-Type": "application/json" },
+            })
+          : new Response(null, { status: 204 }),
+      );
     await authenticationApi.logout();
     expect(sdkMocks.signOut).toHaveBeenCalledOnce();
-    expect(fetchSpy).toHaveBeenCalledWith(
+    expect(fetchSpy).toHaveBeenNthCalledWith(
+      1,
+      "/api/v1/auth/csrf-token",
+      expect.objectContaining({ credentials: "include" }),
+    );
+    expect(fetchSpy).toHaveBeenNthCalledWith(
+      2,
       "/api/v1/auth/logout",
-      expect.objectContaining({ method: "POST", credentials: "include" }),
+      expect.objectContaining({
+        method: "POST",
+        credentials: "include",
+        headers: expect.objectContaining({ "X-CSRF-Token": "csrf-proof" }),
+      }),
     );
   });
 
@@ -372,19 +404,22 @@ describe("Cognito authentication integration", () => {
         },
       },
     });
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          user: {
-            id: "securehub-user",
-            email: "alice@example.com",
-            displayName: "alice@example.com",
-          },
-          expiresAt: new Date(1900000000 * 1000).toISOString(),
-        }),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      ),
-    );
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const body = String(input).endsWith("/csrf-token")
+        ? { csrfToken: "csrf-proof" }
+        : {
+            user: {
+              id: "securehub-user",
+              email: "alice@example.com",
+              displayName: "alice@example.com",
+            },
+            expiresAt: new Date(1900000000 * 1000).toISOString(),
+          };
+      return new Response(JSON.stringify(body), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
 
     const result = await authenticationApi.confirmSignUp(
       "alice@example.com",

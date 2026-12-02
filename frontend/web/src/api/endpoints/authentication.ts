@@ -1,4 +1,4 @@
-import { apiRequest } from "../client";
+import { acquireCsrfToken, apiRequest, clearCsrfToken } from "../client";
 import type { LoginSession, SessionUser } from "../../types/domain";
 import {
   cognitoConfirmPasswordReset,
@@ -42,6 +42,11 @@ const post = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 
+async function completeSession(result: SignInResult): Promise<SignInResult> {
+  if (result.kind === "session") await acquireCsrfToken();
+  return result;
+}
+
 /** Self sign-up exists only for the Cognito provider. */
 const noSignUp = (): Promise<never> =>
   Promise.reject(new Error("Self sign-up is not available in this workspace."));
@@ -69,13 +74,13 @@ async function createCognitoSession(idToken: string): Promise<SignInResult> {
     throw new Error("The authentication service returned an invalid session.");
   }
   // The session user came from Cognito; /auth/me reports the same provider.
-  return {
+  return completeSession({
     kind: "session",
     session: {
       ...session.session,
       user: { ...session.session.user, provider: "cognito" },
     },
-  };
+  });
 }
 
 async function exchangeCognitoSession(
@@ -106,23 +111,28 @@ export const authenticationApi = {
   },
   currentUser: () =>
     apiRequest<SessionUser>("/v1/auth/me", {}, undefined, parseCurrentUser),
+  csrfToken: acquireCsrfToken,
   login: async (email: string, password: string) =>
     isCognitoEnabled()
       ? exchangeCognitoSession(await cognitoSignIn(email, password))
-      : apiRequest<SignInResult>(
-          "/v1/auth/login",
-          post({ email, password }),
-          undefined,
-          parseSignInResult,
+      : completeSession(
+          await apiRequest<SignInResult>(
+            "/v1/auth/login",
+            post({ email, password }),
+            undefined,
+            parseSignInResult,
+          ),
         ),
   respondToChallenge: async (answer: ChallengeAnswer) =>
     isCognitoEnabled()
       ? exchangeCognitoSession(await cognitoRespondToChallenge(answer))
-      : apiRequest<SignInResult>(
-          "/v1/auth/challenge",
-          post(answer),
-          undefined,
-          parseSignInResult,
+      : completeSession(
+          await apiRequest<SignInResult>(
+            "/v1/auth/challenge",
+            post(answer),
+            undefined,
+            parseSignInResult,
+          ),
         ),
   requestPasswordReset: (email: string) =>
     isCognitoEnabled()
@@ -150,6 +160,7 @@ export const authenticationApi = {
     try {
       await apiRequest<void>("/v1/auth/logout", { method: "POST" });
     } finally {
+      clearCsrfToken();
       if (isCognitoEnabled()) {
         await cognitoSignOut().catch(() => undefined);
       }

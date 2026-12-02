@@ -12,6 +12,7 @@
 
 | Method | Path | Purpose | Min. role |
 | --- | --- | --- | --- |
+| GET | `/api/v1/auth/csrf-token` | Get the current session's CSRF proof | Authenticated user |
 | POST | `/projects` | Create a project | Authenticated user (becomes OWNER) |
 | GET | `/projects/{project_id}` | Get project | VIEWER |
 | POST | `/projects/{project_id}/scans` | Start a scan (SAST or DAST) | EDITOR |
@@ -60,4 +61,40 @@ Raw scanner JSON is internal evidence. It is stored in `scan_attempt_results.raw
 | Rate limit or quota exceeded | 429 with `Retry-After` |
 | Idempotency conflict | 409 |
 
-All responses carry a request ID that maps to the correlation ID used in logs and traces
+All responses carry a request ID that maps to the correlation ID used in logs and traces.
+
+### Broad API rate limit
+
+The unified platform applies one fixed-window limit to `/api/` requests. The defaults are:
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `API_RATE_LIMIT_REQUESTS` | `120` | Requests allowed per caller in each window |
+| `API_RATE_LIMIT_WINDOW_SECONDS` | `60` | Fixed-window duration in seconds |
+| `TRUSTED_PROXY_IPS` | empty | Comma-separated immediate proxy IP addresses allowed to supply `X-Forwarded-For` |
+
+Both rate-limit values must be positive integers; invalid values fail startup with a configuration error. Authenticated callers are keyed by a SHA-256 hash of the session credential. Anonymous callers are keyed by the ASGI client address. Forwarded addresses are ignored unless the immediate peer is listed in `TRUSTED_PROXY_IPS`; for a trusted chain, the first untrusted address from the right side of `X-Forwarded-For` is used.
+
+Counters are bounded and process-local. They reset on process restart and are not shared between worker processes or API instances. The current deployment therefore assumes one API process; horizontal scaling requires a shared rate-limit store.
+
+An excess request receives HTTP 429, the standard JSON error shape, and an integer `Retry-After` header containing the seconds remaining in the caller's current window (rounded up, at least one second):
+
+```json
+{"detail":"Rate limit exceeded; retry later."}
+```
+
+```text
+HTTP/1.1 429 Too Many Requests
+Retry-After: 42
+Content-Type: application/json
+```
+
+AI monthly-budget rejections use the same status and header contract. Usage resets at 00:00:00 UTC on the first day of each calendar month; `Retry-After` is the number of seconds until that boundary, rounded up and never less than one second.
+
+## 7. Cookie CSRF Protection
+
+Unsafe API requests (`POST`, `PUT`, `PATCH`, `DELETE`, and other non-safe methods) carrying the `securehub_session` cookie require an `X-CSRF-Token` header. Missing or invalid proof receives HTTP 403 with `{"detail":"CSRF validation failed."}` before the requested action runs. `GET`, `HEAD`, `OPTIONS`, and `TRACE` do not require proof.
+
+The authenticated `GET /api/v1/auth/csrf-token` endpoint returns `{"csrfToken":"..."}` with `Cache-Control: no-store`. The proof is derived from the current session credential with a versioned HMAC-SHA256 construction. The browser retains it only in memory and sends it on unsafe requests. Login and Cognito session-creation endpoints may replace an expired cookie without proof; logout and all later cookie-authenticated mutations require it.
+
+Explicit bearer-token requests without a SecureHub session cookie do not require CSRF proof. When both credentials are present, cookie authentication takes precedence and proof is required.

@@ -3,11 +3,13 @@
 from fastapi import APIRouter, Header, Request, Response
 
 from backend.domains.authentication.schemas import CognitoSessionIn, LoginIn, PasswordChangeIn
+from backend.shared.securehub import routing
 from backend.domains.authentication.auth_service import (
     authentication_config,
     authenticate_user,
     change_password,
     cognito_session,
+    create_csrf_token,
     auth_provider,
     current_user,
     initialize_local_passwords,
@@ -80,6 +82,14 @@ def password_change(
 ):
     change_password(x_demo_user, payload)
     return Response(status_code=204)
+
+
+@router.get("/api/v1/auth/csrf-token")
+def csrf_token(request: Request, response: Response, x_demo_user: str | None = Header(None)):
+    credential = x_demo_user or routing.add_session_header(dict(request.headers)).get("x-demo-user")
+    current_user(credential)
+    response.headers["Cache-Control"] = "no-store"
+    return {"csrfToken": create_csrf_token(credential or "")}
 
 
 @router.get("/api/v1/auth/me")
