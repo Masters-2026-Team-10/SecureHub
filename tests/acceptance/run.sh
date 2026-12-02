@@ -25,6 +25,8 @@ fi
 curl -fsS -c /tmp/securehub-cookies -H 'X-SecureHub-CLI: 1' -H 'Content-Type: application/json' -d "{\"email\":\"$email\",\"password\":\"$password\"}" "$base/api/v1/auth/login" > /tmp/login
 user=$(sed -n 's/.*"token":"\([^"]*\)".*/\1/p' /tmp/login)
 test -n "$user"
+# Acquire CSRF token for cookie-authenticated requests
+csrf_token=$(curl -fsS -b /tmp/securehub-cookies "$base/api/v1/auth/csrf-token" 2>/dev/null | sed -n 's/.*"csrfToken":"\([^"]*\)".*/\1/p')
 curl -fsS -b /tmp/securehub-cookies "$base/api/v1/auth/me" | grep -q "$email"
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/auth/me" | grep -q "$email"
 curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects" | grep -q 'SecureHub Demo'
@@ -87,6 +89,6 @@ else
   printf '%s' "$telegram_status" | grep -q '"configured":false'
 fi
 curl -sS -H 'Content-Type: application/json' -d '{}' "$base/api/v1/telegram/webhook" -o /tmp/telegram-webhook -w '%{http_code}' | grep -q 403
-curl -fsS -X POST -b /tmp/securehub-cookies -c /tmp/securehub-cookies "$base/api/v1/auth/logout" -o /tmp/logout
+curl -fsS -X POST -b /tmp/securehub-cookies -H "X-CSRF-Token: $csrf_token" -c /tmp/securehub-cookies "$base/api/v1/auth/logout" -o /tmp/logout
 curl -sS -H "X-Demo-User: $user" "$base/api/v1/auth/me" -o /tmp/expired -w '%{http_code}' | grep -q 401
 echo 'Baseline acceptance: PASS'

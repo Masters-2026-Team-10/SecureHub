@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
+import { clearCsrfToken } from "../../src/api/client";
 import { LoginPage } from "../../src/auth/LoginPage";
 
 const signUpMocks = vi.hoisted(() => ({
@@ -44,6 +45,7 @@ vi.mock("../../src/api/endpoints/authentication", async (importOriginal) => {
 });
 
 afterEach(() => {
+  clearCsrfToken();
   vi.clearAllMocks();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
@@ -57,6 +59,12 @@ it("shows an accessible loader while authentication is pending", async () => {
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     if (String(input).endsWith("/config")) {
       return new Response(JSON.stringify({ provider: "database" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    if (String(input).endsWith("/csrf-token")) {
+      return new Response(JSON.stringify({ csrfToken: "csrf-proof" }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
       });
@@ -117,14 +125,16 @@ it("signs in through the cookie based API without saving a browser token", async
       JSON.stringify(
         url.endsWith("/config")
           ? { provider: "database" }
-          : {
-              user: {
-                id: "1",
-                email: "owner@demo.local",
-                displayName: "Owner",
+          : url.endsWith("/csrf-token")
+            ? { csrfToken: "csrf-proof" }
+            : {
+                user: {
+                  id: "1",
+                  email: "owner@demo.local",
+                  displayName: "Owner",
+                },
+                expiresAt: "tomorrow",
               },
-              expiresAt: "tomorrow",
-            },
       ),
       { status: 200, headers: { "Content-Type": "application/json" } },
     );
@@ -139,6 +149,7 @@ it("signs in through the cookie based API without saving a browser token", async
   await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
   await waitFor(() => expect(onLogin).toHaveBeenCalledOnce());
   expect(requests).toContain("/api/v1/auth/login");
+  expect(requests).toContain("/api/v1/auth/csrf-token");
   expect(localStorage.getItem("authToken")).toBeNull();
 });
 
@@ -163,7 +174,10 @@ function fakeAuthApi(
     const path = String(input).replace("/api", "");
     const body = init?.body ? JSON.parse(String(init.body)) : undefined;
     calls.push({ path, body });
-    const answer = responses[path];
+    const answer =
+      path === "/v1/auth/csrf-token"
+        ? { csrfToken: "csrf-proof" }
+        : responses[path];
     const value = typeof answer === "function" ? answer(body) : answer;
     if (value === undefined) return new Response(null, { status: 204 });
     return new Response(JSON.stringify(value), {
@@ -313,7 +327,9 @@ it("requires a matching new password on first sign-in", async () => {
   );
   await userEvent.click(submit);
   await waitFor(() => expect(onLogin).toHaveBeenCalledWith(SESSION));
-  expect(calls.at(-1)?.body).toEqual({
+  expect(
+    calls.find((call) => call.path === "/v1/auth/challenge")?.body,
+  ).toEqual({
     challenge: "NEW_PASSWORD_REQUIRED",
     newPassword: "new-password-1",
   });
@@ -360,7 +376,9 @@ it("enrols an authenticator app during multi-factor setup", async () => {
     screen.getByRole("button", { name: "Verify and sign in" }),
   );
   await waitFor(() => expect(onLogin).toHaveBeenCalledOnce());
-  expect(calls.at(-1)?.body).toEqual({
+  expect(
+    calls.find((call) => call.path === "/v1/auth/challenge")?.body,
+  ).toEqual({
     challenge: "MFA_SETUP",
     code: "123456",
   });

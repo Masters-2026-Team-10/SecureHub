@@ -1,7 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, apiRequest } from "../../src/api/client";
+import {
+  ApiError,
+  acquireCsrfToken,
+  apiRequest,
+  clearCsrfToken,
+} from "../../src/api/client";
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  clearCsrfToken();
+  vi.restoreAllMocks();
+});
 
 describe("apiRequest", () => {
   it("uses the HttpOnly cookie credential mode", async () => {
@@ -17,6 +25,96 @@ describe("apiRequest", () => {
     expect(request).toHaveBeenCalledWith(
       "/api/v1/example",
       expect.objectContaining({ credentials: "include" }),
+    );
+  });
+
+  it("acquires and sends CSRF proof on unsafe requests", async () => {
+    const request = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ csrfToken: "csrf-proof" }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      );
+
+    await expect(
+      apiRequest("/v1/example", { method: "POST", body: "{}" }),
+    ).resolves.toEqual({ ok: true });
+
+    expect(request).toHaveBeenNthCalledWith(
+      1,
+      "/api/v1/auth/csrf-token",
+      expect.objectContaining({ credentials: "include" }),
+    );
+    expect(request).toHaveBeenNthCalledWith(
+      2,
+      "/api/v1/example",
+      expect.objectContaining({
+        method: "POST",
+        headers: expect.objectContaining({ "X-CSRF-Token": "csrf-proof" }),
+      }),
+    );
+  });
+
+  it("does not acquire CSRF proof for safe or bearer-authenticated requests", async () => {
+    const request = vi.spyOn(globalThis, "fetch").mockImplementation(
+      async () =>
+        new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+    );
+
+    await apiRequest("/v1/example");
+    await apiRequest("/v1/example", {
+      method: "POST",
+      headers: { Authorization: "Bearer cli-token" },
+    });
+
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(request.mock.calls[1][1]?.headers).not.toEqual(
+      expect.objectContaining({ "X-CSRF-Token": expect.any(String) }),
+    );
+  });
+
+  it("sends existing browser proof when a bearer header is also present", async () => {
+    const request = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ csrfToken: "csrf-proof" }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      );
+
+    await acquireCsrfToken();
+    await apiRequest("/v1/example", {
+      method: "POST",
+      headers: { Authorization: "Bearer cli-token" },
+    });
+
+    expect(request).toHaveBeenNthCalledWith(
+      2,
+      "/api/v1/example",
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: "Bearer cli-token",
+          "X-CSRF-Token": "csrf-proof",
+        }),
+      }),
     );
   });
 
@@ -65,6 +163,78 @@ describe("apiRequest", () => {
       kind: "rate-limit",
       status: 429,
     });
+  });
+
+  it("shares one token acquisition across concurrent unsafe requests", async () => {
+    let finishToken: ((response: Response) => void) | undefined;
+    const request = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementationOnce(
+        () =>
+          new Promise<Response>((resolve) => {
+            finishToken = resolve;
+          }),
+      )
+      .mockImplementation(
+        async () =>
+          new Response(JSON.stringify({ ok: true }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }),
+      );
+
+    const first = apiRequest("/v1/example", { method: "POST" });
+    const second = apiRequest("/v1/example", { method: "POST" });
+    await vi.waitFor(() => expect(request).toHaveBeenCalledOnce());
+    finishToken?.(
+      new Response(JSON.stringify({ csrfToken: "csrf-proof" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    await Promise.all([first, second]);
+
+    expect(
+      request.mock.calls.filter(([url]) => String(url).endsWith("/csrf-token")),
+    ).toHaveLength(1);
+    expect(
+      request.mock.calls
+        .filter(([url]) => String(url) === "/api/v1/example")
+        .every(([, init]) =>
+          Object.entries(init?.headers as Record<string, string>).some(
+            ([name, value]) =>
+              name === "X-CSRF-Token" && value === "csrf-proof",
+          ),
+        ),
+    ).toBe(true);
+  });
+
+  it("clears a stale token when the API reports an expired session", async () => {
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ csrfToken: "stale-proof" }), {
+          status: 200,
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ detail: "expired" }), { status: 401 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ csrfToken: "fresh-proof" }), {
+          status: 200,
+        }),
+      );
+    await acquireCsrfToken();
+    await expect(apiRequest("/v1/example")).rejects.toMatchObject({
+      status: 401,
+    });
+    await acquireCsrfToken();
+
+    expect(fetch).toHaveBeenNthCalledWith(
+      3,
+      "/api/v1/auth/csrf-token",
+      expect.anything(),
+    );
   });
 
   it("keeps an intentional cancellation distinct from a network failure", async () => {

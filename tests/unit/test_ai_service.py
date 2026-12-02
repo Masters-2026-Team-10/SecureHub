@@ -1,4 +1,6 @@
 import sys
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -213,6 +215,150 @@ def test_usage_tokens_normalizes_provider_shapes():
     assert ai_service.usage_tokens({"input_tokens": 12, "output_tokens": 8}) == 20
     assert ai_service.usage_tokens({"total_tokens": 31, "output_tokens": 8}) == 31
     assert ai_service.usage_tokens(None) == 0
+
+
+class _Result:
+    def __init__(self, *, one=None, all_rows=()):
+        self.one = one
+        self.all_rows = list(all_rows)
+
+    def fetchone(self):
+        return self.one
+
+    def fetchall(self):
+        return self.all_rows
+
+
+class _Connection:
+    def __init__(self, results):
+        self.results = iter(results)
+
+    def execute(self, *args, **kwargs):
+        return next(self.results)
+
+
+class _Database:
+    def __init__(self, results):
+        self.connection = _Connection(results)
+
+    def __call__(self):
+        return self
+
+    def __enter__(self):
+        return self.connection
+
+    def __exit__(self, exc_type, exc, traceback):
+        return False
+
+
+def _exhausted_budget(monkeypatch):
+    monkeypatch.setattr(
+        ai_service,
+        "guardrails_for",
+        lambda project: {
+            "redactSecrets": False,
+            "redactPii": False,
+            "minConfidence": 0.6,
+            "monthlyTokenBudget": 1000,
+        },
+    )
+    monkeypatch.setattr(ai_service, "monthly_ai_usage", lambda project: 1000)
+    monkeypatch.setattr(ai_service, "require_ai_available", lambda: {"available": True})
+    monkeypatch.setattr(ai_service, "redact_analysis_value", lambda value, pii=True: value)
+    monkeypatch.setattr(ai_service, "ai_budget_retry_after", lambda: 321)
+
+
+def _unexpected_ai_call(*args, **kwargs):
+    raise AssertionError("an over-budget request must not call the AI provider")
+
+
+@pytest.mark.parametrize(
+    ("now", "reset", "retry_after"),
+    [
+        (
+            datetime(2026, 1, 31, 12, tzinfo=timezone.utc),
+            datetime(2026, 2, 1, tzinfo=timezone.utc),
+            43200,
+        ),
+        (
+            datetime(2024, 2, 29, 23, 59, 59, 500000, tzinfo=timezone.utc),
+            datetime(2024, 3, 1, tzinfo=timezone.utc),
+            1,
+        ),
+        (
+            datetime(2026, 12, 31, 23, tzinfo=timezone.utc),
+            datetime(2027, 1, 1, tzinfo=timezone.utc),
+            3600,
+        ),
+    ],
+)
+def test_ai_budget_retry_after_uses_the_next_calendar_month(now, reset, retry_after):
+    assert ai_service.monthly_usage_reset_at(now) == reset
+    assert ai_service.ai_budget_retry_after(now) == retry_after
+
+
+def test_create_analysis_budget_rejection_includes_retry_after(monkeypatch):
+    _exhausted_budget(monkeypatch)
+    monkeypatch.setattr(
+        ai_service,
+        "analysis_items",
+        lambda project, scan_id=None, finding_id=None: [{"id": "finding-1"}],
+    )
+    monkeypatch.setattr(ai_service, "ai_analysis", _unexpected_ai_call)
+
+    with pytest.raises(ai_service.HTTPException) as error:
+        ai_service.create_analysis("project-1", ("user-1",), finding_id="finding-1")
+
+    assert error.value.status_code == 429
+    assert error.value.headers == {"Retry-After": "321"}
+
+
+def test_telegram_budget_rejection_includes_retry_after(monkeypatch):
+    _exhausted_budget(monkeypatch)
+    monkeypatch.setattr(
+        ai_service,
+        "db",
+        _Database([_Result(one=("user-1", "owner@example.com", "Owner"))]),
+    )
+    monkeypatch.setattr(ai_service, "run_security_chat", _unexpected_ai_call)
+    payload = ai_service.TelegramChatIn(
+        user_id=str(uuid.uuid4()),
+        question="How do I fix this finding?",
+    )
+
+    with pytest.raises(ai_service.HTTPException) as error:
+        ai_service.telegram_chat("project-1", payload)
+
+    assert error.value.status_code == 429
+    assert error.value.headers == {"Retry-After": "321"}
+
+
+def test_chat_budget_rejection_includes_retry_after(monkeypatch):
+    _exhausted_budget(monkeypatch)
+    conversation_id = str(uuid.uuid4())
+    monkeypatch.setattr(
+        ai_service,
+        "db",
+        _Database(
+            [
+                _Result(one=(conversation_id,)),
+                _Result(all_rows=[]),
+                _Result(all_rows=[]),
+                _Result(one=None),
+            ]
+        ),
+    )
+    monkeypatch.setattr(ai_service, "run_security_chat", _unexpected_ai_call)
+    payload = ai_service.ChatIn(
+        question="How do I fix this finding?",
+        conversation_id=conversation_id,
+    )
+
+    with pytest.raises(ai_service.HTTPException) as error:
+        ai_service.chat_for_user("project-1", payload, ("user-1",))
+
+    assert error.value.status_code == 429
+    assert error.value.headers == {"Retry-After": "321"}
 
 
 def test_internal_user_rejects_malformed_identity():

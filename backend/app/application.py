@@ -9,7 +9,11 @@ from typing import AsyncIterator
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.app.middleware import SessionIdentityMiddleware
+from backend.app.middleware import (
+    CsrfProtectionMiddleware,
+    RateLimitMiddleware,
+    SessionIdentityMiddleware,
+)
 
 
 DOMAINS = [
@@ -54,6 +58,13 @@ def create_app() -> FastAPI:
 
     app = FastAPI(title="SecureHub platform", version="0.1.0", lifespan=lifespan)
     app.add_middleware(SessionIdentityMiddleware)
+    app.add_middleware(CsrfProtectionMiddleware)
+    app.add_middleware(
+        RateLimitMiddleware,
+        limit=settings.rate_limit_requests,
+        window_seconds=settings.rate_limit_window_seconds,
+        trusted_proxy_ips=settings.trusted_proxy_ips,
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[settings.public_url],

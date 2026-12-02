@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import os
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -34,6 +35,24 @@ def authentication_config() -> dict[str, object]:
         "passwordChange": provider == "database",
         "oktaLogin": provider == "okta",
     }
+
+
+def create_csrf_token(credential: str) -> str:
+    """Derive a versioned CSRF proof from the high-entropy session credential."""
+
+    return hmac.new(
+        credential.encode("utf-8"),
+        b"securehub:csrf:v1",
+        hashlib.sha256,
+    ).hexdigest()
+
+
+def csrf_proof_valid(credential: str, proof: str | None) -> bool:
+    """Validate a bounded CSRF header in constant time."""
+
+    if not proof or len(proof) != 64:
+        return False
+    return hmac.compare_digest(create_csrf_token(credential), proof)
 
 
 def current_user(credential: str | None) -> Any:

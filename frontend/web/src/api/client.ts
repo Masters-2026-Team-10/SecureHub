@@ -1,3 +1,14 @@
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS", "TRACE"]);
+const CSRF_EXEMPT_PATHS = new Set([
+  "/v1/auth/login",
+  "/v1/auth/cognito/session",
+  "/v1/auth/password/forgot",
+  "/v1/auth/password/reset",
+]);
+
+let csrfToken: string | null = null;
+let csrfAcquisition: Promise<void> | null = null;
+
 export type ApiErrorKind =
   | "network"
   | "timeout"
@@ -32,6 +43,64 @@ export class ApiError extends Error {
   }
 }
 
+export function clearCsrfToken(): void {
+  csrfToken = null;
+}
+
+export function acquireCsrfToken(): Promise<void> {
+  if (csrfAcquisition) return csrfAcquisition;
+  const acquisition = apiRequest<{ csrfToken: string }>(
+    "/v1/auth/csrf-token",
+    {},
+    undefined,
+    (value) => {
+      if (typeof value !== "object" || value === null) {
+        throw new Error("Missing CSRF token");
+      }
+      const token = (value as { csrfToken?: unknown }).csrfToken;
+      if (
+        typeof token !== "string" ||
+        token.length === 0 ||
+        token.length > 128
+      ) {
+        throw new Error("Invalid CSRF token");
+      }
+      return { csrfToken: token };
+    },
+  )
+    .then(({ csrfToken: token }) => {
+      csrfToken = token;
+    })
+    .finally(() => {
+      csrfAcquisition = null;
+    });
+  csrfAcquisition = acquisition;
+  return acquisition;
+}
+
+function hasBearerCredential(headers: Record<string, string>): boolean {
+  return Object.entries(headers).some(
+    ([name, value]) =>
+      name.toLowerCase() === "authorization" && /^bearer\s+/i.test(value),
+  );
+}
+
+async function ensureCsrfToken(
+  path: string,
+  method: string,
+  headers: Record<string, string>,
+): Promise<void> {
+  if (
+    SAFE_METHODS.has(method) ||
+    CSRF_EXEMPT_PATHS.has(path) ||
+    csrfToken ||
+    hasBearerCredential(headers)
+  ) {
+    return;
+  }
+  await acquireCsrfToken();
+}
+
 export async function apiRequest<T = unknown>(
   path: string,
   options: RequestInit & { timeoutMs?: number } = {},
@@ -39,11 +108,16 @@ export async function apiRequest<T = unknown>(
   parse?: (value: unknown) => T,
 ): Promise<T> {
   const { timeoutMs, ...requestOptions } = options;
+  const method = (options.method ?? "GET").toUpperCase();
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(options.headers as Record<string, string>),
   };
+  await ensureCsrfToken(path, method, headers);
+  if (!SAFE_METHODS.has(method) && !CSRF_EXEMPT_PATHS.has(path) && csrfToken) {
+    headers["X-CSRF-Token"] = csrfToken;
+  }
 
   const controller = new AbortController();
   const sourceSignal = signal ?? options.signal;
@@ -85,6 +159,7 @@ export async function apiRequest<T = unknown>(
   }
 
   if (!response.ok) {
+    if (response.status === 401) clearCsrfToken();
     const body = (await response.json().catch(() => null)) as {
       detail?: unknown;
     } | null;
