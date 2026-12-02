@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import time
+import traceback
 from typing import Iterable
 
 from opentelemetry.metrics import CallbackOptions, Observation, get_meter
@@ -58,15 +59,19 @@ def _register_backlog_gauges() -> None:
 
 
 def run() -> None:
-    """Continuously relay due rows; database locks allow multiple relay replicas."""
+    """Continuously relay due rows; database locks allow multiple replicas."""
 
     _register_backlog_gauges()
+    logger.info("outbox relay starting")
     while True:
         try:
+            logger.info("connecting to RabbitMQ")
             connection = open_connection()
+            logger.info("RabbitMQ connection established, declaring topology")
             channel = connection.channel()
             declare_topology(channel)
             channel.confirm_delivery()
+            logger.info("topology declared, publisher confirms enabled")
             while connection.is_open:
                 published = 0
                 with connect() as database:
@@ -75,7 +80,9 @@ def run() -> None:
                         "and published_at is null and available_at<=now() order by created_at "
                         "limit 50 for update skip locked"
                     ).fetchall()
-                    for event_id, routing_key, payload, stored_headers in rows:
+                if rows:
+                    logger.info("found pending outbox events", extra={"count": len(rows)})
+                for event_id, routing_key, payload, stored_headers in rows:
                         try:
                             with producer_span(routing_key, stored_headers) as headers:
                                 publish_confirmed(channel, routing_key, payload, headers)
@@ -85,6 +92,10 @@ def run() -> None:
                                 (event_id,),
                             )
                             outbox_publishes.add(1, {"routing_key": routing_key, "outcome": "published"})
+                            logger.info(
+                                "outbox event published",
+                                extra={"event_id": str(event_id), "routing_key": routing_key},
+                            )
                             published += 1
                         except Exception as exc:
                             database.execute(
@@ -96,14 +107,25 @@ def run() -> None:
                             outbox_publishes.add(1, {"routing_key": routing_key, "outcome": "failed"})
                             logger.warning(
                                 "outbox publish failed; retry scheduled",
-                                extra={"event_id": str(event_id), "routing_key": routing_key,
-                                       "error_type": type(exc).__name__},
+                                extra={
+                                    "event_id": str(event_id),
+                                    "routing_key": routing_key,
+                                    "error_type": type(exc).__name__,
+                                    "error_message": str(exc)[:500],
+                                    "traceback": traceback.format_exc()[:1000],
+                                },
                             )
                 if not published:
+                    logger.debug("no pending events, sleeping")
                     time.sleep(1)
         except Exception as exc:
-            logger.warning(
-                "outbox relay reconnecting after error", extra={"error_type": type(exc).__name__}
+            logger.error(
+                "outbox relay reconnecting after error",
+                extra={
+                    "error_type": type(exc).__name__,
+                    "error_message": str(exc)[:500],
+                    "traceback": traceback.format_exc()[:2000],
+                },
             )
             time.sleep(3)
 
