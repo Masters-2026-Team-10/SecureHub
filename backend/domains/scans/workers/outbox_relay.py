@@ -74,47 +74,58 @@ def run() -> None:
             logger.info("topology declared, publisher confirms enabled")
             while connection.is_open:
                 published = 0
-                with connect() as database:
-                    rows = database.execute(
-                        "select id,routing_key,payload,trace_headers from outbox_events where status='PENDING' "
-                        "and published_at is null and available_at<=now() order by created_at "
-                        "limit 50 for update skip locked"
-                    ).fetchall()
-                if rows:
-                    logger.info("found pending outbox events", extra={"count": len(rows)})
-                for event_id, routing_key, payload, stored_headers in rows:
-                        try:
-                            with producer_span(routing_key, stored_headers) as headers:
-                                publish_confirmed(channel, routing_key, payload, headers)
-                            database.execute(
-                                "update outbox_events set status='PUBLISHED',published_at=now(),"
-                                "publish_attempts=publish_attempts+1,last_error=null where id=%s",
-                                (event_id,),
-                            )
-                            outbox_publishes.add(1, {"routing_key": routing_key, "outcome": "published"})
-                            logger.info(
-                                "outbox event published",
-                                extra={"event_id": str(event_id), "routing_key": routing_key},
-                            )
-                            published += 1
-                        except Exception as exc:
-                            database.execute(
-                                "update outbox_events set publish_attempts=publish_attempts+1,last_error=%s,"
-                                "available_at=now()+(least(300,power(2,least(publish_attempts,8))) * interval '1 second') "
-                                "where id=%s",
-                                (type(exc).__name__[:200], event_id),
-                            )
-                            outbox_publishes.add(1, {"routing_key": routing_key, "outcome": "failed"})
-                            logger.warning(
-                                "outbox publish failed; retry scheduled",
-                                extra={
-                                    "event_id": str(event_id),
-                                    "routing_key": routing_key,
-                                    "error_type": type(exc).__name__,
-                                    "error_message": str(exc)[:500],
-                                    "traceback": traceback.format_exc()[:1000],
-                                },
-                            )
+                try:
+                    with connect() as database:
+                        rows = database.execute(
+                            "select id,routing_key,payload,trace_headers from outbox_events where status='PENDING' "
+                            "and published_at is null and available_at<=now() order by created_at "
+                            "limit 50 for update skip locked"
+                        ).fetchall()
+                        if rows:
+                            logger.info("found pending outbox events", extra={"count": len(rows)})
+                        for event_id, routing_key, payload, stored_headers in rows:
+                            try:
+                                with producer_span(routing_key, stored_headers) as headers:
+                                    publish_confirmed(channel, routing_key, payload, headers)
+                                database.execute(
+                                    "update outbox_events set status='PUBLISHED',published_at=now(),"
+                                    "publish_attempts=publish_attempts+1,last_error=null where id=%s",
+                                    (event_id,),
+                                )
+                                outbox_publishes.add(1, {"routing_key": routing_key, "outcome": "published"})
+                                logger.info(
+                                    "outbox event published",
+                                    extra={"event_id": str(event_id), "routing_key": routing_key},
+                                )
+                                published += 1
+                            except Exception as exc:
+                                database.execute(
+                                    "update outbox_events set publish_attempts=publish_attempts+1,last_error=%s,"
+                                    "available_at=now()+(least(300,power(2,least(publish_attempts,8))) * interval '1 second') "
+                                    "where id=%s",
+                                    (type(exc).__name__[:200], event_id),
+                                )
+                                outbox_publishes.add(1, {"routing_key": routing_key, "outcome": "failed"})
+                                logger.warning(
+                                    "outbox publish failed; retry scheduled",
+                                    extra={
+                                        "event_id": str(event_id),
+                                        "routing_key": routing_key,
+                                        "error_type": type(exc).__name__,
+                                        "error_message": str(exc)[:500],
+                                        "traceback": traceback.format_exc()[:1000],
+                                    },
+                                )
+                except Exception as exc:
+                    logger.error(
+                        "error in outbox relay main loop",
+                        extra={
+                            "error_type": type(exc).__name__,
+                            "error_message": str(exc)[:500],
+                            "traceback": traceback.format_exc()[:2000],
+                        },
+                    )
+                    time.sleep(1)
                 if not published:
                     logger.debug("no pending events, sleeping")
                     time.sleep(1)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 from typing import Any
 
@@ -24,7 +25,25 @@ def open_connection() -> pika.BlockingConnection:
     url = os.getenv("RABBITMQ_URL")
     if not url:
         raise RuntimeError("RABBITMQ_URL is required")
-    parameters = pika.URLParameters(url)
+    # Log sanitized URL (hide password)
+    sanitized = url
+    if "@" in url and "://" in url:
+        try:
+            prefix, rest = url.split("://", 1)
+            if "@" in rest:
+                creds, host = rest.split("@", 1)
+                if ":" in creds:
+                    user, _ = creds.split(":", 1)
+                    sanitized = f"{prefix}://{user}:****@{host}"
+        except Exception:
+            pass
+    logger = logging.getLogger(__name__)
+    logger.debug("opening RabbitMQ connection", extra={"url": sanitized})
+    try:
+        parameters = pika.URLParameters(url)
+    except Exception as exc:
+        logger.error("failed to parse RABBITMQ_URL", extra={"url": sanitized, "error": str(exc)})
+        raise
     parameters.heartbeat = int(os.getenv("RABBITMQ_HEARTBEAT_SECONDS", "30"))
     parameters.blocked_connection_timeout = 30
     parameters.connection_attempts = 5
