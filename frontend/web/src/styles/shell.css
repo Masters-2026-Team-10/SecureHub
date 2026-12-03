@@ -463,24 +463,6 @@
   white-space: nowrap;
 }
 
-.identity-text small {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-2);
-}
-
-.livedot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--neutral-icon);
-}
-
-.livedot.on {
-  background: var(--success-icon);
-}
-
 #main-content {
   display: flex;
   flex-direction: column;

@@ -1,26 +1,20 @@
-import type { Repository } from "../../types/domain";
 import type { ScanSetupDraft } from "./scan.types";
-import { findRepositoryByUrl, type DraftFieldErrors } from "./scanSetup";
+import type { DraftFieldErrors } from "./scanSetup";
 
 export function CodeScanForm({
   draft,
-  repositories,
   onChange,
   disabled,
   errors = {},
   detectedBranch = "",
 }: {
   draft: ScanSetupDraft;
-  repositories: Repository[];
   onChange: (draft: ScanSetupDraft) => void;
   disabled?: boolean;
   errors?: DraftFieldErrors;
   /** Default branch GitHub reported for the current URL, once known. */
   detectedBranch?: string;
 }) {
-  const matched = findRepositoryByUrl(repositories, draft.clone_url);
-  const branch = draft.default_branch.trim() || "main";
-  const mismatch = matched && matched.defaultBranch !== branch;
   return (
     <>
       <label>
@@ -35,10 +29,7 @@ export function CodeScanForm({
           }
           placeholder="https://github.com/org/repo.git"
         />
-        <small>
-          HTTPS github.com URLs ending in .git. SecureHub records the URL; it
-          does not verify GitHub access until a scan runs.
-        </small>
+        <small>Use an HTTPS github.com URL ending in .git.</small>
         {errors.clone_url && (
           <small className="field-error" role="alert">
             {errors.clone_url}
@@ -46,9 +37,9 @@ export function CodeScanForm({
         )}
       </label>
       <label>
-        Default branch
+        Branch
         <input
-          aria-label="Default branch"
+          aria-label="Branch"
           aria-invalid={Boolean(errors.default_branch)}
           value={draft.default_branch}
           disabled={disabled}
@@ -57,11 +48,7 @@ export function CodeScanForm({
           }
           placeholder="main"
         />
-        <small>
-          Used when registering a new repository. SecureHub reads the default
-          branch from GitHub for public repositories; edit it to scan another
-          branch.
-        </small>
+        <small>Branch to scan for this configuration.</small>
         {detectedBranch && !errors.default_branch && (
           <small className="field-hint" role="status">
             GitHub reports the default branch as {detectedBranch}.
@@ -73,13 +60,6 @@ export function CodeScanForm({
           </small>
         )}
       </label>
-      {matched && (
-        <p className={mismatch ? "alert info" : "field-hint"} role="status">
-          {mismatch
-            ? `This repository is connected on branch ${matched.defaultBranch}. Saving changes the stored branch to ${branch}.`
-            : `This repository is already connected on branch ${matched.defaultBranch}.`}
-        </p>
-      )}
     </>
   );
 }

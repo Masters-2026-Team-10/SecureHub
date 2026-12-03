@@ -70,14 +70,6 @@ export function findRepositoryByUrl(repositories: Repository[], url: string) {
   return repositories.find((repository) => repository.cloneUrl === wanted);
 }
 
-export function findSastProfile(profiles: ScanProfile[], repositoryId: string) {
-  return profiles.find(
-    (profile) =>
-      profile.scanType === "SAST" &&
-      String(profile.repositoryId || "") === String(repositoryId),
-  );
-}
-
 export function findDastProfile(profiles: ScanProfile[], url: string) {
   const wanted = normalizeDastUrl(url).toLowerCase();
   return profiles.find(
@@ -95,6 +87,7 @@ export function sastPayload(
     scan_type: "SAST",
     name: draft.name.trim(),
     repository_id: repositoryId,
+    branch: draft.default_branch.trim(),
     frequency: draft.frequency,
     schedule_hour: draft.schedule_hour,
     schedule_day: draft.schedule_day,
@@ -123,7 +116,7 @@ export function profileToDraft(
   return {
     ...profileToInput(profile),
     clone_url: repository?.cloneUrl || "",
-    default_branch: repository?.defaultBranch || "main",
+    default_branch: profile.branch || repository?.defaultBranch || "main",
     repository_id: profile.repositoryId || "",
     target_url: profile.targetUrl || "",
   };

@@ -24,7 +24,6 @@ it("requires website authorization before saving a DAST profile", async () => {
     <ScanProfileForm
       draft={draft}
       type={dastType}
-      repositories={[]}
       disabled={false}
       saving={false}
       onChange={onChange}
@@ -44,7 +43,6 @@ it("requires website authorization before saving a DAST profile", async () => {
     <ScanProfileForm
       draft={{ ...draft, authorization_confirmed: true }}
       type={dastType}
-      repositories={[]}
       disabled={false}
       saving={false}
       onChange={onChange}
@@ -68,7 +66,6 @@ it("keeps SAST fields on the code form and does not offer a repository picker", 
         targetKind: "repository",
         configured: true,
       }}
-      repositories={[]}
       disabled={false}
       saving={false}
       onChange={vi.fn()}
@@ -78,11 +75,15 @@ it("keeps SAST fields on the code form and does not offer a repository picker", 
   expect(
     screen.getByLabelText("Public GitHub repository URL"),
   ).toBeInTheDocument();
-  expect(screen.getByLabelText("Default branch")).toHaveValue("main");
+  expect(screen.getByLabelText("Branch")).toHaveValue("main");
   expect(
     screen.queryByRole("combobox", { name: /repository/i }),
   ).not.toBeInTheDocument();
   expect(
     screen.queryByText(/Connect repositories under Sources/i),
   ).not.toBeInTheDocument();
+  expect(screen.getByLabelText("Configuration name")).toBeInTheDocument();
+  expect(
+    screen.getByText("Name shown for this saved scan configuration."),
+  ).toBeInTheDocument();
 });

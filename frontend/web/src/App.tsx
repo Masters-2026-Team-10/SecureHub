@@ -142,7 +142,6 @@ export default function App() {
     [data, setData] = useState<ProjectData>(EMPTY_PROJECT_DATA),
     [loaded, setLoaded] = useState<LoadedResources>(NOTHING_LOADED),
     [quietPolls, setQuietPolls] = useState(0),
-    [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null),
     [error, setError] = useState(""),
     [search, setSearch] = useState(""),
     [searchOpen, setSearchOpen] = useState(false),
@@ -276,7 +275,6 @@ export default function App() {
             keys: new Set([...(known as Set<ResourceKey>), ...keys]),
           };
         });
-        setLastSyncedAt(new Date());
         const failed = results.find((result) => result.status === "rejected");
         setError(
           failed && failed.status === "rejected"
@@ -383,7 +381,6 @@ export default function App() {
       const changed =
         JSON.stringify(nextScans) !== JSON.stringify(dataRef.current.scans);
       recordPoll(changed);
-      setLastSyncedAt(new Date());
       if (!changed) return;
       setData((current) => ({ ...current, scans: nextScans }));
       setSelectedScan((current) =>
@@ -425,7 +422,6 @@ export default function App() {
     profileEpoch.current += 1;
     setData(EMPTY_PROJECT_DATA);
     setLoaded(NOTHING_LOADED);
-    setLastSyncedAt(null);
     setError("");
     const current = activeDestination(page, projectTab);
     const nextPath =
@@ -622,7 +618,6 @@ export default function App() {
         showProjectContext={page !== "Not Found"}
         accountName={accountLabel(displayName, user)}
         accountEmail={user}
-        live={Boolean(lastSyncedAt)}
         search={search}
         searchOpen={searchOpen}
         searchResults={searchResults}
