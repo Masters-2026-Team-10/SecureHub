@@ -1,11 +1,15 @@
 # Kubernetes-only overrides merged after the repository's collector files:
-# - pod security forbids the host /proc and /sys mounts the hostmetrics receiver
-#   needs, so the metrics pipeline runs without it. The collector still
-#   validates the unused receiver, so its root path is pointed at one that exists.
-# - httpcheck probes the public site and API through DNS, TLS, Traefik and nginx
-#   every {{ .Values.otelCollector.probeInterval }} (httpcheck_status, httpcheck_duration).
+# - pod security forbids the host /proc and /sys mounts the repository's
+#   hostmetrics receiver expects. A container's own /proc still reports the
+#   node's CPU, memory, load, disk and paging, so hostmetrics/node reads those;
+#   network is left out because it would show only this pod's interface.
+# - httpcheck probes, every {{ .Values.otelCollector.probeInterval }}: the public site and API through
+#   DNS, TLS, Traefik and nginx; the database through the API's /ready (a new
+#   connection plus "select 1"); and, when otelCollector.aiProbeUrl is set, the
+#   AI provider with the app's key. Each series gets a "probe" label.
 # - signaltometrics emits delta histograms, which Grafana Cloud rejects
 #   ("invalid temporality"); deltatocumulative converts them before export.
+{{- $ready := printf "http://%s:8000/ready" (index .Values.backend "platform-api").service }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -16,18 +20,45 @@ data:
     receivers:
       hostmetrics:
         root_path: /
+      hostmetrics/node:
+        root_path: /
+        collection_interval: 60s
+        scrapers:
+          cpu: {}
+          load: {}
+          memory: {}
+          disk: {}
+          paging: {}
       httpcheck:
         collection_interval: {{ .Values.otelCollector.probeInterval }}
         targets:
           - {endpoint: "${env:PUBLIC_URL}/", method: GET}
           - {endpoint: "${env:PUBLIC_URL}/api/v1/auth/config", method: GET}
+          - {endpoint: "{{ $ready }}", method: GET}
+          {{- with .Values.otelCollector.aiProbeUrl }}
+          - endpoint: {{ . | quote }}
+            method: GET
+            headers:
+              Authorization: "Bearer ${env:AI_API_KEY}"
+          {{- end }}
     processors:
       deltatocumulative: {}
+      transform/probes:
+        error_mode: ignore
+        metric_statements:
+          - context: datapoint
+            statements:
+              - set(attributes["probe"], "website") where attributes["http.url"] == "${env:PUBLIC_URL}/"
+              - set(attributes["probe"], "api") where attributes["http.url"] == "${env:PUBLIC_URL}/api/v1/auth/config"
+              - set(attributes["probe"], "database") where attributes["http.url"] == "{{ $ready }}"
+              {{- with .Values.otelCollector.aiProbeUrl }}
+              - set(attributes["probe"], "ai") where attributes["http.url"] == {{ . | quote }}
+              {{- end }}
     service:
       pipelines:
         metrics:
-          receivers: [otlp, rabbitmq, signaltometrics, httpcheck]
-          processors: [memory_limiter, resource/environment, deltatocumulative, transform/metric_labels, batch]
+          receivers: [otlp, rabbitmq, signaltometrics, httpcheck, hostmetrics/node]
+          processors: [memory_limiter, resource/environment, deltatocumulative, transform/probes, transform/metric_labels, batch]
           exporters: [otlp_http/grafana_cloud]
 ---
 apiVersion: apps/v1
@@ -68,6 +99,10 @@ spec:
             - {name: OTEL_TRACE_SAMPLE_PERCENT, value: {{ .Values.otelCollector.tracePercent | quote }}}
             - name: PUBLIC_URL
               valueFrom: {configMapKeyRef: {name: securehub-config, key: PUBLIC_URL}}
+            {{- if .Values.otelCollector.aiProbeUrl }}
+            - name: AI_API_KEY
+              valueFrom: {secretKeyRef: {name: {{ .Values.secrets.app }}, key: AI_API_KEY, optional: true}}
+            {{- end }}
             - name: RABBITMQ_PASSWORD
               valueFrom: {secretKeyRef: {name: {{ .Values.secrets.app }}, key: RABBITMQ_PASSWORD}}
           ports:
