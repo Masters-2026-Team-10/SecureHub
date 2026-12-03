@@ -13,7 +13,9 @@ class ProjectIn(BaseModel):
 
 
 class RepositoryIn(BaseModel):
-    name: str = Field(min_length=1, max_length=120)
+    # Optional for compatibility with older clients; the service derives the
+    # stored repository name from the validated clone URL.
+    name: str | None = Field(default=None, min_length=1, max_length=120)
     clone_url: str = Field(min_length=10, max_length=500)
     default_branch: str = Field(default="main", min_length=1, max_length=100)
 

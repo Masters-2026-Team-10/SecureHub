@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { FilterX } from "lucide-react";
 import { useSearchParams } from "react-router";
 import { FINDINGS_LIMIT } from "../../api/limits";
@@ -30,6 +37,11 @@ import type {
 import type { apiRequest } from "../../api/client";
 
 const LEVEL_RANK = [...SEVERITY_LEVELS, "unmapped"] as const;
+// Stable default, so an omitted `scans` prop does not defeat the memoised filtering.
+const NO_SCANS: Scan[] = [];
+// Typing pause before the search is written to the URL. Every URL change
+// re-renders the whole app shell, which is too slow to do on each keystroke.
+const SEARCH_URL_DELAY_MS = 250;
 
 function severityRank(severity: string) {
   const rank = LEVEL_RANK.indexOf(severityLevel(severity));
@@ -54,7 +66,7 @@ interface FindingsProps {
 export function Findings({
   projectId,
   findings,
-  scans = [],
+  scans = NO_SCANS,
   scan = null,
   clearScan,
   projectRole,
@@ -88,20 +100,52 @@ export function Findings({
     },
     [setSearchParams],
   );
-  const scanFindings = scan
-    ? findings.filter((finding) => String(finding.scanId) === String(scan.id))
-    : findings;
-  const query = localQuery.toLowerCase();
-  const searched = scanFindings.filter((finding) =>
-    (
-      finding.title +
-      finding.ruleId +
-      finding.location +
-      (finding.assignee || "")
-    )
-      .toLowerCase()
-      .includes(query),
+  // The search box paints each keystroke from local state, the list filters on
+  // a deferred copy, and the URL (`q`, for links and history) is written once
+  // typing pauses. Together this keeps typing fast with thousands of findings.
+  const [queryInput, setQueryInput] = useState(localQuery);
+  const lastWrittenQuery = useRef(localQuery);
+  useEffect(() => {
+    // Only a change made elsewhere (Reset filters, back/forward) moves the box.
+    if (localQuery !== lastWrittenQuery.current) {
+      lastWrittenQuery.current = localQuery;
+      setQueryInput(localQuery);
+    }
+  }, [localQuery]);
+  useEffect(() => {
+    if (queryInput === lastWrittenQuery.current) return;
+    const timer = window.setTimeout(() => {
+      lastWrittenQuery.current = queryInput;
+      replaceParams((next) => {
+        if (queryInput) next.set("q", queryInput);
+        else next.delete("q");
+      });
+    }, SEARCH_URL_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [queryInput, replaceParams]);
+  const deferredQuery = useDeferredValue(queryInput);
+  const scanFindings = useMemo(
+    () =>
+      scan
+        ? findings.filter(
+            (finding) => String(finding.scanId) === String(scan.id),
+          )
+        : findings,
+    [findings, scan],
   );
+  const searched = useMemo(() => {
+    const query = deferredQuery.toLowerCase();
+    return scanFindings.filter((finding) =>
+      (
+        finding.title +
+        finding.ruleId +
+        finding.location +
+        (finding.assignee || "")
+      )
+        .toLowerCase()
+        .includes(query),
+    );
+  }, [scanFindings, deferredQuery]);
   const filtered = useMemo(
     () =>
       searched
@@ -208,7 +252,7 @@ export function Findings({
             reviewState: filter,
             scanType: typeFilter,
             severity: severityFilter,
-            query: localQuery,
+            query: deferredQuery,
             count: rows.length,
             includes: [
               "table row",
@@ -230,7 +274,7 @@ export function Findings({
       `Severity: ${SEVERITY_LABELS[severityFilter as keyof typeof SEVERITY_LABELS] || severityFilter}`,
     filter !== "ALL" &&
       `State: ${REVIEW_STATE_LABELS[filter as keyof typeof REVIEW_STATE_LABELS]}`,
-    localQuery && `Search: ${localQuery}`,
+    deferredQuery && `Search: ${deferredQuery}`,
   ].filter(Boolean);
   const empty = !scanFindings.length
     ? scan
@@ -301,13 +345,8 @@ export function Findings({
       <div className="findings-toolbar findings-filters">
         <input
           aria-label="Search findings"
-          value={localQuery}
-          onChange={(event) =>
-            replaceParams((next) => {
-              if (event.target.value) next.set("q", event.target.value);
-              else next.delete("q");
-            })
-          }
+          value={queryInput}
+          onChange={(event) => setQueryInput(event.target.value)}
           placeholder="Search title, rule, location…"
         />
         <label>
@@ -397,14 +436,16 @@ export function Findings({
         {Boolean(activeFilters.length) && (
           <IconAction
             label="Reset filters"
-            onClick={() =>
+            onClick={() => {
+              setQueryInput("");
+              lastWrittenQuery.current = "";
               replaceParams((next) => {
                 next.delete("state");
                 next.delete("sev");
                 next.delete("type");
                 next.delete("q");
-              })
-            }
+              });
+            }}
           >
             <FilterX size={18} />
           </IconAction>

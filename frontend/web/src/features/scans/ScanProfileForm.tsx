@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { CodeScanForm } from "./CodeScanForm";
 import { WebsiteScanForm } from "./WebsiteScanForm";
 import { ScheduleFields } from "./ScheduleFields";
-import type { Repository } from "../../types/domain";
 import type { ScanSetupDraft, ScanTypeDefinition } from "./scan.types";
 import {
   PROFILE_NAME_MAX,
@@ -13,7 +12,6 @@ import {
 interface Props {
   draft: ScanSetupDraft;
   type: ScanTypeDefinition;
-  repositories: Repository[];
   disabled: boolean;
   saving: boolean;
   onChange: (draft: ScanSetupDraft) => void;
@@ -29,7 +27,6 @@ interface Props {
 export function ScanProfileForm({
   draft,
   type,
-  repositories,
   disabled,
   saving,
   onChange,
@@ -46,24 +43,20 @@ export function ScanProfileForm({
   const fields = (
     <>
       <label>
-        Name
+        Configuration name
         <input
-          aria-label="Name"
+          aria-label="Configuration name"
           aria-invalid={Boolean(errors.name)}
           value={draft.name}
           disabled={disabled || saving}
           onChange={(event) => onChange({ ...draft, name: event.target.value })}
           placeholder={
             type.targetKind === "repository"
-              ? "Production repository"
+              ? "Production code scans"
               : "Customer portal"
           }
         />
-        <small>
-          {type.targetKind === "repository"
-            ? "Used as the repository name and the saved configuration name."
-            : "Name of this website scan configuration."}
-        </small>
+        <small>Name shown for this saved scan configuration.</small>
         {errors.name && (
           <small className="field-error" role="alert">
             {errors.name}
@@ -73,7 +66,6 @@ export function ScanProfileForm({
       {type.targetKind === "repository" ? (
         <CodeScanForm
           draft={draft}
-          repositories={repositories}
           disabled={disabled || saving}
           errors={errors}
           detectedBranch={detectedBranch}
