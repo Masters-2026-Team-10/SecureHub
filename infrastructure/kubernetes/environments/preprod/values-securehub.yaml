@@ -20,9 +20,9 @@ config:
   SCAN_PROVIDER: local
   SCAN_PROVIDERS_ALLOWED: local
   PORT: "8000"
-  AI_BASE_URL: ""
-  AI_MODEL: qwen2.5-coder:7b
-  AI_PROBE_TIMEOUT_SECONDS: "2"
+  AI_BASE_URL: https://api.cloudflare.com/client/v4/accounts/46e32f6fb4bd724b4813d1fef1901296/ai/v1
+  AI_MODEL: "@cf/openai/gpt-oss-20b"
+  AI_PROBE_TIMEOUT_SECONDS: "10"
   AI_TIMEOUT_SECONDS: "300"
   AI_MAX_FINDINGS: "50"
   AI_MAX_OUTPUT_TOKENS: "2000"
