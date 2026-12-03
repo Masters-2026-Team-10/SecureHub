@@ -114,6 +114,7 @@ jobs:
           SESSION_SECRET: ${{ secrets[format('{0}_SESSION_SECRET', needs.target.outputs.prefix)] }}
           INTERNAL_TOKEN: ${{ secrets[format('{0}_INTERNAL_TOKEN', needs.target.outputs.prefix)] }}
           POSTGRES_PASSWORD: ${{ secrets[format('{0}_POSTGRES_PASSWORD', needs.target.outputs.prefix)] }}
+          DATABASE_URL: ${{ secrets[format('{0}_DATABASE_URL', needs.target.outputs.prefix)] }}
           RABBITMQ_PASSWORD: ${{ secrets[format('{0}_RABBITMQ_PASSWORD', needs.target.outputs.prefix)] }}
           KEDA_RABBITMQ_PASSWORD: ${{ secrets[format('{0}_KEDA_RABBITMQ_PASSWORD', needs.target.outputs.prefix)] }}
           DUCKDNS_TOKEN: ${{ secrets[format('{0}_DUCKDNS_TOKEN', needs.target.outputs.prefix)] }}
@@ -229,6 +230,7 @@ jobs:
           SESSION_SECRET: ${{ secrets[format('{0}_SESSION_SECRET', needs.target.outputs.prefix)] }}
           INTERNAL_TOKEN: ${{ secrets[format('{0}_INTERNAL_TOKEN', needs.target.outputs.prefix)] }}
           POSTGRES_PASSWORD: ${{ secrets[format('{0}_POSTGRES_PASSWORD', needs.target.outputs.prefix)] }}
+          DATABASE_URL: ${{ secrets[format('{0}_DATABASE_URL', needs.target.outputs.prefix)] }}
           RABBITMQ_PASSWORD: ${{ secrets[format('{0}_RABBITMQ_PASSWORD', needs.target.outputs.prefix)] }}
           KEDA_RABBITMQ_PASSWORD: ${{ secrets[format('{0}_KEDA_RABBITMQ_PASSWORD', needs.target.outputs.prefix)] }}
           DUCKDNS_TOKEN: ${{ secrets[format('{0}_DUCKDNS_TOKEN', needs.target.outputs.prefix)] }}

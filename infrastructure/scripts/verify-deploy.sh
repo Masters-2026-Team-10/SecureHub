@@ -24,6 +24,10 @@ for deployment in $(kubectl get deploy -n "$namespace" -o name 2>/dev/null | gre
   fi
 done
 for statefulset in postgres rabbitmq; do
+  if ! kubectl get "statefulset/$statefulset" -n "$namespace" >/dev/null 2>&1 && [ "$statefulset" = postgres ]; then
+    pass "postgres not in the cluster (external database)"
+    continue
+  fi
   if kubectl rollout status "statefulset/$statefulset" -n "$namespace" --timeout=180s >/dev/null 2>&1; then
     pass "$statefulset ready"
   else

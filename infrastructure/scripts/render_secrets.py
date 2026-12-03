@@ -37,7 +37,9 @@ OPTIONAL_APP_SECRET_SOURCES = {
     "AI_API_KEY": "AI_API_KEY",
     "TELEGRAM_BOT_TOKEN": "TELEGRAM_BOT_TOKEN",
 }
-# Built here from the passwords and in-cluster service names.
+# Built here from the passwords and in-cluster service names. An environment
+# with an external PostgreSQL sets <ENV>_DATABASE_URL, which replaces the
+# in-cluster address.
 DERIVED_APP_SECRET_KEYS = ("DATABASE_URL", "RABBITMQ_URL")
 
 ENVIRONMENT_NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -87,7 +89,10 @@ def app_secret_data(values: Values) -> dict[str, str]:
             data[key] = values.optional(source)
     postgres = quote(data["POSTGRES_PASSWORD"], safe="")
     rabbitmq = quote(data["RABBITMQ_PASSWORD"], safe="")
-    data["DATABASE_URL"] = f"postgresql://securehub:{postgres}@postgres:5432/securehub"
+    external = values.optional("DATABASE_URL")
+    if external and not external.startswith(("postgresql://", "postgres://")):
+        raise MissingSecretError(f"{values.prefix}_DATABASE_URL must be a postgresql:// URL")
+    data["DATABASE_URL"] = external or f"postgresql://securehub:{postgres}@postgres:5432/securehub"
     data["RABBITMQ_URL"] = f"amqp://securehub:{rabbitmq}@rabbitmq:5672/%2f"
     return data
 
