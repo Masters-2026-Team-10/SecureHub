@@ -481,9 +481,7 @@ export function ProjectScans({
         (item) => String(item.id) === String(profile.repositoryId),
       );
       const name = repo?.name || profile.repositoryName || profile.repositoryId;
-      return repo?.defaultBranch
-        ? `${name} · branch: ${repo.defaultBranch}`
-        : name;
+      return name;
     }
     return profile.targetUrl || "Website target";
   };
@@ -571,8 +569,8 @@ export function ProjectScans({
                       <td data-label="Name / target">
                         <b>{profile.name}</b>
                         <small>{source}</small>
-                        {profile.branch && (
-                          <small>Branch {profile.branch}</small>
+                        {profile.scanType === "SAST" && profile.branch && (
+                          <small>Branch: {profile.branch}</small>
                         )}
                       </td>
                       <td data-label="Scan type">

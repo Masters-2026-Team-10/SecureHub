@@ -120,7 +120,7 @@ it("shows the SAST configuration name separately from its repository and branch"
   renderScans({ repos: [repo], profiles: [profile] });
 
   expect(screen.getByText("Example")).toBeInTheDocument();
-  expect(screen.getByText("org/example · branch: main")).toBeInTheDocument();
+  expect(screen.getByText("org/example")).toBeInTheDocument();
 });
 
 it("keeps the DAST target visible even when it matches the configuration name", () => {
@@ -283,8 +283,8 @@ it("adds a second configuration for the same Git link and edits its branch indep
     screen.getByRole("button", { name: "Save scan configuration" }),
   );
 
-  expect(await screen.findByText("Branch release")).toBeInTheDocument();
-  expect(screen.getByText("Branch main")).toBeInTheDocument();
+  expect(await screen.findByText("Branch: release")).toBeInTheDocument();
+  expect(screen.getByText("Branch: main")).toBeInTheDocument();
   expect(scansApi.createProfile).toHaveBeenCalledWith(
     "p1",
     expect.objectContaining({
@@ -308,7 +308,7 @@ it("adds a second configuration for the same Git link and edits its branch indep
     within(dialog).getByRole("button", { name: "Save changes" }),
   );
 
-  expect(await screen.findByText("Branch release/next")).toBeInTheDocument();
+  expect(await screen.findByText("Branch: release/next")).toBeInTheDocument();
   expect(scansApi.updateProfile).toHaveBeenCalledExactlyOnceWith(
     "p1",
     second.id,
