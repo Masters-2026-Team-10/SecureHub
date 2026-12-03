@@ -55,25 +55,59 @@ def scan_types(project:str,x_demo_user:str|None=Header(None)):
 @router.get("/api/v1/projects/{project}/scan-profiles")
 def scan_profiles(project:str,x_demo_user:str|None=Header(None)):
     membership(project,x_demo_user)
-    with db() as c: rows=c.execute("select p.id,p.scan_type,p.name,p.repository_id,p.target_url,p.frequency,p.schedule_hour,p.schedule_day,p.enabled,p.authorization_confirmed,p.next_run_at,p.updated_at,r.name from scan_profiles p left join repositories r on r.id=p.repository_id where p.project_id=%s order by p.scan_type,p.name",(project,)).fetchall()
+    with db() as connection:
+        rows = connection.execute(
+            "select p.id,p.scan_type,p.name,p.repository_id,p.target_url,p.frequency,p.schedule_hour,"
+            "p.schedule_day,p.enabled,p.authorization_confirmed,p.next_run_at,p.updated_at,r.name,"
+            "coalesce(p.branch,r.default_branch) "
+            "from scan_profiles p left join repositories r on r.id=p.repository_id "
+            "where p.project_id=%s order by p.scan_type,p.name",
+            (project,),
+        ).fetchall()
     return [scan_profile_json(r) for r in rows]
 
 @router.post("/api/v1/projects/{project}/scan-profiles",status_code=201)
 def add_scan_profile(project:str,payload:ScanProfileIn,x_demo_user:str|None=Header(None)):
-    u,_=membership(project,x_demo_user,write=True); rid,url=validate_scan_profile(project,payload); pid=uuid.uuid4(); nxt=profile_next(payload)
+    user, _ = membership(project, x_demo_user, write=True)
+    repository_id, url, default_branch = validate_scan_profile(project, payload)
+    branch = (payload.branch or default_branch) if repository_id else None
     try:
-        with db() as c: row=c.execute("insert into scan_profiles(id,project_id,scan_type,name,repository_id,target_url,frequency,schedule_hour,schedule_day,enabled,authorization_confirmed,next_run_at,created_by) values(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) returning id,scan_type,name,repository_id,target_url,frequency,schedule_hour,schedule_day,enabled,authorization_confirmed,next_run_at,updated_at",(pid,project,payload.scan_type,payload.name.strip(),rid,url,payload.frequency,payload.schedule_hour,payload.schedule_day,payload.enabled,payload.authorization_confirmed,nxt,u[0])).fetchone()
+        with db() as connection:
+            row = connection.execute(
+                "insert into scan_profiles(id,project_id,scan_type,name,repository_id,target_url,frequency,"
+                "schedule_hour,schedule_day,enabled,authorization_confirmed,next_run_at,created_by,branch) "
+                "values(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+                "returning id,scan_type,name,repository_id,target_url,frequency,schedule_hour,schedule_day,"
+                "enabled,authorization_confirmed,next_run_at,updated_at,null,branch",
+                (uuid.uuid4(), project, payload.scan_type, payload.name.strip(), repository_id, url,
+                 payload.frequency, payload.schedule_hour, payload.schedule_day, payload.enabled,
+                 payload.authorization_confirmed, profile_next(payload), user[0], branch),
+            ).fetchone()
     except psycopg.errors.UniqueViolation: raise HTTPException(409,"this source already has a scan configuration in the project")
-    return scan_profile_json((*row,None))
+    return scan_profile_json(row)
 
 @router.put("/api/v1/projects/{project}/scan-profiles/{profile_id}")
 def update_scan_profile(project:str,profile_id:str,payload:ScanProfileIn,x_demo_user:str|None=Header(None)):
-    membership(project,x_demo_user,write=True); rid,url=validate_scan_profile(project,payload); nxt=profile_next(payload)
+    membership(project, x_demo_user, write=True)
+    repository_id, url, default_branch = validate_scan_profile(project, payload)
+    branch = payload.branch if repository_id else None
     try:
-        with db() as c: row=c.execute("update scan_profiles set scan_type=%s,name=%s,repository_id=%s,target_url=%s,frequency=%s,schedule_hour=%s,schedule_day=%s,enabled=%s,authorization_confirmed=%s,next_run_at=%s,updated_at=now() where id=%s and project_id=%s returning id,scan_type,name,repository_id,target_url,frequency,schedule_hour,schedule_day,enabled,authorization_confirmed,next_run_at,updated_at",(payload.scan_type,payload.name.strip(),rid,url,payload.frequency,payload.schedule_hour,payload.schedule_day,payload.enabled,payload.authorization_confirmed,nxt,profile_id,project)).fetchone()
+        with db() as connection:
+            # Branch-less updates such as pause/resume keep the current branch for the same repository.
+            row = connection.execute(
+                "update scan_profiles set scan_type=%s,name=%s,repository_id=%s,target_url=%s,frequency=%s,"
+                "schedule_hour=%s,schedule_day=%s,enabled=%s,authorization_confirmed=%s,next_run_at=%s,"
+                "branch=coalesce(%s,case when repository_id=%s then branch end,%s),updated_at=now() "
+                "where id=%s and project_id=%s "
+                "returning id,scan_type,name,repository_id,target_url,frequency,schedule_hour,schedule_day,"
+                "enabled,authorization_confirmed,next_run_at,updated_at,null,branch",
+                (payload.scan_type, payload.name.strip(), repository_id, url, payload.frequency,
+                 payload.schedule_hour, payload.schedule_day, payload.enabled, payload.authorization_confirmed,
+                 profile_next(payload), branch, repository_id, default_branch, profile_id, project),
+            ).fetchone()
     except psycopg.errors.UniqueViolation: raise HTTPException(409,"this source already has another scan configuration")
     if not row: raise HTTPException(404,"scan configuration not found")
-    return scan_profile_json((*row,None))
+    return scan_profile_json(row)
 
 @router.delete("/api/v1/projects/{project}/scan-profiles/{profile_id}", status_code=204)
 def remove_scan_profile(project:str,profile_id:str,x_demo_user:str|None=Header(None)):
