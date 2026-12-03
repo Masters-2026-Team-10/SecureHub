@@ -84,14 +84,14 @@
       "id": 9,
       "type": "stat",
       "title": "Website",
-      "description": "Collector httpcheck of the public URL through DNS, TLS, Traefik and nginx. Up means a 2xx answer in the last 2 minutes.",
+      "description": "Public URL through DNS, TLS, Traefik and nginx. Up means a 2xx answer in the last 2 minutes; No probe data means this environment does not run the probe.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
       "gridPos": {
         "h": 5,
-        "w": 8,
+        "w": 6,
         "x": 0,
         "y": 1
       },
@@ -102,7 +102,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max(max_over_time(httpcheck_status{deployment_environment=\"$environment\",http_status_class=\"2xx\",http_url!~\".*/api/.*\"}[2m]))"
+          "expr": "max(max_over_time(httpcheck_status{deployment_environment=\"$environment\",probe=\"website\",http_status_class=\"2xx\"}[2m]))"
         }
       ],
       "fieldConfig": {
@@ -161,15 +161,15 @@
       "id": 10,
       "type": "stat",
       "title": "API",
-      "description": "Collector httpcheck of /api/v1/auth/config, a public API route served by the backend through nginx.",
+      "description": "/api/v1/auth/config, a public API route served by the backend through nginx. Up means a 2xx answer in the last 2 minutes; No probe data means this environment does not run the probe.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
       "gridPos": {
         "h": 5,
-        "w": 8,
-        "x": 8,
+        "w": 6,
+        "x": 6,
         "y": 1
       },
       "targets": [
@@ -179,7 +179,161 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max(max_over_time(httpcheck_status{deployment_environment=\"$environment\",http_status_class=\"2xx\",http_url=~\".*/api/.*\"}[2m]))"
+          "expr": "max(max_over_time(httpcheck_status{deployment_environment=\"$environment\",probe=\"api\",http_status_class=\"2xx\"}[2m]))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No probe data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "Up",
+                  "color": "green"
+                },
+                "0": {
+                  "text": "Down",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "Database",
+      "description": "The API's /ready from inside the cluster: a new database connection plus \"select 1\". Up means a 2xx answer in the last 2 minutes; No probe data means this environment does not run the probe.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 12,
+        "y": 1
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(max_over_time(httpcheck_status{deployment_environment=\"$environment\",probe=\"database\",http_status_class=\"2xx\"}[2m]))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No probe data",
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "Up",
+                  "color": "green"
+                },
+                "0": {
+                  "text": "Down",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "AI provider",
+      "description": "The AI provider's model list with the app's key; runs no inference, so it uses no quota. Up means a 2xx answer in the last 2 minutes; No probe data means this environment does not run the probe.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 6,
+        "x": 18,
+        "y": 1
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(max_over_time(httpcheck_status{deployment_environment=\"$environment\",probe=\"ai\",http_status_class=\"2xx\"}[2m]))"
         }
       ],
       "fieldConfig": {
@@ -238,16 +392,16 @@
       "id": 11,
       "type": "timeseries",
       "title": "Probe response time",
-      "description": "Time for each probe to get its answer.",
+      "description": "Time each probe took, including connection setup. The database probe opens a new connection each time, so it shows connect plus query time.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
       "gridPos": {
-        "h": 5,
-        "w": 8,
-        "x": 16,
-        "y": 1
+        "h": 8,
+        "w": 16,
+        "x": 0,
+        "y": 6
       },
       "targets": [
         {
@@ -256,8 +410,8 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max by (http_url) (httpcheck_duration_milliseconds{deployment_environment=\"$environment\"})",
-          "legendFormat": "{{http_url}}"
+          "expr": "max by (probe) (httpcheck_duration_milliseconds{deployment_environment=\"$environment\",probe!=\"\"})",
+          "legendFormat": "{{probe}}"
         }
       ],
       "fieldConfig": {
@@ -288,6 +442,67 @@
       }
     },
     {
+      "id": 14,
+      "type": "table",
+      "title": "Probe errors",
+      "description": "Connection errors reported by the probes in the selected time range (timeouts, DNS, TLS, refused). HTTP error codes show as Down above instead.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "instant": true,
+          "format": "table",
+          "expr": "sum by (probe, error_message) (max_over_time(httpcheck_error{deployment_environment=\"$environment\",probe!=\"\"}[$__range]))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No probe errors"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Errors at last check"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            }
+          }
+        }
+      ]
+    },
+    {
       "type": "row",
       "title": "Core Web Vitals (p75)",
       "id": 1,
@@ -296,7 +511,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 6
+        "y": 14
       },
       "panels": []
     },
@@ -313,7 +528,7 @@
         "h": 5,
         "w": 8,
         "x": 0,
-        "y": 7
+        "y": 15
       },
       "targets": [
         {
@@ -379,7 +594,7 @@
         "h": 5,
         "w": 8,
         "x": 8,
-        "y": 7
+        "y": 15
       },
       "targets": [
         {
@@ -445,7 +660,7 @@
         "h": 5,
         "w": 8,
         "x": 16,
-        "y": 7
+        "y": 15
       },
       "targets": [
         {
@@ -508,7 +723,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 12
+        "y": 20
       },
       "panels": []
     },
@@ -525,7 +740,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 13
+        "y": 21
       },
       "targets": [
         {
@@ -580,7 +795,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 13
+        "y": 21
       },
       "targets": [
         {
