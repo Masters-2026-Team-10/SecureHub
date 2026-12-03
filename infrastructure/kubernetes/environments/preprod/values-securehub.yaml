@@ -68,6 +68,9 @@ scannerResources:
 
 otelCollector:
   tracePercent: "100"
+  # The provider's model catalogue, filtered to AI_MODEL: proves the account,
+  # key and model without running inference, so it uses none of the free quota.
+  aiProbeUrl: https://api.cloudflare.com/client/v4/accounts/46e32f6fb4bd724b4813d1fef1901296/ai/models/search?search=gpt-oss-20b
   resources:
     requests: {cpu: 50m, memory: 128Mi}
     limits: {memory: 256Mi}

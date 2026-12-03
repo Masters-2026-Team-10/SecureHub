@@ -69,8 +69,11 @@ scannerScaling:
 scannerResources: {}
 
 otelCollector:
-  # How often the collector probes the public site and API (httpcheck).
+  # How often the collector probes the site, API, database and AI provider (httpcheck).
   probeInterval: 30s
+  # Optional authenticated GET that proves the AI provider answers and offers the
+  # configured model without running inference; empty skips the AI probe.
+  aiProbeUrl: ""
   image: otel/opentelemetry-collector-contrib:0.165.0
   # Created by the deploy workflow from the repository's observability/ files.
   configMap: otel-collector-config
