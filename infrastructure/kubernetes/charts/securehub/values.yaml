@@ -69,6 +69,8 @@ scannerScaling:
 scannerResources: {}
 
 otelCollector:
+  # How often the collector probes the public site and API (httpcheck).
+  probeInterval: 30s
   image: otel/opentelemetry-collector-contrib:0.165.0
   # Created by the deploy workflow from the repository's observability/ files.
   configMap: otel-collector-config
