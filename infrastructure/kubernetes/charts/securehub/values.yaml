@@ -70,7 +70,7 @@ scannerResources: {}
 
 otelCollector:
   # How often the collector probes the site, API, database and AI provider (httpcheck).
-  probeInterval: 30s
+  probeInterval: 60s
   # Optional authenticated GET that proves the AI provider answers and offers the
   # configured model without running inference; empty skips the AI probe.
   aiProbeUrl: ""
