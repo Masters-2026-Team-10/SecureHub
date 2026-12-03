@@ -6,6 +6,21 @@
 traefik:
   deployment:
     replicas: 1
+    # The kubelet makes files on the volume group-writable (fsGroup) each time it
+    # mounts it, and Traefik ignores an acme.json that is not 0600. Without this,
+    # every restart after the first certificate drops the Let's Encrypt resolver.
+    initContainers:
+      - name: acme-permissions
+        image: busybox:1.37.0
+        command: ["sh", "-c", "if [ -f /data/acme.json ]; then chmod 600 /data/acme.json; fi"]
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: ["ALL"]
+          readOnlyRootFilesystem: true
+        volumeMounts:
+          - name: data
+            mountPath: /data
   # ClusterIP, not LoadBalancer: a DigitalOcean load balancer would cost $12/month.
   service:
     spec:
