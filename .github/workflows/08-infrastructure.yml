@@ -537,7 +537,7 @@ jobs:
             echo '```'
             grep -E '^  # |^Plan:|^No changes' destroy-plan.txt || true
             echo '```'
-            echo "Block-storage volumes (Postgres, RabbitMQ, certificates) are not in this plan and are kept."
+            echo "Block-storage volumes (RabbitMQ, certificates, and PostgreSQL when it runs in the cluster) are not in this plan and are kept."
             echo
             echo "If this is what you expect, run this workflow again on master with:"
             echo
@@ -665,7 +665,7 @@ jobs:
           {
             echo "### Kept volumes ($region)"
             if [ -n "$volumes" ]; then
-              echo 'These still cost USD 0.10 per GiB-month. A new apply and deploy re-uses them; delete them in the DigitalOcean console (Volumes) to remove the data for good.'
+              echo 'These still cost USD 0.10 per GiB-month. A new apply and deploy creates new, empty volumes and does not reuse these; delete them in the DigitalOcean console (Volumes) once their data is no longer needed.'
               echo '```'
               echo "$volumes"
               echo '```'
