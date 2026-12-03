@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { MemoryRouter, useLocation, useNavigate } from "react-router";
@@ -253,4 +253,111 @@ it("opens a finding in a URL-backed drawer and restores it with browser history"
   expect(
     screen.getByRole("dialog", { name: "Finding Open issue" }),
   ).toBeInTheDocument();
+});
+
+it("keeps the typed search in the box, filters the list, and mirrors it in the URL", async () => {
+  const base = {
+    scanId: "scan-1",
+    ruleId: "CWE-79",
+    location: "a.js",
+    assignee: null,
+    reviewState: "NEEDS_REVIEW" as const,
+    severity: "HIGH",
+    scanner: "semgrep",
+    evidence: {},
+  };
+  const findings: Finding[] = [
+    { ...base, id: "sql", title: "SQL injection" },
+    { ...base, id: "xss", title: "Reflected XSS" },
+  ];
+  render(
+    <MemoryRouter initialEntries={["/projects/project-1/findings"]}>
+      <Findings
+        projectId="project-1"
+        findings={findings}
+        projectRole="VIEWER"
+        api={vi.fn().mockResolvedValue([])}
+        reload={vi.fn()}
+      />
+      <HistoryControls />
+    </MemoryRouter>,
+  );
+  const search = screen.getByLabelText("Search findings");
+  await userEvent.type(search, "sql");
+  expect(search).toHaveValue("sql");
+  expect(
+    await screen.findByText("1 of 2 loaded · Search: sql"),
+  ).toBeInTheDocument();
+  expect(screen.queryByText("Reflected XSS")).not.toBeInTheDocument();
+  // Written to the URL once typing pauses.
+  await waitFor(() =>
+    expect(screen.getByTestId("url")).toHaveTextContent("q=sql"),
+  );
+
+  await userEvent.click(screen.getByRole("button", { name: "Reset filters" }));
+  expect(search).toHaveValue("");
+  expect(await screen.findByText("Reflected XSS")).toBeInTheDocument();
+  expect(screen.getByTestId("url")).not.toHaveTextContent("q=");
+});
+
+it("fills the search box from a shared URL", async () => {
+  const finding: Finding = {
+    id: "one",
+    scanId: "scan-1",
+    title: "Cookie flags",
+    ruleId: "10010",
+    location: "/",
+    assignee: null,
+    reviewState: "NEEDS_REVIEW",
+    severity: "LOW",
+    scanner: "zap",
+    evidence: {},
+  };
+  render(
+    <MemoryRouter initialEntries={["/projects/project-1/findings?q=cookie"]}>
+      <Findings
+        projectId="project-1"
+        findings={[finding]}
+        projectRole="VIEWER"
+        api={vi.fn().mockResolvedValue([])}
+        reload={vi.fn()}
+      />
+    </MemoryRouter>,
+  );
+  expect(screen.getByLabelText("Search findings")).toHaveValue("cookie");
+  expect(await screen.findByText("Cookie flags")).toBeInTheDocument();
+});
+
+it("does not write a search to the URL after Reset filters clears it", async () => {
+  const finding: Finding = {
+    id: "one",
+    scanId: "scan-1",
+    title: "Open issue",
+    ruleId: "CWE-79",
+    location: "a.js",
+    assignee: null,
+    reviewState: "NEEDS_REVIEW",
+    severity: "HIGH",
+    scanner: "semgrep",
+    evidence: {},
+  };
+  render(
+    <MemoryRouter initialEntries={["/projects/project-1/findings?sev=high"]}>
+      <Findings
+        projectId="project-1"
+        findings={[finding]}
+        projectRole="VIEWER"
+        api={vi.fn().mockResolvedValue([])}
+        reload={vi.fn()}
+      />
+      <HistoryControls />
+    </MemoryRouter>,
+  );
+  const search = screen.getByLabelText("Search findings");
+  await userEvent.type(search, "open");
+  await userEvent.click(screen.getByRole("button", { name: "Reset filters" }));
+  expect(search).toHaveValue("");
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  expect(screen.getByTestId("url")).not.toHaveTextContent("q=");
+  expect(screen.getByTestId("url")).not.toHaveTextContent("sev=");
 });

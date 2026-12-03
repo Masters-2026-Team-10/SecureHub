@@ -17,7 +17,7 @@ export const projectsApi = {
     apiRequest<Repository[]>(`/v1/projects/${projectId}/repositories`),
   addRepository: (
     projectId: string,
-    input: { name: string; clone_url: string; default_branch: string },
+    input: { clone_url: string; default_branch: string },
   ) =>
     apiRequest<Repository>(`/v1/projects/${projectId}/repositories`, {
       method: "POST",
