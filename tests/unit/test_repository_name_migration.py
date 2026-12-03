@@ -15,6 +15,16 @@ assert SPEC is not None and SPEC.loader is not None
 MIGRATION = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MIGRATION)
 
+MERGE_MIGRATION_PATH = (
+    ROOT / "backend" / "alembic" / "versions" / "0025_scan_profile_branch.py"
+)
+MERGE_SPEC = importlib.util.spec_from_file_location(
+    "scan_profile_branch_migration", MERGE_MIGRATION_PATH
+)
+assert MERGE_SPEC is not None and MERGE_SPEC.loader is not None
+MERGE_MIGRATION = importlib.util.module_from_spec(MERGE_SPEC)
+MERGE_SPEC.loader.exec_module(MERGE_MIGRATION)
+
 
 class FakeResult:
     def fetchall(self):
@@ -65,6 +75,28 @@ def test_repository_name_migration_updates_existing_rows():
     with patch.object(MIGRATION.op, "get_bind", return_value=connection):
         MIGRATION.upgrade()
 
+    assert connection.updates == [
+        {"id": "repo-1", "name": "acme/payments"},
+        {"id": "repo-2", "name": "contoso/portal"},
+    ]
+
+
+def test_merge_migration_repairs_both_revision_0024_histories():
+    connection = FakeConnection()
+    with (
+        patch.object(MERGE_MIGRATION.op, "get_bind", return_value=connection),
+        patch.object(MERGE_MIGRATION.op, "execute") as execute,
+    ):
+        MERGE_MIGRATION.upgrade()
+
+    assert MERGE_MIGRATION.revision == "0025"
+    assert MERGE_MIGRATION.down_revision == "0024"
+    assert [str(call.args[0]) for call in execute.call_args_list] == [
+        "ALTER TABLE scan_profiles ADD COLUMN IF NOT EXISTS branch text",
+        "UPDATE scan_profiles p SET branch = r.default_branch "
+        "FROM repositories r WHERE r.id = p.repository_id AND p.branch IS NULL",
+        "DROP INDEX IF EXISTS scan_profiles_repo_unique",
+    ]
     assert connection.updates == [
         {"id": "repo-1", "name": "acme/payments"},
         {"id": "repo-2", "name": "contoso/portal"},
