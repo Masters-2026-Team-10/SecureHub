@@ -60,3 +60,10 @@ it("keeps at most three toasts visible", () => {
   for (let i = 0; i < 5; i += 1) fireEvent.click(button);
   expect(screen.getAllByRole("status")).toHaveLength(3);
 });
+
+it("groups toasts in a named Notifications region", () => {
+  renderTrigger("Saved.");
+  const region = screen.getByRole("region", { name: "Notifications" });
+  fireEvent.click(screen.getByRole("button", { name: "Notify" }));
+  expect(region).toContainElement(screen.getByRole("status"));
+});

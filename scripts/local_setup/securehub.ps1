@@ -203,6 +203,14 @@ function Show-Doctor {
         & openspec --version
         if ($LASTEXITCODE -ne 0) { Write-Warning "openspec CLI found, but its version check failed." }
     } else { Write-Warning "openspec CLI is not installed. The OpenSpec skills need it; install it from https://github.com/Fission-AI/OpenSpec." }
+    # Telemetry goes to Grafana Cloud only when a token is configured; the value is never printed.
+    if ((Test-Path $EnvFile) -and (Select-String -Path $EnvFile -Pattern '^GRAFANA_CLOUD_OTLP_TOKEN=.+' -Quiet)) {
+        Write-Host "[ok] Telemetry export: Grafana Cloud (token set in .env)"
+    } else { Write-Host "[optional] Telemetry export: collector log only; set GRAFANA_CLOUD_OTLP_TOKEN in .env to send to Grafana Cloud" }
+    try {
+        Invoke-WebRequest -Uri "http://127.0.0.1:13133/" -TimeoutSec 2 -UseBasicParsing | Out-Null
+        Write-Host "[ok] OpenTelemetry Collector"
+    } catch { Write-Host "[info] OpenTelemetry Collector is not running (start it with: local up)" }
     $drive = Get-PSDrive -Name ([IO.Path]::GetPathRoot($Root).TrimEnd('\').TrimEnd(':'))
     Write-Host ("Free disk: {0:N1} GB" -f ($drive.Free / 1GB))
 }
@@ -255,6 +263,7 @@ switch ("$Command`:$Action") {
     "configure:integrations" {
         Initialize-Environment
         Write-Host "Edit $EnvFile to configure AI, Telegram, authentication, GitHub, and storage integrations. Never commit it."
+        Write-Host "Optional: set GRAFANA_CLOUD_OTLP_TOKEN (your own write-only token) to send telemetry to Grafana Cloud."
     }
     default {
         Write-Host "Usage:"

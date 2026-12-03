@@ -46,6 +46,15 @@ break the file format). A basic database-auth deployment needs none of them:
 
 `AI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`.
 
+Telemetry secrets are optional; without them the stack still deploys:
+
+| Secret name                | Required | Notes                                                    |
+| -------------------------- | -------- | -------------------------------------------------------- |
+| `GRAFANA_CLOUD_OTLP_TOKEN` | No       | Write-only Grafana Cloud token; without it the collector only logs telemetry locally and the deploy prints a warning |
+| `GRAFANA_SA_TOKEN`         | No       | Grafana service-account token (Editor + Alerting Provisioning Writer, or Admin) used by workflow 07 to apply dashboards and alerts |
+
+See `docs/design-docs/observability-grafana-cloud.md` for how to create them.
+
 ## 3. GitHub repository variables
 
 
@@ -68,6 +77,9 @@ is why the origin must be HTTPS. A bare `http://<ip>` deploy will not persist
 login. Using `<ip>.nip.io` gives Caddy a domain to obtain a trusted cert with
 no DNS purchase.
 - The reserved IP keeps `DROPLET_SSH_HOST`, `DOMAIN`, and `PUBLIC_URL` stable
-across Droplet recreate. Without it they change every time.
+  across Droplet recreate. Without it they change every time.
+- After a deploy, the "Check the OpenTelemetry Collector" step should print
+  `Collector: running cloud …`. In Grafana, open the **SecureHub** folder and
+  confirm data for `deployment_environment=production`.
 - First deploy builds eleven images on the Droplet, so runtime is several
 minutes (workflow timeout is 60 minutes).

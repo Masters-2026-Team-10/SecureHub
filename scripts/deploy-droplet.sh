@@ -27,6 +27,8 @@ echo "==> build web"
 docker build \
   --build-arg "COGNITO_USER_POOL_ID=${COGNITO_USER_POOL_ID:-}" \
   --build-arg "COGNITO_USER_POOL_CLIENT_ID=${COGNITO_USER_POOL_CLIENT_ID:-}" \
+  --build-arg "VITE_OTEL_ENABLED=${VITE_OTEL_ENABLED:-false}" \
+  --build-arg "VITE_OTEL_SAMPLE_RATE=${VITE_OTEL_SAMPLE_RATE:-1}" \
   -t "${SECUREHUB_REGISTRY}/web:${IMAGE_VERSION}" -f frontend/web/Dockerfile frontend/web
 build platform . backend/Dockerfile
 build semgrep-worker services/scanners services/scanners/semgrep/Dockerfile
