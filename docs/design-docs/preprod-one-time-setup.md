@@ -61,10 +61,11 @@ gh auth status   # if not logged in: gh auth login
    | kubernetes | create, read, update, delete, **access_cluster** (downloads the cluster login used to install add-ons and create the deploy credential) |
    | vpc | create, read, update, delete |
    | firewall | create, read, update, delete |
-   | project | create, read, update |
+   | project | create, read, update, delete |
    | tag | create, read |
    | regions, sizes, actions | read |
-   | droplet, block_storage, load_balancer | read |
+   | block_storage | read, delete |
+   | droplet, load_balancer | read |
    | image, snapshot | read (DigitalOcean asks for these as required scopes) |
 
    If the page says a scope requires another one, tick it.
@@ -78,6 +79,10 @@ gh auth status   # if not logged in: gh auth login
    doctl vpcs list                               # succeeds = OK
    ```
    To confirm `access_cluster` is ticked (once a cluster exists): `doctl kubernetes cluster kubeconfig show securehub-preprod >/dev/null && echo OK`. A `403 Forbidden` means the scope is missing; create a new token with it.
+
+**2d. Region default VPC:** open **Networking → VPC**. If Singapore (SGP1) has no VPC yet, click **Create VPC Network**, choose SGP1 and a range that does not overlap `10.40.0.0/20` (for example `10.104.16.0/20`), then set it as the default from its **⋯** menu. DigitalOcean makes the first VPC in a region its default and never deletes a default VPC, so without this the preprod VPC becomes the default and a later destroy fails on it.
+
+To host preprod on someone else's account, follow [Hosting on another DigitalOcean account](../../infrastructure/digitalocean/doks/README.md#hosting-on-another-digitalocean-account) instead of 2a.
 
 ## 3. State passphrase (1 min)
 ```sh
@@ -221,9 +226,8 @@ Only `BHAARATH002` can run a destroy, and only while `PREPROD_ENABLED` is `true`
 
 **What destroy removes:** everything OpenTofu created (the cluster and its nodes, the firewall, the VPC and the project). After this, the node's ~$48/month charge stops.
 
-**What it does not remove:** the block-storage volumes for Postgres, RabbitMQ and the TLS certificates. Kubernetes creates them when the app is deployed, not OpenTofu, and they are kept on purpose so the data survives a rebuild. They cost about $0.60/month together. The destroy run lists them under **Kept volumes**.
-- **To keep the data:** do nothing. A later apply and deploy re-uses the volumes.
-- **To delete the data for good:** in the DigitalOcean console open **Volumes**, find the `pvc-…` volumes listed in the run summary, choose **More → Destroy** on each, and confirm. This cannot be undone. Check that the bill reaches $0 under **Billing** the next day.
+**What it does not remove:** the block-storage volumes for RabbitMQ and the TLS certificates. Kubernetes creates them when the app is deployed, not OpenTofu, and destroy leaves them so their data is never lost by accident. They cost about $0.20/month together. The destroy run lists them under **Kept volumes**. A later apply and deploy does **not** reuse them; it creates new, empty volumes.
+- **To delete them:** in the DigitalOcean console open **Volumes**, find the `pvc-…` volumes listed in the run summary, choose **More → Destroy** on each, and confirm. Or run `doctl compute volume delete <id>`. This cannot be undone. Check that the bill reaches $0 under **Billing** the next day.
 
 The DuckDNS name `securehub-preprod.duckdns.org` stays registered (free) and points at an unused IP until the cluster is rebuilt.
 
