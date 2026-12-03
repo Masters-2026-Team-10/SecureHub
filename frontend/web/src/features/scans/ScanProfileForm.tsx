@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { CodeScanForm } from "./CodeScanForm";
 import { WebsiteScanForm } from "./WebsiteScanForm";
 import { ScheduleFields } from "./ScheduleFields";
-import type { Repository } from "../../types/domain";
 import type { ScanSetupDraft, ScanTypeDefinition } from "./scan.types";
 import {
   PROFILE_NAME_MAX,
@@ -13,7 +12,6 @@ import {
 interface Props {
   draft: ScanSetupDraft;
   type: ScanTypeDefinition;
-  repositories: Repository[];
   disabled: boolean;
   saving: boolean;
   onChange: (draft: ScanSetupDraft) => void;
@@ -29,7 +27,6 @@ interface Props {
 export function ScanProfileForm({
   draft,
   type,
-  repositories,
   disabled,
   saving,
   onChange,
@@ -61,7 +58,7 @@ export function ScanProfileForm({
         />
         <small>
           {type.targetKind === "repository"
-            ? "Used as the repository name and the saved configuration name."
+            ? "Name of this code scan configuration."
             : "Name of this website scan configuration."}
         </small>
         {errors.name && (
@@ -73,7 +70,6 @@ export function ScanProfileForm({
       {type.targetKind === "repository" ? (
         <CodeScanForm
           draft={draft}
-          repositories={repositories}
           disabled={disabled || saving}
           errors={errors}
           detectedBranch={detectedBranch}
