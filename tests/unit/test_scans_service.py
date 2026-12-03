@@ -1,5 +1,6 @@
 import os
 import sys
+import threading
 import uuid
 from unittest.mock import patch
 
@@ -62,7 +63,7 @@ class DeleteProfileConnection(FakeConnection):
 def test_scan_profile_json_preserves_public_field_names():
     value = uuid.uuid4()
     result = scans_service.scan_profile_json(
-        (value, "SAST", "Repository", None, None, "MANUAL", 2, 1, True, False, None, None, None)
+        (value, "SAST", "Repository", None, None, "MANUAL", 2, 1, True, False, None, None, None, "release")
     )
 
     assert result == {
@@ -79,6 +80,7 @@ def test_scan_profile_json_preserves_public_field_names():
         "nextRunAt": None,
         "updatedAt": None,
         "repositoryName": None,
+        "branch": "release",
     }
 
 
@@ -119,7 +121,7 @@ def test_validate_repository_scan_profile_requires_approved_repository():
                 scans_service.validate_scan_profile("project-id", payload)
 
     assert error.value.status_code == 404
-    assert connection.cursor.statements[0][0].startswith("select 1 from repositories")
+    assert "and approved=true" in connection.cursor.statements[0][0]
 
 
 def test_validate_website_scan_profile_normalizes_authorized_target():
@@ -131,11 +133,52 @@ def test_validate_website_scan_profile_normalizes_authorized_target():
     )
     with patch.dict(os.environ, {"RABBITMQ_URL": "amqp://guest:guest@localhost:5672/%2F"}, clear=False):
         with patch.object(scans_service, "validate_scan_target_url", return_value="https://example.com") as validator:
-            repository_id, target_url = scans_service.validate_scan_profile("project-id", payload)
+            repository_id, target_url, branch = scans_service.validate_scan_profile("project-id", payload)
 
     assert repository_id is None
     assert target_url == "https://example.com"
+    assert branch is None
     validator.assert_called_once_with("https://example.com/")
+
+
+def test_manual_profile_run_enqueues_the_saved_branch():
+    profile_id, repository_id = uuid.uuid4(), uuid.uuid4()
+    url = "https://github.com/org/repo.git"
+    connection = FakeConnection(("SAST", repository_id, None, url, "release"))
+
+    with (
+        patch.object(scans_service, "db", return_value=connection),
+        patch.object(scans_service, "enqueue_scan") as enqueue,
+    ):
+        scans_service.queue_profile_scan("project-id", str(profile_id))
+
+    assert "coalesce(p.branch,r.default_branch)" in connection.cursor.statements[0][0]
+    assert enqueue.call_args.args[4]["branch"] == "release"
+    assert enqueue.call_args.kwargs["source_profile_id"] == str(profile_id)
+
+
+def test_scheduled_profiles_for_one_repository_enqueue_their_own_branches():
+    first, second, repository_id = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    url = "https://github.com/org/repo.git"
+    connection = FakeConnection()
+    with patch.object(connection.cursor, "fetchall", create=True) as fetchall:
+        fetchall.return_value = [
+            (first, "project-id", "DAILY", 2, 1, "SAST", repository_id, None, url, "main"),
+            (second, "project-id", "DAILY", 2, 1, "SAST", repository_id, None, url, "release"),
+        ]
+        stop = threading.Event()
+        with (
+            patch.object(stop, "wait", side_effect=lambda _: stop.set()),
+            patch.object(scans_service, "db", return_value=connection),
+            patch.object(scans_service, "enqueue_scan") as enqueue,
+        ):
+            scans_service.scan_scheduler(stop)
+
+    assert "coalesce(p.branch,r.default_branch)" in connection.cursor.statements[0][0]
+    assert [(call.kwargs["source_profile_id"], call.args[4]["branch"]) for call in enqueue.call_args_list] == [
+        (first, "main"),
+        (second, "release"),
+    ]
 
 
 def test_validate_scan_profile_requires_rabbitmq():

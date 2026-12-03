@@ -103,12 +103,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      {/* Fixed overlay: toasts never shift page layout. */}
-      <div className="toaster" aria-label="Notifications">
+      {/* Fixed overlay: toasts never shift page layout. A named section is a
+          "Notifications" landmark; a plain div may not carry aria-label. */}
+      <section className="toaster" aria-label="Notifications">
         {toasts.map((toast) => (
           <ToastItem key={toast.id} toast={toast} onDismiss={dismiss} />
         ))}
-      </div>
+      </section>
     </ToastContext.Provider>
   );
 }

@@ -16,7 +16,6 @@ interface Props {
   onOpenNavigation: () => void;
   accountName: string;
   accountEmail: string;
-  live: boolean;
   search: string;
   searchOpen: boolean;
   searchResults: SearchResult[];
@@ -51,7 +50,6 @@ export function TopBar({
   onOpenNavigation,
   accountName,
   accountEmail,
-  live,
   search,
   searchOpen,
   searchResults,
@@ -159,10 +157,6 @@ export function TopBar({
           </div>
           <div className="identity-text">
             <b>{accountName}</b>
-            <small>
-              <span className={live ? "livedot on" : "livedot"} />
-              {live ? "Live" : "Idle"}
-            </small>
           </div>
         </div>
         {canChangePassword && (

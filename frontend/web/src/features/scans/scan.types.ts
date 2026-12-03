@@ -6,6 +6,7 @@ export interface ScanProfile {
   name: string;
   targetUrl?: string;
   repositoryId?: string;
+  branch?: string | null;
   frequency: string;
   enabled: boolean;
   scheduleHour: number;
@@ -18,6 +19,7 @@ export interface ScanProfileInput {
   scan_type: string;
   name: string;
   repository_id?: string | null;
+  branch?: string;
   target_url?: string | null;
   frequency: "MANUAL" | "DAILY" | "WEEKLY" | "MONTHLY";
   schedule_hour: number;

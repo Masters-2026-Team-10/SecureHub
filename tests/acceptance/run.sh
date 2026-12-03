@@ -39,10 +39,14 @@ if printf '%s' "$ai_status" | grep -q '"available":true'; then
   conversation=$(printf '%s' "$chat" | sed -n 's/.*"conversationId":"\([^"]*\)".*/\1/p')
   test -n "$conversation"
   curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai/conversations/$conversation/messages" | grep -q '"role":"assistant"'
-else
+elif printf '%s' "$ai_status" | grep -q '"configured":false'; then
   ai_available=0
   curl -sS -H "X-Demo-User: $user" -H 'Content-Type: application/json' -d '{"question":"What should I prioritize?"}' "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/ai/chat" -o /tmp/ai-chat-unavailable -w '%{http_code}' | grep -q 503
   grep -q 'AI unavailable' /tmp/ai-chat-unavailable
+else
+  # A model-list diagnostic cannot establish whether chat completions work.
+  # Avoid a potentially billable hosted-model request in the acceptance suite.
+  ai_available=unknown
 fi
 finding=$(curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
 if [ -n "$finding" ]; then
@@ -58,7 +62,7 @@ if [ -n "$finding" ]; then
     reused_id=$(printf '%s' "$reused" | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
     test -n "$analysis_id" && test "$analysis_id" = "$reused_id"
     curl -fsS -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/analyses?finding_id=$finding" | grep -q '"status":"COMPLETED"'
-  else
+  elif [ "$ai_available" = 0 ]; then
     curl -sS -X POST -H "X-Demo-User: $user" "$base/api/v1/projects/00000000-0000-0000-0000-000000000001/findings/$finding/analysis?force=true" -o /tmp/ai-analysis-unavailable -w '%{http_code}' | grep -q 503
     grep -q 'AI unavailable' /tmp/ai-analysis-unavailable
   fi
