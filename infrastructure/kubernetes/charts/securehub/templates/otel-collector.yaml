@@ -9,7 +9,54 @@
 #   AI provider with the app's key. Each series gets a "probe" label.
 # - signaltometrics emits delta histograms, which Grafana Cloud rejects
 #   ("invalid temporality"); deltatocumulative converts them before export.
+# The pod carries hashes of both configs, so a change to either restarts it.
+{{- define "securehub.otelCollectorOverride" -}}
+receivers:
+  hostmetrics:
+    root_path: /
+  hostmetrics/node:
+    root_path: /
+    collection_interval: 60s
+    scrapers:
+      cpu: {}
+      load: {}
+      memory: {}
+      disk: {}
+      paging: {}
+  httpcheck:
+    collection_interval: {{ .Values.otelCollector.probeInterval }}
+    targets:
+      - {endpoint: "${env:PUBLIC_URL}/", method: GET}
+      - {endpoint: "${env:PUBLIC_URL}/api/v1/auth/config", method: GET}
+      - {endpoint: "{{ .ready }}", method: GET}
+      {{- with .Values.otelCollector.aiProbeUrl }}
+      - endpoint: {{ . | quote }}
+        method: GET
+        headers:
+          Authorization: "Bearer ${env:AI_API_KEY}"
+      {{- end }}
+processors:
+  deltatocumulative: {}
+  transform/probes:
+    error_mode: ignore
+    metric_statements:
+      - context: datapoint
+        statements:
+          - set(attributes["probe"], "website") where attributes["http.url"] == "${env:PUBLIC_URL}/"
+          - set(attributes["probe"], "api") where attributes["http.url"] == "${env:PUBLIC_URL}/api/v1/auth/config"
+          - set(attributes["probe"], "database") where attributes["http.url"] == "{{ .ready }}"
+          {{- with .Values.otelCollector.aiProbeUrl }}
+          - set(attributes["probe"], "ai") where attributes["http.url"] == {{ . | quote }}
+          {{- end }}
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp, rabbitmq, signaltometrics, httpcheck, hostmetrics/node]
+      processors: [memory_limiter, resource/environment, deltatocumulative, transform/probes, transform/metric_labels, batch]
+      exporters: [otlp_http/grafana_cloud]
+{{- end }}
 {{- $ready := printf "http://%s:8000/ready" (index .Values.backend "platform-api").service }}
+{{- $override := include "securehub.otelCollectorOverride" (dict "ready" $ready "Values" .Values) }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -17,49 +64,7 @@ metadata:
   labels: {{- include "securehub.labels" (dict "name" "otel-collector") | nindent 4 }}
 data:
   kubernetes.yaml: |
-    receivers:
-      hostmetrics:
-        root_path: /
-      hostmetrics/node:
-        root_path: /
-        collection_interval: 60s
-        scrapers:
-          cpu: {}
-          load: {}
-          memory: {}
-          disk: {}
-          paging: {}
-      httpcheck:
-        collection_interval: {{ .Values.otelCollector.probeInterval }}
-        targets:
-          - {endpoint: "${env:PUBLIC_URL}/", method: GET}
-          - {endpoint: "${env:PUBLIC_URL}/api/v1/auth/config", method: GET}
-          - {endpoint: "{{ $ready }}", method: GET}
-          {{- with .Values.otelCollector.aiProbeUrl }}
-          - endpoint: {{ . | quote }}
-            method: GET
-            headers:
-              Authorization: "Bearer ${env:AI_API_KEY}"
-          {{- end }}
-    processors:
-      deltatocumulative: {}
-      transform/probes:
-        error_mode: ignore
-        metric_statements:
-          - context: datapoint
-            statements:
-              - set(attributes["probe"], "website") where attributes["http.url"] == "${env:PUBLIC_URL}/"
-              - set(attributes["probe"], "api") where attributes["http.url"] == "${env:PUBLIC_URL}/api/v1/auth/config"
-              - set(attributes["probe"], "database") where attributes["http.url"] == "{{ $ready }}"
-              {{- with .Values.otelCollector.aiProbeUrl }}
-              - set(attributes["probe"], "ai") where attributes["http.url"] == {{ . | quote }}
-              {{- end }}
-    service:
-      pipelines:
-        metrics:
-          receivers: [otlp, rabbitmq, signaltometrics, httpcheck, hostmetrics/node]
-          processors: [memory_limiter, resource/environment, deltatocumulative, transform/probes, transform/metric_labels, batch]
-          exporters: [otlp_http/grafana_cloud]
+    {{- $override | nindent 4 }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -76,7 +81,10 @@ spec:
         {{- include "securehub.labels" (dict "name" "otel-collector") | nindent 8 }}
         securehub.io/rabbitmq-admin-client: "true"
         securehub.io/internet-egress: "true"
-      annotations: {{- include "securehub.restartAnnotations" . | nindent 8 }}
+      annotations:
+        {{- include "securehub.restartAnnotations" . | nindent 8 }}
+        checksum/collector-override: {{ $override | sha256sum }}
+        checksum/collector-config: {{ .Values.otelCollector.configChecksum | quote }}
     spec:
       automountServiceAccountToken: false
       securityContext: {{- include "securehub.podSecurity" . | nindent 8 }}

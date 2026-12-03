@@ -245,6 +245,7 @@ jobs:
           kubectl create configmap otel-collector-config -n "$NAMESPACE" \
             --from-file=observability/otel-collector.yaml --from-file=observability/pipelines-cloud.yaml \
             --dry-run=client -o yaml | kubectl apply -f -
+          echo "collector_checksum=$(cat observability/otel-collector.yaml observability/pipelines-cloud.yaml | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Deploy PostgreSQL and RabbitMQ
         if: ${{ steps.plan.outputs.release == 'true' }}
         run: |
@@ -276,6 +277,7 @@ jobs:
         env:
           TAG_ARGS: ${{ steps.tags.outputs.args }}
           CHECKSUM: ${{ steps.secrets.outputs.checksum }}
+          COLLECTOR_CHECKSUM: ${{ steps.secrets.outputs.collector_checksum }}
           COGNITO_USER_POOL_ID: ${{ vars[format('{0}_COGNITO_USER_POOL_ID', needs.target.outputs.prefix)] }}
           COGNITO_USER_POOL_CLIENT_ID: ${{ vars[format('{0}_COGNITO_USER_POOL_CLIENT_ID', needs.target.outputs.prefix)] }}
           PLATFORM_ADMIN_EMAILS: ${{ vars[format('{0}_PLATFORM_ADMIN_EMAILS', needs.target.outputs.prefix)] }}
@@ -285,6 +287,7 @@ jobs:
             -f "$VALUES/values-securehub.yaml" $TAG_ARGS \
             --set-string host="$HOST" \
             --set-string secretsChecksum="$CHECKSUM" \
+            --set-string otelCollector.configChecksum="$COLLECTOR_CHECKSUM" \
             --set-string config.COGNITO_USER_POOL_ID="$COGNITO_USER_POOL_ID" \
             --set-string config.COGNITO_USER_POOL_CLIENT_ID="$COGNITO_USER_POOL_CLIENT_ID" \
             --set-string config.PLATFORM_ADMIN_EMAILS="$PLATFORM_ADMIN_EMAILS" \
