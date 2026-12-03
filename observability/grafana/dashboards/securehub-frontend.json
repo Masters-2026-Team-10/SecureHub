@@ -70,7 +70,7 @@
     {
       "id": 8,
       "type": "row",
-      "title": "Availability (probed every 30 s)",
+      "title": "Availability (probed every 60 s)",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -84,7 +84,7 @@
       "id": 9,
       "type": "stat",
       "title": "Website",
-      "description": "Public URL through DNS, TLS, Traefik and nginx. Up means a 2xx answer in the last 2 minutes; No probe data means this environment does not run the probe.",
+      "description": "Public URL through DNS, TLS, Traefik and nginx, with the latest response time. Up means a 2xx answer in the last 3 minutes; No probe data means this environment does not run the probe.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -102,7 +102,17 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max(max_over_time(httpcheck_status{deployment_environment=\"$environment\",probe=\"website\",http_status_class=\"2xx\"}[2m]))"
+          "expr": "max(max_over_time(httpcheck_status{deployment_environment=\"$environment\",probe=\"website\",http_status_class=\"2xx\"}[3m]))",
+          "legendFormat": "Status"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(httpcheck_duration_milliseconds{deployment_environment=\"$environment\",probe=\"website\"})",
+          "legendFormat": "Latency"
         }
       ],
       "fieldConfig": {
@@ -140,7 +150,48 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Latency"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "mappings",
+                "value": []
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1000
+                    },
+                    {
+                      "color": "red",
+                      "value": 3000
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
@@ -152,7 +203,7 @@
         },
         "colorMode": "background",
         "graphMode": "none",
-        "textMode": "value",
+        "textMode": "value_and_name",
         "justifyMode": "center",
         "orientation": "auto"
       }
@@ -161,7 +212,7 @@
       "id": 10,
       "type": "stat",
       "title": "API",
-      "description": "/api/v1/auth/config, a public API route served by the backend through nginx. Up means a 2xx answer in the last 2 minutes; No probe data means this environment does not run the probe.",
+      "description": "/api/v1/auth/config, a public API route served by the backend through nginx. Up means a 2xx answer in the last 3 minutes; No probe data means this environment does not run the probe.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -179,7 +230,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max(max_over_time(httpcheck_status{deployment_environment=\"$environment\",probe=\"api\",http_status_class=\"2xx\"}[2m]))"
+          "expr": "max(max_over_time(httpcheck_status{deployment_environment=\"$environment\",probe=\"api\",http_status_class=\"2xx\"}[3m]))"
         }
       ],
       "fieldConfig": {
@@ -238,7 +289,7 @@
       "id": 12,
       "type": "stat",
       "title": "Database",
-      "description": "The API's /ready from inside the cluster: a new database connection plus \"select 1\". Up means a 2xx answer in the last 2 minutes; No probe data means this environment does not run the probe.",
+      "description": "The API's /ready from inside the cluster: a new database connection plus \"select 1\". Up means a 2xx answer in the last 3 minutes; No probe data means this environment does not run the probe.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -256,7 +307,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max(max_over_time(httpcheck_status{deployment_environment=\"$environment\",probe=\"database\",http_status_class=\"2xx\"}[2m]))"
+          "expr": "max(max_over_time(httpcheck_status{deployment_environment=\"$environment\",probe=\"database\",http_status_class=\"2xx\"}[3m]))"
         }
       ],
       "fieldConfig": {
@@ -315,7 +366,7 @@
       "id": 13,
       "type": "stat",
       "title": "AI provider",
-      "description": "The AI provider's model list with the app's key; runs no inference, so it uses no quota. Up means a 2xx answer in the last 2 minutes; No probe data means this environment does not run the probe.",
+      "description": "The AI provider's model list with the app's key; runs no inference, so it uses no quota. Up means a 2xx answer in the last 3 minutes; No probe data means this environment does not run the probe.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -333,7 +384,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "max(max_over_time(httpcheck_status{deployment_environment=\"$environment\",probe=\"ai\",http_status_class=\"2xx\"}[2m]))"
+          "expr": "max(max_over_time(httpcheck_status{deployment_environment=\"$environment\",probe=\"ai\",http_status_class=\"2xx\"}[3m]))"
         }
       ],
       "fieldConfig": {
