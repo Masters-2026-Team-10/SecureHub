@@ -15,7 +15,6 @@ function renderTopBar(projects: Project[]) {
       onOpenNavigation={vi.fn()}
       accountName="Owner"
       accountEmail="owner@example.test"
-      live={false}
       search=""
       searchOpen={false}
       searchResults={[]}
@@ -33,6 +32,15 @@ function renderTopBar(projects: Project[]) {
     />,
   );
 }
+
+it("shows the account name without a misleading live or idle status", () => {
+  const { container } = renderTopBar([]);
+
+  expect(screen.getByText("Owner")).toBeInTheDocument();
+  expect(screen.queryByText("Live")).not.toBeInTheDocument();
+  expect(screen.queryByText("Idle")).not.toBeInTheDocument();
+  expect(container.querySelector(".livedot")).not.toBeInTheDocument();
+});
 
 it("renders the project switch before the project list arrives, so the bar does not shift", () => {
   renderTopBar([]);
