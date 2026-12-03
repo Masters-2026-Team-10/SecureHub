@@ -32,6 +32,12 @@ case "$stage" in
       DUCKDNS_TOKEN DUCKDNS_SUBDOMAIN ACME_EMAIL
       GRAFANA_CLOUD_OTLP_TOKEN"
     optional="COGNITO_USER_POOL_ID COGNITO_USER_POOL_CLIENT_ID PLATFORM_ADMIN_EMAILS"
+    # An environment whose values switch the in-cluster PostgreSQL off uses an
+    # external database and must name it.
+    data_values="$(dirname "$0")/../kubernetes/environments/$environment/values-securehub-data.yaml"
+    if [ -f "$data_values" ] && awk '/^postgres:/{p=1; next} /^[^ #]/{p=0} p && /^  enabled: *false/{found=1} END{exit !found}' "$data_values"; then
+      required="$required DATABASE_URL"
+    fi
     ;;
   *)
     echo "usage: $0 <environment> infra|deploy [--warn-only]" >&2
@@ -61,6 +67,14 @@ done
 passphrase=$(value_of TOFU_STATE_PASSPHRASE)
 if [ "$stage" = infra ] && [ -n "$passphrase" ] && [ "${#passphrase}" -lt 16 ]; then
   problem "${prefix}_TOFU_STATE_PASSPHRASE must be at least 16 characters."
+fi
+
+database_url=$(value_of DATABASE_URL)
+if [ "$stage" = deploy ] && [ -n "$database_url" ]; then
+  case "$database_url" in
+    postgresql://*|postgres://*) ;;
+    *) problem "${prefix}_DATABASE_URL must be a postgresql:// URL." ;;
+  esac
 fi
 
 email=$(value_of ACME_EMAIL)
