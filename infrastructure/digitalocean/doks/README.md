@@ -22,7 +22,9 @@ An environment is identified by its folder name. The workflow runs the stack wit
 | `digitalocean_firewall.public_web` | Opens TCP 80 and 443 on the cluster's nodes, for Traefik's hostPort |
 | `digitalocean_project.this` | Groups the cluster for billing |
 
-The cluster keeps its block-storage volumes when it is destroyed (`destroy_all_associated_resources = false`), so the Postgres data can be re-bound to a rebuilt cluster.
+The cluster keeps its block-storage volumes when it is destroyed (`destroy_all_associated_resources = false`), so their data is not lost by accident. A rebuilt cluster does not reattach them: its first deploy creates new, empty volumes, and the old ones stay detached until you delete them.
+
+The node pool starts at `min_nodes` and the autoscaler owns the node count after that; OpenTofu ignores later changes to it.
 
 **preprod** (`environments/preprod/values.tfvars`): `securehub-preprod` in `sgp1`, one `s-4vcpu-8gb` node autoscaling 1–2, Kubernetes 1.37.x, upgrades on Sunday 18:00 UTC.
 
@@ -73,7 +75,7 @@ The destroy run refuses to go ahead when:
 - the state changed after the preview;
 - someone other than the owner starts the run or re-runs it.
 
-Block-storage volumes (Postgres, RabbitMQ, certificates) are kept and listed in the summary. They cost USD 0.10 per GiB-month until you delete them in the DigitalOcean console. A later apply and deploy re-uses them.
+Block-storage volumes (RabbitMQ, certificates, and PostgreSQL when it runs in the cluster) are kept and listed in the summary. They cost USD 0.10 per GiB-month until you delete them in the DigitalOcean console. A later apply and deploy does **not** reuse them: it creates new, empty volumes, so the old ones only hold the data until you delete them. The OpenTofu token can read volumes but not delete them, so deleting them is a console step.
 
 The owner check is in the workflow file. Repository admins can still change that file through a reviewed pull request, or delete a cluster in the DigitalOcean console with access to that account.
 

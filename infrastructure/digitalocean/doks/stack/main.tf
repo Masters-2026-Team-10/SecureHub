@@ -24,8 +24,9 @@ resource "digitalocean_kubernetes_cluster" "this" {
   surge_upgrade        = true
   registry_integration = false
 
-  # Keep block-storage volumes (Postgres, RabbitMQ, ACME) when the cluster is
-  # destroyed, so their data can be re-bound to a rebuilt cluster.
+  # Keep block-storage volumes (RabbitMQ, ACME, and PostgreSQL when it runs in
+  # the cluster) when the cluster is destroyed, so their data is not lost by
+  # accident. A rebuilt cluster does not reattach them; it creates new volumes.
   destroy_all_associated_resources = false
 
   maintenance_policy {
@@ -37,9 +38,17 @@ resource "digitalocean_kubernetes_cluster" "this" {
     name       = "default"
     size       = var.node_size
     auto_scale = true
+    # Start at the minimum; without node_count DigitalOcean creates the pool at
+    # max_nodes and the autoscaler only shrinks it about 20 minutes later.
+    node_count = var.min_nodes
     min_nodes  = var.min_nodes
     max_nodes  = var.max_nodes
     tags       = [local.name]
+  }
+
+  lifecycle {
+    # After creation the autoscaler owns the node count.
+    ignore_changes = [node_pool[0].node_count]
   }
 }
 
