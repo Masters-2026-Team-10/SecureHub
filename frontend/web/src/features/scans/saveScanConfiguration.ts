@@ -13,7 +13,7 @@ export interface ScanSetupApi {
   listRepositories: (projectId: string) => Promise<Repository[]>;
   createRepository: (
     projectId: string,
-    input: { name: string; clone_url: string; default_branch: string },
+    input: { clone_url: string; default_branch: string },
   ) => Promise<Repository>;
   listProfiles: (projectId: string) => Promise<ScanProfile[]>;
   createProfile: (
@@ -117,7 +117,6 @@ export async function resolveScanRepository(
 
   try {
     const repository = await api.createRepository(projectId, {
-      name: draft.name.trim(),
       clone_url: url,
       default_branch: draft.default_branch.trim(),
     });

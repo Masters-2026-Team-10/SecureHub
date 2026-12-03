@@ -57,7 +57,6 @@ it("registers a new repository then saves its profile", async () => {
   });
   expect(result.status).toBe("saved");
   expect(client.createRepository).toHaveBeenCalledWith("p1", {
-    name: "Example",
     clone_url: "https://github.com/org/example.git",
     default_branch: "main",
   });

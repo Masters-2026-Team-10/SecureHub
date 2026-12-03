@@ -447,6 +447,8 @@ export function ProjectScans({
 
   const openCreate = () => {
     setEditing(null);
+    setDrafts({});
+    branchEditedFor.current = {};
     setFieldErrors({});
     setFormOpen(true);
   };
@@ -474,12 +476,12 @@ export function ProjectScans({
     (profile) => listFilter === "ALL" || profile.scanType === listFilter,
   );
   const sourceLabel = (profile: ScanProfile) => {
-    if (profile.repositoryName) return profile.repositoryName;
     if (profile.repositoryId) {
       const repo = repos.find(
         (item) => String(item.id) === String(profile.repositoryId),
       );
-      return repo?.name || profile.repositoryId;
+      const name = repo?.name || profile.repositoryName || profile.repositoryId;
+      return name;
     }
     return profile.targetUrl || "Website target";
   };
@@ -566,9 +568,9 @@ export function ProjectScans({
                     >
                       <td data-label="Name / target">
                         <b>{profile.name}</b>
-                        {source !== profile.name && <small>{source}</small>}
-                        {profile.branch && (
-                          <small>Branch {profile.branch}</small>
+                        <small>{source}</small>
+                        {profile.scanType === "SAST" && profile.branch && (
+                          <small>Branch: {profile.branch}</small>
                         )}
                       </td>
                       <td data-label="Scan type">
