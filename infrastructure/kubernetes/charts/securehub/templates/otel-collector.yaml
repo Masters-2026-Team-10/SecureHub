@@ -1,7 +1,11 @@
 # Kubernetes-only overrides merged after the repository's collector files:
-# pod security forbids the host /proc and /sys mounts the hostmetrics receiver
-# needs, so the metrics pipeline runs without it. The collector still validates
-# the unused receiver, so its root path is pointed at one that exists.
+# - pod security forbids the host /proc and /sys mounts the hostmetrics receiver
+#   needs, so the metrics pipeline runs without it. The collector still
+#   validates the unused receiver, so its root path is pointed at one that exists.
+# - httpcheck probes the public site and API through DNS, TLS, Traefik and nginx
+#   every {{ .Values.otelCollector.probeInterval }} (httpcheck_status, httpcheck_duration).
+# - signaltometrics emits delta histograms, which Grafana Cloud rejects
+#   ("invalid temporality"); deltatocumulative converts them before export.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -12,11 +16,18 @@ data:
     receivers:
       hostmetrics:
         root_path: /
+      httpcheck:
+        collection_interval: {{ .Values.otelCollector.probeInterval }}
+        targets:
+          - {endpoint: "${env:PUBLIC_URL}/", method: GET}
+          - {endpoint: "${env:PUBLIC_URL}/api/v1/auth/config", method: GET}
+    processors:
+      deltatocumulative: {}
     service:
       pipelines:
         metrics:
-          receivers: [otlp, rabbitmq, signaltometrics]
-          processors: [memory_limiter, resource/environment, transform/metric_labels, batch]
+          receivers: [otlp, rabbitmq, signaltometrics, httpcheck]
+          processors: [memory_limiter, resource/environment, deltatocumulative, transform/metric_labels, batch]
           exporters: [otlp_http/grafana_cloud]
 ---
 apiVersion: apps/v1
@@ -55,6 +66,8 @@ spec:
             - name: OTEL_DEPLOYMENT_ENVIRONMENT
               valueFrom: {configMapKeyRef: {name: securehub-config, key: OTEL_DEPLOYMENT_ENVIRONMENT}}
             - {name: OTEL_TRACE_SAMPLE_PERCENT, value: {{ .Values.otelCollector.tracePercent | quote }}}
+            - name: PUBLIC_URL
+              valueFrom: {configMapKeyRef: {name: securehub-config, key: PUBLIC_URL}}
             - name: RABBITMQ_PASSWORD
               valueFrom: {secretKeyRef: {name: {{ .Values.secrets.app }}, key: RABBITMQ_PASSWORD}}
           ports:
