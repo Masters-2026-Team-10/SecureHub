@@ -76,4 +76,11 @@ resource "digitalocean_project" "this" {
   purpose     = "Web Application"
   environment = var.project_environment
   resources   = [digitalocean_kubernetes_cluster.this.urn]
+
+  lifecycle {
+    # DigitalOcean adds the volumes Kubernetes creates to the cluster's project.
+    # The list is authoritative, so OpenTofu would try to move them out, which
+    # DigitalOcean refuses (412). The cluster is assigned at creation.
+    ignore_changes = [resources]
+  }
 }
