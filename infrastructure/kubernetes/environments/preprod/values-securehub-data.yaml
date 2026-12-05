@@ -1,0 +1,16 @@
+# PostgreSQL and RabbitMQ for preprod. Retained volumes keep their data when a
+# claim or the cluster is deleted: it survives pod restarts, deploys, node
+# replacement and a cluster destroy.
+storageClass: do-block-storage-retain
+
+postgres:
+  storage: 5Gi
+  resources:
+    requests: {cpu: 100m, memory: 512Mi}
+    limits: {memory: 768Mi}
+
+rabbitmq:
+  storage: 1Gi
+  resources:
+    requests: {cpu: 100m, memory: 384Mi}
+    limits: {memory: 512Mi}

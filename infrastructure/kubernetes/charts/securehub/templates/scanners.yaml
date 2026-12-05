@@ -1,0 +1,51 @@
+{{- range $name, $spec := .Values.scanners }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels: {{- include "securehub.labels" (dict "name" $name) | nindent 4 }}
+spec:
+  # No replicas field: KEDA owns the count, so a deploy never stops a running scan.
+  selector:
+    matchLabels: {{- include "securehub.selector" (dict "name" $name) | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "securehub.labels" (dict "name" $name) | nindent 8 }}
+        securehub.io/rabbitmq-client: "true"
+        securehub.io/internet-egress: "true"
+      annotations:
+        checksum/secrets: {{ $.Values.secretsChecksum | quote }}
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets: [{name: {{ $.Values.imagePullSecret }}}]
+      terminationGracePeriodSeconds: {{ $.Values.scannerScaling.terminationGracePeriodSeconds }}
+      securityContext:
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: {{ $name }}
+          image: {{ include "securehub.image" (dict "root" $ "key" $spec.image) }}
+          env:
+            - {name: SCANNER_TYPE, value: {{ $spec.scannerType }}}
+            - {name: SCAN_SERVICE_URL, value: "http://platform:8000"}
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector:4318"}
+            - {name: OTEL_DEPLOYMENT_ENVIRONMENT, value: preprod}
+            - name: SECUREHUB_ENV
+              valueFrom: {configMapKeyRef: {name: securehub-config, key: SECUREHUB_ENV}}
+            - name: INTERNAL_TOKEN
+              valueFrom: {secretKeyRef: {name: {{ $.Values.secrets.app }}, key: INTERNAL_TOKEN}}
+            - name: RABBITMQ_URL
+              valueFrom: {secretKeyRef: {name: {{ $.Values.secrets.app }}, key: RABBITMQ_URL}}
+          ports:
+            - {name: http, containerPort: 8000}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          resources: {{- toYaml $.Values.scannerResources | nindent 12 }}
+          securityContext: {{- include "securehub.containerSecurity" $ | nindent 12 }}
+{{- end }}

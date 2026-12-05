@@ -1,0 +1,90 @@
+# Structure of the SecureHub deployment. Environment settings (registry,
+# configuration, sizes, scaling) live in
+# infrastructure/kubernetes/environments/<env>/values-securehub.yaml.
+
+# Image per service. The deploy workflow sets each tag to the commit SHA the
+# image was built from; unchanged services keep the tag already running.
+images:
+  registry: ""
+  platform: {repository: securehub-platform, tag: ""}
+  web: {repository: securehub-web, tag: ""}
+  semgrepWorker: {repository: securehub-semgrep-worker, tag: ""}
+  zapWorker: {repository: securehub-zap-worker, tag: ""}
+imagePullSecret: ghcr-pull
+
+# Secrets created by the deploy workflow; this chart only references them.
+secrets:
+  app: securehub-app
+  grafana: grafana-cloud
+  duckdns: duckdns
+  keda: keda-rabbitmq
+# Hash of the secret data, set by the deploy workflow so pods restart when a
+# secret changes. It is a digest, never a secret value.
+secretsChecksum: ""
+
+# Public host name; the ingress, PUBLIC_URL and the DuckDNS updater use it.
+host: ""
+
+# Non-secret settings shared by the backend pods (become a ConfigMap).
+config: {}
+
+# Backend processes, all from the platform image.
+backend:
+  platform-api:
+    service: platform
+    internetEgress: true
+  outbox-relay:
+    serviceName: scans-outbox-relay
+    command: [python, -m, backend.workers.scans.outbox_relay]
+  recovery:
+    serviceName: scans-recovery
+    command: [python, -m, backend.workers.scans.recovery]
+  scans-events:
+    command: [python, -m, backend.workers.scans.events]
+  findings-consumer:
+    command: [python, -m, backend.workers.findings.ingest_consumer]
+# Default for backend processes without their own resources.
+workerResources: {}
+
+web:
+  resources: {}
+
+# Scanner workers: KEDA scales each by its queue depth.
+scanners:
+  semgrep-worker:
+    image: semgrepWorker
+    scannerType: SAST
+    queue: securehub.scanner.sast
+  zap-worker:
+    image: zapWorker
+    scannerType: DAST
+    queue: securehub.scanner.dast
+scannerScaling:
+  minReplicas: 0
+  maxReplicas: 1
+  pollingInterval: 30
+  cooldownPeriod: 300
+  # Above the Semgrep (300 s) and ZAP (240 s) timeouts, so a running scan can finish.
+  terminationGracePeriodSeconds: 330
+scannerResources: {}
+
+otelCollector:
+  # How often the collector probes the site, API, database and AI provider (httpcheck).
+  probeInterval: 60s
+  # Optional authenticated GET that proves the AI provider answers and offers the
+  # configured model without running inference; empty skips the AI probe.
+  aiProbeUrl: ""
+  image: otel/opentelemetry-collector-contrib:0.165.0
+  # Created by the deploy workflow from the repository's observability/ files.
+  configMap: otel-collector-config
+  # Hash of those files, set by the deploy workflow so the collector restarts
+  # when they change.
+  configChecksum: ""
+  tracePercent: "100"
+  resources: {}
+
+duckdns:
+  image: curlimages/curl:8.10.1
+  schedule: "*/5 * * * *"
+
+ingressNamespace: traefik

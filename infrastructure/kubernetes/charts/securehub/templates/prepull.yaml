@@ -1,0 +1,38 @@
+# Keeps both scanner images on every node, so scaling up from zero does not
+# wait for an image download. The init containers only pull; pause idles.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: scanner-image-prepull
+  labels: {{- include "securehub.labels" (dict "name" "scanner-image-prepull") | nindent 4 }}
+spec:
+  selector:
+    matchLabels: {{- include "securehub.selector" (dict "name" "scanner-image-prepull") | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "securehub.labels" (dict "name" "scanner-image-prepull") | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets: [{name: {{ .Values.imagePullSecret }}}]
+      securityContext:
+        seccompProfile: {type: RuntimeDefault}
+      initContainers:
+        {{- range $name, $spec := .Values.scanners }}
+        - name: {{ $name }}
+          image: {{ include "securehub.image" (dict "root" $ "key" $spec.image) }}
+          command: [sh, -c, "true"]
+          resources:
+            requests: {cpu: 5m, memory: 8Mi}
+            limits: {memory: 32Mi}
+          securityContext: {{- include "securehub.containerSecurity" $ | nindent 12 }}
+        {{- end }}
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
+          resources:
+            requests: {cpu: 1m, memory: 4Mi}
+            limits: {memory: 16Mi}
+          securityContext:
+            {{- include "securehub.containerSecurity" . | nindent 12 }}
+            runAsNonRoot: true
+            runAsUser: 65535

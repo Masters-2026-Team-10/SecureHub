@@ -1,0 +1,5 @@
+apiVersion: v2
+name: securehub-data
+description: PostgreSQL and RabbitMQ for SecureHub, released separately so app deploys and rollbacks never touch the data stores.
+type: application
+version: 0.1.0

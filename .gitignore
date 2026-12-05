@@ -16,6 +16,8 @@ __pycache__/
 *.tfstate
 *.tfstate.*
 *.tfplan
+# Upstream Helm charts fetched by `helm dependency build` from Chart.lock.
+infrastructure/kubernetes/charts/*/charts/
 backend.hcl
 graphify-out/
 playwright-report/

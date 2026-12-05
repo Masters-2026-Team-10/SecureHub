@@ -1,0 +1,328 @@
+name: SecureHub 10 - Deploy
+
+# Continuous delivery, step 2 of 2. Deploys the images workflow 09 published to
+# one environment, coupled to 09 only by its success event and its
+# release-manifest.json. After CI, it deploys to AUTO_DEPLOY_ENVIRONMENT; a
+# manual run redeploys the running tags of the chosen environment, for example
+# after rotating a secret.
+#
+#   target     the environment, its secret prefix and the commit
+#   preflight  checks every deploy secret and variable is set (names only)
+#   render     lints and renders the charts for every environment; runs even
+#              when the environment is switched off
+#   deploy     only when <ENV>_ENABLED is "true", on master:
+#                Secrets from <ENV>_* -> securehub-data -> securehub
+#                (migrations run first) -> verification -> deployed/<env> tag
+#              Verification: workloads, KEDA scalers, Let's Encrypt certificate,
+#              scripts/smoke-test.sh and scanner network isolation.
+#              Services whose image did not change keep the tag already running.
+#
+# Helm values: infrastructure/kubernetes/environments/<env>/. Secrets and
+# variables are prefixed with the environment name in capitals (PREPROD_ for
+# preprod); <ENV>_KUBECONFIG_DEPLOYER holds the namespaced deployer credential
+# (infrastructure/scripts/create-deployer-kubeconfig.sh <env>).
+
+on:
+  workflow_run:
+    workflows: ["SecureHub 9 - Publish images"]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment (a folder under infrastructure/kubernetes/environments)"
+        type: choice
+        options: [preprod]
+        default: preprod
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.environment || 'auto' }}
+  cancel-in-progress: false
+
+env:
+  # The environment that CI deploys to automatically (workflow 09 uses the same).
+  AUTO_DEPLOY_ENVIRONMENT: preprod
+  HELM_VERSION: v4.3.2
+  NAMESPACE: securehub
+  CHARTS: infrastructure/kubernetes/charts
+
+jobs:
+  target:
+    name: Target environment
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      name: ${{ steps.target.outputs.name }}
+      prefix: ${{ steps.target.outputs.prefix }}
+      sha: ${{ steps.target.outputs.sha }}
+    steps:
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Resolve environment and commit
+        id: target
+        env:
+          SELECTED: ${{ inputs.environment }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          name=${SELECTED:-$AUTO_DEPLOY_ENVIRONMENT}
+          [ -d "infrastructure/kubernetes/environments/$name" ] || {
+            echo "::error::No folder infrastructure/kubernetes/environments/$name for environment '$name'."; exit 1; }
+          {
+            echo "name=$name"
+            echo "prefix=$(printf '%s' "$name" | tr 'a-z-' 'A-Z_')"
+            echo "sha=${RUN_SHA:-$GITHUB_SHA}"
+          } >> "$GITHUB_OUTPUT"
+
+  preflight:
+    name: Preflight (${{ needs.target.outputs.name }})
+    needs: target
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      enabled: ${{ steps.switch.outputs.enabled }}
+    steps:
+      - name: Check the environment switch
+        id: switch
+        env:
+          ENABLED: ${{ vars[format('{0}_ENABLED', needs.target.outputs.prefix)] }}
+          NAME: ${{ needs.target.outputs.name }}
+          PREFIX: ${{ needs.target.outputs.prefix }}
+        run: |
+          if [ "$ENABLED" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::${PREFIX}_ENABLED is not 'true'; charts are checked but nothing is deployed to $NAME."
+          fi
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.target.outputs.sha }}
+          persist-credentials: false
+      - name: Check secrets and variables are set
+        env:
+          NAME: ${{ needs.target.outputs.name }}
+          KUBECONFIG_DEPLOYER: ${{ secrets[format('{0}_KUBECONFIG_DEPLOYER', needs.target.outputs.prefix)] }}
+          GHCR_PULL_TOKEN: ${{ secrets[format('{0}_GHCR_PULL_TOKEN', needs.target.outputs.prefix)] }}
+          GHCR_PULL_USERNAME: ${{ vars[format('{0}_GHCR_PULL_USERNAME', needs.target.outputs.prefix)] }}
+          SESSION_SECRET: ${{ secrets[format('{0}_SESSION_SECRET', needs.target.outputs.prefix)] }}
+          INTERNAL_TOKEN: ${{ secrets[format('{0}_INTERNAL_TOKEN', needs.target.outputs.prefix)] }}
+          POSTGRES_PASSWORD: ${{ secrets[format('{0}_POSTGRES_PASSWORD', needs.target.outputs.prefix)] }}
+          RABBITMQ_PASSWORD: ${{ secrets[format('{0}_RABBITMQ_PASSWORD', needs.target.outputs.prefix)] }}
+          KEDA_RABBITMQ_PASSWORD: ${{ secrets[format('{0}_KEDA_RABBITMQ_PASSWORD', needs.target.outputs.prefix)] }}
+          DUCKDNS_TOKEN: ${{ secrets[format('{0}_DUCKDNS_TOKEN', needs.target.outputs.prefix)] }}
+          DUCKDNS_SUBDOMAIN: ${{ vars[format('{0}_DUCKDNS_SUBDOMAIN', needs.target.outputs.prefix)] }}
+          ACME_EMAIL: ${{ vars[format('{0}_ACME_EMAIL', needs.target.outputs.prefix)] }}
+          GRAFANA_CLOUD_OTLP_TOKEN: ${{ secrets[format('{0}_GRAFANA_CLOUD_OTLP_TOKEN', needs.target.outputs.prefix)] }}
+          COGNITO_USER_POOL_ID: ${{ vars[format('{0}_COGNITO_USER_POOL_ID', needs.target.outputs.prefix)] }}
+          COGNITO_USER_POOL_CLIENT_ID: ${{ vars[format('{0}_COGNITO_USER_POOL_CLIENT_ID', needs.target.outputs.prefix)] }}
+          PLATFORM_ADMIN_EMAILS: ${{ vars[format('{0}_PLATFORM_ADMIN_EMAILS', needs.target.outputs.prefix)] }}
+          WARN_ONLY: ${{ steps.switch.outputs.enabled != 'true' && '--warn-only' || '' }}
+        run: ./infrastructure/scripts/check-config.sh "$NAME" deploy ${WARN_ONLY:+"$WARN_ONLY"}
+
+  render:
+    name: Lint and render charts
+    needs: target
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.target.outputs.sha }}
+          persist-credentials: false
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - name: Lint and render
+        run: ./infrastructure/scripts/validate-charts.sh
+
+  blocked:
+    name: Deploy blocked
+    needs: [target, preflight]
+    if: ${{ needs.preflight.outputs.enabled != 'true' && github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Refuse deploy while the environment is switched off
+        env:
+          NAME: ${{ needs.target.outputs.name }}
+          PREFIX: ${{ needs.target.outputs.prefix }}
+        run: |
+          echo "::error::Deploy to $NAME blocked: ${PREFIX}_ENABLED is not 'true'. Set it to true under Settings > Secrets and variables > Actions > Variables, then run again."
+          exit 1
+
+  deploy:
+    name: Deploy (${{ needs.target.outputs.name }})
+    needs: [target, preflight, render]
+    if: ${{ needs.preflight.outputs.enabled == 'true' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write   # move the deployed/<env> tag
+      actions: read     # read the release manifest from workflow 09
+    env:
+      NAME: ${{ needs.target.outputs.name }}
+      PREFIX: ${{ needs.target.outputs.prefix }}
+      SHA: ${{ needs.target.outputs.sha }}
+      VALUES: ${{ format('infrastructure/kubernetes/environments/{0}', needs.target.outputs.name) }}
+      DEPLOYED_TAG: ${{ format('deployed/{0}', needs.target.outputs.name) }}
+      HOST: ${{ format('{0}.duckdns.org', vars[format('{0}_DUCKDNS_SUBDOMAIN', needs.target.outputs.prefix)]) }}
+    steps:
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.target.outputs.sha }}
+          fetch-depth: 0
+      - name: Download the release manifest
+        if: ${{ github.event_name == 'workflow_run' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: release-manifest
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: release
+      - name: Decide what to release
+        id: plan
+        run: |
+          if [ -f release/release-manifest.json ]; then
+            jq -e '.pushed == true' release/release-manifest.json >/dev/null || {
+              echo "::error::Workflow 09 did not push images (${PREFIX}_ENABLED was off). Run 09 again."; exit 1; }
+            {
+              echo "release=$(jq -r .release release/release-manifest.json)"
+              echo "images=$(jq -c .images release/release-manifest.json)"
+            } >> "$GITHUB_OUTPUT"
+          else
+            { echo "release=true"; echo "images={}"; } >> "$GITHUB_OUTPUT"
+          fi
+      - name: Nothing to release
+        if: ${{ steps.plan.outputs.release != 'true' }}
+        run: echo "No image or chart changes since $DEPLOYED_TAG; nothing to deploy to $NAME." >> "$GITHUB_STEP_SUMMARY"
+      - name: Set up Helm
+        if: ${{ steps.plan.outputs.release == 'true' }}
+        uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - name: Connect with the deployer credential
+        if: ${{ steps.plan.outputs.release == 'true' }}
+        env:
+          KUBECONFIG_DATA: ${{ secrets[format('{0}_KUBECONFIG_DEPLOYER', needs.target.outputs.prefix)] }}
+        run: |
+          umask 077
+          printf '%s\n' "$KUBECONFIG_DATA" > "$RUNNER_TEMP/kubeconfig"
+          echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
+          KUBECONFIG="$RUNNER_TEMP/kubeconfig" kubectl auth can-i create deployments -n "$NAMESPACE" >/dev/null || {
+            echo "::error::${PREFIX}_KUBECONFIG_DEPLOYER cannot deploy to $NAMESPACE. Recreate it with infrastructure/scripts/create-deployer-kubeconfig.sh $NAME."; exit 1; }
+      - name: Apply Secrets and collector config
+        id: secrets
+        if: ${{ steps.plan.outputs.release == 'true' }}
+        env:
+          GHCR_PULL_TOKEN: ${{ secrets[format('{0}_GHCR_PULL_TOKEN', needs.target.outputs.prefix)] }}
+          GHCR_PULL_USERNAME: ${{ vars[format('{0}_GHCR_PULL_USERNAME', needs.target.outputs.prefix)] }}
+          SESSION_SECRET: ${{ secrets[format('{0}_SESSION_SECRET', needs.target.outputs.prefix)] }}
+          INTERNAL_TOKEN: ${{ secrets[format('{0}_INTERNAL_TOKEN', needs.target.outputs.prefix)] }}
+          POSTGRES_PASSWORD: ${{ secrets[format('{0}_POSTGRES_PASSWORD', needs.target.outputs.prefix)] }}
+          RABBITMQ_PASSWORD: ${{ secrets[format('{0}_RABBITMQ_PASSWORD', needs.target.outputs.prefix)] }}
+          KEDA_RABBITMQ_PASSWORD: ${{ secrets[format('{0}_KEDA_RABBITMQ_PASSWORD', needs.target.outputs.prefix)] }}
+          DUCKDNS_TOKEN: ${{ secrets[format('{0}_DUCKDNS_TOKEN', needs.target.outputs.prefix)] }}
+          DUCKDNS_SUBDOMAIN: ${{ vars[format('{0}_DUCKDNS_SUBDOMAIN', needs.target.outputs.prefix)] }}
+          GRAFANA_CLOUD_OTLP_TOKEN: ${{ secrets[format('{0}_GRAFANA_CLOUD_OTLP_TOKEN', needs.target.outputs.prefix)] }}
+          AI_API_KEY: ${{ secrets[format('{0}_AI_API_KEY', needs.target.outputs.prefix)] }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets[format('{0}_TELEGRAM_BOT_TOKEN', needs.target.outputs.prefix)] }}
+        run: |
+          set -o pipefail
+          python3 infrastructure/scripts/render_secrets.py "$NAME" manifest | kubectl apply -n "$NAMESPACE" -f -
+          echo "checksum=$(python3 infrastructure/scripts/render_secrets.py "$NAME" checksum)" >> "$GITHUB_OUTPUT"
+          kubectl create configmap otel-collector-config -n "$NAMESPACE" \
+            --from-file=observability/otel-collector.yaml --from-file=observability/pipelines-cloud.yaml \
+            --dry-run=client -o yaml | kubectl apply -f -
+          echo "collector_checksum=$(cat observability/otel-collector.yaml observability/pipelines-cloud.yaml | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Deploy PostgreSQL and RabbitMQ
+        if: ${{ steps.plan.outputs.release == 'true' }}
+        run: |
+          helm upgrade --install securehub-data "$CHARTS/securehub-data" -n "$NAMESPACE" \
+            -f "$VALUES/values-securehub-data.yaml" --rollback-on-failure --wait --timeout 10m
+      - name: Choose image tags
+        id: tags
+        if: ${{ steps.plan.outputs.release == 'true' }}
+        env:
+          CHANGED: ${{ steps.plan.outputs.images }}
+        run: |
+          current=$(helm get values securehub -n "$NAMESPACE" -o json 2>/dev/null || echo '{}')
+          args=""
+          for pair in platform:platform web:web semgrep-worker:semgrepWorker zap-worker:zapWorker; do
+            image=${pair%%:*}; key=${pair#*:}
+            tag=$(jq -r --arg i "$image" '.[$i] // empty' <<<"$CHANGED")
+            [ -n "$tag" ] || tag=$(jq -r --arg k "$key" '.images[$k].tag // empty' <<<"$current")
+            if [ -z "$tag" ]; then
+              echo "::error::No image tag for $image: it was not built in this run and is not deployed to $NAME yet. Run workflow 09 with force_all."
+              exit 1
+            fi
+            args="$args --set-string images.$key.tag=$tag"
+            [ "$image" = platform ] && echo "platform_tag=$tag" >> "$GITHUB_OUTPUT"
+            echo "| $image | \`$tag\` |" >> "$RUNNER_TEMP/tags.md"
+          done
+          echo "args=$args" >> "$GITHUB_OUTPUT"
+      - name: Deploy SecureHub
+        if: ${{ steps.plan.outputs.release == 'true' }}
+        env:
+          TAG_ARGS: ${{ steps.tags.outputs.args }}
+          CHECKSUM: ${{ steps.secrets.outputs.checksum }}
+          COLLECTOR_CHECKSUM: ${{ steps.secrets.outputs.collector_checksum }}
+          COGNITO_USER_POOL_ID: ${{ vars[format('{0}_COGNITO_USER_POOL_ID', needs.target.outputs.prefix)] }}
+          COGNITO_USER_POOL_CLIENT_ID: ${{ vars[format('{0}_COGNITO_USER_POOL_CLIENT_ID', needs.target.outputs.prefix)] }}
+          PLATFORM_ADMIN_EMAILS: ${{ vars[format('{0}_PLATFORM_ADMIN_EMAILS', needs.target.outputs.prefix)] }}
+        run: |
+          # shellcheck disable=SC2086 # TAG_ARGS is a list of --set-string flags
+          helm upgrade --install securehub "$CHARTS/securehub" -n "$NAMESPACE" \
+            -f "$VALUES/values-securehub.yaml" $TAG_ARGS \
+            --set-string host="$HOST" \
+            --set-string secretsChecksum="$CHECKSUM" \
+            --set-string otelCollector.configChecksum="$COLLECTOR_CHECKSUM" \
+            --set-string config.COGNITO_USER_POOL_ID="$COGNITO_USER_POOL_ID" \
+            --set-string config.COGNITO_USER_POOL_CLIENT_ID="$COGNITO_USER_POOL_CLIENT_ID" \
+            --set-string config.PLATFORM_ADMIN_EMAILS="$PLATFORM_ADMIN_EMAILS" \
+            --rollback-on-failure --wait --timeout 15m
+      # Workloads, KEDA scalers, the Let's Encrypt certificate (waits for DNS
+      # and issuance on a first deploy), the smoke test and scanner isolation.
+      - name: Verify the deployment
+        id: verify
+        if: ${{ steps.plan.outputs.release == 'true' }}
+        env:
+          PLATFORM_TAG: ${{ steps.tags.outputs.platform_tag }}
+        run: |
+          set -o pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/securehub-platform:$PLATFORM_TAG"
+          ./infrastructure/scripts/verify-deploy.sh "$NAME" "$HOST" "$image" | tee "$RUNNER_TEMP/verify.txt"
+      - name: Summarise the verification
+        if: ${{ always() && steps.verify.outcome != 'skipped' }}
+        run: |
+          [ -f "$RUNNER_TEMP/verify.txt" ] || exit 0
+          { echo "### Deploy verification: $NAME"; echo '```'; cat "$RUNNER_TEMP/verify.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Roll back after a failed verification
+        if: ${{ failure() && steps.verify.outcome == 'failure' }}
+        run: |
+          if [ "$(helm history securehub -n "$NAMESPACE" -o json | jq length)" -gt 1 ]; then
+            helm rollback securehub -n "$NAMESPACE" --wait --timeout 10m
+            echo "::error::Verification failed; $NAME rolled back to the previous release."
+          else
+            echo "::error::Verification failed on the first release of $NAME; nothing to roll back to."
+          fi
+      - name: Mark the deployed commit
+        if: ${{ steps.plan.outputs.release == 'true' }}
+        run: |
+          git tag -f "$DEPLOYED_TAG" "$SHA"
+          git push -f origin "refs/tags/$DEPLOYED_TAG"
+          {
+            echo "### Deployed $NAME to https://$HOST"
+            echo "| Image | Tag |"
+            echo "|---|---|"
+            cat "$RUNNER_TEMP/tags.md"
+          } >> "$GITHUB_STEP_SUMMARY"

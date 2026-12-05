@@ -1,0 +1,218 @@
+name: SecureHub 9 - Publish images
+
+# Continuous delivery, step 1 of 2. Runs only after CI succeeds on master
+# (workflow_run), never calls CI and is never called by it: the commit SHA and
+# the images built from it are the only contract. Images are built once per
+# commit and deployed to environments by workflow 10.
+#
+#   detect   images whose inputs changed since deployed/<env> of the
+#            automatically deployed environment (infrastructure/ci/
+#            service-map.json); a missing tag selects all
+#   build    builds and Trivy-scans each changed image on every run; pushes it
+#            to GHCR, tagged with the commit SHA and attested, only when
+#            <ENV>_ENABLED is "true"
+#   manifest uploads release-manifest.json, which workflow 10 deploys
+#
+# The web image has the Cognito IDs baked in at build time, so it is built for
+# AUTO_DEPLOY_ENVIRONMENT. An environment with a different Cognito pool needs
+# its own web build. Variables: <ENV>_ENABLED, <ENV>_COGNITO_USER_POOL_ID,
+# <ENV>_COGNITO_USER_POOL_CLIENT_ID.
+
+on:
+  workflow_run:
+    workflows: ["SecureHub Build, Test and Acceptance"]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      force_all:
+        description: "Rebuild every image, not only the changed ones"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-images
+  cancel-in-progress: false
+
+env:
+  # The environment that CI deploys to automatically (workflow 10 uses the same).
+  AUTO_DEPLOY_ENVIRONMENT: preprod
+  TRIVY_IMAGE: aquasec/trivy:0.58.1
+
+jobs:
+  detect:
+    name: Detect changed images
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+      images: ${{ steps.changes.outputs.images }}
+      release: ${{ steps.changes.outputs.release }}
+      matrix: ${{ steps.changes.outputs.matrix }}
+      push: ${{ steps.switch.outputs.push }}
+      prefix: ${{ steps.target.outputs.prefix }}
+    steps:
+      - name: Name the target environment
+        id: target
+        run: |
+          {
+            echo "prefix=$(printf '%s' "$AUTO_DEPLOY_ENVIRONMENT" | tr 'a-z-' 'A-Z_')"
+            echo "deployed_tag=deployed/$AUTO_DEPLOY_ENVIRONMENT"
+          } >> "$GITHUB_OUTPUT"
+      - name: Resolve the commit to release
+        id: sha
+        env:
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: echo "sha=${RUN_SHA:-$GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+      - name: Check the environment switch
+        id: switch
+        env:
+          ENABLED: ${{ vars[format('{0}_ENABLED', steps.target.outputs.prefix)] }}
+          PREFIX: ${{ steps.target.outputs.prefix }}
+        run: |
+          if [ "$ENABLED" = "true" ]; then
+            echo "push=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "push=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::${PREFIX}_ENABLED is not 'true'; images are built and scanned but not pushed."
+          fi
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.sha.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect changes
+        id: changes
+        uses: ./infrastructure/ci/actions/detect-changes
+        with:
+          base-ref: ${{ steps.target.outputs.deployed_tag }}
+          head-ref: ${{ steps.sha.outputs.sha }}
+          force-all: ${{ inputs.force_all || 'false' }}
+
+  build:
+    name: Build ${{ matrix.image }}
+    needs: detect
+    if: ${{ needs.detect.outputs.images != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write      # push to GHCR
+      id-token: write      # sign the provenance attestation
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.detect.outputs.matrix) }}
+    env:
+      SHA: ${{ needs.detect.outputs.sha }}
+      PUSH: ${{ needs.detect.outputs.push }}
+    steps:
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.detect.outputs.sha }}
+          persist-credentials: false
+      - name: Name the image
+        id: name
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/securehub-${{ matrix.image }}" >> "$GITHUB_OUTPUT"
+      # The web bundle reads these at build time; other Dockerfiles take no arguments.
+      - name: Build arguments
+        id: args
+        env:
+          IMAGE: ${{ matrix.image }}
+          COGNITO_USER_POOL_ID: ${{ vars[format('{0}_COGNITO_USER_POOL_ID', needs.detect.outputs.prefix)] }}
+          COGNITO_USER_POOL_CLIENT_ID: ${{ vars[format('{0}_COGNITO_USER_POOL_CLIENT_ID', needs.detect.outputs.prefix)] }}
+        run: |
+          {
+            echo "args<<EOF"
+            if [ "$IMAGE" = web ]; then
+              echo "AUTH_PROVIDER=cognito"
+              echo "COGNITO_USER_POOL_ID=$COGNITO_USER_POOL_ID"
+              echo "COGNITO_USER_POOL_CLIENT_ID=$COGNITO_USER_POOL_CLIENT_ID"
+              echo "VITE_OTEL_ENABLED=true"
+              echo "VITE_OTEL_SAMPLE_RATE=1"
+            fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: ${{ steps.name.outputs.image }}:${{ env.SHA }}
+          build-args: ${{ steps.args.outputs.args }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ env.SHA }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,scope=${{ matrix.image }},mode=max
+      - name: Scan for HIGH and CRITICAL vulnerabilities
+        env:
+          IMAGE: ${{ steps.name.outputs.image }}
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$IMAGE:$SHA"
+      - name: Log in to GHCR
+        if: ${{ env.PUSH == 'true' }}
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Push
+        id: push
+        if: ${{ env.PUSH == 'true' }}
+        env:
+          IMAGE: ${{ steps.name.outputs.image }}
+        run: |
+          docker push "$IMAGE:$SHA"
+          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$SHA" | cut -d@ -f2)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: Attest build provenance
+        if: ${{ env.PUSH == 'true' }}
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ${{ steps.name.outputs.image }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+  manifest:
+    name: Release manifest
+    needs: [detect, build]
+    if: ${{ always() && needs.detect.result == 'success' && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Write release-manifest.json
+        env:
+          SHA: ${{ needs.detect.outputs.sha }}
+          IMAGES: ${{ needs.detect.outputs.images }}
+          RELEASE: ${{ needs.detect.outputs.release }}
+          PUSHED: ${{ needs.detect.outputs.push }}
+        run: |
+          jq -n --arg sha "$SHA" --argjson images "$IMAGES" \
+            --argjson release "$RELEASE" --argjson pushed "$PUSHED" \
+            '{sha: $sha, release: $release, pushed: $pushed, images: ($images | map({(.): $sha}) | add // {})}' \
+            > release-manifest.json
+          {
+            echo '### Release manifest'
+            echo '```json'
+            cat release-manifest.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload release manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-manifest
+          path: release-manifest.json
+          retention-days: 30

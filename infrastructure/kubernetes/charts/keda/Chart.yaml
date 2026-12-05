@@ -1,0 +1,9 @@
+apiVersion: v2
+name: keda
+description: KEDA, which scales the SecureHub scanner workers to zero when their queues are empty.
+type: application
+version: 0.1.0
+dependencies:
+  - name: keda
+    version: 2.21.1
+    repository: https://kedacore.github.io/charts

@@ -1,0 +1,36 @@
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: rabbitmq-monitor
+  labels: {{- include "securehub.labels" (dict "name" "rabbitmq-monitor") | nindent 4 }}
+spec:
+  secretTargetRef:
+    - parameter: host
+      name: {{ .Values.secrets.keda }}
+      key: host
+{{- range $name, $spec := .Values.scanners }}
+---
+# Counts ready plus unacknowledged messages, so a pod in the middle of a scan
+# is never scaled away.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ $name }}
+  labels: {{- include "securehub.labels" (dict "name" $name) | nindent 4 }}
+spec:
+  scaleTargetRef:
+    name: {{ $name }}
+  minReplicaCount: {{ $.Values.scannerScaling.minReplicas }}
+  maxReplicaCount: {{ $.Values.scannerScaling.maxReplicas }}
+  pollingInterval: {{ $.Values.scannerScaling.pollingInterval }}
+  cooldownPeriod: {{ $.Values.scannerScaling.cooldownPeriod }}
+  triggers:
+    - type: rabbitmq
+      metadata:
+        protocol: http
+        queueName: {{ $spec.queue }}
+        mode: QueueLength
+        value: "1"
+      authenticationRef:
+        name: rabbitmq-monitor
+{{- end }}
