@@ -415,7 +415,7 @@
       "id": 9,
       "type": "timeseries",
       "title": "Network I/O",
-      "description": "",
+      "description": "Host network traffic. Not reported on Kubernetes, where the collector's pod sees only its own network interface.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"

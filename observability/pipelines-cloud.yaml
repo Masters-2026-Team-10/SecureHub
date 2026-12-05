@@ -25,7 +25,7 @@ service:
       exporters: [signaltometrics]
     metrics:
       receivers: [otlp, rabbitmq, hostmetrics, signaltometrics]
-      processors: [memory_limiter, resource/environment, transform/metric_labels, batch]
+      processors: [memory_limiter, resource/environment, deltatocumulative, transform/metric_labels, batch]
       exporters: [otlp_http/grafana_cloud]
     logs:
       receivers: [otlp]

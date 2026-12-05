@@ -87,6 +87,10 @@ processors:
         type: probabilistic
         probabilistic:
           sampling_percentage: ${env:OTEL_TRACE_SAMPLE_PERCENT}
+  deltatocumulative:
+    # signaltometrics emits delta histograms; Grafana Cloud's OTLP endpoint
+    # accepts only cumulative ones and rejects the rest ("invalid temporality").
+    max_stale: 15m
   batch:
     timeout: 5s
 
