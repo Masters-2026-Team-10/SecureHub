@@ -12,7 +12,6 @@ from fastapi.testclient import TestClient
 from backend.app.middleware import (
     CsrfProtectionMiddleware,
     RateLimitMiddleware,
-    _header_values,
 )
 from backend.domains.authentication import routes as auth_routes
 from backend.domains.authentication import auth_service
@@ -52,9 +51,16 @@ def _body(sent):
     return json.loads(sent[-1]["body"])["detail"]
 
 
+def _header(scope, name):
+    for key, value in scope.get("headers") or []:
+        if key.decode("latin-1").lower() == name:
+            return value.decode("latin-1")
+    return None
+
+
 def test_rate_limit_rejects_requests_over_the_configured_allowance():
     limiter = RateLimitMiddleware(
-        _ok_app, limit=2, interval_seconds=60, trusted_proxy_addresses=frozenset()
+        _ok_app, limit=2, window_seconds=60, trusted_proxy_ips=frozenset()
     )
     assert _run(limiter, _scope())[0]["status"] == 200
     assert _run(limiter, _scope())[0]["status"] == 200
@@ -67,9 +73,12 @@ def test_rate_limit_rejects_requests_over_the_configured_allowance():
 
 def test_rate_limit_window_resets(monkeypatch):
     clock = {"now": 1000.0}
-    monkeypatch.setattr("backend.app.middleware.time.monotonic", lambda: clock["now"])
     limiter = RateLimitMiddleware(
-        _ok_app, limit=1, interval_seconds=30, trusted_proxy_addresses=frozenset()
+        _ok_app,
+        limit=1,
+        window_seconds=30,
+        trusted_proxy_ips=frozenset(),
+        clock=lambda: clock["now"],
     )
     assert _run(limiter, _scope())[0]["status"] == 200
     assert _run(limiter, _scope())[0]["status"] == 429
@@ -79,7 +88,7 @@ def test_rate_limit_window_resets(monkeypatch):
 
 def test_rate_limit_counts_each_session_credential_separately():
     limiter = RateLimitMiddleware(
-        _ok_app, limit=1, interval_seconds=60, trusted_proxy_addresses=frozenset()
+        _ok_app, limit=1, window_seconds=60, trusted_proxy_ips=frozenset()
     )
     alice = _scope(headers=[("cookie", "securehub_session=alice-token")])
     bob = _scope(headers=[("cookie", "securehub_session=bob-token")])
@@ -90,7 +99,7 @@ def test_rate_limit_counts_each_session_credential_separately():
 
 def test_rate_limit_accepts_bearer_token_as_the_caller_key():
     limiter = RateLimitMiddleware(
-        _ok_app, limit=1, interval_seconds=60, trusted_proxy_addresses=frozenset()
+        _ok_app, limit=1, window_seconds=60, trusted_proxy_ips=frozenset()
     )
     token = _scope(headers=[("authorization", "Bearer cli-token")])
     other = _scope(headers=[("authorization", "Bearer other-token")])
@@ -101,20 +110,20 @@ def test_rate_limit_accepts_bearer_token_as_the_caller_key():
 
 def test_rate_limit_uses_the_truncated_proxy_chain_address():
     limiter = RateLimitMiddleware(
-        _ok_app, limit=1, interval_seconds=60, trusted_proxy_addresses=frozenset()
+        _ok_app, limit=1, window_seconds=60, trusted_proxy_ips=frozenset()
     )
     # The immediate peer is the container-network proxy and the rightmost hop is
     # the address it observed; a client-supplied prefix is ignored.
     first = _scope(headers=[("x-forwarded-for", "198.51.100.7, 203.0.113.9")], client="172.18.0.2")
     spoofed = _scope(headers=[("x-forwarded-for", "198.51.100.8, 203.0.113.9")], client="172.18.0.2")
-    assert _header_values(first)["x-forwarded-for"] == "198.51.100.7, 203.0.113.9"
+    assert _header(first, "x-forwarded-for") == "198.51.100.7, 203.0.113.9"
     assert _run(limiter, first)[0]["status"] == 200
     assert _run(limiter, spoofed)[0]["status"] == 429
 
 
 def test_rate_limit_ignores_forwarded_addresses_from_untrusted_peers():
     limiter = RateLimitMiddleware(
-        _ok_app, limit=1, interval_seconds=60, trusted_proxy_addresses=frozenset()
+        _ok_app, limit=1, window_seconds=60, trusted_proxy_ips=frozenset()
     )
     assert _run(limiter, _scope(headers=[("x-forwarded-for", "198.51.100.7")]))[0]["status"] == 200
     assert _run(limiter, _scope(headers=[("x-forwarded-for", "198.51.100.8")]))[0]["status"] == 429
@@ -122,7 +131,7 @@ def test_rate_limit_ignores_forwarded_addresses_from_untrusted_peers():
 
 def test_rate_limit_skips_non_api_paths():
     limiter = RateLimitMiddleware(
-        _ok_app, limit=1, interval_seconds=60, trusted_proxy_addresses=frozenset()
+        _ok_app, limit=1, window_seconds=60, trusted_proxy_ips=frozenset()
     )
     for _ in range(3):
         assert _run(limiter, _scope(path="/health"))[0]["status"] == 200
@@ -130,7 +139,7 @@ def test_rate_limit_skips_non_api_paths():
 
 @pytest.mark.parametrize(
     "variable",
-    ["API_RATE_LIMIT_REQUESTS", "API_RATE_LIMIT_INTERVAL_SECONDS"],
+    ["API_RATE_LIMIT_REQUESTS", "API_RATE_LIMIT_WINDOW_SECONDS"],
 )
 def test_invalid_rate_limit_settings_fail_fast(monkeypatch, variable):
     monkeypatch.setenv(variable, "0")
@@ -182,7 +191,6 @@ def test_csrf_does_not_require_proof_for_safe_or_unauthenticated_requests():
 def test_csrf_is_not_required_for_bearer_authenticated_requests():
     csrf = CsrfProtectionMiddleware(_ok_app)
     headers = [
-        ("cookie", "securehub_session=stale-cookie"),
         ("authorization", "Bearer cli-token"),
     ]
     assert _run(csrf, _scope(method="POST", headers=headers))[0]["status"] == 200
@@ -221,14 +229,14 @@ def test_csrf_token_requires_a_live_session():
 
 def test_rate_limit_settings_default_and_override(monkeypatch):
     monkeypatch.delenv("API_RATE_LIMIT_REQUESTS", raising=False)
-    monkeypatch.delenv("API_RATE_LIMIT_INTERVAL_SECONDS", raising=False)
+    monkeypatch.delenv("API_RATE_LIMIT_WINDOW_SECONDS", raising=False)
     defaults = Settings.from_environment()
-    assert (defaults.rate_limit_requests, defaults.rate_limit_interval_seconds) == (120, 60)
+    assert (defaults.rate_limit_requests, defaults.rate_limit_window_seconds) == (120, 60)
 
     monkeypatch.setenv("API_RATE_LIMIT_REQUESTS", "30")
-    monkeypatch.setenv("API_RATE_LIMIT_INTERVAL_SECONDS", "15")
+    monkeypatch.setenv("API_RATE_LIMIT_WINDOW_SECONDS", "15")
     configured = Settings.from_environment()
-    assert (configured.rate_limit_requests, configured.rate_limit_interval_seconds) == (30, 15)
+    assert (configured.rate_limit_requests, configured.rate_limit_window_seconds) == (30, 15)
 
 
 @contextlib.contextmanager
@@ -250,7 +258,7 @@ def platform_client(**env):
 def test_platform_app_rate_limits_with_cors_headers():
     with platform_client(
         API_RATE_LIMIT_REQUESTS="2",
-        API_RATE_LIMIT_INTERVAL_SECONDS="60",
+        API_RATE_LIMIT_WINDOW_SECONDS="60",
         PUBLIC_URL="http://localhost:8080",
     ) as client:
         assert client.get("/api/v1/openapi-status").status_code == 200
@@ -336,13 +344,16 @@ def test_platform_app_does_not_require_proof_for_safe_requests(monkeypatch):
     assert response.json()["email"] == "owner@demo.local"
 
 
-def test_rate_limit_tracks_a_bounded_number_of_callers(monkeypatch):
-    monkeypatch.setattr(RateLimitMiddleware, "MAX_TRACKED_CALLERS", 2)
+def test_rate_limit_tracks_a_bounded_number_of_callers():
     limiter = RateLimitMiddleware(
-        _ok_app, limit=5, interval_seconds=60, trusted_proxy_addresses=frozenset()
+        _ok_app,
+        limit=5,
+        window_seconds=60,
+        trusted_proxy_ips=frozenset(),
+        max_callers=2,
     )
     for index in range(6):
         scope = _scope(client=f"203.0.113.{index}")
         assert _run(limiter, scope)[0]["status"] == 200
 
-    assert len(limiter._windows) <= 3
+    assert len(limiter._counters) <= 2

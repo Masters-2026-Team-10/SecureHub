@@ -40,10 +40,10 @@ Rate-limited responses are informative, returning `429` with a `Retry-After` hea
 - **AND** the same reset instant is reported as `usageResetsAt` by the AI guardrail settings
 
 ### Requirement: Configurable broad API rate limiting
-The platform applies one broad request limit to every `/api/` path, keyed by the session credential when the request carries one and by the client address otherwise. Limits are configured per process with validated positive integers: `API_RATE_LIMIT_REQUESTS` (default `120` requests) and `API_RATE_LIMIT_INTERVAL_SECONDS` (default `60` seconds). Counters are process-local fixed windows; a restart clears them and separately running API processes do not share them. Client addresses are taken from `X-Forwarded-For` only when the immediate peer is a trusted proxy in the deployment chain, configurable with `TRUSTED_PROXY_ADDRESSES` (comma-separated addresses or CIDR blocks) and defaulting to loopback and private container networks.
+The platform applies one broad request limit to every `/api/` path, keyed by the session credential when the request carries one and by the client address otherwise. Limits are configured per process with validated positive integers: `API_RATE_LIMIT_REQUESTS` (default `120` requests) and `API_RATE_LIMIT_WINDOW_SECONDS` (default `60` seconds). Counters are process-local fixed windows; a restart clears them and separately running API processes do not share them. Client addresses are taken from `X-Forwarded-For` only when the immediate peer is a trusted proxy in the deployment chain, configurable with `TRUSTED_PROXY_IPS` (comma-separated immediate proxy IP addresses allowed to supply `X-Forwarded-For`) and defaulting to loopback and private container networks.
 
 #### Scenario: Configured allowance applies to a caller
-- **WHEN** a caller sends more than `API_RATE_LIMIT_REQUESTS` API requests within `API_RATE_LIMIT_INTERVAL_SECONDS`
+- **WHEN** a caller sends more than `API_RATE_LIMIT_REQUESTS` API requests within `API_RATE_LIMIT_WINDOW_SECONDS`
 - **THEN** the excess requests are rejected with `429` and `Retry-After` until the window resets
 
 #### Scenario: Invalid configuration stops startup
