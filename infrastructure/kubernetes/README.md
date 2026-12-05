@@ -42,7 +42,7 @@ To add an environment, copy `environments/preprod` here and under `infrastructur
   - with an external database, database clients may also reach public addresses on TCP 5432 only.
 - **web:** the image's nginx config resolves the collector through Docker's DNS (`127.0.0.11`). An init container copies it with the cluster DNS server and the collector's full name. It fails if either line changes, so the copy cannot drift silently.
 - **Collector:** runs the repository's `observability/` configuration plus a small Kubernetes override. Pod security forbids the host mounts the `hostmetrics` receiver needs, so host metrics are not collected.
-- **Storage:** volumes use `do-block-storage-retain`, so data survives restarts, deploys, node replacement and a cluster destroy.
+- **Storage:** volumes use `do-block-storage-retain`, so data survives restarts, deploys and node replacement. Destroying the cluster deletes them (`destroy_all_associated_resources` in the OpenTofu stack).
 - **External PostgreSQL:** an environment sets `postgres.enabled: false` in its `values-securehub-data.yaml` and stores the connection URL in the `<ENV>_DATABASE_URL` secret; `check-config.sh` then requires it. Preprod uses a Supabase project in Singapore through its session pooler (port 5432, `sslmode=require`); the transaction pooler (6543) does not work with the backend's prepared statements, and the direct connection is IPv6-only. The data lives outside the cluster, so a cluster rebuild keeps it.
 
 ## Checks

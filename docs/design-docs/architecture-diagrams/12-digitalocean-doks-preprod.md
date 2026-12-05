@@ -141,7 +141,7 @@ Outbound transfer is included with the node (pooled across the cluster). A secon
 PostgreSQL and RabbitMQ store their data on DigitalOcean block storage volumes through StatefulSet volume claims on the `do-block-storage-retain` storage class.
 
 - Data is kept across pod restarts, Helm upgrades and rollbacks, `helm uninstall`, and node replacement during DOKS upgrades. A replaced node reattaches the volume, with about a minute of database downtime.
-- Data is lost if the volume is deleted. The cluster is configured not to delete associated volumes when it is destroyed.
+- Data is lost if the volume is deleted. Destroying the cluster deletes its associated volumes too.
 - The environment has no backups. A weekly volume snapshot (about $0.30/month for 5 GiB) can be added later.
 
 ## Delivery
