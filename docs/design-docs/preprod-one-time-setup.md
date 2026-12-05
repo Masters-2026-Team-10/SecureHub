@@ -44,7 +44,7 @@ gh auth status   # if not logged in: gh auth login
 **2a. Account**
 1. Open https://cloud.digitalocean.com/registrations/new and sign up.
 2. Verify your email and add a payment card.
-3. If it offers to create a Droplet or project, **skip it**. The cluster goes into the account's default project.
+3. If it offers to create a Droplet or project, **skip it**. OpenTofu creates the `securehub-preprod` project with the cluster.
 4. Turn on 2FA: avatar (top right) → **My Account** → **Security** → **Two-factor authentication** → set up with an authenticator app. Save the backup codes in Passwords.
 
 **2b. Billing alert:** **Billing** (left menu) → **Billing Alerts** → On → **$60** → Save.
@@ -218,7 +218,7 @@ Only `BHAARATH002` can run a destroy, and only while `PREPROD_ENABLED` is `true`
    
    It removes exactly what the preview showed. If `master` or the state changed in between, it refuses; run a new preview.
 
-**What destroy removes:** everything OpenTofu created (the cluster and its nodes, the firewall and the VPC). After this, the node's ~$48/month charge stops. A `securehub-preprod` project created by an earlier version of the stack is left in place; delete it under **Projects** once it is empty.
+**What destroy removes:** everything OpenTofu created (the cluster and its nodes, the firewall, the VPC and the `securehub-preprod` project). After this, the node's ~$48/month charge stops.
 
 **Volumes:** destroying the cluster also deletes the block-storage volumes Kubernetes created for RabbitMQ and the TLS certificates, and their data. The preview lists them under the plan. A later apply and deploy creates new, empty volumes. If the run summary still shows volumes under **Volumes left**, delete them in the DigitalOcean console under **Volumes** (**More → Destroy**) or with `doctl compute volume delete <id>`; this cannot be undone.
 

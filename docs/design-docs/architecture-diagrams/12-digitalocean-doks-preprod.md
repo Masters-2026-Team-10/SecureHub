@@ -236,7 +236,7 @@ An environment is a folder name: `environments/preprod` under both `digitalocean
 
 | Principal | Scope | Stored in |
 | --- | --- | --- |
-| DigitalOcean API token (custom scopes, expiring) | create/read/update/delete: kubernetes, vpc, firewall; access_cluster: kubernetes; create/read/update: project; create/read: tag; read: regions, sizes, actions, droplet, block_storage, load_balancer, image, snapshot | Repository secret `PREPROD_DIGITALOCEAN_TOKEN` |
+| DigitalOcean API token (custom scopes, expiring) | create/read/update/delete: kubernetes, vpc, firewall; access_cluster: kubernetes; create/read/update/delete: project; create/read: tag; read: regions, sizes, actions, droplet, block_storage, load_balancer, image, snapshot | Repository secret `PREPROD_DIGITALOCEAN_TOKEN` |
 | DuckDNS token | Update the `securehub-preprod` record | Repository secret `PREPROD_DUCKDNS_TOKEN` |
 | OpenTofu state passphrase | Encrypts state and plans | Repository secret `PREPROD_TOFU_STATE_PASSPHRASE`, plus an offline copy |
 | Kubernetes ServiceAccount `securehub-deployer` | Namespaced Role in `securehub` only | Not stored: workflow 10 builds it for each deploy from a 10-minute admin login (`deployer-kubeconfig.sh`) |
