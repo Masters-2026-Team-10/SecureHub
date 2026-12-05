@@ -44,7 +44,7 @@ gh auth status   # if not logged in: gh auth login
 **2a. Account**
 1. Open https://cloud.digitalocean.com/registrations/new and sign up.
 2. Verify your email and add a payment card.
-3. If it offers to create a Droplet or project, **skip it**. The cluster goes into the account's default project.
+3. If it offers to create a Droplet or project, **skip it**. OpenTofu creates the `securehub-preprod` project with the cluster.
 4. Turn on 2FA: avatar (top right) → **My Account** → **Security** → **Two-factor authentication** → set up with an authenticator app. Save the backup codes in Passwords.
 
 **2b. Billing alert:** **Billing** (left menu) → **Billing Alerts** → On → **$60** → Save.
@@ -218,7 +218,7 @@ Only `BHAARATH002` can run a destroy, and only while `PREPROD_ENABLED` is `true`
    
    It removes exactly what the preview showed. If `master` or the state changed in between, it refuses; run a new preview.
 
-**What destroy removes:** everything OpenTofu created (the cluster and its nodes, the firewall and the VPC). After this, the node's ~$48/month charge stops. A `securehub-preprod` project created by an earlier version of the stack is left in place; delete it under **Projects** once it is empty.
+**What destroy removes:** everything OpenTofu created (the cluster and its nodes, the firewall, the VPC and the `securehub-preprod` project). After this, the node's ~$48/month charge stops.
 
 **What it does not remove:** the block-storage volumes for RabbitMQ and the TLS certificates. Kubernetes creates them when the app is deployed, not OpenTofu, and destroy leaves them so their data is never lost by accident. They cost about $0.20/month together. The destroy run lists them under **Kept volumes**. A later apply and deploy does **not** reuse them; it creates new, empty volumes.
 - **To delete them:** in the DigitalOcean console open **Volumes**, find the `pvc-…` volumes listed in the run summary, choose **More → Destroy** on each, and confirm. Or run `doctl compute volume delete <id>`. This cannot be undone. Check that the bill reaches $0 under **Billing** the next day.

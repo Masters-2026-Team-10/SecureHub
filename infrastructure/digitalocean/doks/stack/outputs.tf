@@ -32,3 +32,8 @@ output "region" {
   description = "DigitalOcean region the cluster runs in."
   value       = var.region
 }
+
+output "project_id" {
+  description = "DigitalOcean project that holds the environment's cluster and volumes."
+  value       = digitalocean_project.this.id
+}
