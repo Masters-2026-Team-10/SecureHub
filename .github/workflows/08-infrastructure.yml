@@ -1,0 +1,591 @@
+name: SecureHub 8 - Infrastructure
+
+# Provisions each environment's DigitalOcean Kubernetes cluster with OpenTofu.
+# One shared stack (infrastructure/digitalocean/doks/stack) holds all the code;
+# an environment is a folder that holds only its values:
+# infrastructure/digitalocean/doks/environments/<env>/values.tfvars.
+# Independent of CI and of the Droplet workflows 04/05: it never builds images
+# or deploys the app.
+#
+#   pull_request       validate, then plan the affected environments
+#   push to master     apply the affected environments whose <ENV>_ENABLED is
+#                      "true"; the others are planned only
+#   workflow_dispatch  for one environment: plan, apply, or destroy in two runs
+#                      (owner only):
+#                        1. destroy-preview: typed confirmation, then tofu plan
+#                           -destroy; the encrypted plan is kept for 1 day
+#                        2. destroy: typed confirmation again plus the preview
+#                           run ID; applies exactly the reviewed plan
+#
+# Affected environments: every environment when the stack, this workflow or its
+# scripts change; otherwise those whose values.tfvars changed.
+#
+# Preflight fails before anything touches DigitalOcean when a secret or variable
+# is missing, the token is rejected or the tfstate branch is absent. A manual
+# apply or destroy while <ENV>_ENABLED is not "true" fails in the blocked job.
+#
+# Each environment's state is encrypted by OpenTofu and committed to the orphan
+# `tfstate` branch as <env>.tfstate. One concurrency group per environment
+# serialises every run that writes it.
+#
+# Repository secrets and variables per environment, prefixed with its name in
+# capitals (PREPROD_ for preprod):
+#   secrets    <ENV>_DIGITALOCEAN_TOKEN, <ENV>_TOFU_STATE_PASSPHRASE
+#   variables  <ENV>_ENABLED, <ENV>_ACME_EMAIL
+#
+# Adding an environment: copy environments/preprod to environments/<env>, edit
+# its values.tfvars, add the <ENV>_ secrets and variables, and add <env> to the
+# `environment` choice below.
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - infrastructure/digitalocean/doks/**
+      - infrastructure/scripts/validate-tofu.sh
+      - infrastructure/scripts/check-config.sh
+      - infrastructure/scripts/commit-state.sh
+      - .github/workflows/08-infrastructure.yml
+  push:
+    branches: [master]
+    paths:
+      - infrastructure/digitalocean/doks/**
+      - infrastructure/scripts/validate-tofu.sh
+      - infrastructure/scripts/check-config.sh
+      - infrastructure/scripts/commit-state.sh
+      - .github/workflows/08-infrastructure.yml
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment (a folder under infrastructure/digitalocean/doks/environments)"
+        type: choice
+        options: [preprod]
+        default: preprod
+      operation:
+        description: "plan / apply; destroy-preview then destroy to remove the cluster (master only)"
+        type: choice
+        options: [plan, apply, destroy-preview, destroy]
+        default: plan
+      confirm_destroy:
+        description: "destroy-preview and destroy only: type  destroy securehub-<environment>"
+        type: string
+        default: ""
+      preview_run_id:
+        description: "destroy only: run ID of the destroy-preview you checked"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  TOFU_VERSION: "1.13.10"
+  DOKS_DIR: infrastructure/digitalocean/doks
+  STACK_DIR: infrastructure/digitalocean/doks/stack
+  STATE_DIR: tfstate
+  # Only this GitHub account may run destroy. The numeric ID survives a
+  # username change; changing the owner needs a reviewed change to this file.
+  DESTROY_OWNER_LOGIN: BHAARATH002
+  DESTROY_OWNER_ID: "22793886"
+  DESTROY_PREVIEW_MAX_AGE_HOURS: "24"
+
+jobs:
+  environments:
+    name: Environments
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+      name: ${{ steps.list.outputs.name }}
+      prefix: ${{ steps.list.outputs.prefix }}
+    steps:
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Environment names come from the folder names; the secret prefix is the
+      # name in capitals with "-" as "_".
+      - name: List affected environments
+        id: list
+        env:
+          SELECTED: ${{ inputs.environment }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          all=$(find "$DOKS_DIR/environments" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort)
+          if [ -n "$SELECTED" ]; then
+            printf '%s\n' "$all" | grep -qx "$SELECTED" || {
+              echo "::error::No folder $DOKS_DIR/environments/$SELECTED for environment '$SELECTED'."; exit 1; }
+            names=$SELECTED
+          elif ! git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null; then
+            names=$all
+          else
+            changed=$(git diff --name-only "$BASE" "$HEAD")
+            shared='^(infrastructure/digitalocean/doks/stack/|\.github/workflows/08-infrastructure\.yml$|infrastructure/scripts/(validate-tofu|check-config|commit-state)\.sh$)'
+            if printf '%s\n' "$changed" | grep -Eq "$shared"; then
+              names=$all
+            else
+              names=$(printf '%s\n' "$changed" | sed -n "s|^$DOKS_DIR/environments/\([^/]*\)/.*|\1|p" | sort -u \
+                | while read -r name; do printf '%s\n' "$all" | grep -x "$name" || true; done)
+            fi
+          fi
+          matrix=$(printf '%s\n' "$names" | jq -R -s -c 'split("\n") | map(select(length > 0)) |
+            map({name: ., prefix: (ascii_upcase | gsub("-"; "_"))})')
+          {
+            echo "matrix=$matrix"
+            echo "name=$(jq -r '.[0].name // ""' <<<"$matrix")"
+            echo "prefix=$(jq -r '.[0].prefix // ""' <<<"$matrix")"
+          } >> "$GITHUB_OUTPUT"
+          echo "Affected environments: $(jq -r 'map(.name) | join(", ") | if . == "" then "none" else . end' <<<"$matrix")" >> "$GITHUB_STEP_SUMMARY"
+
+  validate:
+    name: Validate OpenTofu
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up OpenTofu
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - name: Validate the stack and every environment's values
+        run: ./infrastructure/scripts/validate-tofu.sh
+
+  preflight:
+    name: Preflight (${{ matrix.environment.name }})
+    needs: environments
+    if: ${{ needs.environments.outputs.matrix != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: ${{ fromJson(needs.environments.outputs.matrix) }}
+    outputs:
+      enabled: ${{ steps.switch.outputs.enabled }}
+    steps:
+      - name: Check the environment switch
+        id: switch
+        env:
+          ENABLED: ${{ vars[format('{0}_ENABLED', matrix.environment.prefix)] }}
+          NAME: ${{ matrix.environment.name }}
+          PREFIX: ${{ matrix.environment.prefix }}
+        run: |
+          if [ "$ENABLED" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::${PREFIX}_ENABLED is not 'true'; $NAME is plan-only, apply and destroy are blocked."
+            echo "$NAME is plan-only (${PREFIX}_ENABLED is not 'true'); apply and destroy are blocked." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check secrets and variables are set
+        env:
+          NAME: ${{ matrix.environment.name }}
+          DIGITALOCEAN_TOKEN: ${{ secrets[format('{0}_DIGITALOCEAN_TOKEN', matrix.environment.prefix)] }}
+          TOFU_STATE_PASSPHRASE: ${{ secrets[format('{0}_TOFU_STATE_PASSPHRASE', matrix.environment.prefix)] }}
+          ACME_EMAIL: ${{ vars[format('{0}_ACME_EMAIL', matrix.environment.prefix)] }}
+        run: ./infrastructure/scripts/check-config.sh "$NAME" infra
+      - name: Check the DigitalOcean token is accepted
+        env:
+          DO_TOKEN: ${{ secrets[format('{0}_DIGITALOCEAN_TOKEN', matrix.environment.prefix)] }}
+          PREFIX: ${{ matrix.environment.prefix }}
+        run: |
+          # kubernetes:read is a scope the token already needs; /v2/account would
+          # need account:read, which the custom-scoped token deliberately lacks.
+          status=$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $DO_TOKEN" https://api.digitalocean.com/v2/kubernetes/options)
+          case "$status" in
+            200) ;;
+            401) echo "::error::${PREFIX}_DIGITALOCEAN_TOKEN is invalid or expired. Create a new one and update the secret."; exit 1 ;;
+            403) echo "::error::${PREFIX}_DIGITALOCEAN_TOKEN is missing a scope. Compare it with docs/design-docs/preprod-one-time-setup.md (§2c)."; exit 1 ;;
+            *) echo "::error::DigitalOcean API returned HTTP $status."; exit 1 ;;
+          esac
+      - name: Check the tfstate branch exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh api "repos/$GITHUB_REPOSITORY/branches/tfstate" --silent 2>/dev/null; then
+            echo "::error::The tfstate branch is missing. Create it as described in docs/design-docs/preprod-one-time-setup.md (§5d)."
+            exit 1
+          fi
+
+  plan:
+    name: Plan (${{ matrix.environment.name }})
+    needs: [environments, validate, preflight]
+    if: ${{ needs.environments.outputs.matrix != '[]' && (github.event_name == 'pull_request' || inputs.operation == 'plan') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: ${{ fromJson(needs.environments.outputs.matrix) }}
+    env:
+      NAME: ${{ matrix.environment.name }}
+      STATE_FILE: ${{ format('{0}.tfstate', matrix.environment.name) }}
+      TF_VAR_environment: ${{ matrix.environment.name }}
+      TF_VAR_do_token: ${{ secrets[format('{0}_DIGITALOCEAN_TOKEN', matrix.environment.prefix)] }}
+      TF_VAR_state_passphrase: ${{ secrets[format('{0}_TOFU_STATE_PASSPHRASE', matrix.environment.prefix)] }}
+    steps:
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check out encrypted state
+        uses: actions/checkout@v7
+        with:
+          ref: tfstate
+          path: ${{ env.STATE_DIR }}
+          persist-credentials: false
+      - name: Set up OpenTofu
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - name: Init
+        working-directory: ${{ env.STACK_DIR }}
+        run: tofu init -input=false -reconfigure -backend-config="path=$GITHUB_WORKSPACE/$STATE_DIR/$STATE_FILE"
+      - name: Plan
+        working-directory: ${{ env.STACK_DIR }}
+        run: |
+          set -o pipefail
+          tofu plan -input=false -no-color -var-file="../environments/$NAME/values.tfvars" | tee plan.txt
+          {
+            echo "### OpenTofu plan: $NAME"
+            echo '```'
+            grep -E '^  # |^Plan:|^No changes' plan.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  blocked:
+    name: Blocked
+    needs: [environments, preflight]
+    if: ${{ needs.preflight.outputs.enabled != 'true' && github.event_name == 'workflow_dispatch' && inputs.operation != 'plan' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Refuse changes while the environment is plan-only
+        env:
+          NAME: ${{ needs.environments.outputs.name }}
+          PREFIX: ${{ needs.environments.outputs.prefix }}
+          OPERATION: ${{ inputs.operation }}
+        run: |
+          echo "::error::$OPERATION blocked: ${PREFIX}_ENABLED is not 'true', so $NAME is plan-only. Set it to true under Settings > Secrets and variables > Actions > Variables, then run again."
+          exit 1
+
+  # A merge to master applies every affected environment that is switched on;
+  # a manual run applies the chosen one.
+  apply:
+    name: Apply (${{ matrix.environment.name }})
+    needs: [environments, validate, preflight]
+    if: >-
+      ${{ needs.environments.outputs.matrix != '[]' && github.ref == 'refs/heads/master' && (
+        github.event_name == 'push' ||
+        (github.event_name == 'workflow_dispatch' && inputs.operation == 'apply' && needs.preflight.outputs.enabled == 'true')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: tofu-state-${{ matrix.environment.name }}
+      cancel-in-progress: false
+    permissions:
+      contents: write # push the encrypted state to the tfstate branch
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: ${{ fromJson(needs.environments.outputs.matrix) }}
+    env:
+      NAME: ${{ matrix.environment.name }}
+      PREFIX: ${{ matrix.environment.prefix }}
+      STATE_FILE: ${{ format('{0}.tfstate', matrix.environment.name) }}
+      TF_VAR_environment: ${{ matrix.environment.name }}
+      TF_VAR_do_token: ${{ secrets[format('{0}_DIGITALOCEAN_TOKEN', matrix.environment.prefix)] }}
+      TF_VAR_state_passphrase: ${{ secrets[format('{0}_TOFU_STATE_PASSPHRASE', matrix.environment.prefix)] }}
+    steps:
+      - name: Check the environment switch
+        id: switch
+        env:
+          ENABLED: ${{ vars[format('{0}_ENABLED', matrix.environment.prefix)] }}
+        run: |
+          if [ "$ENABLED" = "true" ]; then
+            echo "mode=apply" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=plan" >> "$GITHUB_OUTPUT"
+            echo "::notice::${PREFIX}_ENABLED is not 'true'; $NAME is planned but not applied."
+          fi
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check out encrypted state
+        uses: actions/checkout@v7
+        with:
+          ref: tfstate
+          path: ${{ env.STATE_DIR }}
+      - name: Set up OpenTofu
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - name: Init
+        id: init
+        working-directory: ${{ env.STACK_DIR }}
+        run: tofu init -input=false -reconfigure -backend-config="path=$GITHUB_WORKSPACE/$STATE_DIR/$STATE_FILE"
+      - name: Plan only (switched off)
+        if: ${{ steps.switch.outputs.mode == 'plan' }}
+        working-directory: ${{ env.STACK_DIR }}
+        run: |
+          set -o pipefail
+          tofu plan -input=false -no-color -var-file="../environments/$NAME/values.tfvars" | tee plan.txt
+          {
+            echo "### $NAME: planned, not applied (${PREFIX}_ENABLED is not 'true')"
+            echo '```'
+            grep -E '^  # |^Plan:|^No changes' plan.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Apply
+        id: apply
+        if: ${{ steps.switch.outputs.mode == 'apply' }}
+        working-directory: ${{ env.STACK_DIR }}
+        run: tofu apply -input=false -auto-approve -no-color -var-file="../environments/$NAME/values.tfvars"
+      # Runs even when apply fails part-way, so resources that were created are
+      # not lost from state.
+      - name: Commit encrypted state
+        if: ${{ always() && steps.init.outcome == 'success' && steps.switch.outputs.mode == 'apply' }}
+        working-directory: ${{ env.STATE_DIR }}
+        run: |
+          "$GITHUB_WORKSPACE/infrastructure/scripts/commit-state.sh" "$NAME" apply
+      - name: Summarise outputs
+        if: ${{ steps.apply.outcome == 'success' }}
+        working-directory: ${{ env.STACK_DIR }}
+        run: |
+          {
+            echo "### Cluster: $NAME"
+            echo '```'
+            tofu output -no-color
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  destroy-preview:
+    name: Destroy preview (${{ needs.environments.outputs.name }})
+    needs: [environments, validate, preflight]
+    if: ${{ needs.preflight.outputs.enabled == 'true' && github.event_name == 'workflow_dispatch' && inputs.operation == 'destroy-preview' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: tofu-state-${{ needs.environments.outputs.name }}
+      cancel-in-progress: false
+    env:
+      NAME: ${{ needs.environments.outputs.name }}
+      STATE_FILE: ${{ format('{0}.tfstate', needs.environments.outputs.name) }}
+      DESTROY_CONFIRMATION: ${{ format('destroy securehub-{0}', needs.environments.outputs.name) }}
+      DESTROY_PLAN_ARTIFACT: ${{ format('destroy-plan-{0}', needs.environments.outputs.name) }}
+      TF_VAR_environment: ${{ needs.environments.outputs.name }}
+      TF_VAR_do_token: ${{ secrets[format('{0}_DIGITALOCEAN_TOKEN', needs.environments.outputs.prefix)] }}
+      TF_VAR_state_passphrase: ${{ secrets[format('{0}_TOFU_STATE_PASSPHRASE', needs.environments.outputs.prefix)] }}
+    steps:
+      # Both the account that started the run and the account that triggered
+      # this attempt are checked, so a re-run by someone else is refused too.
+      - name: Only the owner may destroy
+        env:
+          SENDER_ID: ${{ github.event.sender.id }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          CONFIRM: ${{ inputs.confirm_destroy }}
+        run: |
+          if [ "$SENDER_ID" != "$DESTROY_OWNER_ID" ] || [ "$ACTOR" != "$DESTROY_OWNER_LOGIN" ] || [ "$TRIGGERING_ACTOR" != "$DESTROY_OWNER_LOGIN" ]; then
+            echo "::error::Destroy refused: only $DESTROY_OWNER_LOGIN may destroy $NAME (requested by $TRIGGERING_ACTOR)."
+            exit 1
+          fi
+          if [ "$CONFIRM" != "$DESTROY_CONFIRMATION" ]; then
+            echo "::error::Destroy refused: confirm_destroy must be exactly '$DESTROY_CONFIRMATION'."
+            exit 1
+          fi
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check out encrypted state
+        uses: actions/checkout@v7
+        with:
+          ref: tfstate
+          path: ${{ env.STATE_DIR }}
+          persist-credentials: false
+      - name: Set up OpenTofu
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - name: Init
+        id: init
+        working-directory: ${{ env.STACK_DIR }}
+        run: tofu init -input=false -reconfigure -backend-config="path=$GITHUB_WORKSPACE/$STATE_DIR/$STATE_FILE"
+      - name: Plan the destroy
+        working-directory: ${{ env.STACK_DIR }}
+        run: |
+          set -o pipefail
+          tofu plan -destroy -input=false -no-color -var-file="../environments/$NAME/values.tfvars" \
+            -out=destroy.tfplan | tee destroy-plan.txt
+          git -C "$GITHUB_WORKSPACE/$STATE_DIR" rev-parse HEAD > state-commit.txt
+      # The plan file is encrypted by OpenTofu (plan encryption is enforced).
+      - name: Keep the reviewed plan for the destroy run
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.DESTROY_PLAN_ARTIFACT }}
+          path: |
+            ${{ env.STACK_DIR }}/destroy.tfplan
+            ${{ env.STACK_DIR }}/state-commit.txt
+          retention-days: 1
+          if-no-files-found: error
+      - name: Summarise the preview
+        working-directory: ${{ env.STACK_DIR }}
+        run: |
+          {
+            echo "### Destroy preview: $NAME"
+            echo '```'
+            grep -E '^  # |^Plan:|^No changes' destroy-plan.txt || true
+            echo '```'
+            echo "Block-storage volumes (RabbitMQ, certificates, and PostgreSQL when it runs in the cluster) are not in this plan and are kept."
+            echo
+            echo "If this is what you expect, run this workflow again on master with:"
+            echo
+            echo "- environment: \`$NAME\`"
+            echo "- operation: \`destroy\`"
+            echo "- confirm_destroy: \`$DESTROY_CONFIRMATION\`"
+            echo "- preview_run_id: \`$GITHUB_RUN_ID\`"
+            echo
+            echo "The preview expires after $DESTROY_PREVIEW_MAX_AGE_HOURS hours, or as soon as master or the state changes."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  destroy:
+    name: Destroy (${{ needs.environments.outputs.name }})
+    needs: [environments, validate, preflight]
+    if: ${{ needs.preflight.outputs.enabled == 'true' && github.event_name == 'workflow_dispatch' && inputs.operation == 'destroy' && github.ref == 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: tofu-state-${{ needs.environments.outputs.name }}
+      cancel-in-progress: false
+    permissions:
+      contents: write # push the encrypted state to the tfstate branch
+      actions: read   # read the preview run and its plan artifact
+    env:
+      NAME: ${{ needs.environments.outputs.name }}
+      STATE_FILE: ${{ format('{0}.tfstate', needs.environments.outputs.name) }}
+      DESTROY_CONFIRMATION: ${{ format('destroy securehub-{0}', needs.environments.outputs.name) }}
+      DESTROY_PLAN_ARTIFACT: ${{ format('destroy-plan-{0}', needs.environments.outputs.name) }}
+      TF_VAR_environment: ${{ needs.environments.outputs.name }}
+      TF_VAR_do_token: ${{ secrets[format('{0}_DIGITALOCEAN_TOKEN', needs.environments.outputs.prefix)] }}
+      TF_VAR_state_passphrase: ${{ secrets[format('{0}_TOFU_STATE_PASSPHRASE', needs.environments.outputs.prefix)] }}
+    steps:
+      # Both the account that started the run and the account that triggered
+      # this attempt are checked, so a re-run by someone else is refused too.
+      - name: Only the owner may destroy
+        env:
+          SENDER_ID: ${{ github.event.sender.id }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          CONFIRM: ${{ inputs.confirm_destroy }}
+        run: |
+          if [ "$SENDER_ID" != "$DESTROY_OWNER_ID" ] || [ "$ACTOR" != "$DESTROY_OWNER_LOGIN" ] || [ "$TRIGGERING_ACTOR" != "$DESTROY_OWNER_LOGIN" ]; then
+            echo "::error::Destroy refused: only $DESTROY_OWNER_LOGIN may destroy $NAME (requested by $TRIGGERING_ACTOR)."
+            exit 1
+          fi
+          if [ "$CONFIRM" != "$DESTROY_CONFIRMATION" ]; then
+            echo "::error::Destroy refused: confirm_destroy must be exactly '$DESTROY_CONFIRMATION'."
+            exit 1
+          fi
+      - name: Check the reviewed preview run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_RUN_ID: ${{ inputs.preview_run_id }}
+        run: |
+          case "$PREVIEW_RUN_ID" in
+            ''|*[!0-9]*) echo "::error::preview_run_id must be the numeric run ID of a destroy-preview run."; exit 1 ;;
+          esac
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIEW_RUN_ID") || {
+            echo "::error::Run $PREVIEW_RUN_ID was not found."; exit 1; }
+          fail() { echo "::error::Preview run $PREVIEW_RUN_ID cannot be used: $1"; exit 1; }
+          [ "$(echo "$run" | jq -r .path)" = ".github/workflows/08-infrastructure.yml" ] || fail "it is not a run of this workflow."
+          [ "$(echo "$run" | jq -r .event)" = "workflow_dispatch" ] || fail "it was not started manually."
+          [ "$(echo "$run" | jq -r .head_branch)" = "master" ] || fail "it did not run on master."
+          [ "$(echo "$run" | jq -r .conclusion)" = "success" ] || fail "it did not succeed."
+          [ "$(echo "$run" | jq -r .actor.id)" = "$DESTROY_OWNER_ID" ] || fail "it was not started by $DESTROY_OWNER_LOGIN."
+          [ "$(echo "$run" | jq -r .head_sha)" = "$GITHUB_SHA" ] || fail "master has changed since the preview; run destroy-preview again."
+          created=$(date -d "$(echo "$run" | jq -r .created_at)" +%s)
+          [ $(( $(date +%s) - created )) -le $(( DESTROY_PREVIEW_MAX_AGE_HOURS * 3600 )) ] || fail "it is older than $DESTROY_PREVIEW_MAX_AGE_HOURS hours."
+      # The artifact name includes the environment, so a preview of a different
+      # environment cannot be used here.
+      - name: Download the reviewed plan
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.DESTROY_PLAN_ARTIFACT }}
+          run-id: ${{ inputs.preview_run_id }}
+          github-token: ${{ github.token }}
+          path: reviewed-plan
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check out encrypted state
+        uses: actions/checkout@v7
+        with:
+          ref: tfstate
+          path: ${{ env.STATE_DIR }}
+      - name: Set up OpenTofu
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - name: Init
+        id: init
+        working-directory: ${{ env.STACK_DIR }}
+        run: tofu init -input=false -reconfigure -backend-config="path=$GITHUB_WORKSPACE/$STATE_DIR/$STATE_FILE"
+      - name: Check the state has not changed since the preview
+        run: |
+          current=$(git -C "$STATE_DIR" rev-parse HEAD)
+          if [ "$current" != "$(cat reviewed-plan/state-commit.txt)" ]; then
+            echo "::error::The state changed after the preview (another apply ran). Run destroy-preview again."
+            exit 1
+          fi
+      # Applies the exact plan that was reviewed; OpenTofu also refuses a plan
+      # that no longer matches the state.
+      - name: Destroy
+        working-directory: ${{ env.STACK_DIR }}
+        run: tofu apply -input=false -no-color "$GITHUB_WORKSPACE/reviewed-plan/destroy.tfplan"
+      # Runs even when destroy fails part-way, so state matches what is left.
+      - name: Commit encrypted state
+        if: ${{ always() && steps.init.outcome == 'success' }}
+        working-directory: ${{ env.STATE_DIR }}
+        run: |
+          "$GITHUB_WORKSPACE/infrastructure/scripts/commit-state.sh" "$NAME" destroy
+      # Volumes are kept on purpose (destroy_all_associated_resources = false)
+      # and the token has no block-storage delete scope, so list them instead.
+      - name: List kept block-storage volumes
+        if: ${{ always() }}
+        env:
+          DO_TOKEN: ${{ secrets[format('{0}_DIGITALOCEAN_TOKEN', needs.environments.outputs.prefix)] }}
+        run: |
+          region=$(sed -n 's/^[[:space:]]*region[[:space:]]*=[[:space:]]*"\([a-z0-9]*\)".*/\1/p' "$DOKS_DIR/environments/$NAME/values.tfvars")
+          volumes=$(curl -sS -H "Authorization: Bearer $DO_TOKEN" \
+            "https://api.digitalocean.com/v2/volumes?region=$region&per_page=200" |
+            jq -r '.volumes[]? | select(.name | startswith("pvc-")) | "\(.name)  \(.size_gigabytes) GiB"')
+          {
+            echo "### Kept volumes ($region)"
+            if [ -n "$volumes" ]; then
+              echo 'These still cost USD 0.10 per GiB-month. A new apply and deploy creates new, empty volumes and does not reuse these; delete them in the DigitalOcean console (Volumes) once their data is no longer needed.'
+              echo '```'
+              echo "$volumes"
+              echo '```'
+            else
+              echo 'None.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

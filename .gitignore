@@ -10,7 +10,12 @@ __pycache__/
 *.pyc
 *.tfvars
 !*.tfvars.example
+# DOKS environment values hold no secrets (validate-tofu.sh rejects them there).
+!infrastructure/digitalocean/doks/environments/*/values.tfvars
 .terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
 backend.hcl
 graphify-out/
 playwright-report/
