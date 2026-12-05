@@ -65,6 +65,19 @@ def test_connection_urls_encode_passwords_and_use_service_names():
     assert broker.path == "/%2f"
 
 
+def test_external_database_url_replaces_the_in_cluster_address():
+    external = "postgresql://postgres.ref:secret@pooler.example.com:5432/postgres?sslmode=require"
+    data = render_secrets.app_secret_data(values({**ENV, "DATABASE_URL": external}))
+
+    assert data["DATABASE_URL"] == external
+    assert urlsplit(data["RABBITMQ_URL"]).hostname == "rabbitmq"
+
+
+def test_external_database_url_must_be_a_postgresql_url():
+    with pytest.raises(render_secrets.MissingSecretError, match="PREPROD_DATABASE_URL"):
+        render_secrets.app_secret_data(values({**ENV, "DATABASE_URL": "mysql://db:3306/x"}))
+
+
 def test_keda_host_uses_the_read_only_monitoring_user():
     data = render_secrets.keda_secret_data(values())
 
