@@ -1,4 +1,4 @@
-FROM python:3.12.5-slim
+FROM python:3.12.16-slim-bookworm
 
 WORKDIR /app
 
@@ -6,6 +6,7 @@ WORKDIR /app
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && \
     apt-get update && \
+    apt-get upgrade -y && \
     apt-get install -y --no-install-recommends curl && \
     rm -rf /var/lib/apt/lists/*
 

@@ -1,4 +1,4 @@
-FROM node:22.13.0-alpine AS build
+FROM node:22.23.4-alpine AS build
 WORKDIR /app
 ARG AUTH_PROVIDER=database
 ARG COGNITO_USER_POOL_ID
@@ -14,6 +14,8 @@ COPY package.json package-lock.json tsconfig.json vite.config.ts eslint.config.j
 COPY src ./src
 COPY public ./public
 RUN npm ci --ignore-scripts && npm run build
-FROM nginx:1.27.1-alpine
+FROM nginx:1.30.8-alpine
+# Base images lag Alpine security fixes; take them at build time.
+RUN apk upgrade --no-cache
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
