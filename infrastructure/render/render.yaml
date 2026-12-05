@@ -91,9 +91,6 @@ services:
       - key: AUTH_PROVIDER
         value: cognito
 
-      - key: LOCAL_DEMO_PASSWORD
-        sync: false
-
       - key: COGNITO_USER_POOL_ID
         sync: false
 
