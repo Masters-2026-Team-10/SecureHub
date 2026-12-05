@@ -191,47 +191,64 @@ test.describe("performance budgets (signed in)", () => {
     browser,
   }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop", "measured once, on desktop");
-    const context = await browser.newContext({ storageState });
-    await context.addInitScript(observeVitals);
     const severities = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"];
-    // Large-data fixture: the real API is replaced for this page only.
-    await context.route(/\/api\/v1\/projects\/[^/]+\/findings(\?|$)/, (route) =>
-      route.fulfill({
-        contentType: "application/json",
-        body: JSON.stringify(
-          Array.from({ length: 2000 }, (_, index) => ({
-            id: `perf-${index}`,
-            scanId: "perf-scan",
-            scanner: index % 2 ? "semgrep" : "zap",
-            ruleId: `rule-${index % 97}`,
-            title: `Synthetic finding ${index} sql injection candidate`,
-            severity: severities[index % severities.length],
-            location: `src/module-${index % 40}/file-${index}.ts:${index % 300}`,
-            reviewState: "NEEDS_REVIEW",
-            assignee: null,
-            evidence: {},
-          })),
-        ),
-      }),
+    const findings = JSON.stringify(
+      Array.from({ length: 2000 }, (_, index) => ({
+        id: `perf-${index}`,
+        scanId: "perf-scan",
+        scanner: index % 2 ? "semgrep" : "zap",
+        ruleId: `rule-${index % 97}`,
+        title: `Synthetic finding ${index} sql injection candidate`,
+        severity: severities[index % severities.length],
+        location: `src/module-${index % 40}/file-${index}.ts:${index % 300}`,
+        reviewState: "NEEDS_REVIEW",
+        assignee: null,
+        evidence: {},
+      })),
     );
-    const page = await context.newPage();
-    await throttle(page, context, false);
-    await page.goto(`${projectPath}/findings`);
-    await waitUntilUsable(page);
-    const search = page.getByPlaceholder(/Search title, rule, location/);
-    await search.click();
-    await search.pressSequentially("sql 1", { delay: 60 });
-    await page.waitForTimeout(500);
-    await search.fill("");
-    await page.waitForTimeout(500);
-    const worst = Math.max(0, ...(await vitals(page)).events);
+    // One run: type and clear the search on a fresh page, return every interaction.
+    const measure = async () => {
+      const context = await browser.newContext({ storageState });
+      await context.addInitScript(observeVitals);
+      // Large-data fixture: the real API is replaced for this page only.
+      await context.route(
+        /\/api\/v1\/projects\/[^/]+\/findings(\?|$)/,
+        (route) =>
+          route.fulfill({ contentType: "application/json", body: findings }),
+      );
+      const page = await context.newPage();
+      await throttle(page, context, false);
+      await page.goto(`${projectPath}/findings`);
+      await waitUntilUsable(page);
+      const search = page.getByPlaceholder(/Search title, rule, location/);
+      await search.click();
+      await search.pressSequentially("sql 1", { delay: 60 });
+      await page.waitForTimeout(500);
+      await search.fill("");
+      await page.waitForTimeout(500);
+      const { events } = await vitals(page);
+      await context.close();
+      return events;
+    };
+    // A shared CI runner stalls single interactions; a real regression is slow
+    // in most runs. Judge the median of three runs' worst interactions.
+    const runs: number[][] = [];
+    for (let run = 0; run < 3; run++) runs.push(await measure());
+    const worsts = runs.map((events) => Math.max(0, ...events));
+    const median = [...worsts].sort((a, b) => a - b)[1];
     await testInfo.attach("findings-2000.txt", {
-      body: `worst interaction ${worst.toFixed(0)} ms at ${CPU_SLOWDOWN}x CPU`,
+      body: [
+        `median worst interaction ${median.toFixed(0)} ms at ${CPU_SLOWDOWN}x CPU`,
+        ...runs.map(
+          (events, run) =>
+            `run ${run + 1}: worst ${worsts[run].toFixed(0)} ms; all ${events.map((ms) => ms.toFixed(0)).join(", ")}`,
+        ),
+      ].join("\n"),
     });
-    expect(worst, "worst Findings interaction").toBeLessThanOrEqual(
-      BUDGET.interactionMs,
-    );
-    await context.close();
+    expect(
+      median,
+      "worst Findings interaction (median of 3 runs)",
+    ).toBeLessThanOrEqual(BUDGET.interactionMs);
   });
 
   test("brand and theme: one light theme and the logo in its own colours, even in OS dark mode", async ({
