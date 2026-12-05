@@ -21,7 +21,7 @@ An environment is identified by its folder name. The workflow runs the stack wit
 | `digitalocean_kubernetes_cluster.this` | Free control plane, latest patch of the chosen minor version, one autoscaling node pool, auto and surge upgrades in the maintenance window |
 | `digitalocean_firewall.public_web` | Opens TCP 80 and 443 on the cluster's nodes, for Traefik's hostPort |
 
-The cluster keeps its block-storage volumes when it is destroyed (`destroy_all_associated_resources = false`), so their data is not lost by accident. A rebuilt cluster does not reattach them: its first deploy creates new, empty volumes, and the old ones stay detached until you delete them.
+Destroying the cluster also deletes the block-storage volumes and load balancers Kubernetes created for it (`destroy_all_associated_resources = true`). A rebuilt cluster never reattaches old volumes, so keeping them would only cost money. Data that must outlive the cluster belongs outside it, like preprod's database on Supabase.
 
 The node pool starts at `min_nodes` and the autoscaler owns the node count after that; OpenTofu ignores later changes to it.
 
@@ -88,7 +88,7 @@ The cluster is billed to whichever account issues `<ENV>_DIGITALOCEAN_TOKEN`. To
    | block_storage | read, delete |
    | regions, sizes, actions, droplet, load_balancer, image, snapshot | read |
 
-   With `block_storage` delete, leftover volumes can be deleted with `doctl` instead of the console. The stack manages no project; the cluster goes into the account's default project.
+   `block_storage` delete lets a destroy delete the cluster's volumes. The stack manages no project; the cluster goes into the account's default project.
 2. Replaces the `<ENV>_DIGITALOCEAN_TOKEN` repository secret with the new token.
 3. Points the local `doctl` at the new account: `doctl auth init --context securehub-<env>`.
 4. Sets the `<ENV>_ENABLED` variable to `true`, then runs **SecureHub 8 - Infrastructure** on `master` with `operation: apply`. The first apply on a new account starts from empty state. If the environment already ran on another account, destroy it there first. Its state describes resources on that account.
@@ -128,7 +128,7 @@ The destroy run refuses to go ahead when:
 - the state changed after the preview;
 - someone other than the owner starts the run or re-runs it.
 
-Block-storage volumes (RabbitMQ, certificates, and PostgreSQL when it runs in the cluster) are kept and listed in the summary. They cost USD 0.10 per GiB-month until you delete them in the DigitalOcean console. A later apply and deploy does **not** reuse them: it creates new, empty volumes, so the old ones only hold the data until you delete them. Delete them in the console, or with `doctl compute volume delete` when the token has the `block_storage` delete scope.
+The cluster delete also removes the block-storage volumes and load balancers Kubernetes created for it (RabbitMQ, certificates, and PostgreSQL when it runs in the cluster), and their data. They are not in the OpenTofu plan, so the preview lists them separately, as DigitalOcean reports them. After the destroy, the run summary lists any `pvc-` volume still in the region, with a warning. A cluster created before this setting was applied keeps its volumes: run an apply first, or delete them in the console afterwards.
 
 The owner check is in the workflow file. Repository admins can still change that file through a reviewed pull request, or delete a cluster in the DigitalOcean console with access to that account.
 

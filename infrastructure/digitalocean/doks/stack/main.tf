@@ -31,10 +31,12 @@ resource "digitalocean_kubernetes_cluster" "this" {
   surge_upgrade        = true
   registry_integration = false
 
-  # Keep block-storage volumes (RabbitMQ, ACME, and PostgreSQL when it runs in
-  # the cluster) when the cluster is destroyed, so their data is not lost by
-  # accident. A rebuilt cluster does not reattach them; it creates new volumes.
-  destroy_all_associated_resources = false
+  # Destroying the cluster also deletes the volumes and load balancers
+  # Kubernetes created for it (RabbitMQ, ACME certificates, and PostgreSQL when
+  # it runs in the cluster). A rebuilt cluster never reattaches old volumes, so
+  # keeping them would only cost money. The provider reads this from state, so
+  # a change only takes effect after an apply.
+  destroy_all_associated_resources = true
 
   maintenance_policy {
     day        = var.maintenance_day

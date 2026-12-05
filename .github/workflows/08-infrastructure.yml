@@ -534,6 +534,20 @@ jobs:
           tofu plan -destroy -input=false -no-color -var-file="../environments/$NAME/values.tfvars" \
             -out=destroy.tfplan | tee destroy-plan.txt
           git -C "$GITHUB_WORKSPACE/$STATE_DIR" rev-parse HEAD > state-commit.txt
+      # destroy_all_associated_resources deletes these with the cluster.
+      - name: List what the cluster delete also removes
+        working-directory: ${{ env.STACK_DIR }}
+        run: |
+          set -o pipefail
+          cluster_id=$(tofu output -raw cluster_id 2>/dev/null || true)
+          if [ -z "$cluster_id" ]; then
+            echo "No cluster in state." > associated.txt
+            exit 0
+          fi
+          curl -fsS --max-time 30 -H "Authorization: Bearer $TF_VAR_do_token" \
+            "https://api.digitalocean.com/v2/kubernetes/clusters/$cluster_id/destroy_with_associated_resources" |
+            jq -r '[(.volumes[]? | "volume         \(.name)"), (.volume_snapshots[]? | "volume snapshot \(.name)"), (.load_balancers[]? | "load balancer  \(.name)")] | if length == 0 then "None." else .[] end' \
+            > associated.txt
       # The plan file is encrypted by OpenTofu (plan encryption is enforced).
       - name: Keep the reviewed plan for the destroy run
         uses: actions/upload-artifact@v4
@@ -552,7 +566,11 @@ jobs:
             echo '```'
             grep -E '^  # |^Plan:|^No changes' destroy-plan.txt || true
             echo '```'
-            echo "Block-storage volumes (RabbitMQ, certificates, and PostgreSQL when it runs in the cluster) are not in this plan and are kept."
+            echo
+            echo "Destroying the cluster also deletes the volumes and load balancers Kubernetes created for it. They are not in the plan above; DigitalOcean lists them as:"
+            echo '```'
+            cat associated.txt
+            echo '```'
             echo
             echo "If this is what you expect, run this workflow again on master with:"
             echo
@@ -668,9 +686,10 @@ jobs:
         working-directory: ${{ env.STATE_DIR }}
         run: |
           "$GITHUB_WORKSPACE/infrastructure/scripts/commit-state.sh" "$NAME" destroy
-      # Volumes are kept on purpose (destroy_all_associated_resources = false)
-      # and the token has no block-storage delete scope, so list them instead.
-      - name: List kept block-storage volumes
+      # The cluster delete removes its volumes (destroy_all_associated_resources);
+      # this reports any that are still there, for example from a cluster
+      # created before that setting.
+      - name: Check no cluster volumes are left
         if: ${{ always() }}
         env:
           DO_TOKEN: ${{ secrets[format('{0}_DIGITALOCEAN_TOKEN', needs.environments.outputs.prefix)] }}
@@ -680,9 +699,10 @@ jobs:
             "https://api.digitalocean.com/v2/volumes?region=$region&per_page=200" |
             jq -r '.volumes[]? | select(.name | startswith("pvc-")) | "\(.name)  \(.size_gigabytes) GiB"')
           {
-            echo "### Kept volumes ($region)"
+            echo "### Volumes left ($region)"
             if [ -n "$volumes" ]; then
-              echo 'These still cost USD 0.10 per GiB-month. A new apply and deploy creates new, empty volumes and does not reuse these; delete them in the DigitalOcean console (Volumes) once their data is no longer needed.'
+              echo "::warning::Volumes are still in $region after the destroy; they cost USD 0.10 per GiB-month." >&2
+              echo 'These were not deleted with the cluster and still cost USD 0.10 per GiB-month. A new apply and deploy does not reuse them; delete them in the DigitalOcean console (Volumes) or with doctl compute volume delete.'
               echo '```'
               echo "$volumes"
               echo '```'
