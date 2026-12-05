@@ -38,10 +38,16 @@ if [ -n "$token" ]; then pass "deployer token issued"; else fail "deployer token
 unset token
 check "Traefik ingress class present" kubectl get ingressclass traefik
 
-# From the internet: the firewall and Traefik's hostPort answer on the node IP.
-node_ip=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="ExternalIP")].address}' 2>/dev/null)
+# From the internet: the firewall and Traefik's hostPort answer on the IP of the
+# node Traefik runs on (DuckDNS points there; other nodes have no listener).
+traefik_node=$(kubectl get pods -n traefik -l app.kubernetes.io/name=traefik \
+  -o jsonpath='{.items[0].spec.nodeName}' 2>/dev/null)
+node_ip=$(kubectl get node "${traefik_node:-none}" \
+  -o jsonpath='{.status.addresses[?(@.type=="ExternalIP")].address}' 2>/dev/null)
 if [ -n "$node_ip" ]; then
-  code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "http://$node_ip/" 2>/dev/null || echo 000)
+  # curl prints 000 itself when nothing answers.
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "http://$node_ip/" 2>/dev/null) || true
+  code=${code:-000}
   case "$code" in
     000) fail "node $node_ip does not answer on port 80 (firewall or Traefik hostPort)" ;;
     *) pass "node $node_ip answers on port 80 through Traefik (HTTP $code)" ;;
@@ -52,7 +58,7 @@ if [ -n "$node_ip" ]; then
     fail "node $node_ip does not answer on port 443"
   fi
 else
-  fail "node has no external IP"
+  fail "Traefik's node has no external IP"
 fi
 
 if [ "$failures" -gt 0 ]; then
