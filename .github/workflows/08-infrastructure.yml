@@ -606,15 +606,6 @@ jobs:
           [ "$(echo "$run" | jq -r .head_sha)" = "$GITHUB_SHA" ] || fail "master has changed since the preview; run destroy-preview again."
           created=$(date -d "$(echo "$run" | jq -r .created_at)" +%s)
           [ $(( $(date +%s) - created )) -le $(( DESTROY_PREVIEW_MAX_AGE_HOURS * 3600 )) ] || fail "it is older than $DESTROY_PREVIEW_MAX_AGE_HOURS hours."
-      # The artifact name includes the environment, so a preview of a different
-      # environment cannot be used here.
-      - name: Download the reviewed plan
-        uses: actions/download-artifact@v4
-        with:
-          name: ${{ env.DESTROY_PLAN_ARTIFACT }}
-          run-id: ${{ inputs.preview_run_id }}
-          github-token: ${{ github.token }}
-          path: reviewed-plan
       - name: Check out SecureHub
         uses: actions/checkout@v7
         with:
@@ -633,6 +624,17 @@ jobs:
         id: init
         working-directory: ${{ env.STACK_DIR }}
         run: tofu init -input=false -reconfigure -backend-config="path=$GITHUB_WORKSPACE/$STATE_DIR/$STATE_FILE"
+      # After the checkouts: actions/checkout cleans the workspace, which would
+      # delete a plan downloaded before it.
+      # The artifact name includes the environment, so a preview of a different
+      # environment cannot be used here.
+      - name: Download the reviewed plan
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.DESTROY_PLAN_ARTIFACT }}
+          run-id: ${{ inputs.preview_run_id }}
+          github-token: ${{ github.token }}
+          path: reviewed-plan
       - name: Check the state has not changed since the preview
         run: |
           current=$(git -C "$STATE_DIR" rev-parse HEAD)
