@@ -1,10 +1,9 @@
 name: SecureHub - Deploy to DigitalOcean
 
-# Continuous Delivery to a single DigitalOcean Droplet running the production
-# Compose topology. This workflow runs automatically only after the named CI
-# workflow completes successfully on master (workflow_run), or manually via
-# workflow_dispatch. It builds and pushes versioned images, scans them with
-# Trivy, provisions Terraform, deploys, and smoke-tests the hosted origin.
+# Delivery to a single DigitalOcean Droplet running the production Compose
+# topology. It runs only when started manually (workflow_dispatch) and no
+# longer starts after CI. It builds and pushes versioned images, scans them
+# with Trivy, provisions Terraform, deploys, and smoke-tests the hosted origin.
 #
 # Required repository secrets:
 #   DIGITALOCEAN_ACCESS_TOKEN  DigitalOcean API token (Terraform + registry)
@@ -25,10 +24,6 @@ name: SecureHub - Deploy to DigitalOcean
 #   PUBLIC_URL                 Hosted HTTPS origin used by the smoke test
 
 on:
-  workflow_run:
-    workflows: ["SecureHub 1 - Build, Test and Acceptance"]
-    types: [completed]
-    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -47,7 +42,6 @@ jobs:
   gate:
     name: CI success gate
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     steps:
       - run: echo "Proceeding to deployment"
 

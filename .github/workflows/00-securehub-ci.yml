@@ -7,12 +7,6 @@ on:
   pull_request:
     branches: [master]
   workflow_dispatch:
-    inputs:
-      deploy:
-        description: Deploy to production Droplet after successful acceptance
-        type: boolean
-        required: false
-        default: false
 
 permissions:
   contents: read
@@ -46,10 +40,3 @@ jobs:
     name: 6 - Local acceptance
     needs: frontend-build
     uses: ./.github/workflows/03-local-acceptance.yml
-
-  deploy-single-droplet:
-    name: Deploy to single Droplet
-    needs: local-acceptance
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy }}
-    uses: ./.github/workflows/05-deploy-single-droplet.yml
-    secrets: inherit
