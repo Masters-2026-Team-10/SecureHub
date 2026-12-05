@@ -15,7 +15,7 @@ from backend.shared.securehub.config import get_settings
 from backend.shared.securehub.database import connect
 from backend.domains.authentication.schemas import CognitoSessionIn, LoginIn, PasswordChangeIn
 from backend.shared.securehub.security import actor as resolve_actor
-from backend.shared.securehub.security import password_hash, password_valid
+from backend.shared.securehub.security import csrf_token_for_session, password_hash, password_valid
 from backend.shared.securehub.security import verify_cognito_token
 
 
@@ -74,7 +74,6 @@ def current_user(credential: str | None) -> Any:
         credential,
         connect,
         settings.auth_provider,
-        settings.demo_auth_enabled,
     )
 
 
@@ -190,14 +189,19 @@ def cognito_user(claims: dict[str, Any]) -> Any:
                 ).fetchone()
 
         # An invitation never changes its own inviter's access, e.g. an Owner who
-        # invited their new Cognito email before users.email caught up.
+        # invited their new Cognito email before users.email caught up. Nor does
+        # it demote a project's last Owner; sign-in keeps the higher role instead
+        # of failing.
         connection.execute(
             "insert into project_members(project_id,user_id,role) "
             "select distinct on (project_id) project_id,%s,role from invitations "
             "where lower(email)=lower(%s) and accepted_at is null and expires_at>now() "
             "and invited_by<>%s "
             "order by project_id,created_at desc "
-            "on conflict(project_id,user_id) do update set role=excluded.role",
+            "on conflict(project_id,user_id) do update set role=excluded.role "
+            "where excluded.role='OWNER' or project_members.role<>'OWNER' "
+            "or exists(select 1 from project_members o where o.project_id=excluded.project_id "
+            "and o.role='OWNER' and o.user_id<>excluded.user_id)",
             (user[0], email, user[0]),
         )
         connection.execute(
@@ -256,6 +260,15 @@ def change_password(credential: str | None, payload: PasswordChangeIn) -> None:
             "delete from auth_sessions where user_id=%s and token_hash<>%s",
             (user[0], hashlib.sha256(str(credential).encode()).hexdigest()),
         )
+
+
+def csrf_token(credential: str | None) -> str:
+    """Return the CSRF proof bound to the caller's live session."""
+
+    if not credential:
+        raise HTTPException(401, "authentication required")
+    current_user(credential)
+    return csrf_token_for_session(credential)
 
 
 def revoke_session(credential: str | None) -> None:

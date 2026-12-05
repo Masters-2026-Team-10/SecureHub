@@ -1,0 +1,392 @@
+{
+  "title": "securehub",
+  "folderUid": "securehub",
+  "interval": 60,
+  "rules": [
+    {
+      "uid": "securehub-api-5xx",
+      "title": "API 5xx error rate above 5%",
+      "condition": "C",
+      "for": "5m",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "labels": {
+        "team": "securehub",
+        "severity": "critical"
+      },
+      "annotations": {
+        "summary": "More than 5% of API requests are failing with 5xx.",
+        "description": "Check the 'SecureHub \u00b7 API' dashboard and platform error logs for the failing routes."
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 600,
+            "to": 0
+          },
+          "datasourceUid": "${PROMETHEUS_UID}",
+          "model": {
+            "refId": "A",
+            "expr": "sum(rate(http_server_duration_milliseconds_count{service_name=\"platform\",deployment_environment=\"production\",http_status_code=~\"5..\"}[5m])) / sum(rate(http_server_duration_milliseconds_count{service_name=\"platform\",deployment_environment=\"production\"}[5m]))",
+            "instant": true,
+            "range": false
+          }
+        },
+        {
+          "refId": "C",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "A",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "gt",
+                  "params": [
+                    0.05
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "securehub-api-latency",
+      "title": "API p95 latency above 2 s",
+      "condition": "C",
+      "for": "10m",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "labels": {
+        "team": "securehub",
+        "severity": "warning"
+      },
+      "annotations": {
+        "summary": "API p95 latency has been above 2 seconds for 10 minutes.",
+        "description": "Look for slow routes on the API dashboard and slow database or outbound calls in traces."
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 600,
+            "to": 0
+          },
+          "datasourceUid": "${PROMETHEUS_UID}",
+          "model": {
+            "refId": "A",
+            "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_duration_milliseconds_bucket{service_name=\"platform\",deployment_environment=\"production\",http_target!~\"/api/internal/.*\"}[5m])))",
+            "instant": true,
+            "range": false
+          }
+        },
+        {
+          "refId": "C",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "A",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "gt",
+                  "params": [
+                    2000
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "securehub-dlq",
+      "title": "Messages in a dead-letter queue",
+      "condition": "C",
+      "for": "5m",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "labels": {
+        "team": "securehub",
+        "severity": "critical"
+      },
+      "annotations": {
+        "summary": "RabbitMQ dead-lettered messages after 5 failed deliveries.",
+        "description": "Inspect the .dead queue on the 'Workers and queues' dashboard and the consumer error logs before re-driving."
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 600,
+            "to": 0
+          },
+          "datasourceUid": "${PROMETHEUS_UID}",
+          "model": {
+            "refId": "A",
+            "expr": "sum(rabbitmq_message_current{deployment_environment=\"production\",rabbitmq_queue_name=~\".*\\\\.dead\"})",
+            "instant": true,
+            "range": false
+          }
+        },
+        {
+          "refId": "C",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "A",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "gt",
+                  "params": [
+                    0
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "securehub-outbox-age",
+      "title": "Outbox events not published for 2 minutes",
+      "condition": "C",
+      "for": "5m",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "labels": {
+        "team": "securehub",
+        "severity": "critical"
+      },
+      "annotations": {
+        "summary": "The oldest unpublished outbox event is older than 2 minutes.",
+        "description": "The outbox relay may be down or RabbitMQ may be unreachable; scans will not dispatch."
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 600,
+            "to": 0
+          },
+          "datasourceUid": "${PROMETHEUS_UID}",
+          "model": {
+            "refId": "A",
+            "expr": "max(securehub_outbox_oldest_age_seconds{deployment_environment=\"production\"})",
+            "instant": true,
+            "range": false
+          }
+        },
+        {
+          "refId": "C",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "A",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "gt",
+                  "params": [
+                    120
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "securehub-scan-failures",
+      "title": "Scan failure ratio above 30%",
+      "condition": "C",
+      "for": "0s",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "labels": {
+        "team": "securehub",
+        "severity": "warning"
+      },
+      "annotations": {
+        "summary": "More than 30% of scans finished FAILED in the last 30 minutes.",
+        "description": "Check scanner worker logs and the 'Scan lifecycle' dashboard for failure reasons."
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 1800,
+            "to": 0
+          },
+          "datasourceUid": "${PROMETHEUS_UID}",
+          "model": {
+            "refId": "A",
+            "expr": "sum(increase(securehub_scan_transitions_total{deployment_environment=\"production\",status=\"FAILED\"}[30m])) / sum(increase(securehub_scan_transitions_total{deployment_environment=\"production\",status=~\"SUCCEEDED|INCOMPLETE|FAILED\"}[30m]))",
+            "instant": true,
+            "range": false
+          }
+        },
+        {
+          "refId": "C",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "A",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "gt",
+                  "params": [
+                    0.3
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "securehub-lease-expired",
+      "title": "Scanner leases expiring",
+      "condition": "C",
+      "for": "0s",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "labels": {
+        "team": "securehub",
+        "severity": "warning"
+      },
+      "annotations": {
+        "summary": "More than 3 scanner leases expired in 15 minutes.",
+        "description": "Scanner workers may be crashing, overloaded or unable to reach the Scans service."
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 900,
+            "to": 0
+          },
+          "datasourceUid": "${PROMETHEUS_UID}",
+          "model": {
+            "refId": "A",
+            "expr": "sum(increase(securehub_scan_recoveries_total{deployment_environment=\"production\",reason=\"LEASE_EXPIRED\"}[15m]))",
+            "instant": true,
+            "range": false
+          }
+        },
+        {
+          "refId": "C",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "A",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "gt",
+                  "params": [
+                    3
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "securehub-no-telemetry",
+      "title": "No telemetry from the platform API",
+      "condition": "C",
+      "for": "0s",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "labels": {
+        "team": "securehub",
+        "severity": "critical"
+      },
+      "annotations": {
+        "summary": "No metrics have arrived from the platform API for 10 minutes.",
+        "description": "The API, the OpenTelemetry Collector or the Grafana Cloud export is down. Check `docker compose ps` and collector logs on the Droplet."
+      },
+      "data": [
+        {
+          "refId": "A",
+          "relativeTimeRange": {
+            "from": 600,
+            "to": 0
+          },
+          "datasourceUid": "${PROMETHEUS_UID}",
+          "model": {
+            "refId": "A",
+            "expr": "absent_over_time(http_server_active_requests{service_name=\"platform\",deployment_environment=\"production\"}[10m])",
+            "instant": true,
+            "range": false
+          }
+        },
+        {
+          "refId": "C",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "refId": "C",
+            "type": "threshold",
+            "expression": "A",
+            "conditions": [
+              {
+                "evaluator": {
+                  "type": "gt",
+                  "params": [
+                    0
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

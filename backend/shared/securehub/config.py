@@ -29,7 +29,6 @@ class Settings:
     service_name: str
     environment: str
     database_url: str
-    demo_auth_enabled: bool
     auth_provider: str
     scan_provider: str
     allowed_scan_providers: frozenset[str]
@@ -42,14 +41,11 @@ class Settings:
     @classmethod
     def from_environment(cls) -> "Settings":
         environment = os.getenv("SECUREHUB_ENV", "local").lower()
-        demo_auth = os.getenv("DEMO_AUTH_ENABLED", "false").lower() == "true"
         auth_provider = os.getenv("AUTH_PROVIDER", "database").lower()
         scan_provider = os.getenv("SCAN_PROVIDER", "local").lower()
         allowed = _csv(os.getenv("SCAN_PROVIDERS_ALLOWED", "local"))
         database_url = os.getenv("DATABASE_URL", "")
 
-        if environment == "production" and demo_auth:
-            raise RuntimeError("Production profile rejects demo authentication")
         if scan_provider not in allowed:
             raise RuntimeError("SCAN_PROVIDER must be included in SCAN_PROVIDERS_ALLOWED")
         if scan_provider != "local":
@@ -79,7 +75,6 @@ class Settings:
             service_name=os.getenv("SERVICE_NAME", "platform"),
             environment=environment,
             database_url=database_url,
-            demo_auth_enabled=demo_auth,
             auth_provider=auth_provider,
             scan_provider=scan_provider,
             allowed_scan_providers=allowed,

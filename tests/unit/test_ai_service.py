@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "backend" / "shared"))
 sys.path.insert(0, str(ROOT / "backend" / "domains" / "ai_analysis"))
 
 from backend.domains.ai_analysis import ai_service
+from backend.domains.ai_analysis.schemas import ChatIn, TelegramChatIn
 
 
 class _ModelsResponse:
@@ -117,18 +118,22 @@ def test_analysis_uses_chat_completions_with_a_json_schema(monkeypatch):
     def post(url, **kwargs):
         sent["url"] = url
         sent.update(kwargs)
-        return _CompletionResponse('{"summary": "ok"}')
+        return _CompletionResponse('{"summary":"ok","risk":"low","falsePositiveAssessment":"uncertain","confidence":0.5,"rationale":"review","remediation":[],"verification":[],"limitations":[],"citations":[]}')
 
     monkeypatch.setattr(ai_service.httpx, "post", post)
     result, usage, model = ai_service.ai_analysis({"findings": []})
 
-    assert result == {"summary": "ok"}
+    assert result["summary"] == "ok"
     assert usage["total_tokens"] == 20
     assert model == "security-model"
     assert sent["url"] == BASE_URL + "/chat/completions"
     assert sent["headers"] == {"Authorization": "Bearer test-api-key"}
     assert sent["json"]["response_format"]["type"] == "json_schema"
     assert sent["json"]["response_format"]["json_schema"]["schema"] == ai_service.ANALYSIS_SCHEMA
+    prompt = sent["json"]["messages"][1]["content"]
+    assert '"falsePositiveAssessment"' in prompt
+    assert '"required"' in prompt
+    assert "not the input evidence" in prompt
 
 
 def test_chat_sends_no_authorization_header_without_a_key(monkeypatch):
@@ -363,7 +368,7 @@ def test_internal_user_rejects_malformed_identity():
     assert error.value.status_code == 403
 
 
-@pytest.mark.parametrize("missing", ["AI_BASE_URL", "AI_MODEL", "AI_PROBE_TIMEOUT_SECONDS"])
+@pytest.mark.parametrize("missing", ["AI_BASE_URL", "AI_MODEL"])
 def test_missing_ai_setting_is_not_configured_and_never_probes(monkeypatch, missing):
     monkeypatch.setenv("AI_BASE_URL", BASE_URL)
     monkeypatch.delenv(missing)
@@ -386,7 +391,8 @@ def test_invalid_probe_timeout_is_not_configured(monkeypatch):
     monkeypatch.setenv("AI_BASE_URL", BASE_URL)
     monkeypatch.setenv("AI_PROBE_TIMEOUT_SECONDS", "soon")
 
-    assert ai_service.ai_status()["configured"] is False
+    assert ai_service.ai_status()["configured"] is True
+    assert ai_service.ai_status()["available"] is None
 
 
 def test_probe_uses_the_configured_timeout(monkeypatch):
@@ -411,3 +417,168 @@ def test_chat_completion_refuses_without_a_model(monkeypatch):
     with pytest.raises(ai_service.HTTPException) as error:
         ai_service.run_security_chat([{"role": "user", "content": "hi"}], {})
     assert error.value.status_code == 503
+
+
+def test_analysis_request_does_not_probe_model_listing(monkeypatch):
+    monkeypatch.setenv("AI_BASE_URL", BASE_URL)
+    monkeypatch.delenv("AI_PROBE_TIMEOUT_SECONDS", raising=False)
+    monkeypatch.setattr(ai_service.httpx, "get", lambda *a, **kw: pytest.fail("unexpected model probe"))
+    monkeypatch.setattr(ai_service.httpx, "post", lambda *a, **kw: _CompletionResponse("advice"))
+    ai_service.require_ai_available()
+    assert ai_service.run_security_chat([], {})[0] == "advice"
+
+
+def test_unsupported_model_listing_is_unverified(monkeypatch):
+    monkeypatch.setenv("AI_BASE_URL", BASE_URL)
+    request = ai_service.httpx.Request("GET", BASE_URL + "/models")
+    monkeypatch.setattr(ai_service.httpx, "get", lambda *a, **kw: ai_service.httpx.Response(405, request=request))
+    status = ai_service.ai_status()
+    assert status["configured"] is True
+    assert status["available"] is None
+    ai_service.require_ai_available()
+
+
+@pytest.mark.parametrize("upstream, expected", [(401, 503), (403, 503), (404, 503), (429, 429), (400, 502), (500, 503)])
+def test_provider_http_errors_are_sanitized(monkeypatch, upstream, expected):
+    monkeypatch.setenv("AI_BASE_URL", BASE_URL)
+    request = ai_service.httpx.Request("POST", BASE_URL + "/chat/completions")
+    monkeypatch.setattr(ai_service.httpx, "post", lambda *a, **kw: ai_service.httpx.Response(upstream, request=request, text="secret provider details"))
+    with pytest.raises(ai_service.HTTPException) as error:
+        ai_service.run_security_chat([], {})
+    assert error.value.status_code == expected
+    assert "secret provider details" not in error.value.detail
+
+
+def test_invalid_structured_analysis_is_rejected(monkeypatch):
+    monkeypatch.setenv("AI_BASE_URL", BASE_URL)
+    monkeypatch.setattr(ai_service.httpx, "post", lambda *a, **kw: _CompletionResponse('{"summary":"only"}'))
+    with pytest.raises(ai_service.HTTPException) as error:
+        ai_service.ai_analysis({"findings": []})
+    assert error.value.status_code == 502
+    assert "invalid analysis" in error.value.detail
+class _RecordingConnection:
+    """Record every statement; reads find nothing so chat starts a new conversation."""
+
+    def __init__(self):
+        self.statements = []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_args):
+        return False
+
+    def execute(self, query, params=()):
+        self.statements.append((query, params))
+        return self
+
+    def fetchone(self):
+        return None
+
+    def fetchall(self):
+        return []
+
+
+def test_chat_is_read_only_for_project_state(monkeypatch):
+    # Chat is open to every project role, so it may only record the asker's own
+    # conversation; it never writes analyses, findings, scans or configuration.
+    connection = _RecordingConnection()
+    monkeypatch.setattr(ai_service, "db", lambda: connection)
+    monkeypatch.setattr(ai_service, "guardrails_for", lambda _project: {"redactPii": False, "monthlyTokenBudget": 10**6})
+    monkeypatch.setattr(ai_service, "require_ai_available", lambda: None)
+    monkeypatch.setattr(ai_service, "monthly_ai_usage", lambda _project: 0)
+    monkeypatch.setattr(ai_service, "run_security_chat", lambda _messages, _context: ("answer", {}, "security-model"))
+    monkeypatch.setattr(ai_service, "audit", lambda *_args: None)
+
+    result = ai_service.chat_for_user(
+        "project-id",
+        ChatIn(question="Is this finding exploitable?", finding_id="finding-id"),
+        ("viewer-id", "viewer@example.com", "Viewer"),
+    )
+
+    assert result["answer"] == "answer"
+    writes = [query for query, _ in connection.statements if not query.lstrip().lower().startswith("select")]
+    assert writes
+    assert all(
+        query.startswith(("insert into ai_conversations", "insert into ai_chat_messages", "update ai_conversations"))
+        for query in writes
+    )
+    finding_query, finding_params = next(
+        (query, params) for query, params in connection.statements if "from findings" in query
+    )
+    assert "where project_id=%s and id=%s" in finding_query
+    assert finding_params == ["project-id", "finding-id"]
+
+
+def test_monthly_budget_retry_after_counts_to_the_next_calendar_month():
+    now = datetime(2026, 1, 31, 12, 0, tzinfo=timezone.utc)
+    assert ai_service.monthly_budget_reset(now) == datetime(2026, 2, 1, tzinfo=timezone.utc)
+    assert ai_service.monthly_budget_retry_after(now) == 12 * 3600
+    # Rounding upward keeps a retry from landing just before the reset.
+    assert ai_service.monthly_budget_retry_after(
+        datetime(2026, 12, 31, 23, 59, 59, 500000, tzinfo=timezone.utc)
+    ) == 1
+
+
+def test_analysis_budget_rejection_reports_the_monthly_retry(monkeypatch):
+    monkeypatch.setattr(ai_service, "analysis_items", lambda *_args, **_kwargs: [{"id": "finding-1"}])
+    monkeypatch.setattr(ai_service, "require_ai_available", lambda: None)
+    monkeypatch.setattr(
+        ai_service,
+        "guardrails_for",
+        lambda _project: {"redactPii": False, "redactSecrets": False, "monthlyTokenBudget": 10, "minConfidence": 0},
+    )
+    monkeypatch.setattr(ai_service, "monthly_ai_usage", lambda _project: 10)
+
+    with pytest.raises(ai_service.HTTPException) as error:
+        ai_service.create_analysis("project-id", ("user-id", "user@example.com", "Owner"))
+
+    assert error.value.status_code == 429
+    assert int(error.value.headers["Retry-After"]) >= 1
+
+
+def test_chat_budget_rejection_reports_the_monthly_retry(monkeypatch):
+    connection = _RecordingConnection()
+    monkeypatch.setattr(ai_service, "db", lambda: connection)
+    monkeypatch.setattr(
+        ai_service,
+        "guardrails_for",
+        lambda _project: {"redactPii": False, "monthlyTokenBudget": 100},
+    )
+    monkeypatch.setattr(ai_service, "require_ai_available", lambda: None)
+    monkeypatch.setattr(ai_service, "monthly_ai_usage", lambda _project: 100)
+    monkeypatch.setattr(ai_service, "run_security_chat", lambda *_args: pytest.fail("budget was exceeded"))
+
+    with pytest.raises(ai_service.HTTPException) as error:
+        ai_service.chat_for_user(
+            "project-id",
+            ChatIn(question="Is this finding exploitable?"),
+            ("viewer-id", "viewer@example.com", "Viewer"),
+        )
+
+    assert error.value.status_code == 429
+    assert int(error.value.headers["Retry-After"]) >= 1
+
+
+def test_telegram_budget_rejection_reports_the_monthly_retry(monkeypatch):
+    class _TelegramConnection(_RecordingConnection):
+        def fetchone(self):
+            return ("user-id", "user@example.com", "Owner")
+
+    monkeypatch.setattr(ai_service, "db", lambda: _TelegramConnection())
+    monkeypatch.setattr(
+        ai_service,
+        "guardrails_for",
+        lambda _project: {"redactPii": False, "monthlyTokenBudget": 100},
+    )
+    monkeypatch.setattr(ai_service, "require_ai_available", lambda: None)
+    monkeypatch.setattr(ai_service, "monthly_ai_usage", lambda _project: 100)
+
+    with pytest.raises(ai_service.HTTPException) as error:
+        ai_service.telegram_chat(
+            "project-id",
+            TelegramChatIn(user_id="11111111-1111-1111-1111-111111111111", question="Summarize risk"),
+        )
+
+    assert error.value.status_code == 429
+    assert int(error.value.headers["Retry-After"]) >= 1

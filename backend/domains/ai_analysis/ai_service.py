@@ -57,7 +57,7 @@ def actor(credential: str | None) -> Any:
     """Resolve a request credential using shared authentication policy."""
 
     settings = get_settings()
-    return resolve_actor(credential, db, settings.auth_provider, settings.demo_auth_enabled)
+    return resolve_actor(credential, db, settings.auth_provider)
 
 
 def membership(
@@ -134,7 +134,7 @@ def audit(
 
 # Stored on analyses and chat messages; the deployment's model, not a vendor, identifies the AI used.
 AI_PROVIDER_LABEL = "configured"
-NOT_CONFIGURED = "AI is not configured (set AI_BASE_URL, AI_MODEL and AI_PROBE_TIMEOUT_SECONDS)."
+NOT_CONFIGURED = "AI is not configured (set AI_BASE_URL and AI_MODEL)."
 
 
 def ai_base_url() -> str:
@@ -180,13 +180,19 @@ def ai_status() -> dict[str, Any]:
     status: dict[str, Any] = {"model": model, "configured": False, "available": False, "reason": ""}
     base_url = ai_base_url()
     probe_timeout = ai_probe_timeout()
-    if not base_url or not model or probe_timeout is None:
+    if not base_url or not model:
         return {**status, "reason": NOT_CONFIGURED}
     status["configured"] = True
+    if probe_timeout is None:
+        return {**status, "available": None, "reason": "Model availability has not been verified."}
     try:
         response = httpx.get(base_url + "/models", headers=_ai_headers(), timeout=probe_timeout)
         response.raise_for_status()
         names = [str(item.get("id", "")) for item in response.json().get("data", []) if isinstance(item, dict)]
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code in {404, 405}:
+            return {**status, "available": None, "reason": "Model-list diagnostic is unsupported; availability is unverified."}
+        return {**status, "reason": "The AI service could not be reached."}
     except (httpx.HTTPError, ValueError, AttributeError):
         return {**status, "reason": "The AI service could not be reached."}
     if not _model_listed(model, names):
@@ -195,12 +201,11 @@ def ai_status() -> dict[str, Any]:
 
 
 def require_ai_available() -> dict[str, Any]:
-    """Refuse AI work with a clear 503 when the AI endpoint cannot serve it."""
+    """Require configuration without assuming the provider supports model listing."""
 
-    status = ai_status()
-    if not status["available"]:
-        raise HTTPException(503, "AI unavailable: " + status["reason"])
-    return status
+    if not ai_base_url() or not ai_model():
+        raise HTTPException(503, "AI unavailable: " + NOT_CONFIGURED)
+    return {"model": ai_model(), "configured": True}
 
 
 def _chat_completion(messages: list[dict[str, str]], response_format: dict[str, Any] | None = None) -> tuple[str, dict[str, Any], str]:
@@ -224,13 +229,34 @@ def _chat_completion(messages: list[dict[str, str]], response_format: dict[str, 
             headers=_ai_headers(),
             timeout=float(os.getenv("AI_TIMEOUT_SECONDS", "300")),
         )
-    except httpx.TransportError as exc:
+        response.raise_for_status()
+    except httpx.TimeoutException as exc:
+        raise HTTPException(504, "AI unavailable: The AI request timed out.") from exc
+    except httpx.HTTPStatusError as exc:
+        status = exc.response.status_code
+        if status in {401, 403}:
+            detail, code = "The AI provider rejected the credentials or access.", 503
+        elif status == 404:
+            detail, code = "The AI model or endpoint is unavailable.", 503
+        elif status == 429:
+            detail, code = "The AI provider rate limit or quota was reached.", 429
+        elif status in {400, 405, 422}:
+            detail, code = "The AI provider does not support this request.", 502
+        else:
+            detail, code = "The AI provider could not complete the request.", 503
+        raise HTTPException(code, "AI unavailable: " + detail) from exc
+    except httpx.HTTPError as exc:
         raise HTTPException(503, "AI unavailable: The AI service could not be reached.") from exc
-    response.raise_for_status()
-    body = response.json()
-    choices = body.get("choices") or [{}]
-    content = str((choices[0].get("message") or {}).get("content") or "").strip()
-    return content, body.get("usage") or {}, model
+    try:
+        body = response.json()
+        choices = body.get("choices") or []
+        content = choices[0]["message"]["content"]
+        usage = body.get("usage") or {}
+        if not isinstance(content, str) or not content.strip() or not isinstance(usage, dict):
+            raise ValueError("invalid completion")
+    except (ValueError, TypeError, KeyError, IndexError, AttributeError) as exc:
+        raise HTTPException(502, "AI unavailable: The AI provider returned an invalid response.") from exc
+    return content.strip(), usage, model
 
 
 def ai_analysis(items: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], str]:
@@ -246,15 +272,33 @@ def ai_analysis(items: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], 
             {"role": "system", "content": instructions},
             {
                 "role": "user",
-                "content": "Return JSON matching the supplied schema. Analyze this bounded scanner evidence:\n"
+                "content": "Return only an analysis JSON object matching this schema, not the input evidence. "
+                "Include every required field and use only the permitted enum values. Schema:\n"
+                + json.dumps(ANALYSIS_SCHEMA, separators=(",", ":"))
+                + "\nAnalyze this bounded scanner evidence:\n"
                 + json.dumps(items, separators=(",", ":"), default=str),
             },
         ],
         {"type": "json_schema", "json_schema": {"name": "security_analysis", "strict": True, "schema": ANALYSIS_SCHEMA}},
     )
-    if not raw:
-        raise RuntimeError("The AI service returned no structured output")
-    return json.loads(raw), usage, model
+    try:
+        result = json.loads(raw)
+        if not isinstance(result, dict) or set(result) != set(ANALYSIS_SCHEMA["required"]):
+            raise ValueError("invalid fields")
+        for name, schema in ANALYSIS_SCHEMA["properties"].items():
+            value = result[name]
+            kind = schema["type"]
+            if kind == "string" and not isinstance(value, str):
+                raise ValueError("invalid string")
+            if kind == "number" and (isinstance(value, bool) or not isinstance(value, (int, float))):
+                raise ValueError("invalid number")
+            if kind == "array" and (not isinstance(value, list) or not all(isinstance(item, str) for item in value)):
+                raise ValueError("invalid array")
+            if "enum" in schema and value not in schema["enum"]:
+                raise ValueError("invalid enum")
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(502, "AI unavailable: The AI provider returned an invalid analysis.") from exc
+    return result, usage, model
 
 
 def run_security_chat(
@@ -363,6 +407,21 @@ def usage_tokens(usage: dict[str, Any] | None) -> int:
         + usage.get("output_tokens", usage.get("completion_tokens", 0))
         or 0
     )
+
+
+def monthly_budget_reset(now: datetime | None = None) -> datetime:
+    """Return the next calendar-month boundary used by the usage query."""
+
+    current = now or datetime.now(timezone.utc)
+    start = current.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    return (start + timedelta(days=32)).replace(day=1)
+
+
+def monthly_budget_retry_after(now: datetime | None = None) -> int:
+    """Seconds until the monthly token budget resets, at least one."""
+
+    current = now or datetime.now(timezone.utc)
+    return max(1, math.ceil((monthly_budget_reset(current) - current).total_seconds()))
 
 
 def monthly_ai_usage(project: str) -> int:

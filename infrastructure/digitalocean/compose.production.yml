@@ -34,7 +34,7 @@ services:
   platform:
     <<: *backend
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/platform:${IMAGE_VERSION:-latest}
-    environment: {SERVICE_NAME: platform, PORT: 8000, SECUREHUB_ENV: production, DEMO_AUTH_ENABLED: "false", AI_SERVICE_URL: "http://platform:8000", SCANS_SERVICE_URL: "http://platform:8000"}
+    environment: {SERVICE_NAME: platform, PORT: 8000, SECUREHUB_ENV: production, AI_SERVICE_URL: "http://platform:8000", SCANS_SERVICE_URL: "http://platform:8000"}
     networks: [control, scanner-control]
     depends_on:
       migrate: {condition: service_completed_successfully}
@@ -128,6 +128,12 @@ services:
       platform: {condition: service_healthy}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
     networks: [scanner-control]
+
+  otel-collector:
+    environment:
+      OTEL_DEPLOYMENT_ENVIRONMENT: production
+      # Errors and slow traces are always kept; sample a quarter of the rest.
+      OTEL_TRACE_SAMPLE_PERCENT: "25"
 
 volumes: {pgdata: {}, redisdata: {}, rabbitdata: {}, caddy_data: {}, caddy_config: {}}
 networks:

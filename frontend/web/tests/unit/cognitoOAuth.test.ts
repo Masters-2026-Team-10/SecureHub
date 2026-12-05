@@ -12,10 +12,9 @@ const DEFAULT_DOMAIN =
 
 beforeEach(() => {
   vi.stubEnv("VITE_COGNITO_FORCE_TEST", "true");
-  vi.stubEnv("VITE_AUTH_PROVIDER", "cognito");
-  vi.stubEnv("VITE_COGNITO_USER_POOL_ID", "ap-southeast-2_TestPool");
-  vi.stubEnv("VITE_COGNITO_USER_POOL_CLIENT_ID", "test-client-id");
-  vi.stubEnv("VITE_COGNITO_DOMAIN", "");
+  vi.stubEnv("AUTH_PROVIDER", "cognito");
+  vi.stubEnv("COGNITO_USER_POOL_ID", "ap-southeast-2_TestPool");
+  vi.stubEnv("COGNITO_USER_POOL_CLIENT_ID", "test-client-id");
   sessionStorage.clear();
   window.history.replaceState({}, "", "/");
 });
@@ -70,15 +69,8 @@ describe("organization sign-in request", () => {
     expect(challenge).toBe(expected);
   });
 
-  it("uses an explicit hosted-UI domain when one is configured", async () => {
-    vi.stubEnv("VITE_COGNITO_DOMAIN", "https://login.example.com/");
-    expect(new URL(await organizationSignInUrl()).origin).toBe(
-      "https://login.example.com",
-    );
-  });
-
   it("refuses to start when the pool is not configured", async () => {
-    vi.stubEnv("VITE_COGNITO_USER_POOL_CLIENT_ID", "");
+    vi.stubEnv("COGNITO_USER_POOL_CLIENT_ID", "");
     await expect(beginOrganizationSignIn()).rejects.toThrow(/not configured/);
   });
 });

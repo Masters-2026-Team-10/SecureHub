@@ -64,7 +64,7 @@ SecureHub/
 ├── tests/acceptance/                Baseline HTTP acceptance script
 ├── skills/                           Repository engineering skill and references
 ├── docs/design-docs/                 Architecture, operations, and structure documentation
-├── docs/exec-plans/                  Execution plans and gap work items
+├── docs/exec-plans/                  Execution plans and gap work items (migrated to openspec/changes/)
 ├── CONTRIBUTING.md                  Mandatory contributor workflow and review policy
 └── scripts/local_setup/             Local operator CLI (POSIX + PowerShell)
 ```
@@ -228,11 +228,11 @@ AI uses any OpenAI-compatible endpoint (`AI_BASE_URL`, `AI_MODEL`, optional `AI_
 
 ### State, refresh, and failure handling
 
-PostgreSQL is the source of truth for scan requests, jobs, attempts, leases, fencing tokens, retry state, raw JSON evidence, and event processing. RabbitMQ delivers work but does not decide which result is authoritative. A worker result is accepted only when its attempt and fencing token are still current; recovery detects expired leases and schedules bounded retries. Cancellation is available through the API; the frontend is unchanged. Scan states include `QUEUED`, `RUNNING`, `RETRY_WAIT`, `PROCESSING_RESULTS`, `SUCCEEDED`, `INCOMPLETE`, `FAILED`, `CANCELLATION_REQUESTED`, and `CANCELLED`. See the [scanner orchestration reference](docs/design-docs/scanner-orchestration.md) for exact meanings, table responsibilities, retries, and event recovery.
+PostgreSQL is the source of truth for scan requests, jobs, attempts, leases, fencing tokens, retry state, raw JSON evidence, and event processing. RabbitMQ delivers work but does not decide which result is authoritative. A worker result is accepted only when its attempt and fencing token are still current; recovery detects expired leases and schedules bounded retries. Cancellation is available through the API; the frontend is unchanged. Scan states include `QUEUED`, `RUNNING`, `RETRY_WAIT`, `PROCESSING_RESULTS`, `SUCCEEDED`, `INCOMPLETE`, `FAILED`, `CANCELLATION_REQUESTED`, and `CANCELLED`. See the [scanner orchestration reference](openspec/specs/scanner-orchestration/spec.md) for exact meanings, table responsibilities, retries, and event recovery.
 
 ## Architecture diagrams
 
-SecureHub's architecture documentation is maintained in [`docs/design-docs/architecture-diagrams/README.md`](docs/design-docs/architecture-diagrams/README.md), the entrypoint for current and target diagrams. The current database tables, status meanings, recovery workflow, event flow, and DB-only raw report choice are explained in [`docs/design-docs/scanner-orchestration.md`](docs/design-docs/scanner-orchestration.md).
+SecureHub's architecture documentation is maintained in [`docs/design-docs/architecture-diagrams/README.md`](docs/design-docs/architecture-diagrams/README.md), the entrypoint for current and target diagrams. The current database tables, status meanings, recovery workflow, event flow, and DB-only raw report choice are explained in [`openspec/specs/scanner-orchestration/spec.md`](openspec/specs/scanner-orchestration/spec.md).
 
 > The diagrams describe the intended architecture. Review [Current implementation status](#current-implementation-status) for implementation scope; this change has not been acceptance-tested here.
 
@@ -489,7 +489,7 @@ The login page accepts an email address and password. All three seeded accounts 
 
 Successful login creates a random server-side session whose SHA-256 digest, expiry, and last-use timestamp are stored in PostgreSQL. The browser receives an HttpOnly, SameSite=Lax cookie; its login response does not include the raw token. SecureHub's existing command-line acceptance flow may explicitly request a token with the `X-SecureHub-CLI: 1` header when no browser `Origin` header is present. Sign-out revokes the database session. Project APIs resolve the user from that session and enforce project membership and role.
 
-Set `AUTH_PROVIDER=database` for the local database login. Set `AUTH_PROVIDER=cognito` to authenticate against the project's AWS Cognito user pool while SecureHub's frontend, backend, and PostgreSQL remain local. `AUTH_PROVIDER=okta` reserves the external OIDC mode, but the Okta redirect/callback adapter is not implemented yet and must not be selected for a deployment until completed. Legacy `AUTH_PROVIDER=demo` is retained only for isolated development and is rejected by the production profile. For Cognito, see [Cognito sign-in with AWS](#cognito-sign-in-with-aws).
+Set `AUTH_PROVIDER=database` for the local database login. Set `AUTH_PROVIDER=cognito` to authenticate against the project's AWS Cognito user pool while SecureHub's frontend, backend, and PostgreSQL remain local. `AUTH_PROVIDER=okta` reserves the external OIDC mode, but the Okta redirect/callback adapter is not implemented yet and must not be selected for a deployment until completed. For Cognito, see [Cognito sign-in with AWS](#cognito-sign-in-with-aws).
 
 ### Project permission matrix
 
@@ -497,14 +497,16 @@ Permissions are evaluated from the current PostgreSQL `project_members` record o
 
 | Capability | Viewer | Editor | Owner |
 |---|:---:|:---:|:---:|
-| View assigned project, scans, findings, sources, and reports | Yes | Yes | Yes |
+| View assigned project, scans, findings, sources, people, and reports | Yes | Yes | Yes |
+| Export findings and ask project AI chat (answers only, no actions) | Yes | Yes | Yes |
 | Configure personal notification preferences and link personal Telegram | Yes | Yes | Yes |
 | Add findings comments | No | Yes | Yes |
-| Register public GitHub sources and start scans | No | Yes | Yes |
-| Request AI analysis for accessible findings/scans | Yes | Yes | Yes |
+| Register public GitHub sources, manage scan configurations, confirm DAST authorization, and run or cancel scans | No | Yes | Yes |
+| Change review state or assignee | No | Yes | Yes |
+| Request new AI analysis for accessible findings/scans | No | Yes | Yes |
 | Grant access, remove members, or change roles | No | No | Yes |
 
-Telegram read commands independently resolve the linked user and enforce the same current membership. The bot currently exposes no Editor or Owner mutation commands.
+Telegram commands independently resolve the linked user and enforce the same current membership: questions need Viewer, and starting a repository scan needs Editor. A project always keeps at least one Owner.
 
 ## Cognito sign-in with AWS
 
@@ -522,7 +524,6 @@ Set the AWS pool and public app client in the root `.env`:
 AUTH_PROVIDER=cognito
 COGNITO_USER_POOL_ID=ap-southeast-2_XXXXXXXXX
 COGNITO_USER_POOL_CLIENT_ID=your-public-app-client-id
-VITE_COGNITO_SIGNUP=true
 ```
 
 Use an app client with no client secret and enable the `ALLOW_USER_SRP_AUTH` flow. Configure email as a required, auto-verified attribute; enable self sign-up if users should see **Create an account**; and enable TOTP MFA in the user pool. Cognito sends confirmation and password-reset codes to real email addresses. The web app uses Amplify's default AWS endpoint and SRP flow.
@@ -535,7 +536,7 @@ Then rebuild and start the local app:
 
 Open <http://localhost:8080>. To exercise the seeded Owner's project access with a real email address, sign in with database auth first and invite that address from project settings. Then switch `AUTH_PROVIDER` to `cognito`, register with the invited email, confirm it from the real inbox, and enroll an authenticator app. On first Cognito sign-in, the pending invitation is accepted and the project role is applied. `owner@demo.local` is a seed-only address and cannot receive AWS confirmation emails.
 
-Both the backend and the Vite development server read the same root `.env`, so there is no second file to keep in sync. To use the Vite development server instead of the Docker-built web app, set `AUTH_PROVIDER=cognito`, `COGNITO_USER_POOL_ID`, `COGNITO_USER_POOL_CLIENT_ID`, and `VITE_COGNITO_SIGNUP` in the root `.env`, then restart `npm run dev`. Docker passes the same values into the web build. `frontend/web/.env` is no longer read; if an older checkout still has one, move its Cognito values to the root `.env`. If `AUTH_PROVIDER` is omitted, the web app selects Cognito whenever both pool IDs are present; set `AUTH_PROVIDER=database` to force local login.
+Both the backend and the Vite development server read the same root `.env`, so there is no second file to keep in sync. To use the Vite development server instead of the Docker-built web app, set `AUTH_PROVIDER=cognito`, `COGNITO_USER_POOL_ID`, and `COGNITO_USER_POOL_CLIENT_ID` in the root `.env`, then restart `npm run dev`. Docker passes the same values into the web build. `frontend/web/.env` is no longer read; if an older checkout still has one, move its Cognito values to the root `.env`. If `AUTH_PROVIDER` is omitted, the web app selects Cognito whenever both pool IDs are present; set `AUTH_PROVIDER=database` to force local login.
 
 Set `AUTH_PROVIDER=database` and rebuild/restart to return to database login. Existing database users, sessions, and memberships stay in PostgreSQL.
 
@@ -543,26 +544,19 @@ Set `AUTH_PROVIDER=database` and rebuild/restart to return to database login. Ex
 |---|---|
 | `AUTH_PROVIDER` | Selects local `database` auth or AWS `cognito` auth |
 | `COGNITO_USER_POOL_ID` / `COGNITO_USER_POOL_CLIENT_ID` | AWS user pool and public app client |
-| `VITE_COGNITO_SIGNUP` | Shows account creation when `true`; leave `false` for invite-only workspaces |
-| `VITE_COGNITO_GOOGLE_LOGIN` | `true` shows **Continue with your organization** on the login page; requires Google as an identity provider on the pool |
-| `VITE_COGNITO_DOMAIN` | Optional hosted-UI domain override; derived from the pool ID when empty |
+
+When `AUTH_PROVIDER=cognito`, the login page always offers email/password, self sign-up, and the Google organization button. The pool must allow self sign-up and have Google plus a hosted-UI domain configured, or those paths will fail at Cognito.
 
 ### Organization sign-in with Google
 
-When the pool has Google as an identity provider, the login page shows **Continue with your organization** above the email form. It is a real Cognito hosted-UI redirect (`/oauth2/authorize` with `identity_provider=Google`), not a mock: the button leaves SecureHub for Google, and the return trip signs in the same way as email/password.
-
-Set the flag in the root `.env` and rebuild the web image:
-
-```dotenv
-VITE_COGNITO_GOOGLE_LOGIN=true
-```
+When the pool has Google as an identity provider, the login page shows **Continue with your organization** above the email form. It is a real Cognito hosted-UI redirect (`/oauth2/authorize` with `identity_provider=Google`), not a mock: the button leaves SecureHub for Google, and the return trip signs in the same way as email/password. The button appears automatically whenever `AUTH_PROVIDER=cognito`.
 
 In the Cognito console:
 
 1. Add Google as an identity provider on the user pool, with the client ID and secret from the Google Cloud OAuth client, and map the `email` and `email_verified` attributes.
 2. Enable **Authorization code grant** on the app client and allow the `openid`, `email`, and `profile` scopes.
 3. Add every callback URL the app uses to the app client, each exactly as the browser will send it, including the trailing slash: `http://localhost:8080/` for the Docker web app and `http://127.0.0.1:5173/` for `npm run dev`. A missing callback URL ends the round trip on Cognito's error page before SecureHub sees it.
-4. Create the hosted-UI domain if the pool does not have one. The app derives `https://<region><pool-id-without-underscore>.auth.<region>.amazoncognito.com` from `COGNITO_USER_POOL_ID`; set `VITE_COGNITO_DOMAIN` to use a custom domain instead.
+4. Create the hosted-UI domain if the pool does not have one. The app derives `https://<region><pool-id-without-underscore>.auth.<region>.amazoncognito.com` from `COGNITO_USER_POOL_ID`.
 
 On return, the browser checks the OAuth `state`, exchanges the authorization code for an ID token using its PKCE verifier, strips the callback from the address bar, and posts the ID token once to `/api/v1/auth/cognito/session`. The backend verifies the signature, issuer, audience, expiry, and verified email exactly as it does for password sign-in, so Google users still need an invitation to reach a project. The hosted-UI round trip needs no backend endpoint or secret; the app client must remain public (no client secret).
 
@@ -630,7 +624,7 @@ For self sign-up and authenticator enrolment to succeed against a real pool:
 | Password reset | "Forgot password?" → code → new password | Returns to sign-in with a success notice |
 | Forced password change | Admin-created user with a temporary password | "Set a new password" challenge |
 | Wrong input | Existing email, wrong code, mismatched passwords | Specific honest messages: account exists, code mismatch, passwords do not match |
-| Organization sign-in | `VITE_COGNITO_GOOGLE_LOGIN=true`, then **Continue with your organization** → Google account | Back on SecureHub signed in under the Google email; an invited email gets its project role, an uninvited one has no project access |
+| Organization sign-in | **Continue with your organization** → Google account | Back on SecureHub signed in under the Google email; an invited email gets its project role, an uninvited one has no project access |
 | Post-sign-in sanity | Open Projects, Scans, and Findings | API calls succeed; a 401 indicates a token or SecureHub-session validation problem |
 
 ### Regression check
@@ -759,7 +753,7 @@ The Findings screen reads normalized finding records from PostgreSQL with basic 
 
 ### AI-assisted false-positive review
 
-Finding and completed-scan analysis uses the configured OpenAI-compatible endpoint (`AI_BASE_URL`, `AI_MODEL`, optional `AI_API_KEY`). SecureHub checks that it is reachable and offers the model; if not, the API returns 503 and pressing **Explain with AI** shows an "AI unavailable" toast. The result is persisted with model, status, usage metadata, summary, risk, false-positive assessment, confidence, rationale, remediation, verification steps, limitations, and bounded citations.
+Finding and completed-scan analysis uses the configured OpenAI-compatible chat endpoint (`AI_BASE_URL`, `AI_MODEL`, optional `AI_API_KEY`). The actual request determines availability; the optional model-list diagnostic does not block analysis. Providers must support the requested structured JSON schema. The result is persisted with model, status, usage metadata, summary, risk, false-positive assessment, confidence, rationale, remediation, verification steps, limitations, and bounded citations.
 
 Selecting a finding automatically retrieves its newest completed recommendation from PostgreSQL. **Explain with AI** creates the first recommendation. Once one exists, the action is labelled **Regenerate AI recommendation** and deliberately creates a new version; ordinary API requests reuse the newest completed record unless `force=true` is supplied. This avoids repeated token use while retaining previous results for audit history.
 
@@ -964,7 +958,6 @@ S3-compatible evidence storage is not configured in the environment templates or
 |---|---|
 | `SECUREHUB_ENV` | Runtime profile, normally `local` |
 | `AUTH_PROVIDER` | `database` for database login or `cognito` to use the configured Cognito pool; only one provider is active at a time |
-| `DEMO_AUTH_ENABLED` | Enables header-based demo identities |
 | `LOCAL_DEMO_PASSWORD` | Initial password assigned to seeded local database users; generated during a new setup |
 | `SESSION_HOURS` | Database-session lifetime in hours |
 | `SESSION_SECRET` | Generated local session secret |
@@ -1002,9 +995,8 @@ S3-compatible evidence storage is not configured in the environment templates or
 | `PUBLIC_URL` | Browser-facing application URL |
 | `COGNITO_USER_POOL_ID` | Cognito user pool whose ID tokens the authentication service verifies during session exchange |
 | `COGNITO_USER_POOL_CLIENT_ID` | Cognito app client ID checked against the ID-token audience |
-| `VITE_COGNITO_USER_POOL_ID` | Optional build-time override; the web build defaults to `COGNITO_USER_POOL_ID` from the root `.env` |
-| `VITE_COGNITO_USER_POOL_CLIENT_ID` | Optional build-time override; the web build defaults to `COGNITO_USER_POOL_CLIENT_ID` from the root `.env` |
-| `VITE_COGNITO_SIGNUP` | `true` shows "Create an account" on the login page; the pool must also allow self sign-up |
+
+`COGNITO_USER_POOL_ID` and `COGNITO_USER_POOL_CLIENT_ID` are the only Cognito settings; the web build reads the same two values.
 
 Never commit `.env`, provider credentials, bot tokens, private keys, or secret Terraform variable files.
 
@@ -1143,7 +1135,7 @@ Only `cloud plan` and `cloud status` currently invoke Terraform. These commands 
 ./scripts/local_setup/securehub cloud rollback
 ```
 
-Do not run `terraform apply` until image publication, secure `.env.cloud` delivery, remote deployment, migrations, backup coordination, and smoke testing have been implemented and reviewed. The hosted profile disables demo authentication, but real OIDC login is not implemented yet; this is a blocker for a usable public deployment.
+Do not run `terraform apply` until image publication, secure `.env.cloud` delivery, remote deployment, migrations, backup coordination, and smoke testing have been implemented and reviewed. The hosted profile supports database login and AWS Cognito; the reserved `okta` OIDC mode is not implemented yet and must not be selected for a public deployment.
 
 ## Validation performed
 
@@ -1294,7 +1286,7 @@ This assessment compares the running repository with `Design_Implementation_Idea
 | Telegram linking, delivery, questions, and permission checks | Partial | One shared bot supports account linking, polling/webhook modes, authorized scan/finding questions, scan triggers for permitted public repos, preferences, delivery records, bounded retries, and revocation checks. A real end-to-end account delivery remains a manual external verification, and the platform-operator responsibility questioned in review comment 10 is operational rather than a project role. |
 | Service separation and durable event workflow | Partial | PostgreSQL outbox/inbox processing, RabbitMQ dispatch, worker leases/fencing, retries, cancellation API, and findings event ingestion are implemented. Backend services still share a Python library and schema; operational DLQ replay and service-owned data boundaries remain future work. |
 | Insights, guardrails, schedules, and extensible scanners | Partial | These have working local UI/API foundations, metrics, schedules, and a registry contract. Richer recurrence/SLA forecasting, durable scheduling, and additional scanner workers remain future work. |
-| AI-agent and platform observability | Missing | There is no OpenTelemetry instrumentation or Collector, trace/context propagation, prompt/model/tool spans, Langfuse integration, Prometheus metrics, Loki logs, Tempo traces, Grafana dashboards, alert rules, or self-hosted observability deployment. Health endpoints and container logs alone do not satisfy this requirement. |
+| AI-agent and platform observability | Partial | Platform observability is implemented: OpenTelemetry in the browser, API, workers and scanners, one OpenTelemetry Collector that redacts and samples, Grafana Cloud for metrics, logs and traces, correlation IDs and trace context carried through the outbox and RabbitMQ, and dashboards and alert rules kept as JSON and applied by CI (see [docs/design-docs/observability-grafana-cloud.md](docs/design-docs/observability-grafana-cloud.md)). AI-agent telemetry (prompt, model and tool spans, token and budget use, guardrail outcomes) is not implemented yet. |
 | Production deployment and recovery | Partial | DigitalOcean Terraform, production Compose, Caddy, local backup/restore, health checks, and resource limits exist. Automated secret injection, deployment/rollback, coordinated PostgreSQL/object backup, restore drills, monitoring, and hardened multi-tenant isolation are incomplete. |
 
 Review comment decisions reflected above are: copy/share invitations for the MVP (comments 14–15), localhost-only DAST for the MVP (comment 16), no assumed Kubernetes platform (comment 17), and Editor acting as the security reviewer once the missing review-state controls are completed (comments 4–5). The database diagram readability request (comment 11), artifact-retention decision (comment 3), and the product decision about external identity/GitHub App scope (comments 0–1) still require follow-up.
@@ -1306,7 +1298,7 @@ Review comment decisions reflected above are: copy/share invitations for the MVP
 - MinIO/S3 evidence storage, immutable finding occurrences, current pointers, and retest semantics. Raw reports currently remain in PostgreSQL pending a team decision.
 - Microsoft/Okta OIDC redirects, native Google OIDC callbacks outside the Cognito hosted UI, CSRF tokens for cookie-based deployment, invitation delivery/acceptance, and GitHub App integration. Database sessions, AWS Cognito sign-in/sign-up, Cognito-hosted Google sign-in, and API authorization are implemented.
 - Long-term semantic conversation memory and autonomous Agentic AI are intentionally not implemented. The current UI and Telegram chatbot share bounded SecureHub data and model-provider functions, but they are advisory assistants rather than an agent orchestrator: the model cannot discover or independently invoke tools. The intended agent should provide one permission-aware conversation experience to both the web UI and Telegram and connect through approved MCP servers or equivalent typed tool adapters for the SecureHub backend, scan management, findings, and notifications/ticketing. It should be able to retrieve authorized project and scan information, compare runs, explain findings, and propose actions. Before every tool call, the backend—not the model—must revalidate the authenticated user, current project membership, role, target authorization, tool permission, and validated parameters. Read operations may run within policy; starting or cancelling scans, adding targets, changing triage, assigning reviewers, creating tickets, or any other state-changing action must use explicit confirmation or a configured human-approval gate. Before agents are enabled, define an approved tool registry, per-agent least-privilege permissions, MCP/service authentication, plan/approval gates, run state and cancellation, idempotency, token/cost/time limits, human escalation, sandboxing, prompt-injection defenses, audit evidence, and repeatable safety/effectiveness evaluations. Telegram retains only bounded routing context; response usage metadata is stored when supplied.
-- AI-agent observability is not implemented. The recommended self-hosted baseline is OpenTelemetry SDKs plus an OpenTelemetry Collector, Prometheus for metrics, Tempo for traces, Loki for logs, and Grafana for dashboards and alerts. Add Langfuse only when prompt/model/tool tracing, evaluation, and token/cost analytics justify the additional service; it complements rather than replaces OpenTelemetry/Grafana. Required telemetry includes request/project/scan/conversation correlation IDs, model/provider latency and errors, redacted prompt/response metadata, tool calls and approval decisions, token/budget consumption, guardrail outcomes, retries, and agent run state. Never export raw secrets, repository credentials, unrestricted source, or private finding evidence as labels or logs.
+- Platform observability uses OpenTelemetry SDKs, one OpenTelemetry Collector and Grafana Cloud Free (managed metrics, logs and traces) instead of a self-hosted Prometheus/Loki/Tempo/Grafana stack, to keep those services off the single Droplet; the decision and its limits are recorded in `openspec/changes/observability-baseline/`. AI-agent observability is not implemented: it needs request/project/scan/conversation correlation, model/provider latency and errors, redacted prompt/response metadata, tool calls and approval decisions, token/budget consumption, guardrail outcomes, retries and agent run state. Never export raw secrets, repository credentials, unrestricted source, or private finding evidence as labels or logs.
 - Email delivery is not implemented. Telegram credentials and link generation have been API-verified; completing a human account link and observing an outbound notification remain manual external checks.
 - Redis caching and rate-limit behavior.
 - PDF reporting, full assignment queues, exception expiry, and end-to-end ticketing workflows. JSON summaries, audit history, comments, filters, and core review data are present.

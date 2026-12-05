@@ -11,6 +11,7 @@ vi.mock("../../src/api/endpoints/projects", () => ({
   projectsApi: {
     members: vi.fn(),
     updateMember: vi.fn(),
+    removeMember: vi.fn(),
     invite: vi.fn(),
   },
 }));
@@ -384,5 +385,61 @@ it("lets the owner dismiss the one-time password after copying it", async () => 
   await userEvent.click(screen.getByRole("button", { name: "Dismiss" }));
   expect(
     screen.queryByText(/One-time password: one-time-secret/),
+  ).not.toBeInTheDocument();
+});
+
+it("lets an owner remove someone from an owned project after confirming", async () => {
+  vi.mocked(projectsApi.members).mockImplementation(async () => ({
+    members: [
+      {
+        id: "u-ada",
+        email: "ada@example.test",
+        displayName: "Ada Lovelace",
+        role: "EDITOR" as const,
+      },
+    ],
+    invitations: [],
+  }));
+  vi.mocked(projectsApi.removeMember).mockResolvedValue(undefined);
+  renderUsers(projects[0], projects);
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Ada Lovelace" }),
+  );
+  expect(
+    screen.queryByRole("button", { name: "Remove from Beta" }),
+  ).not.toBeInTheDocument();
+  await userEvent.click(
+    screen.getByRole("button", { name: "Remove from Alpha" }),
+  );
+  expect(projectsApi.removeMember).not.toHaveBeenCalled();
+  await userEvent.click(
+    screen.getByRole("button", { name: "Confirm removal" }),
+  );
+  await waitFor(() =>
+    expect(projectsApi.removeMember).toHaveBeenCalledWith("p1", "u-ada"),
+  );
+  expect(
+    await screen.findByText("ada@example.test no longer has access to Alpha."),
+  ).toBeInTheDocument();
+  expect(screen.queryByLabelText("Role in Alpha")).not.toBeInTheDocument();
+});
+
+it("never offers an owner to remove their own access", async () => {
+  vi.mocked(projectsApi.members).mockImplementation(async () => ({
+    members: [
+      {
+        id: "u-self",
+        email: "owner@example.test",
+        displayName: "Owner",
+        role: "OWNER" as const,
+      },
+    ],
+    invitations: [],
+  }));
+  renderSettings();
+  await userEvent.click(await screen.findByRole("button", { name: "Owner" }));
+  expect(screen.getByLabelText("Role in Alpha")).toBeDisabled();
+  expect(
+    screen.queryByRole("button", { name: /^Remove from/ }),
   ).not.toBeInTheDocument();
 });

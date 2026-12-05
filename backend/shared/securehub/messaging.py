@@ -64,8 +64,13 @@ def publish_confirmed(
     channel: pika.adapters.blocking_connection.BlockingChannel,
     routing_key: str,
     message: dict[str, Any],
+    headers: dict[str, str] | None = None,
 ) -> None:
-    """Publish one persistent event and require a broker publisher confirm."""
+    """Publish one persistent event and require a broker publisher confirm.
+
+    ``headers`` carries trace propagation fields (``traceparent``,
+    ``x-correlation-id``) so consumers continue the producer's trace.
+    """
 
     channel.basic_publish(
         exchange=EXCHANGE,
@@ -76,6 +81,7 @@ def publish_confirmed(
             delivery_mode=2,
             message_id=str(message.get("eventId") or message.get("jobId") or ""),
             type=message.get("eventType", "ScannerJobRequested"),
+            headers=headers or None,
         ),
         mandatory=True,
     )

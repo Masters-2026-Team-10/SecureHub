@@ -1,4 +1,4 @@
-import { acquireCsrfToken, apiRequest, clearCsrfToken } from "../client";
+import { apiRequest } from "../client";
 import type { LoginSession, SessionUser } from "../../types/domain";
 import {
   cognitoConfirmPasswordReset,
@@ -11,7 +11,6 @@ import {
   cognitoSignOut,
   cognitoSignUp,
   isCognitoEnabled,
-  isCognitoSignUpEnabled,
 } from "../../auth/cognito";
 import {
   parseCurrentUser,
@@ -26,7 +25,7 @@ export interface AuthenticationConfig {
   passwordChange?: boolean;
   /** True only when the provider can email a reset code (Cognito). */
   passwordReset?: boolean;
-  /** True only when self sign-up is enabled for this workspace (Cognito). */
+  /** True for Cognito workspaces, which support self sign-up. */
   signUp?: boolean;
 }
 
@@ -111,24 +110,21 @@ export const authenticationApi = {
         ...config,
         passwordChange: false,
         passwordReset: isCognitoEnabled(),
-        signUp: isCognitoSignUpEnabled(),
+        signUp: true,
       };
     }
     return config;
   },
   currentUser: () =>
     apiRequest<SessionUser>("/v1/auth/me", {}, undefined, parseCurrentUser),
-  csrfToken: acquireCsrfToken,
   login: async (email: string, password: string) =>
     isCognitoEnabled()
       ? exchangeCognitoSession(await cognitoSignIn(email, password))
-      : completeSession(
-          await apiRequest<SignInResult>(
-            "/v1/auth/login",
-            post({ email, password }),
-            undefined,
-            parseSignInResult,
-          ),
+      : apiRequest<SignInResult>(
+          "/v1/auth/login",
+          post({ email, password }),
+          undefined,
+          parseSignInResult,
         ),
   respondToChallenge: async (answer: ChallengeAnswer) =>
     isCognitoEnabled()
@@ -167,7 +163,6 @@ export const authenticationApi = {
     try {
       await apiRequest<void>("/v1/auth/logout", { method: "POST" });
     } finally {
-      clearCsrfToken();
       if (isCognitoEnabled()) {
         await cognitoSignOut().catch(() => undefined);
       }

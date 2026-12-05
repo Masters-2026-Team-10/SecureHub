@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import re
 import secrets
@@ -19,7 +20,7 @@ from backend.shared.securehub.database import connect
 from backend.shared.securehub.security import actor as resolve_actor
 from backend.shared.securehub.security import membership as require_membership
 
-
+logger = logging.getLogger(__name__)
 db = connect
 
 
@@ -70,7 +71,6 @@ def actor(credential: str | None) -> Any:
         credential,
         db,
         settings.auth_provider,
-        settings.demo_auth_enabled,
     )
 
 
@@ -678,7 +678,8 @@ def telegram_worker(stop_event: threading.Event | None = None) -> None:
             if os.getenv("TELEGRAM_MODE", "polling") != "polling" or not delivery:
                 stop_event.wait(2)
         except Exception as exc:
-            print("telegram worker error:", str(exc)[:500], flush=True)
+            # Bot API errors can embed the token-bearing URL, so only the type is logged.
+            logger.warning("telegram worker error", extra={"error_type": type(exc).__name__})
             stop_event.wait(5)
 
 

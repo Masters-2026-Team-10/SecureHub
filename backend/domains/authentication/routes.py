@@ -11,6 +11,7 @@ from backend.domains.authentication.auth_service import (
     cognito_session,
     create_csrf_token,
     auth_provider,
+    csrf_token,
     current_user,
     initialize_local_passwords,
     revoke_session,
@@ -65,6 +66,13 @@ def cognito_login(payload: CognitoSessionIn, response: Response):
         "expiresAt": expires,
         "user": {"id": row[0], "email": row[1], "displayName": row[2]},
     }
+
+
+@router.get("/api/v1/auth/csrf")
+def csrf_proof(x_demo_user: str | None = Header(None)):
+    """Issue the session-bound proof browsers attach to unsafe requests."""
+
+    return {"token": csrf_token(x_demo_user)}
 
 
 @router.post("/api/v1/auth/logout", status_code=204)

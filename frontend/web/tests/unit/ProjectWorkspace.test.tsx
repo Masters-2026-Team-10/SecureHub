@@ -127,3 +127,23 @@ it("shows scan history on the Scans tab", () => {
     screen.getByRole("heading", { name: "Scan history" }),
   ).toBeInTheDocument();
 });
+
+it.each([
+  ["EDITOR" as const, true],
+  ["VIEWER" as const, false],
+])("shows Cancel scan to %s: %s", (role, shown) => {
+  render(
+    <MemoryRouter initialEntries={["/?scanDetail=scan-42"]}>
+      <ProjectWorkspace
+        {...baseProps}
+        project={{ ...baseProps.project, role }}
+        scans={[{ ...scan, status: "QUEUED" }]}
+        tab="Scans"
+        setTab={vi.fn()}
+      />
+    </MemoryRouter>,
+  );
+  expect(screen.queryByRole("button", { name: "Cancel scan" }) !== null).toBe(
+    shown,
+  );
+});

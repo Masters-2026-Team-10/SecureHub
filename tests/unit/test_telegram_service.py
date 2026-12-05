@@ -249,3 +249,47 @@ def test_telegram_process_start_token_links_fresh_token():
     assert any(
         "update telegram_link_tokens set used_at=now()" in query for query, _ in cursor.statements
     )
+
+
+SHOP = ("6f1c1a52-6b1e-4a3e-9d55-3d0c1d6d5a10", "Shop")
+
+
+class RoleScriptedConnection:
+    def __init__(self, role):
+        self.role = role
+        self.query = ""
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_args):
+        return False
+
+    def execute(self, query, params=()):
+        self.query = query
+        return self
+
+    def fetchone(self):
+        return (self.role,) if self.query.startswith("select role") else None
+
+
+@pytest.mark.parametrize(("role", "queued"), [("VIEWER", False), ("EDITOR", True), ("OWNER", True)])
+def test_telegram_scan_from_chat_needs_editor(role, queued):
+    with patch.object(telegram_service, "telegram_projects", return_value=[SHOP + (role,)]):
+        with patch.object(telegram_service, "db", return_value=RoleScriptedConnection(role)):
+            with patch.object(telegram_service, "_internal_post", return_value={"status": "QUEUED"}) as post:
+                result = telegram_service.telegram_start_repository_scan(
+                    "user-id", "scan https://github.com/example/repository in Shop"
+                )
+
+    assert post.called is queued
+    if not queued:
+        assert result.startswith("Which project should I use?")
+
+
+def test_telegram_questions_are_answered_for_viewers():
+    with patch.object(telegram_service, "telegram_projects", return_value=[SHOP + ("VIEWER",)]):
+        with patch.object(telegram_service, "db", return_value=RoleScriptedConnection("VIEWER")):
+            project = telegram_service.telegram_project_from_text("user-id", "explain the findings in Shop")
+
+    assert project[:2] == SHOP

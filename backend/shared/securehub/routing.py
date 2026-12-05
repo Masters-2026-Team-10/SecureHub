@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 
+SESSION_COOKIE = "securehub_session"
+
 SERVICE_PATHS = (
     "authentication",
     "projects",

@@ -1,6 +1,6 @@
 # Frontend cloud hosting and browser–API boundary
 
-Status: decision record for the web client. Checked against the repository on 2026-10-10. No backend migration is proposed.
+Status: decision record for the web client. Checked against the repository on . No backend migration is proposed.
 
 ## What exists today
 
@@ -9,7 +9,7 @@ Status: decision record for the web client. Checked against the repository on 20
 | Build | `npm run build` (`vite build`; type checking is the separate `npm run typecheck`) emits static `dist/` (HTML, hashed JS/CSS, one PNG) | `frontend/web/package.json` |
 | Runtime | No SSR or Node server. The `web` image is `nginx:1.27.1-alpine` serving `dist/` | `frontend/web/Dockerfile` |
 | API calls | One client, `src/api/client.ts`, calls relative `"/api" + path` with `credentials: "include"`, timeouts and `AbortSignal` | `src/api/client.ts` |
-| Public config | None. No `VITE_*` variables or `import.meta.env` reads exist | `rg VITE_ src` |
+| Public config | Build-time provider choice only: Vite inlines `AUTH_PROVIDER`, `COGNITO_USER_POOL_ID`, and `COGNITO_USER_POOL_CLIENT_ID` via `envPrefix`; no API URL is inlined | `vite.config.ts`, `src/auth/cognito.ts` |
 | Same-origin proxy (local) | Vite dev server proxies `/api` → `127.0.0.1:8080`; nginx proxies `/api/` → `platform:8000` | `vite.config.ts`, `nginx.conf` |
 | SPA fallback | nginx `location / { try_files $uri /index.html; }` | `nginx.conf` |
 | Edge (production) | Caddy 2.8.4 terminates HTTPS for `{$DOMAIN}` and reverse-proxies everything to `web:80`; HSTS, `nosniff`, `X-Frame-Options DENY`, `Referrer-Policy no-referrer` | `infrastructure/digitalocean/Caddyfile` |
@@ -54,7 +54,7 @@ The SPA is on a CDN origin and calls a separate API host.
 | Gap | Risk | Suggested owner/work item |
 |---|---|---|
 | Login JSON returns the raw session `token` although it is also set as an `HttpOnly` cookie; README says tokens are not exposed | Any script or log that captures the response gets a bearer credential | Backend: drop `token` from the body (frontend does not read it) |
-| No CSRF defence beyond `SameSite=Lax` | Lax blocks most cross-site POSTs but not same-site subdomain attacks; required before option B | WI-7 in `docs/exec-plans/architecture-gap-work-items.md` |
+| No CSRF defence beyond `SameSite=Lax` | Lax blocks most cross-site POSTs but not same-site subdomain attacks; required before option B | WI-7 in `openspec/changes/architecture-gap-work-items/` (was `docs/exec-plans/architecture-gap-work-items.md`) |
 | No `Content-Security-Policy` header in nginx or Caddy | Weaker mitigation for injected scanner/AI content | Add a CSP compatible with Vite output (`script-src 'self'`; no inline scripts are emitted) |
 | nginx container sets no cache headers for `index.html` vs `assets/` | Stale shells after deploy behind a CDN | Add `location /assets/` immutable caching and `no-cache` for `index.html` |
 | Gateway has no CORS middleware | Only matters for option B | Defer |

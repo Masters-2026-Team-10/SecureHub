@@ -1,6 +1,6 @@
 # Frontend design documentation
 
-Notes from the 2026-10-10 research and setup task, rechecked after rebase onto `origin/master` `7dcaffc`. Direction 2 (Analyst Workbench) is in the working tree. The login-brand slice below is a focused follow-up. Local `master` (`49085fe`) is stale and was not used.
+Notes from the  research and setup task, rechecked after rebase onto `origin/master` `7dcaffc`. Direction 2 (Analyst Workbench) is in the working tree. The login-brand slice below is a focused follow-up. Local `master` (`49085fe`) is stale and was not used.
 
 | Document | What it is |
 |---|---|
