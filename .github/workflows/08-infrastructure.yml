@@ -330,6 +330,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write # push the encrypted state to the tfstate branch
+      actions: write # start the first deploy of a new cluster (workflow 09)
     strategy:
       fail-fast: false
       matrix:
@@ -452,6 +453,20 @@ jobs:
         run: |
           set -o pipefail
           ./infrastructure/scripts/verify-cluster.sh "$NAME" | tee "$RUNNER_TEMP/verify.txt"
+      # A new or re-created cluster has no app yet, and workflows 09/10 compare
+      # with the deployed/<env> tag of the previous cluster, so they would find
+      # nothing to release. Start a full publish; workflow 10 follows it.
+      - name: Start the first deploy of a new cluster
+        if: ${{ steps.verify.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if helm status securehub -n securehub >/dev/null 2>&1; then
+            echo "The app is already deployed to $NAME; nothing to start."
+            exit 0
+          fi
+          gh workflow run 09-publish-images.yml --repo "$GITHUB_REPOSITORY" --ref master -f force_all=true
+          echo "### $NAME: no app deployed yet; started workflow 09 with force_all, then workflow 10 deploys" >> "$GITHUB_STEP_SUMMARY"
       - name: Summarise the verification
         if: ${{ always() && steps.verify.outcome != 'skipped' }}
         run: |
