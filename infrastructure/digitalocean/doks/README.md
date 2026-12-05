@@ -21,6 +21,9 @@ An environment is identified by its folder name. The workflow runs the stack wit
 | `digitalocean_kubernetes_cluster.this` | Free control plane, latest patch of the chosen minor version, one autoscaling node pool, auto and surge upgrades in the maintenance window |
 | `digitalocean_firewall.public_web` | Opens TCP 80 and 443 on the cluster's nodes, for Traefik's hostPort |
 | `terraform_data.vpc_empty_before_delete` | Nothing on create. On destroy it runs between the cluster and VPC deletes and waits (up to 15 minutes) until the deleted cluster's nodes have left the VPC, which DigitalOcean requires before deleting it |
+| `digitalocean_project.this` | Groups the environment's cluster, its volumes and its billing (`securehub-<env>`). Deleted last on destroy |
+| `digitalocean_project_resources.cluster` | Puts the cluster in the project. Only this attachment is managed, so the volumes DigitalOcean adds to the project do not show as drift |
+| `terraform_data.project_empty_before_delete` | Nothing on create. On destroy it waits (up to 15 minutes) until the project is empty, which DigitalOcean requires before deleting it |
 
 The cluster keeps its block-storage volumes when it is destroyed (`destroy_all_associated_resources = false`), so their data is not lost by accident. A rebuilt cluster does not reattach them: its first deploy creates new, empty volumes, and the old ones stay detached until you delete them.
 
@@ -89,7 +92,7 @@ The cluster is billed to whichever account issues `<ENV>_DIGITALOCEAN_TOKEN`. To
    | block_storage | read, delete |
    | regions, sizes, actions, droplet, load_balancer, image, snapshot | read |
 
-   With `block_storage` delete, leftover volumes can be deleted with `doctl` instead of the console. The stack manages no project; the cluster goes into the account's default project.
+   With `block_storage` delete, leftover volumes can be deleted with `doctl` instead of the console.
 2. Replaces the `<ENV>_DIGITALOCEAN_TOKEN` repository secret with the new token.
 3. Points the local `doctl` at the new account: `doctl auth init --context securehub-<env>`.
 4. Sets the `<ENV>_ENABLED` variable to `true`, then runs **SecureHub 8 - Infrastructure** on `master` with `operation: apply`. The first apply on a new account starts from empty state. If the environment already ran on another account, destroy it there first. Its state describes resources on that account.

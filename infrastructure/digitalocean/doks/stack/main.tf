@@ -46,7 +46,7 @@ resource "digitalocean_kubernetes_cluster" "this" {
   version  = data.digitalocean_kubernetes_versions.current.latest_version
   vpc_uuid = digitalocean_vpc.this.id
 
-  depends_on = [terraform_data.vpc_empty_before_delete]
+  depends_on = [terraform_data.vpc_empty_before_delete, terraform_data.project_empty_before_delete]
 
   ha                   = false
   auto_upgrade         = true
@@ -99,15 +99,46 @@ resource "digitalocean_firewall" "public_web" {
   depends_on = [digitalocean_kubernetes_cluster.this]
 }
 
-# The stack no longer manages a DigitalOcean project: DigitalOcean adds the
-# volumes Kubernetes creates to the cluster's project, and a project can only
-# be deleted once empty, so it blocked both apply and destroy. The cluster is
-# now in the account's default project. Older state forgets the project without
-# deleting it; delete it in the console once the cluster is gone.
-removed {
-  from = digitalocean_project.this
+# The environment's DigitalOcean project groups its cluster, volumes and
+# billing. DigitalOcean adds the volumes Kubernetes creates to the cluster's
+# project and removes them only with the cluster, so:
+# - the cluster is attached with digitalocean_project_resources, which manages
+#   only that attachment, not the project's whole resource list (which the
+#   added volumes would otherwise make drift on every plan);
+# - on destroy, the project is deleted last, after the wait step below has
+#   seen it empty (DigitalOcean refuses to delete a project with resources).
+resource "digitalocean_project" "this" {
+  name        = local.name
+  description = "SecureHub ${var.environment} on DigitalOcean Kubernetes."
+  purpose     = "Web Application"
+}
 
-  lifecycle {
-    destroy = false
+# Does nothing on create or update. The cluster depends on it, so on destroy
+# it runs after the cluster delete and before the project delete, and waits
+# until the project is empty.
+resource "terraform_data" "project_empty_before_delete" {
+  input = digitalocean_project.this.id
+
+  provisioner "local-exec" {
+    when        = destroy
+    interpreter = ["/bin/sh", "-c"]
+    environment = { PROJECT_ID = self.output }
+    command     = <<-EOT
+      for attempt in $(seq 1 90); do
+        resources=$(curl -fsS --max-time 30 -H "Authorization: Bearer $TF_VAR_do_token" \
+          "https://api.digitalocean.com/v2/projects/$PROJECT_ID/resources?per_page=200" | jq '.resources | length')
+        resources=$${resources:-unknown}
+        [ "$resources" = 0 ] && exit 0
+        echo "Project $PROJECT_ID still has $resources resource(s); waiting for the deleted cluster's resources to go."
+        sleep 10
+      done
+      echo "Project $PROJECT_ID still has resources after 15 minutes." >&2
+      exit 1
+    EOT
   }
+}
+
+resource "digitalocean_project_resources" "cluster" {
+  project   = digitalocean_project.this.id
+  resources = [digitalocean_kubernetes_cluster.this.urn]
 }
