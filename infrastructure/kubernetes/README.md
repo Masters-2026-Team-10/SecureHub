@@ -22,7 +22,7 @@ Each chart's own `values.yaml` holds only its structure: which processes exist, 
 ## Delivery
 
 1. **CI** (workflow 00) passes on `master`.
-2. **Workflow 09** builds only the images whose inputs changed since the automatically deployed environment's `deployed/<env>` tag (`infrastructure/ci/service-map.json`). Images are built once per commit, not per environment; the web image has that environment's Cognito IDs baked in. It scans each with Trivy. When `<ENV>_ENABLED` is `true`, it pushes them to GHCR tagged with the commit SHA and attests them.
+2. **Workflow 09** builds only the images whose inputs changed since the automatically deployed environment's `deployed/<env>` tag (`infrastructure/ci/service-map.json`). Images are built once per commit, not per environment; the web image has that environment's Cognito IDs baked in. It scans each with Trivy. When `<ENV>_ENABLED` is `true`, it pushes them to GHCR tagged with the commit SHA, and attests them when the repository is public (GitHub offers attestations for private repositories only on Enterprise Cloud).
 3. **Workflow 10** deploys to the automatically deployed environment (`AUTO_DEPLOY_ENVIRONMENT`, currently preprod), or to the environment chosen on a manual run. It applies the Secrets, then `securehub-data`, then `securehub`:
    - the migration hook runs first;
    - services whose image did not change keep their running tag;
