@@ -191,6 +191,7 @@ test.describe("performance budgets (signed in)", () => {
     browser,
   }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop", "measured once, on desktop");
+    test.setTimeout(3 * 60_000); // three runs at 4x CPU on a shared runner
     const severities = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"];
     const findings = JSON.stringify(
       Array.from({ length: 2000 }, (_, index) => ({
