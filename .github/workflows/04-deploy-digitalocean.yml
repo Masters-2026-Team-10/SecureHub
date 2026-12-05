@@ -1,4 +1,4 @@
-name: SecureHub 4 - Deploy to DigitalOcean
+name: SecureHub - Deploy to DigitalOcean
 
 # Continuous Delivery to a single DigitalOcean Droplet running the production
 # Compose topology. This workflow runs automatically only after the named CI
@@ -26,7 +26,7 @@ name: SecureHub 4 - Deploy to DigitalOcean
 
 on:
   workflow_run:
-    workflows: ["SecureHub Build, Test and Acceptance"]
+    workflows: ["SecureHub 1 - Build, Test and Acceptance"]
     types: [completed]
     branches: [master]
   workflow_dispatch:

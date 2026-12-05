@@ -1,4 +1,4 @@
-name: SecureHub 6 - Security Scan
+name: SecureHub 4 - Security Scan
 
 on:
   workflow_call:

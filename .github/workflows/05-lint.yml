@@ -1,4 +1,4 @@
-name: SecureHub 5 - Lint
+name: SecureHub 2 - Lint
 
 # Static analysis for the pieces the other jobs do not cover: POSIX shell
 # scripts (shellcheck) and the GitHub Actions workflow definitions
