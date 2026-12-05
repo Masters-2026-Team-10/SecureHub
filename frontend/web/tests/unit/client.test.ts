@@ -197,15 +197,20 @@ describe("apiRequest", () => {
     expect(
       request.mock.calls.filter(([url]) => String(url).endsWith("/csrf-token")),
     ).toHaveLength(1);
+        const protectedCalls = request.mock.calls.filter(
+      ([url]) => String(url) === "/api/v1/example",
+    );
+    expect(protectedCalls).toHaveLength(2);
+    expect(protectedCalls.every(([, init]) => init?.method === "POST")).toBe(
+      true,
+    );
     expect(
-      request.mock.calls
-        .filter(([url]) => String(url) === "/api/v1/example")
-        .every(([, init]) =>
-          Object.entries(init?.headers as Record<string, string>).some(
-            ([name, value]) =>
-              name === "X-CSRF-Token" && value === "csrf-proof",
-          ),
+      protectedCalls.every(([, init]) =>
+        Object.entries(init?.headers as Record<string, string>).some(
+          ([name, value]) =>
+            name === "X-CSRF-Token" && value === "csrf-proof",
         ),
+      ),
     ).toBe(true);
   });
 
@@ -223,17 +228,33 @@ describe("apiRequest", () => {
         new Response(JSON.stringify({ csrfToken: "fresh-proof" }), {
           status: 200,
         }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
       );
     await acquireCsrfToken();
-    await expect(apiRequest("/v1/example")).rejects.toMatchObject({
+    await expect(apiRequest("/v1/example", { method: "POST" })).rejects.toMatchObject({
       status: 401,
     });
-    await acquireCsrfToken();
+    await expect(
+      apiRequest("/v1/example", { method: "POST" }),
+    ).resolves.toEqual({ ok: true });
 
     expect(fetch).toHaveBeenNthCalledWith(
       3,
       "/api/v1/auth/csrf-token",
       expect.anything(),
+    );
+    expect(fetch).toHaveBeenNthCalledWith(
+      4,
+      "/api/v1/example",
+      expect.objectContaining({
+        method: "POST",
+        headers: expect.objectContaining({ "X-CSRF-Token": "fresh-proof" }),
+      }),
     );
   });
 

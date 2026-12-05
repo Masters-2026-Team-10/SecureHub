@@ -49,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
           const user = await authenticationApi.currentUser();
           if (!active) return;
-          await authenticationApi.csrfToken();
+          await authenticationApi.csrfToken().catch(() => undefined);
           if (!active) return;
           setEmail(user.email);
           setDisplayName(user.displayName);

@@ -43,7 +43,14 @@ const post = (body: unknown): RequestInit => ({
 });
 
 async function completeSession(result: SignInResult): Promise<SignInResult> {
-  if (result.kind === "session") await acquireCsrfToken();
+  if (result.kind === "session") {
+    clearCsrfToken();
+    try {
+      await acquireCsrfToken();
+    } catch {
+      // Best-effort: a CSRF acquisition failure does not reject a successful session.
+    }
+  }
   return result;
 }
 

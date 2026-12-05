@@ -8,6 +8,17 @@ from fastapi import HTTPException, Request
 from fastapi.testclient import TestClient
 
 os.environ.setdefault("DATABASE_URL", "postgresql://unused:unused@localhost/unused")
+
+@pytest.fixture(autouse=True)
+def _patch_resolve_actor_for_tests(monkeypatch):
+    """Make rate-limit and platform tests independent of database availability."""
+
+    def resolve_actor(credential, db, auth_provider, demo_enabled):
+        return (1, f"{credential}@example.com", credential)
+
+    monkeypatch.setattr("backend.app.middleware.resolve_actor", resolve_actor)
+
+
 from backend.app.application import create_app
 from backend.app.middleware import SessionIdentityMiddleware
 from backend.domains.authentication.auth_service import create_csrf_token

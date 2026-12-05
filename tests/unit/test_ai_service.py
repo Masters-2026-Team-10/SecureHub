@@ -260,7 +260,7 @@ def _exhausted_budget(monkeypatch):
     monkeypatch.setattr(ai_service, "monthly_ai_usage", lambda project: 1000)
     monkeypatch.setattr(ai_service, "require_ai_available", lambda: {"available": True})
     monkeypatch.setattr(ai_service, "redact_analysis_value", lambda value, pii=True: value)
-    monkeypatch.setattr(ai_service, "ai_budget_retry_after", lambda: 321)
+    monkeypatch.setattr(ai_service, "ai_budget_retry_after", lambda *args, **kwargs: 321)
 
 
 def _unexpected_ai_call(*args, **kwargs):

@@ -3,16 +3,23 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import math
 import time
 from collections.abc import Callable
 from ipaddress import ip_address
 
+from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import Headers
 from starlette.responses import JSONResponse
 
 from backend.domains.authentication.auth_service import csrf_proof_valid
 from backend.shared.securehub import routing
+from backend.shared.securehub.database import connect
+from backend.shared.securehub.security import actor as resolve_actor
+from backend.shared.securehub.config import get_settings
+
+logger = logging.getLogger(__name__)
 
 
 class SessionIdentityMiddleware:
@@ -81,6 +88,8 @@ class RateLimitMiddleware:
     """Apply a bounded, process-local fixed-window limit to API callers."""
 
     _OVERFLOW_KEY = "overflow"
+    _VALID_CACHE_TTL = 60.0
+    _DEFAULT_VALID_CREDENTIAL_CAPACITY = 10_000
 
     def __init__(
         self,
@@ -90,18 +99,23 @@ class RateLimitMiddleware:
         window_seconds: int,
         trusted_proxy_ips: frozenset[str] = frozenset(),
         max_callers: int = 10_000,
+        max_valid_credentials: int = 10_000,
         clock: Callable[[], float] = time.monotonic,
     ):
         if limit <= 0 or window_seconds <= 0 or max_callers <= 0:
+            raise ValueError("rate-limit values must be positive")
+        if max_valid_credentials <= 0:
             raise ValueError("rate-limit values must be positive")
         self.app = app
         self.limit = limit
         self.window_seconds = window_seconds
         self.trusted_proxy_ips = frozenset(str(ip_address(value)) for value in trusted_proxy_ips)
         self.max_callers = max_callers
+        self.max_valid_credentials = max_valid_credentials
         self.clock = clock
         self._counters: dict[str, tuple[float, int]] = {}
         self._overflow_counter: tuple[float, int] | None = None
+        self._valid_credentials: dict[str, float] = {}
 
     def _client_address(self, scope) -> str:
         client = scope.get("client")
@@ -122,14 +136,49 @@ class RateLimitMiddleware:
                 return str(address)
         return str(parsed[0])
 
-    def _caller_key(self, scope) -> str:
+    async def _caller_key(self, scope) -> str:
         headers = Headers(scope=scope)
         routed = routing.add_session_header(dict(headers))
         credential = routed.get("x-demo-user")
-        if credential:
+        # No-I/O IP-bucket check: if no credential, fall back to IP bucket
+        # without any database or I/O.
+        if not credential:
+            return f"ip:{self._client_address(scope)}"
+        # Check cache for previously validated valid credential.
+        now = self.clock()
+        if credential in self._valid_credentials and now < self._valid_credentials[credential]:
             digest = hashlib.sha256(credential.encode("utf-8")).hexdigest()
             return f"session:{digest}"
-        return f"ip:{self._client_address(scope)}"
+        # Validate the credential via resolve_actor using threadpool
+        # so this does not block the synchronous request loop.
+        try:
+            await run_in_threadpool(
+                resolve_actor,
+                credential,
+                connect,
+                get_settings().auth_provider,
+                get_settings().demo_auth_enabled,
+            )
+        except Exception as exc:
+            logger.warning(
+                "Rate-limit credential lookup failed: %s",
+                exc,
+            )
+            # Fall back to IP bucket so invalid credentials cannot reset the limit.
+            return f"ip:{self._client_address(scope)}"
+        # Remove expired entries before inserting, then enforce a finite capacity.
+        expired_credentials = [
+            key
+            for key, expires_at in self._valid_credentials.items()
+            if now >= expires_at
+        ]
+        for key in expired_credentials:
+            self._valid_credentials.pop(key, None)
+        self._valid_credentials[credential] = now + self._VALID_CACHE_TTL
+        while len(self._valid_credentials) > self.max_valid_credentials:
+            self._valid_credentials.pop(next(iter(self._valid_credentials)), None)
+        digest = hashlib.sha256(credential.encode("utf-8")).hexdigest()
+        return f"session:{digest}"
 
     def _prune(self, now: float) -> None:
         expired = [
@@ -139,11 +188,24 @@ class RateLimitMiddleware:
         ]
         for key in expired:
             self._counters.pop(key, None)
+        expired_credentials = [
+            key
+            for key, expires_at in self._valid_credentials.items()
+            if now >= expires_at
+        ]
+        for key in expired_credentials:
+            self._valid_credentials.pop(key, None)
         if self._overflow_counter and now >= self._overflow_counter[0] + self.window_seconds:
             self._overflow_counter = None
 
     def _retry_after(self, key: str, now: float) -> int | None:
-        self._prune(now)
+        # Check the caller's counter and expiry before scanning all counters:
+        # skip pruning for an existing caller with an unexpired counter, and
+        # prune when that counter has expired or a new caller needs admission.
+        counter = self._counters.get(key)
+        if counter is None or now >= counter[0] + self.window_seconds:
+            self._prune(now)
+        # Re-read after possible pruning.
         counter = self._counters.get(key)
         if counter is None and len(self._counters) >= self.max_callers:
             key = self._OVERFLOW_KEY
@@ -152,6 +214,7 @@ class RateLimitMiddleware:
         else:
             overflow = False
 
+        # Preserve expiry handling before applying capacity and overflow rules.
         if counter is None or now >= counter[0] + self.window_seconds:
             counter = (now, 1)
         else:
@@ -172,7 +235,36 @@ class RateLimitMiddleware:
             await self.app(scope, receive, send)
             return
 
-        retry_after = self._retry_after(self._caller_key(scope), self.clock())
+        now = self.clock()
+        headers = Headers(scope=scope)
+        routed = routing.add_session_header(dict(headers))
+        credential = routed.get("x-demo-user")
+        # For credentials that are not already known to be valid, check the
+        # shared IP bucket before any credential validation I/O so an
+        # exhausted IP limit rejects first.
+        if not (
+            credential
+            and credential in self._valid_credentials
+            and now < self._valid_credentials[credential]
+        ):
+            ip = self._client_address(scope)
+            ip_key = f"ip:{ip}"
+            ip_counter = self._counters.get(ip_key)
+            if (
+                ip_counter is not None
+                and now < ip_counter[0] + self.window_seconds
+                and ip_counter[1] >= self.limit
+            ):
+                retry_after = max(1, math.ceil(ip_counter[0] + self.window_seconds - now))
+                response = JSONResponse(
+                    {"detail": "Rate limit exceeded; retry later."},
+                    status_code=429,
+                    headers={"Retry-After": str(retry_after)},
+                )
+                await response(scope, receive, send)
+                return
+
+        retry_after = self._retry_after(await self._caller_key(scope), self.clock())
         if retry_after is not None:
             response = JSONResponse(
                 {"detail": "Rate limit exceeded; retry later."},

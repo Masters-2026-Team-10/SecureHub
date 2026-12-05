@@ -1,9 +1,21 @@
+import asyncio
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from backend.app.middleware import RateLimitMiddleware
 from backend.shared.securehub.config import Settings, get_settings
+
+
+@pytest.fixture(autouse=True)
+def _patch_resolve_actor(monkeypatch):
+    """Make rate-limit tests independent of database availability."""
+
+    def resolve_actor(credential, db, auth_provider, demo_enabled):
+        return (1, f"{credential}@example.com", credential)
+
+    monkeypatch.setattr("backend.app.middleware.resolve_actor", resolve_actor)
 
 
 class Clock:
@@ -145,19 +157,19 @@ def test_forwarded_address_is_used_only_from_a_trusted_proxy():
         "headers": [(b"x-forwarded-for", b"198.51.100.7, 203.0.113.10")],
         "client": ("203.0.113.10", 1234),
     }
-    assert middleware._caller_key(scope) == "ip:198.51.100.7"
+    assert asyncio.run(middleware._caller_key(scope)) == "ip:198.51.100.7"
 
     untrusted_scope = {
         **scope,
         "client": ("192.0.2.20", 1234),
     }
-    assert middleware._caller_key(untrusted_scope) == "ip:192.0.2.20"
+    assert asyncio.run(middleware._caller_key(untrusted_scope)) == "ip:192.0.2.20"
 
     malformed_scope = {
         **scope,
         "headers": [(b"x-forwarded-for", b"198.51.100.7, invalid")],
     }
-    assert middleware._caller_key(malformed_scope) == "ip:203.0.113.10"
+    assert asyncio.run(middleware._caller_key(malformed_scope)) == "ip:203.0.113.10"
     assert client.get("/api/v1/example").status_code == 200
 
 

@@ -299,12 +299,13 @@ def telegram_chat(project: str, payload: TelegramChatIn) -> dict[str, Any]:
     context = redact_analysis_value(payload.context, rules["redactPii"])
     messages = [{"role": "user", "content": safe_question}]
     estimated = max(1, len(json.dumps({"messages": messages, "context": context}, default=str)) // 4)
+    reset_boundary = monthly_usage_reset_at()
     remaining = rules["monthlyTokenBudget"] - monthly_ai_usage(project)
     if estimated + int(os.getenv("AI_MAX_OUTPUT_TOKENS", "2000")) > remaining:
         raise HTTPException(
             429,
             f"AI request would exceed the project monthly token budget; {max(0, remaining)} token(s) remain",
-            headers={"Retry-After": str(ai_budget_retry_after())},
+            headers={"Retry-After": str(ai_budget_retry_after(reset_at=reset_boundary))},
         )
     answer, usage, model = run_security_chat(messages, context)
     findings = context.get("findings", []) if isinstance(context, dict) else []
@@ -367,15 +368,17 @@ def usage_tokens(usage: dict[str, Any] | None) -> int:
 def monthly_ai_usage(project: str) -> int:
     """Return completed analysis and assistant token usage for this month."""
 
+    # ``connect`` does not guarantee a UTC session time zone, so the month boundary
+    # is computed explicitly in UTC to prevent non-UTC sessions from shifting the reset.
     with db() as connection:
         rows = connection.execute(
-            "select usage from ai_analyses where project_id=%s and created_at>=date_trunc('month',now()) "
+            "select usage from ai_analyses where project_id=%s and created_at>=date_trunc('month', now() at time zone 'utc') at time zone 'utc' "
             "and status='COMPLETED'",
             (project,),
         ).fetchall()
         rows += connection.execute(
             "select m.usage from ai_chat_messages m join ai_conversations c on c.id=m.conversation_id "
-            "where c.project_id=%s and m.role='assistant' and m.created_at>=date_trunc('month',now())",
+            "where c.project_id=%s and m.role='assistant' and m.created_at>=date_trunc('month', now() at time zone 'utc') at time zone 'utc'",
             (project,),
         ).fetchall()
     return sum(usage_tokens(row[0]) for row in rows)
@@ -391,11 +394,27 @@ def monthly_usage_reset_at(now: datetime | None = None) -> datetime:
     ).replace(day=1)
 
 
-def ai_budget_retry_after(now: datetime | None = None) -> int:
-    """Return whole seconds until the next AI usage reset, rounded up."""
+def ai_budget_retry_after(now: datetime | None = None, reset_at: datetime | None = None) -> int:
+    """Return whole seconds until the next AI usage reset, rounded up.
+
+    ``reset_at`` optionally fixes the boundary that caused the rejection so the
+    wait is computed from that boundary rather than selecting a new one from the
+    current time (which could shift on a period rollover).
+    """
 
     current = now or datetime.now(timezone.utc)
-    remaining = (monthly_usage_reset_at(current) - current).total_seconds()
+    explicitly_supplied = reset_at is not None
+    if reset_at is None:
+        reset_at = monthly_usage_reset_at(current)
+    remaining = (reset_at - current).total_seconds()
+    if remaining <= 0:
+        if explicitly_supplied:
+            # The supplied boundary has already passed; return the minimum
+            # delay instead of selecting another boundary.
+            return 1
+        # Period has rolled over; recompute from the current time.
+        reset_at = monthly_usage_reset_at(current)
+        remaining = (reset_at - current).total_seconds()
     return max(1, math.ceil(remaining))
 
 
@@ -453,6 +472,7 @@ def create_analysis(project: str, user: Any, scan_id: str | None = None, finding
     usage: dict[str, Any] = {}
     model = ai_model()
     error = None
+    reset_boundary = monthly_usage_reset_at()
     tokens = monthly_ai_usage(project)
     estimated_input = max(1, len(json.dumps(context, default=str)) // 4)
     reserved_output = int(os.getenv("AI_MAX_OUTPUT_TOKENS", "2000"))
@@ -461,7 +481,7 @@ def create_analysis(project: str, user: Any, scan_id: str | None = None, finding
             429,
             f"AI request would exceed the project monthly token budget; "
             f"{max(0, guardrails['monthlyTokenBudget'] - tokens)} token(s) remain",
-            headers={"Retry-After": str(ai_budget_retry_after())},
+            headers={"Retry-After": str(ai_budget_retry_after(reset_at=reset_boundary))},
         )
     try:
         result, usage, model = ai_analysis(context)
@@ -718,12 +738,13 @@ def chat_for_user(project: str, payload: ChatIn, user: Any) -> dict[str, Any]:
         {"role": "user", "content": safe_question}
     ]
     estimated = max(1, len(json.dumps({"messages": messages, "context": context}, default=str)) // 4)
+    reset_boundary = monthly_usage_reset_at()
     remaining = rules["monthlyTokenBudget"] - monthly_ai_usage(project)
     if estimated + int(os.getenv("AI_MAX_OUTPUT_TOKENS", "2000")) > remaining:
         raise HTTPException(
             429,
             f"AI request would exceed the project monthly token budget; {max(0, remaining)} token(s) remain",
-            headers={"Retry-After": str(ai_budget_retry_after())},
+            headers={"Retry-After": str(ai_budget_retry_after(reset_at=reset_boundary))},
         )
     try:
         answer, usage, model = run_security_chat(messages, context)

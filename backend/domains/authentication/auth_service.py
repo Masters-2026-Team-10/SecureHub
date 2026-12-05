@@ -52,6 +52,17 @@ def csrf_proof_valid(credential: str, proof: str | None) -> bool:
 
     if not proof or len(proof) != 64:
         return False
+    # Reject non-ASCII proofs before reaching hmac.compare_digest; valid
+    # hexadecimal proofs (64 hex characters) are still accepted.
+    try:
+        proof.encode("ascii")
+    except UnicodeEncodeError:
+        return False
+    # Ensure the proof is valid hexadecimal.
+    try:
+        int(proof, 16)
+    except ValueError:
+        return False
     return hmac.compare_digest(create_csrf_token(credential), proof)
 
 
