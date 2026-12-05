@@ -200,14 +200,8 @@ With `PREPROD_ENABLED=false`, checks and plans still run, but nothing is applied
 4. **Create the cluster:**
    - Run **Actions → SecureHub 8 - Infrastructure → Run workflow** on `master` with `environment: preprod` and `operation: plan`, and check the summary says `3 to add` (VPC, cluster, firewall).
    - Run it again with `operation: apply`. About 10 minutes: the cluster, then the add-ons KEDA and Traefik.
-5. **Store the deploy credential.** From the repository folder on your Mac:
-   ```sh
-   doctl auth switch --context securehub-preprod
-   ./infrastructure/scripts/create-deployer-kubeconfig.sh preprod
-   ```
-   It prints `PREPROD_KUBECONFIG_DEPLOYER updated (namespace securehub only).` The credential itself is never shown.
-6. **First deploy:** run **Actions → SecureHub 9 - Publish images → Run workflow** on `master` with `force_all` ticked. When it finishes, **SecureHub 10 - Deploy** starts by itself and deploys to preprod.
-7. Open `https://securehub-preprod.duckdns.org`. The first visit can take a few minutes while DNS updates and the certificate is issued.
+5. **First deploy:** run **Actions → SecureHub 9 - Publish images → Run workflow** on `master` with `force_all` ticked. When it finishes, **SecureHub 10 - Deploy** starts by itself and deploys to preprod. Each deploy makes its own namespace-only credential from `PREPROD_DIGITALOCEAN_TOKEN`, so nothing is stored and a re-created cluster needs no extra step.
+6. Open `https://securehub-preprod.duckdns.org`. The first visit can take a few minutes while DNS updates and the certificate is issued.
 
 ## 10. Destroying preprod (only BHAARATH002)
 

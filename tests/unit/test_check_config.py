@@ -17,7 +17,7 @@ INFRA = {
     "ACME_EMAIL": "ops@example.invalid",
 }
 DEPLOY = {
-    "KUBECONFIG_DEPLOYER": "unit-test-kubeconfig",
+    "DIGITALOCEAN_TOKEN": "dop_v1_unit-test-token-value",
     "GHCR_PULL_TOKEN": "unit-test-ghcr-token",
     "GHCR_PULL_USERNAME": "unit-test-user",
     "SESSION_SECRET": "unit-test-session",
@@ -111,7 +111,7 @@ def test_warn_only_reports_missing_names_as_warnings_and_succeeds():
     result = run("preprod", "deploy", {}, "--warn-only")
 
     assert result.returncode == 0
-    assert "::warning::PREPROD_KUBECONFIG_DEPLOYER is not set" in result.stdout
+    assert "::warning::PREPROD_DIGITALOCEAN_TOKEN is not set" in result.stdout
     assert "::error::" not in result.stdout
 
 

@@ -19,8 +19,9 @@ name: SecureHub 10 - Deploy
 #
 # Helm values: infrastructure/kubernetes/environments/<env>/. Secrets and
 # variables are prefixed with the environment name in capitals (PREPROD_ for
-# preprod); <ENV>_KUBECONFIG_DEPLOYER holds the namespaced deployer credential
-# (infrastructure/scripts/create-deployer-kubeconfig.sh <env>).
+# preprod). Each deploy mints the namespaced deployer credential from
+# <ENV>_DIGITALOCEAN_TOKEN (infrastructure/scripts/deployer-kubeconfig.sh), so it
+# always matches the current cluster and is never stored.
 
 on:
   workflow_run:
@@ -108,7 +109,7 @@ jobs:
       - name: Check secrets and variables are set
         env:
           NAME: ${{ needs.target.outputs.name }}
-          KUBECONFIG_DEPLOYER: ${{ secrets[format('{0}_KUBECONFIG_DEPLOYER', needs.target.outputs.prefix)] }}
+          DIGITALOCEAN_TOKEN: ${{ secrets[format('{0}_DIGITALOCEAN_TOKEN', needs.target.outputs.prefix)] }}
           GHCR_PULL_TOKEN: ${{ secrets[format('{0}_GHCR_PULL_TOKEN', needs.target.outputs.prefix)] }}
           GHCR_PULL_USERNAME: ${{ vars[format('{0}_GHCR_PULL_USERNAME', needs.target.outputs.prefix)] }}
           SESSION_SECRET: ${{ secrets[format('{0}_SESSION_SECRET', needs.target.outputs.prefix)] }}
@@ -211,16 +212,16 @@ jobs:
         uses: azure/setup-helm@v4
         with:
           version: ${{ env.HELM_VERSION }}
-      - name: Connect with the deployer credential
+      # The DigitalOcean token is used only in this step, through a 10-minute
+      # admin login, to read the namespaced deployer token; every later step
+      # deploys with that namespace-only credential.
+      - name: Connect with a deployer credential minted for this run
         if: ${{ steps.plan.outputs.release == 'true' }}
         env:
-          KUBECONFIG_DATA: ${{ secrets[format('{0}_KUBECONFIG_DEPLOYER', needs.target.outputs.prefix)] }}
+          DIGITALOCEAN_TOKEN: ${{ secrets[format('{0}_DIGITALOCEAN_TOKEN', needs.target.outputs.prefix)] }}
         run: |
-          umask 077
-          printf '%s\n' "$KUBECONFIG_DATA" > "$RUNNER_TEMP/kubeconfig"
+          ./infrastructure/scripts/deployer-kubeconfig.sh "$NAME" "$RUNNER_TEMP/kubeconfig"
           echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
-          KUBECONFIG="$RUNNER_TEMP/kubeconfig" kubectl auth can-i create deployments -n "$NAMESPACE" >/dev/null || {
-            echo "::error::${PREFIX}_KUBECONFIG_DEPLOYER cannot deploy to $NAMESPACE. Recreate it with infrastructure/scripts/create-deployer-kubeconfig.sh $NAME."; exit 1; }
       - name: Apply Secrets and collector config
         id: secrets
         if: ${{ steps.plan.outputs.release == 'true' }}
