@@ -45,7 +45,11 @@ env:
 jobs:
   detect:
     name: Detect changed images
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    # Images are published from master only: after CI succeeds there, or by hand
+    # on master (a manual run on another branch does nothing).
+    if: >-
+      ${{ (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') ||
+          github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
