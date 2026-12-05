@@ -7,10 +7,10 @@ These files are separate from the Droplet deployment in `infrastructure/digitalo
 ```
 stack/                          all OpenTofu code, shared by every environment:
                                 versions (state encryption, backend), providers,
-                                variables, main (VPC, cluster, firewall, project), outputs
+                                variables, main (VPC, cluster, firewall), outputs
 environments/<env>/values.tfvars  the only file per environment: region, network
                                 range, Kubernetes version, node size and count,
-                                project environment, maintenance window
+                                maintenance window
 ```
 
 An environment is identified by its folder name. The workflow runs the stack with `-var-file=../environments/<env>/values.tfvars` and passes the name itself, so every resource is called `securehub-<env>`. Its GitHub secrets and variables use the name in capitals as a prefix, for example `PREPROD_` for `preprod`.
@@ -20,7 +20,6 @@ An environment is identified by its folder name. The workflow runs the stack wit
 | `digitalocean_vpc.this` | Private network for the nodes (`10.40.0.0/20` in preprod) |
 | `digitalocean_kubernetes_cluster.this` | Free control plane, latest patch of the chosen minor version, one autoscaling node pool, auto and surge upgrades in the maintenance window |
 | `digitalocean_firewall.public_web` | Opens TCP 80 and 443 on the cluster's nodes, for Traefik's hostPort |
-| `digitalocean_project.this` | Groups the cluster for billing |
 
 The cluster keeps its block-storage volumes when it is destroyed (`destroy_all_associated_resources = false`), so their data is not lost by accident. A rebuilt cluster does not reattach them: its first deploy creates new, empty volumes, and the old ones stay detached until you delete them.
 
@@ -89,7 +88,7 @@ The cluster is billed to whichever account issues `<ENV>_DIGITALOCEAN_TOKEN`. To
    | block_storage | read, delete |
    | regions, sizes, actions, droplet, load_balancer, image, snapshot | read |
 
-   With these scopes a destroy removes the project, and leftover volumes can be deleted with `doctl` instead of the console.
+   With `block_storage` delete, leftover volumes can be deleted with `doctl` instead of the console. The stack manages no project; the cluster goes into the account's default project.
 2. Replaces the `<ENV>_DIGITALOCEAN_TOKEN` repository secret with the new token.
 3. Points the local `doctl` at the new account: `doctl auth init --context securehub-<env>`.
 4. Sets the `<ENV>_ENABLED` variable to `true`, then runs **SecureHub 8 - Infrastructure** on `master` with `operation: apply`. The first apply on a new account starts from empty state. If the environment already ran on another account, destroy it there first. Its state describes resources on that account.

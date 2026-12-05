@@ -70,17 +70,15 @@ resource "digitalocean_firewall" "public_web" {
   depends_on = [digitalocean_kubernetes_cluster.this]
 }
 
-resource "digitalocean_project" "this" {
-  name        = local.name
-  description = "SecureHub ${var.environment} on DigitalOcean Kubernetes."
-  purpose     = "Web Application"
-  environment = var.project_environment
-  resources   = [digitalocean_kubernetes_cluster.this.urn]
+# The stack no longer manages a DigitalOcean project: DigitalOcean adds the
+# volumes Kubernetes creates to the cluster's project, and a project can only
+# be deleted once empty, so it blocked both apply and destroy. The cluster is
+# now in the account's default project. Older state forgets the project without
+# deleting it; delete it in the console once the cluster is gone.
+removed {
+  from = digitalocean_project.this
 
   lifecycle {
-    # DigitalOcean adds the volumes Kubernetes creates to the cluster's project.
-    # The list is authoritative, so OpenTofu would try to move them out, which
-    # DigitalOcean refuses (412). The cluster is assigned at creation.
-    ignore_changes = [resources]
+    destroy = false
   }
 }
