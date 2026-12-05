@@ -8520,6 +8520,7 @@ deployments:
   - .
   active_owner: fission-ai/openspec
   content_hash: sha256:dc3c6d593c8db682565eece514bbdaf6a6ef658add40f38dbac60b767bac6900
+  content_hash: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
 - kind: project-relative
   target: codex
   value: .agents/skills/openspec-archive-change
@@ -8530,7 +8531,7 @@ deployments:
   - .
   - .
   active_owner: fission-ai/openspec
-  content_hash: null
+  content_hash: sha256:dc3c6d593c8db682565eece514bbdaf6a6ef658add40f38dbac60b767bac6900
 - kind: project-relative
   target: codex
   value: .agents/skills/openspec-archive-change/LICENSE
@@ -8567,6 +8568,7 @@ deployments:
   scope: project
   owners:
   - fission-ai/openspec
+  - .
   active_owner: fission-ai/openspec
   content_hash: null
 - kind: project-relative
@@ -8590,6 +8592,76 @@ deployments:
 - kind: project-relative
   target: codex
   value: .agents/skills/openspec-bulk-archive-change/SKILL.md
+  value: .agents/skills/openspec-archive-change/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - fission-ai/openspec
+  active_owner: fission-ai/openspec
+  content_hash: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
+- kind: project-relative
+  target: codex
+  value: .agents/skills/openspec-archive-change/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - fission-ai/openspec
+  - .
+  active_owner: fission-ai/openspec
+  content_hash: sha256:efdecdfd8b073227db6e0059b4e7b44c6a7393ffd809404beaa2a823ddaa21ee
+- kind: project-relative
+  target: codex
+  value: .agents/skills/openspec-continue-change/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - fission-ai/openspec
+  active_owner: fission-ai/openspec
+  content_hash: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
+- kind: project-relative
+  target: codex
+  value: .agents/skills/openspec-continue-change/SKILL.md
+  value: .agents/skills/openspec-archive-change/agents/openai.yaml
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:0eca592423781c19db77f50805eef2ac3342d7f07beb7d97ecaefb227968b9b0
+- kind: project-relative
+  target: codex
+  value: .agents/skills/openspec-bulk-archive-change
+  runtime: null
+  scope: project
+  owners:
+  - fission-ai/openspec
+  - .
+  active_owner: fission-ai/openspec
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/openspec-explore/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - fission-ai/openspec
+  active_owner: fission-ai/openspec
+  content_hash: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
+- kind: project-relative
+  target: codex
+  value: .agents/skills/openspec-explore/SKILL.md
+  value: .agents/skills/openspec-bulk-archive-change/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - fission-ai/openspec
+  - .
+  active_owner: fission-ai/openspec
+  content_hash: sha256:2a8931149d0eec0d23d2e02c0a040e75fb7a4a17b144a61856b691182be86468
+  content_hash: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
+- kind: project-relative
+  target: codex
+  value: .agents/skills/openspec-bulk-archive-change/SKILL.md
   runtime: null
   scope: project
   owners:
@@ -8598,6 +8670,16 @@ deployments:
   content_hash: sha256:cf2d41a55e4edc805ae9da48b418c8da3055e0ffd4824070a501b3dd840a5484
 - kind: project-relative
   target: codex
+  value: .agents/skills/openspec-ff-change/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - fission-ai/openspec
+  active_owner: fission-ai/openspec
+  content_hash: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
+- kind: project-relative
+  target: codex
+  value: .agents/skills/openspec-ff-change/SKILL.md
   value: .agents/skills/openspec-continue-change
   runtime: null
   scope: project
@@ -8645,6 +8727,16 @@ deployments:
   content_hash: null
 - kind: project-relative
   target: codex
+  value: .agents/skills/openspec-onboard/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - fission-ai/openspec
+  active_owner: fission-ai/openspec
+  content_hash: sha256:c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64
+- kind: project-relative
+  target: codex
+  value: .agents/skills/openspec-onboard/SKILL.md
   value: .agents/skills/openspec-explore/LICENSE
   runtime: null
   scope: project
