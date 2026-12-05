@@ -28,6 +28,31 @@ The node pool starts at `min_nodes` and the autoscaler owns the node count after
 
 **preprod** (`environments/preprod/values.tfvars`): `securehub-preprod` in `sgp1`, one `s-4vcpu-8gb` node autoscaling 1–2, Kubernetes 1.37.x, upgrades on Sunday 18:00 UTC.
 
+## Why a Kubernetes cluster and not App Platform
+
+DigitalOcean App Platform needs no cluster to look after, but it cannot run SecureHub as designed:
+
+- **Scanners scale to zero.** KEDA starts 0–2 scanner pods from the RabbitMQ queue length and stops them when the queue is empty. App Platform keeps at least one instance of every component running and scales on CPU, so both scanners (ZAP needs about 1–1.5 GiB) would run around the clock.
+- **RabbitMQ needs a disk.** Queued scan jobs survive restarts on a block-storage volume. App Platform containers have no persistent volumes, and DigitalOcean has no managed RabbitMQ.
+- **Network isolation.** Every pod starts from a default-deny policy. Scanners, which send traffic to arbitrary targets, cannot reach PostgreSQL, the RabbitMQ management API or the cloud metadata endpoint, and `verify-deploy.sh` checks this on every deploy. App Platform has no per-component network policy.
+- **Portability.** The same Helm charts and OpenTofu stack run on any Kubernetes provider.
+
+**The frontend stays in the cluster too.** App Platform could host the built React app as a free static site, but:
+
+- **One origin.** nginx serves the app and proxies `/api/` to the platform API and browser telemetry to the collector. The session cookie is `HttpOnly`, `Secure` and `SameSite=Lax`, which works only when the app and the API share an origin. A separate `*.ondigitalocean.app` origin would need CORS on the API, a `SameSite=None` cookie, which loses its cross-site request forgery protection, and a public collector endpoint.
+- **The backend stays private.** Only the ingress is public; the API, RabbitMQ and the collector have no public address.
+- **One release.** The web and platform images come from the same commit and deploy together, and the smoke test checks the UI, the API proxy and the telemetry route in one run. No new UI ever calls an old API.
+- **One set of security headers.** HSTS, the content security policy and the other headers are set once, at Traefik, for the app and the API.
+- **Same image everywhere.** The nginx image that runs locally, on staging and on the Droplet is the one that runs here.
+
+**Cost** (DigitalOcean list prices, July 2026):
+
+| | Cost per month |
+|---|---|
+| This cluster | about USD 48 for one `s-4vcpu-8gb` node. The control plane is free. A second node costs about USD 0.07 an hour while scans run. Volumes cost USD 0.10 per GiB (about USD 0.20 for the two 1 GiB volumes). There is no load balancer. |
+| Frontend on App Platform instead | USD 0 (up to 3 static sites free). It would save nothing either, because the node is needed for the backend whatever happens to the frontend. |
+| Whole system on App Platform | At least USD 5 per component per month (1 shared vCPU, 512 MiB) for about ten always-on components, with larger sizes for the scanners, and still no RabbitMQ. |
+
 ## Changing an environment
 
 Edit its `values.tfvars` in a pull request. The pull request shows the plan for that environment only. When it merges to `master`, workflow 08 applies it, if `<ENV>_ENABLED` is `true`; otherwise it only plans. A change to `stack/` plans, and on merge applies, every environment.
@@ -39,6 +64,35 @@ Edit its `values.tfvars` in a pull request. The pull request shows the plan for 
 1. Copy `environments/preprod` to `environments/<env>` and edit `values.tfvars` (use a network range that does not overlap another environment).
 2. Add the `<ENV>_` secrets and variables listed in workflow 08.
 3. Add `<env>` to the workflow's `environment` choice.
+
+## Hosting on another DigitalOcean account
+
+The cluster is billed to whichever account issues `<ENV>_DIGITALOCEAN_TOKEN`. To host an environment on someone else's account, for example a sponsor's, only the token changes. The code, the charts, the other secrets and the external services stay the same.
+
+**The account owner:**
+
+1. Invites the maintainer to the account's team: **Settings → Team → Invite member**, role **Member**. Billing stays with the owner, and the owner can remove the access at any time.
+2. Checks the team has a payment method. A new account may also need DigitalOcean to raise its Kubernetes limits.
+3. Sets a billing alert: **Billing → Billing Alerts**, for example USD 60.
+4. Opens **Networking → VPC**. If the region (`sgp1` for preprod) has no VPC yet, creates one there as the region default, with any range that does not overlap the environment's `vpc_ip_range`. DigitalOcean makes the first VPC in a region its default and never deletes a default VPC. Without this step, the environment's own VPC would become the default, and a later destroy would fail on it.
+
+**The maintainer, signed in to the owner's team:**
+
+1. Creates the API token: **API → Tokens → Generate New Token**, expiry 90 days, custom scopes:
+
+   | Resource | Scopes |
+   |---|---|
+   | kubernetes | create, read, update, delete, access_cluster |
+   | vpc, firewall | create, read, update, delete |
+   | project | create, read, update, delete |
+   | tag | create, read |
+   | block_storage | read, delete |
+   | regions, sizes, actions, droplet, load_balancer, image, snapshot | read |
+
+   With these scopes a destroy removes the project, and leftover volumes can be deleted with `doctl` instead of the console.
+2. Replaces the `<ENV>_DIGITALOCEAN_TOKEN` repository secret with the new token.
+3. Points the local `doctl` at the new account: `doctl auth init --context securehub-<env>`.
+4. Sets the `<ENV>_ENABLED` variable to `true`, then runs **SecureHub 8 - Infrastructure** on `master` with `operation: apply`. The first apply on a new account starts from empty state. If the environment already ran on another account, destroy it there first. Its state describes resources on that account.
 
 ## Running it
 
@@ -75,7 +129,7 @@ The destroy run refuses to go ahead when:
 - the state changed after the preview;
 - someone other than the owner starts the run or re-runs it.
 
-Block-storage volumes (RabbitMQ, certificates, and PostgreSQL when it runs in the cluster) are kept and listed in the summary. They cost USD 0.10 per GiB-month until you delete them in the DigitalOcean console. A later apply and deploy does **not** reuse them: it creates new, empty volumes, so the old ones only hold the data until you delete them. The OpenTofu token can read volumes but not delete them, so deleting them is a console step.
+Block-storage volumes (RabbitMQ, certificates, and PostgreSQL when it runs in the cluster) are kept and listed in the summary. They cost USD 0.10 per GiB-month until you delete them in the DigitalOcean console. A later apply and deploy does **not** reuse them: it creates new, empty volumes, so the old ones only hold the data until you delete them. Delete them in the console, or with `doctl compute volume delete` when the token has the `block_storage` delete scope.
 
 The owner check is in the workflow file. Repository admins can still change that file through a reviewed pull request, or delete a cluster in the DigitalOcean console with access to that account.
 

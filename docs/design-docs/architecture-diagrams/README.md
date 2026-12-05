@@ -10,6 +10,7 @@ This directory is the entrypoint to SecureHub's architecture documentation. The 
 | [06-scan-creation.md](06-scan-creation.md) | Sequence diagram | Scan creation and transactional outbox, worker claim, report persistence, Findings ingestion, and final scan status. |
 | [07-worker-claim.md](07-worker-claim.md) | Sequence diagram | Lease expiry recovery: RabbitMQ redelivery, DB-authoritative claim checks, recovery scheduling, a new fenced attempt, and stale result handling. |
 | [08-entity-relationship-diagram.md](08-entity-relationship-diagram.md) | ER diagram | Current scanner tables from migration `018`: requests, jobs, attempts, DB-only raw JSON result evidence, outbox/inbox, and finding lineage. |
+| [12-digitalocean-doks-preprod.md](12-digitalocean-doks-preprod.md) | Deployment architecture | Preprod on DigitalOcean Kubernetes: one workload per process, scanner scale-to-zero, monthly cost, data retention, CI-to-CD flow, and access scopes. |
 | [../scanner-orchestration.md](../scanner-orchestration.md) | Implementation reference | Table responsibilities, state meanings, event flow, retry/recovery behavior, raw-report storage, and local migration workflow. Migrated to `openspec/specs/scanner-orchestration/spec.md`. |
 | [../api-specification.md](../api-specification.md) | Specification | Resource-oriented REST contract: endpoint catalog and minimum roles, gateway authentication with per-service authorization, idempotency keys, and rate-limit behavior. Migrated to `openspec/specs/api/spec.md`. |
 | [../observability.md](../observability.md) | Specification | Structured logging, distributed tracing with end-to-end correlation IDs, and metrics for answering "what happened to this scan?". Migrated to `openspec/specs/observability/spec.md`. |
@@ -32,7 +33,7 @@ For current implementation status, review the root [`README.md`](../../README.md
 
 ## Rendering
 
-The `05`–`07` diagrams are authored in PlantUML; `08-entity-relationship-diagram.md` is a Mermaid `erDiagram`. View the PlantUML diagrams inline on GitHub with a browser plugin, or render them from the command line. GitHub renders the Mermaid ER diagram natively, so no plugin is needed for it.
+The `05`–`07` and `12` diagrams are authored in PlantUML; `08-entity-relationship-diagram.md` is a Mermaid `erDiagram`. View the PlantUML diagrams inline on GitHub with a browser plugin, or render them from the command line. GitHub renders the Mermaid ER diagram natively, so no plugin is needed for it.
 
 ### In the browser (GitHub)
 
