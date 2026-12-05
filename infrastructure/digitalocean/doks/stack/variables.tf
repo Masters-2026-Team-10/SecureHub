@@ -30,16 +30,6 @@ variable "state_passphrase" {
 
 # Environment values, from environments/<env>/values.tfvars.
 
-variable "project_environment" {
-  description = "DigitalOcean project environment: Development, Staging or Production."
-  type        = string
-
-  validation {
-    condition     = contains(["Development", "Staging", "Production"], var.project_environment)
-    error_message = "project_environment must be Development, Staging or Production."
-  }
-}
-
 variable "maintenance_day" {
   description = "Day of the weekly maintenance window for automatic upgrades."
   type        = string
