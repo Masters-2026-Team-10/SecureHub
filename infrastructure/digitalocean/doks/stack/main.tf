@@ -11,6 +11,13 @@ resource "digitalocean_vpc" "this" {
   name     = local.name
   region   = var.region
   ip_range = var.vpc_ip_range
+
+  timeouts {
+    # DigitalOcean removes a deleted cluster's nodes in the background, and the
+    # VPC cannot be deleted while they are still members; the provider retries
+    # until this timeout (default 2 minutes, which a destroy has exceeded).
+    delete = "10m"
+  }
 }
 
 resource "digitalocean_kubernetes_cluster" "this" {
