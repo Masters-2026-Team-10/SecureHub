@@ -1,4 +1,4 @@
-name: SecureHub 1 - Backend Validation
+name: SecureHub 3 - Backend Validation
 
 on:
   workflow_call:

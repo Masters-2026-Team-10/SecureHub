@@ -1,4 +1,4 @@
-name: SecureHub Build, Test and Acceptance
+name: SecureHub 1 - Build, Test and Acceptance
 run-name: SecureHub CI - ${{ github.ref_name }}
 
 on:
@@ -7,12 +7,6 @@ on:
   pull_request:
     branches: [master]
   workflow_dispatch:
-    inputs:
-      deploy:
-        description: Deploy to production Droplet after successful acceptance
-        type: boolean
-        required: false
-        default: false
 
 permissions:
   contents: read
@@ -23,33 +17,26 @@ concurrency:
 
 jobs:
   lint:
-    name: 0 - Lint
+    name: 2 - Lint
     uses: ./.github/workflows/05-lint.yml
 
   backend-validation:
-    name: 1 - Backend validation
+    name: 3 - Backend validation
     needs: lint
     uses: ./.github/workflows/01-backend-validation.yml
 
   security-scan:
-    name: 1b - Security scan
+    name: 4 - Security scan
     needs: lint
     uses: ./.github/workflows/06-security-scan.yml
 
   frontend-build:
-    name: 2 - Frontend build
+    name: 5 - Frontend build
     needs: [backend-validation, security-scan]
     uses: ./.github/workflows/02-frontend-build.yml
     secrets: inherit
 
   local-acceptance:
-    name: 3 - Local acceptance
+    name: 6 - Local acceptance
     needs: frontend-build
     uses: ./.github/workflows/03-local-acceptance.yml
-
-  deploy-single-droplet:
-    name: 4 - Deploy to single Droplet
-    needs: local-acceptance
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy }}
-    uses: ./.github/workflows/05-deploy-single-droplet.yml
-    secrets: inherit

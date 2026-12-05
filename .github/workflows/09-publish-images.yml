@@ -20,7 +20,7 @@ name: SecureHub 9 - Publish images
 
 on:
   workflow_run:
-    workflows: ["SecureHub Build, Test and Acceptance"]
+    workflows: ["SecureHub 1 - Build, Test and Acceptance"]
     types: [completed]
     branches: [master]
   workflow_dispatch:

@@ -1,4 +1,4 @@
-name: SecureHub 2 - Frontend Build
+name: SecureHub 5 - Frontend Build
 
 on:
   workflow_call:
