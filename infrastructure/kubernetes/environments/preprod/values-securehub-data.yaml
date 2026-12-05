@@ -1,13 +1,12 @@
-# PostgreSQL and RabbitMQ for preprod. Retained volumes keep their data when a
-# claim or the cluster is deleted: it survives pod restarts, deploys, node
-# replacement and a cluster destroy.
+# Preprod data services. PostgreSQL is external (Supabase, Singapore session
+# pooler): its URL comes from the PREPROD_DATABASE_URL secret and its data
+# outlives the cluster. RabbitMQ runs in the cluster on a retained volume, so
+# its queues survive pod restarts, deploys, node replacement and a cluster
+# destroy.
 storageClass: do-block-storage-retain
 
 postgres:
-  storage: 5Gi
-  resources:
-    requests: {cpu: 100m, memory: 512Mi}
-    limits: {memory: 768Mi}
+  enabled: false
 
 rabbitmq:
   storage: 1Gi

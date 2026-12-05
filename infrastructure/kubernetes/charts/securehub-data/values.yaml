@@ -6,7 +6,10 @@ kedaNamespace: keda
 # StorageClass for both volumes; empty uses the cluster default.
 storageClass: ""
 
+# false when the environment uses an external PostgreSQL (DATABASE_URL secret):
+# the database is not deployed and its clients may reach it on TCP 5432.
 postgres:
+  enabled: true
   image: postgres:16.4-alpine
   storage: 1Gi
   resources: {}

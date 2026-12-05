@@ -1,3 +1,4 @@
+{{- if .Values.postgres.enabled }}
 # Only pods labelled as database clients reach PostgreSQL.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -15,6 +16,33 @@ spec:
       ports:
         - {protocol: TCP, port: 5432}
 ---
+{{- else }}
+# An external PostgreSQL (DATABASE_URL secret): database clients may reach
+# public addresses on 5432 only, never the node network, other private ranges
+# or cloud metadata. Installed with this chart, before the app's migration hook.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: external-database-egress
+spec:
+  podSelector:
+    matchLabels:
+      securehub.io/postgres-client: "true"
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+              - 100.64.0.0/10
+      ports:
+        - {protocol: TCP, port: 5432}
+---
+{{- end }}
 # AMQP for labelled clients (backend and scanners); the management API only for
 # the telemetry collector, the KEDA user job and KEDA itself.
 apiVersion: networking.k8s.io/v1

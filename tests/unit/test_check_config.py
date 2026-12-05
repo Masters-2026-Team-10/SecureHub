@@ -29,6 +29,8 @@ DEPLOY = {
     "DUCKDNS_SUBDOMAIN": "securehub-preprod",
     "ACME_EMAIL": "ops@example.invalid",
     "GRAFANA_CLOUD_OTLP_TOKEN": "unit-test-grafana",
+    # preprod switches the in-cluster PostgreSQL off, so it names the external one.
+    "DATABASE_URL": "postgresql://unit-test@db.example.invalid:5432/postgres",
 }
 
 
@@ -116,3 +118,23 @@ def test_warn_only_reports_missing_names_as_warnings_and_succeeds():
 @pytest.mark.parametrize(("environment", "stage"), [("preprod", "prod"), ("", "infra"), ("Preprod", "infra")])
 def test_bad_arguments_are_a_usage_error(environment, stage):
     assert run(environment, stage, INFRA).returncode == 2
+
+
+def test_external_database_url_is_required_only_where_postgres_is_switched_off():
+    without_url = {k: v for k, v in DEPLOY.items() if k != "DATABASE_URL"}
+
+    preprod = run("preprod", "deploy", without_url)
+    assert preprod.returncode == 1
+    assert "::error::PREPROD_DATABASE_URL is not set" in preprod.stdout
+
+    # An environment without its own values keeps the in-cluster database.
+    other = run("sandbox", "deploy", without_url)
+    assert other.returncode == 0, other.stdout + other.stderr
+
+
+def test_external_database_url_must_be_a_postgresql_url():
+    result = run("preprod", "deploy", {**DEPLOY, "DATABASE_URL": "mysql://db:3306/app"})
+
+    assert result.returncode == 1
+    assert "PREPROD_DATABASE_URL must be a postgresql:// URL" in result.stdout
+    assert "mysql://" not in result.stdout

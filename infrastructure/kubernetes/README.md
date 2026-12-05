@@ -14,7 +14,7 @@ An environment is identified by its folder name, which must match its folder und
 | `charts/cluster-bootstrap` | workflow 08, after apply | `securehub` | Namespace (pod security `baseline`), default-deny network policies, namespaced `securehub-deployer` account |
 | `charts/keda` | workflow 08 | `keda` | KEDA 2.21.1 (pinned in `Chart.lock`) |
 | `charts/traefik` | workflow 08 | `traefik` | Traefik 3.7 on the node's ports 80/443, Let's Encrypt HTTP-01, certificates on a retained 1 GiB volume, no load balancer |
-| `charts/securehub-data` | workflow 10 | `securehub` | PostgreSQL 16 and RabbitMQ 3.13 on retained volumes, and the read-only `keda` RabbitMQ user |
+| `charts/securehub-data` | workflow 10 | `securehub` | RabbitMQ 3.13 on a retained volume and its read-only `keda` user; PostgreSQL 16 unless the environment uses an external database |
 | `charts/securehub` | workflow 10 | `securehub` | API, four workers, web, scanners (KEDA 0–2), migrations, collector, DuckDNS updater, ingress, network policies |
 
 Each chart's own `values.yaml` holds only its structure: which processes exist, their commands, queue and Secret names, and pinned images. Everything specific to an environment lives in `environments/<env>/values-<chart>.yaml`: registry, configuration, sizes, scaling, storage class, Traefik ports and Let's Encrypt. Secrets are never in these files or in Helm values. Workflow 10 creates the Kubernetes Secrets from the environment's `<ENV>_*` GitHub secrets (`infrastructure/scripts/render_secrets.py <env>`), and the charts reference them by name.
@@ -38,10 +38,12 @@ To add an environment, copy `environments/preprod` here and under `infrastructur
 - **Network policies:**
   - default deny;
   - every pod may resolve DNS and reach pods in the namespace, but only labelled clients are accepted by PostgreSQL (`securehub.io/postgres-client`) and RabbitMQ (`securehub.io/rabbitmq-client`);
-  - internet egress is for the API, the collector, the DuckDNS updater and the scanners only, and never to private ranges or the metadata endpoint.
+  - internet egress is for the API, the collector, the DuckDNS updater and the scanners only, and never to private ranges or the metadata endpoint;
+  - with an external database, database clients may also reach public addresses on TCP 5432 only.
 - **web:** the image's nginx config resolves the collector through Docker's DNS (`127.0.0.11`). An init container copies it with the cluster DNS server and the collector's full name. It fails if either line changes, so the copy cannot drift silently.
 - **Collector:** runs the repository's `observability/` configuration plus a small Kubernetes override. Pod security forbids the host mounts the `hostmetrics` receiver needs, so host metrics are not collected.
 - **Storage:** volumes use `do-block-storage-retain`, so data survives restarts, deploys, node replacement and a cluster destroy.
+- **External PostgreSQL:** an environment sets `postgres.enabled: false` in its `values-securehub-data.yaml` and stores the connection URL in the `<ENV>_DATABASE_URL` secret; `check-config.sh` then requires it. Preprod uses a Supabase project in Singapore through its session pooler (port 5432, `sslmode=require`); the transaction pooler (6543) does not work with the backend's prepared statements, and the direct connection is IPv6-only. The data lives outside the cluster, so a cluster rebuild keeps it.
 
 ## Checks
 
