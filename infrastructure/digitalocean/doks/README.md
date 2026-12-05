@@ -20,6 +20,7 @@ An environment is identified by its folder name. The workflow runs the stack wit
 | `digitalocean_vpc.this` | Private network for the nodes (`10.40.0.0/20` in preprod) |
 | `digitalocean_kubernetes_cluster.this` | Free control plane, latest patch of the chosen minor version, one autoscaling node pool, auto and surge upgrades in the maintenance window |
 | `digitalocean_firewall.public_web` | Opens TCP 80 and 443 on the cluster's nodes, for Traefik's hostPort |
+| `terraform_data.vpc_empty_before_delete` | Nothing on create. On destroy it runs between the cluster and VPC deletes and waits (up to 15 minutes) until the deleted cluster's nodes have left the VPC, which DigitalOcean requires before deleting it |
 
 Destroying the cluster also deletes the block-storage volumes and load balancers Kubernetes created for it (`destroy_all_associated_resources = true`). A rebuilt cluster never reattaches old volumes, so keeping them would only cost money. Data that must outlive the cluster belongs outside it, like preprod's database on Supabase.
 

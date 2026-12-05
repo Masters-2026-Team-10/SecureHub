@@ -11,12 +11,32 @@ resource "digitalocean_vpc" "this" {
   name     = local.name
   region   = var.region
   ip_range = var.vpc_ip_range
+}
 
-  timeouts {
-    # DigitalOcean removes a deleted cluster's nodes in the background, and the
-    # VPC cannot be deleted while they are still members; the provider retries
-    # until this timeout (default 2 minutes, which a destroy has exceeded).
-    delete = "10m"
+# DigitalOcean deletes a cluster's nodes in the background after the cluster
+# delete returns, and refuses to delete a VPC that still has members (409; the
+# provider does not retry it). The cluster depends on this resource, so on a
+# destroy it runs after the cluster delete and before the VPC delete, and
+# waits until the VPC is empty. It does nothing on create or update.
+resource "terraform_data" "vpc_empty_before_delete" {
+  input = digitalocean_vpc.this.id
+
+  provisioner "local-exec" {
+    when        = destroy
+    interpreter = ["/bin/sh", "-c"]
+    environment = { VPC_ID = self.output }
+    command     = <<-EOT
+      for attempt in $(seq 1 90); do
+        members=$(curl -fsS --max-time 30 -H "Authorization: Bearer $TF_VAR_do_token" \
+          "https://api.digitalocean.com/v2/vpcs/$VPC_ID/members?per_page=200" | jq '.members | length')
+        members=$${members:-unknown}
+        [ "$members" = 0 ] && exit 0
+        echo "VPC $VPC_ID still has $members member(s); waiting for the deleted cluster's nodes to leave."
+        sleep 10
+      done
+      echo "VPC $VPC_ID still has members after 15 minutes." >&2
+      exit 1
+    EOT
   }
 }
 
@@ -25,6 +45,8 @@ resource "digitalocean_kubernetes_cluster" "this" {
   region   = var.region
   version  = data.digitalocean_kubernetes_versions.current.latest_version
   vpc_uuid = digitalocean_vpc.this.id
+
+  depends_on = [terraform_data.vpc_empty_before_delete]
 
   ha                   = false
   auto_upgrade         = true
