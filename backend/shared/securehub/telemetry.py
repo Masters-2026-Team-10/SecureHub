@@ -43,6 +43,8 @@ LOG_FIELDS = (
     "outcome",
     "count",
     "error_type",
+    "error_message",
+    "traceback",
 )
 
 # Telegram Bot API paths embed the bot token: /bot<token>/method.

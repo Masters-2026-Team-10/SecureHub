@@ -50,6 +50,18 @@ def test_json_log_drops_fields_outside_the_allow_list():
     assert "evidence" not in entry
 
 
+def test_json_log_includes_allow_listed_error_details():
+    entry = _log_line(
+        "findings consumer reconnecting",
+        error_type="RuntimeError",
+        error_message="RABBITMQ_URL is required",
+        traceback="Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nRuntimeError: RABBITMQ_URL is required",
+    )
+    assert entry["error_type"] == "RuntimeError"
+    assert entry["error_message"] == "RABBITMQ_URL is required"
+    assert "RuntimeError" in entry["traceback"]
+
+
 def test_json_log_includes_trace_ids_inside_a_span():
     with telemetry.tracer().start_as_current_span("work") as span:
         entry = _log_line("inside span")

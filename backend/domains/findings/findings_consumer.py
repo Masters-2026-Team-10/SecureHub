@@ -6,6 +6,7 @@ import hashlib
 import json
 import logging
 import time
+import traceback
 import uuid
 from datetime import datetime, timezone
 from typing import Any
@@ -141,7 +142,12 @@ def run() -> None:
                         events_consumed.add(1, {**attributes, "outcome": "processed"})
                     except Exception as exc:
                         logger.warning(
-                            "findings event processing error", extra={"error_type": type(exc).__name__}
+                            "findings event processing error",
+                            extra={
+                                "error_type": type(exc).__name__,
+                                "error_message": str(exc)[:500],
+                                "traceback": traceback.format_exc()[:2000],
+                            },
                         )
                         ch.basic_nack(method.delivery_tag, requeue=True)
                         events_consumed.add(1, {**attributes, "outcome": "requeued"})
@@ -149,7 +155,14 @@ def run() -> None:
             channel.basic_consume(queue="securehub.findings.ingest", on_message_callback=on_message)
             channel.start_consuming()
         except Exception as exc:
-            logger.warning("findings consumer reconnecting", extra={"error_type": type(exc).__name__})
+            logger.warning(
+                "findings consumer reconnecting",
+                extra={
+                    "error_type": type(exc).__name__,
+                    "error_message": str(exc)[:500],
+                    "traceback": traceback.format_exc()[:2000],
+                },
+            )
             time.sleep(3)
 
 
