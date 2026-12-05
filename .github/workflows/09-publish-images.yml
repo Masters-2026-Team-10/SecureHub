@@ -9,8 +9,8 @@ name: SecureHub 9 - Publish images
 #            automatically deployed environment (infrastructure/ci/
 #            service-map.json); a missing tag selects all
 #   build    builds and Trivy-scans each changed image on every run; pushes it
-#            to GHCR, tagged with the commit SHA and attested, only when
-#            <ENV>_ENABLED is "true"
+#            to GHCR, tagged with the commit SHA, only when <ENV>_ENABLED is
+#            "true"; attests it when the repository is public
 #   manifest uploads release-manifest.json, which workflow 10 deploys
 #
 # The web image has the Cognito IDs baked in at build time, so it is built for
@@ -182,8 +182,10 @@ jobs:
           docker push "$IMAGE:$SHA"
           digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$SHA" | cut -d@ -f2)
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      # GitHub stores attestations for private repositories only on Enterprise
+      # Cloud; elsewhere the action fails. Nothing downstream verifies them.
       - name: Attest build provenance
-        if: ${{ env.PUSH == 'true' }}
+        if: ${{ env.PUSH == 'true' && !github.event.repository.private }}
         uses: actions/attest-build-provenance@v2
         with:
           subject-name: ${{ steps.name.outputs.image }}
