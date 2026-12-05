@@ -1,4 +1,4 @@
-FROM node:22.13.0-alpine AS build
+FROM node:26.14.0-alpine AS build
 WORKDIR /app
 ARG AUTH_PROVIDER=database
 ARG COGNITO_USER_POOL_ID
