@@ -7,7 +7,9 @@ const CSRF_EXEMPT_PATHS = new Set([
 ]);
 
 let csrfToken: string | null = null;
+let csrfGeneration = 0;
 let csrfAcquisition: Promise<void> | null = null;
+let csrfAcquisitionGeneration = 0;
 
 export type ApiErrorKind =
   | "network"
@@ -44,14 +46,24 @@ export class ApiError extends Error {
 }
 
 export function clearCsrfToken(): void {
+  // Invalidate the generation so later callers cannot reuse an older acquisition,
+  // and stale success or cleanup callbacks cannot update the current token.
+  csrfGeneration += 1;
   csrfToken = null;
+  csrfAcquisition = null;
+  csrfAcquisitionGeneration = csrfGeneration;
 }
 
 export function acquireCsrfToken(): Promise<void> {
-  if (csrfAcquisition) return csrfAcquisition;
-  const acquisition = apiRequest<{ csrfToken: string }>(
+  // Preserve shared acquisition within each generation.
+  const currentGeneration = csrfGeneration;
+  if (csrfAcquisition && csrfAcquisitionGeneration === currentGeneration) {
+    return csrfAcquisition;
+  }
+
+  const rawAcquisition = apiRequest<{ csrfToken: string }>(
     "/v1/auth/csrf-token",
-    {},
+    { timeoutMs: 10000 },
     undefined,
     (value) => {
       if (typeof value !== "object" || value === null) {
@@ -69,13 +81,37 @@ export function acquireCsrfToken(): Promise<void> {
     },
   )
     .then(({ csrfToken: token }) => {
-      csrfToken = token;
+      // Only update the shared cache if this acquisition is still in the current generation.
+      if (csrfGeneration === currentGeneration) {
+        csrfToken = token;
+      }
     })
     .finally(() => {
-      csrfAcquisition = null;
+      // Only clear the acquisition if we are still in the same generation.
+      if (csrfGeneration === currentGeneration && csrfAcquisition === wrapped) {
+        csrfAcquisition = null;
+      }
     });
-  csrfAcquisition = acquisition;
-  return acquisition;
+
+  // If the generation changes while this acquisition is waiting, discard its
+  // (possibly stale or failed) result and join the current acquisition instead.
+  const wrapped = rawAcquisition.then(
+    () => {
+      if (csrfGeneration !== currentGeneration) {
+        return acquireCsrfToken();
+      }
+    },
+    (error) => {
+      if (csrfGeneration !== currentGeneration) {
+        return acquireCsrfToken();
+      }
+      throw error;
+    },
+  );
+
+  csrfAcquisition = wrapped;
+  csrfAcquisitionGeneration = currentGeneration;
+  return wrapped;
 }
 
 function hasBearerCredential(headers: Record<string, string>): boolean {
@@ -89,6 +125,7 @@ async function ensureCsrfToken(
   path: string,
   method: string,
   headers: Record<string, string>,
+  signal?: AbortSignal,
 ): Promise<void> {
   if (
     SAFE_METHODS.has(method) ||
@@ -98,7 +135,25 @@ async function ensureCsrfToken(
   ) {
     return;
   }
-  await acquireCsrfToken();
+  const acquisition = acquireCsrfToken();
+  if (signal) {
+    await Promise.race([
+      acquisition,
+      new Promise<void>((_, reject) => {
+        if (signal.aborted) {
+          reject(new DOMException("Aborted", "AbortError"));
+          return;
+        }
+        const handler = () => reject(new DOMException("Aborted", "AbortError"));
+        signal.addEventListener("abort", handler, { once: true });
+      }),
+    ]);
+  } else {
+    await acquisition;
+  }
+  if (!csrfToken) {
+    throw new Error("CSRF token acquisition failed");
+  }
 }
 
 export async function apiRequest<T = unknown>(
@@ -106,6 +161,7 @@ export async function apiRequest<T = unknown>(
   options: RequestInit & { timeoutMs?: number } = {},
   signal?: AbortSignal,
   parse?: (value: unknown) => T,
+  _csrfRetried = false,
 ): Promise<T> {
   const { timeoutMs, ...requestOptions } = options;
   const method = (options.method ?? "GET").toUpperCase();
@@ -114,11 +170,10 @@ export async function apiRequest<T = unknown>(
     "Content-Type": "application/json",
     ...(options.headers as Record<string, string>),
   };
-  await ensureCsrfToken(path, method, headers);
-  if (!SAFE_METHODS.has(method) && !CSRF_EXEMPT_PATHS.has(path) && csrfToken) {
-    headers["X-CSRF-Token"] = csrfToken;
-  }
 
+  // Caller timeout and cancellation start before proof acquisition so a
+  // deadline or cancellation stops this request from waiting. The shared
+  // acquisition keeps running for other requests.
   const controller = new AbortController();
   const sourceSignal = signal ?? options.signal;
   const abort = () => controller.abort();
@@ -132,6 +187,25 @@ export async function apiRequest<T = unknown>(
           timedOut = true;
           controller.abort();
         }, timeoutMs);
+
+  try {
+    await ensureCsrfToken(path, method, headers, controller.signal);
+  } catch (problem) {
+    sourceSignal?.removeEventListener("abort", abort);
+    if (timer !== undefined) window.clearTimeout(timer);
+    if (timedOut)
+      throw new ApiError(
+        "The request timed out. Please try again.",
+        null,
+        "timeout",
+      );
+    if (sourceSignal?.aborted) throw problem;
+    throw problem;
+  }
+  if (!SAFE_METHODS.has(method) && !CSRF_EXEMPT_PATHS.has(path) && csrfToken) {
+    headers["X-CSRF-Token"] = csrfToken;
+  }
+
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
@@ -164,6 +238,17 @@ export async function apiRequest<T = unknown>(
       detail?: unknown;
     } | null;
     const detail = body?.detail;
+    // Detect a 403 CSRF validation failure and retry once after reacquiring.
+    if (
+      response.status === 403 &&
+      typeof detail === "string" &&
+      detail.toLowerCase().includes("csrf") &&
+      !_csrfRetried
+    ) {
+      clearCsrfToken();
+      await acquireCsrfToken();
+      return apiRequest<T>(path, options, signal, parse, true);
+    }
     const firstIssue = Array.isArray(detail)
       ? (detail[0] as { msg?: unknown } | undefined)?.msg
       : undefined;
