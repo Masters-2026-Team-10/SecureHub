@@ -248,5 +248,7 @@ def session_cookie_options() -> tuple[bool, int]:
     """Return cookie security and lifetime settings for the active process."""
 
     session_hours = int(os.getenv("SESSION_HOURS", "12"))
-    secure = os.getenv("SECUREHUB_ENV", "local").lower() == "production"
+    # Only local development serves plain HTTP; every hosted environment
+    # (production, preprod, staging) must keep the session cookie HTTPS-only.
+    secure = os.getenv("SECUREHUB_ENV", "local").strip().lower() != "local"
     return secure, session_hours * 3600
