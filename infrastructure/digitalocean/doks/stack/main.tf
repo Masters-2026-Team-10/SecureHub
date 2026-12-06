@@ -53,11 +53,10 @@ resource "digitalocean_kubernetes_cluster" "this" {
   surge_upgrade        = true
   registry_integration = false
 
-  # Destroying the cluster also deletes the volumes and load balancers
-  # Kubernetes created for it (RabbitMQ, ACME certificates, and PostgreSQL when
-  # it runs in the cluster). A rebuilt cluster never reattaches old volumes, so
-  # keeping them would only cost money. The provider reads this from state, so
-  # a change only takes effect after an apply.
+  # Asks DigitalOcean to delete what it associates with the cluster (load
+  # balancers, snapshots). It did not delete the volumes Kubernetes created
+  # (tested 2026-12-06), so project_empty_before_delete deletes those. The
+  # provider reads this from state, so a change takes effect after an apply.
   destroy_all_associated_resources = true
 
   maintenance_policy {
@@ -116,8 +115,12 @@ resource "digitalocean_project" "this" {
 }
 
 # Does nothing on create or update. The cluster depends on it, so on destroy
-# it runs after the cluster delete and before the project delete, and waits
-# until the project is empty.
+# it runs after the cluster delete and before the project delete. It deletes
+# the volumes the DigitalOcean CSI driver created in this project (RabbitMQ,
+# ACME certificates, PostgreSQL when it runs in the cluster) once they are
+# detached, and waits until the project is empty. A rebuilt cluster never
+# reattaches old volumes, so keeping them would only cost money. Anything else
+# in the project is left alone, and the destroy then stops here.
 resource "terraform_data" "project_empty_before_delete" {
   input = digitalocean_project.this.id
 
@@ -126,12 +129,26 @@ resource "terraform_data" "project_empty_before_delete" {
     interpreter = ["/bin/sh", "-c"]
     environment = { PROJECT_ID = self.output }
     command     = <<-EOT
+      api() { curl -fsS --max-time 30 -H "Authorization: Bearer $TF_VAR_do_token" "$@" "https://api.digitalocean.com/v2/$path"; }
       for attempt in $(seq 1 90); do
-        resources=$(curl -fsS --max-time 30 -H "Authorization: Bearer $TF_VAR_do_token" \
-          "https://api.digitalocean.com/v2/projects/$PROJECT_ID/resources?per_page=200" | jq '.resources | length')
-        resources=$${resources:-unknown}
-        [ "$resources" = 0 ] && exit 0
-        echo "Project $PROJECT_ID still has $resources resource(s); waiting for the deleted cluster's resources to go."
+        path="projects/$PROJECT_ID/resources?per_page=200"
+        if ! body=$(api); then
+          echo "Could not list project $PROJECT_ID; retrying."
+          sleep 10
+          continue
+        fi
+        urns=$(printf '%s' "$body" | jq -r '.resources[].urn')
+        [ -z "$urns" ] && exit 0
+        for urn in $urns; do
+          case "$urn" in do:volume:*) ;; *) continue ;; esac
+          path="volumes/$${urn#do:volume:}"
+          volume=$(api) || continue
+          if [ "$(printf '%s' "$volume" | jq -r '.volume.description')" = "Created by DigitalOcean CSI driver" ] &&
+             [ "$(printf '%s' "$volume" | jq '.volume.droplet_ids | length')" = 0 ]; then
+            api -X DELETE >/dev/null && echo "Deleted volume $(printf '%s' "$volume" | jq -r '.volume.name')."
+          fi
+        done
+        echo "Project $PROJECT_ID still has: $(printf '%s' "$urns" | tr '\n' ' ')- waiting."
         sleep 10
       done
       echo "Project $PROJECT_ID still has resources after 15 minutes." >&2

@@ -534,20 +534,24 @@ jobs:
           tofu plan -destroy -input=false -no-color -var-file="../environments/$NAME/values.tfvars" \
             -out=destroy.tfplan | tee destroy-plan.txt
           git -C "$GITHUB_WORKSPACE/$STATE_DIR" rev-parse HEAD > state-commit.txt
-      # destroy_all_associated_resources deletes these with the cluster.
-      - name: List what the cluster delete also removes
+      # The destroy also deletes the volumes Kubernetes created in the
+      # environment's project (terraform_data.project_empty_before_delete).
+      - name: List the volumes the destroy also deletes
         working-directory: ${{ env.STACK_DIR }}
         run: |
           set -o pipefail
-          cluster_id=$(tofu output -raw cluster_id 2>/dev/null || true)
-          if [ -z "$cluster_id" ]; then
-            echo "No cluster in state." > associated.txt
+          project_id=$(tofu output -json | jq -r '.project_id.value // empty')
+          if [ -z "$project_id" ]; then
+            echo "No project in state." > associated.txt
             exit 0
           fi
-          curl -fsS --max-time 30 -H "Authorization: Bearer $TF_VAR_do_token" \
-            "https://api.digitalocean.com/v2/kubernetes/clusters/$cluster_id/destroy_with_associated_resources" |
-            jq -r '[(.volumes[]? | "volume         \(.name)"), (.volume_snapshots[]? | "volume snapshot \(.name)"), (.load_balancers[]? | "load balancer  \(.name)")] | if length == 0 then "None." else .[] end' \
-            > associated.txt
+          api() { curl -fsS --max-time 30 -H "Authorization: Bearer $TF_VAR_do_token" "https://api.digitalocean.com/v2/$1"; }
+          : > associated.txt
+          for urn in $(api "projects/$project_id/resources?per_page=200" | jq -r '.resources[].urn | select(startswith("do:volume:"))'); do
+            api "volumes/${urn#do:volume:}" |
+              jq -r 'select(.volume.description == "Created by DigitalOcean CSI driver") | "volume  \(.volume.name)  \(.volume.size_gigabytes) GiB"' >> associated.txt
+          done
+          [ -s associated.txt ] || echo "None." > associated.txt
       # The plan file is encrypted by OpenTofu (plan encryption is enforced).
       - name: Keep the reviewed plan for the destroy run
         uses: actions/upload-artifact@v4
@@ -567,7 +571,7 @@ jobs:
             grep -E '^  # |^Plan:|^No changes' destroy-plan.txt || true
             echo '```'
             echo
-            echo "Destroying the cluster also deletes the volumes and load balancers Kubernetes created for it. They are not in the plan above; DigitalOcean lists them as:"
+            echo "The destroy also deletes the volumes Kubernetes created in the project (RabbitMQ, certificates, PostgreSQL when in the cluster), and their data. They are not in the plan above:"
             echo '```'
             cat associated.txt
             echo '```'
@@ -686,15 +690,16 @@ jobs:
         working-directory: ${{ env.STATE_DIR }}
         run: |
           "$GITHUB_WORKSPACE/infrastructure/scripts/commit-state.sh" "$NAME" destroy
-      # The cluster delete removes its volumes (destroy_all_associated_resources);
-      # this reports any that are still there, for example from a cluster
-      # created before that setting.
+      # The destroy deletes the cluster's volumes; this reports any that are
+      # still in the region, for example after a destroy that stopped early.
       - name: Check no cluster volumes are left
         if: ${{ always() }}
         env:
           DO_TOKEN: ${{ secrets[format('{0}_DIGITALOCEAN_TOKEN', needs.environments.outputs.prefix)] }}
         run: |
-          region=$(sed -n 's/^[[:space:]]*region[[:space:]]*=[[:space:]]*"\([a-z0-9]*\)".*/\1/p' "$DOKS_DIR/environments/$NAME/values.tfvars")
+          values="$DOKS_DIR/environments/$NAME/values.tfvars"
+          [ -f "$values" ] || { echo "Repository not checked out; volumes not checked."; exit 0; }
+          region=$(sed -n 's/^[[:space:]]*region[[:space:]]*=[[:space:]]*"\([a-z0-9]*\)".*/\1/p' "$values")
           volumes=$(curl -sS -H "Authorization: Bearer $DO_TOKEN" \
             "https://api.digitalocean.com/v2/volumes?region=$region&per_page=200" |
             jq -r '.volumes[]? | select(.name | startswith("pvc-")) | "\(.name)  \(.size_gigabytes) GiB"')
