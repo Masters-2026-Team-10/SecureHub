@@ -4,7 +4,8 @@ name: SecureHub 10 - Deploy
 # one environment, coupled to 09 only by its success event and its
 # release-manifest.json. After CI, it deploys to AUTO_DEPLOY_ENVIRONMENT; a
 # manual run redeploys the running tags of the chosen environment, for example
-# after rotating a secret.
+# after rotating a secret, or, with publish_run_id, deploys that 09 run's
+# manifest (09 does this itself for the first deploy of a new cluster).
 #
 #   target     the environment, its secret prefix and the commit
 #   preflight  checks every deploy secret and variable is set (names only)
@@ -35,6 +36,10 @@ on:
         type: choice
         options: [preprod]
         default: preprod
+      publish_run_id:
+        description: "Optional: deploy the release manifest of this workflow 09 run"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -184,11 +189,11 @@ jobs:
           ref: ${{ needs.target.outputs.sha }}
           fetch-depth: 0
       - name: Download the release manifest
-        if: ${{ github.event_name == 'workflow_run' }}
+        if: ${{ github.event_name == 'workflow_run' || inputs.publish_run_id != '' }}
         uses: actions/download-artifact@v4
         with:
           name: release-manifest
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ github.event.workflow_run.id || inputs.publish_run_id }}
           github-token: ${{ github.token }}
           path: release
       - name: Decide what to release
