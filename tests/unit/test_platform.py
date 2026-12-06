@@ -13,7 +13,7 @@ os.environ.setdefault("DATABASE_URL", "postgresql://unused:unused@localhost/unus
 def _patch_resolve_actor_for_tests(monkeypatch):
     """Make rate-limit and platform tests independent of database availability."""
 
-    def resolve_actor(credential, db, auth_provider, demo_enabled):
+    def resolve_actor(credential, db, auth_provider):
         return (1, f"{credential}@example.com", credential)
 
     monkeypatch.setattr("backend.app.middleware.resolve_actor", resolve_actor)

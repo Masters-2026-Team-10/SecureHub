@@ -12,7 +12,7 @@ from backend.shared.securehub.config import Settings, get_settings
 def _patch_resolve_actor(monkeypatch):
     """Make rate-limit tests independent of database availability."""
 
-    def resolve_actor(credential, db, auth_provider, demo_enabled):
+    def resolve_actor(credential, db, auth_provider):
         return (1, f"{credential}@example.com", credential)
 
     monkeypatch.setattr("backend.app.middleware.resolve_actor", resolve_actor)

@@ -58,6 +58,16 @@ def _header(scope, name):
     return None
 
 
+@pytest.fixture(autouse=True)
+def _patch_resolve_actor(monkeypatch):
+    """Make rate-limit tests independent of database availability."""
+
+    def resolve_actor(credential, db, auth_provider):
+        return (1, f"{credential}@example.com", credential)
+
+    monkeypatch.setattr("backend.app.middleware.resolve_actor", resolve_actor)
+
+
 def test_rate_limit_rejects_requests_over_the_configured_allowance():
     limiter = RateLimitMiddleware(
         _ok_app, limit=2, window_seconds=60, trusted_proxy_ips=frozenset()

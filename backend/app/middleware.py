@@ -157,7 +157,6 @@ class RateLimitMiddleware:
                 credential,
                 connect,
                 get_settings().auth_provider,
-                get_settings().demo_auth_enabled,
             )
         except Exception as exc:
             logger.warning(

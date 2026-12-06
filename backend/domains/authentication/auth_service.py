@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import hmac
 import os
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -15,7 +14,7 @@ from backend.shared.securehub.config import get_settings
 from backend.shared.securehub.database import connect
 from backend.domains.authentication.schemas import CognitoSessionIn, LoginIn, PasswordChangeIn
 from backend.shared.securehub.security import actor as resolve_actor
-from backend.shared.securehub.security import csrf_token_for_session, password_hash, password_valid
+from backend.shared.securehub.security import csrf_token_for_session, csrf_token_valid, password_hash, password_valid
 from backend.shared.securehub.security import verify_cognito_token
 
 
@@ -40,11 +39,7 @@ def authentication_config() -> dict[str, object]:
 def create_csrf_token(credential: str) -> str:
     """Derive a versioned CSRF proof from the high-entropy session credential."""
 
-    return hmac.new(
-        credential.encode("utf-8"),
-        b"securehub:csrf:v1",
-        hashlib.sha256,
-    ).hexdigest()
+    return csrf_token_for_session(credential)
 
 
 def csrf_proof_valid(credential: str, proof: str | None) -> bool:
@@ -52,7 +47,7 @@ def csrf_proof_valid(credential: str, proof: str | None) -> bool:
 
     if not proof or len(proof) != 64:
         return False
-    # Reject non-ASCII proofs before reaching hmac.compare_digest; valid
+    # Reject non-ASCII proofs before reaching the constant-time comparison; valid
     # hexadecimal proofs (64 hex characters) are still accepted.
     try:
         proof.encode("ascii")
@@ -63,7 +58,7 @@ def csrf_proof_valid(credential: str, proof: str | None) -> bool:
         int(proof, 16)
     except ValueError:
         return False
-    return hmac.compare_digest(create_csrf_token(credential), proof)
+    return csrf_token_valid(credential, proof)
 
 
 def current_user(credential: str | None) -> Any:
