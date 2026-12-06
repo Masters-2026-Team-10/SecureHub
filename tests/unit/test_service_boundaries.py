@@ -34,6 +34,7 @@ EXPECTED_DOMAIN_ROUTES = {
         ("POST", "/api/v1/auth/cognito/session"),
         ("POST", "/api/v1/auth/logout"),
         ("POST", "/api/v1/auth/password/change"),
+        ("GET", "/api/v1/auth/csrf"),
         ("GET", "/api/v1/auth/csrf-token"),
         ("GET", "/api/v1/auth/me"),
     },
