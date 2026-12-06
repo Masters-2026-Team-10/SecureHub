@@ -56,6 +56,13 @@ def _scan_outcome(timed_out: bool, has_errors: bool, return_code: int) -> str:
     return "SUCCEEDED" if return_code in (0, 1) else "FAILED"
 
 
+def _relative_location(path: str, source_path: str) -> str:
+    """Report a finding's file relative to the scanned source, not the checkout directory."""
+
+    root = source_path.rstrip("/") + "/"
+    return path.removeprefix(root)
+
+
 def run_scan(snapshot: dict[str, Any], cancelled: threading.Event) -> tuple[dict[str, Any], dict[str, Any]]:
     """Clone only approved public GitHub sources and return raw plus normalized output."""
 
@@ -121,7 +128,7 @@ def run_scan(snapshot: dict[str, Any], cancelled: threading.Event) -> tuple[dict
                 "ruleId": str(finding.get("check_id") or "unknown"),
                 "title": str(extra.get("message") or "Semgrep finding"),
                 "severity": str(extra.get("severity") or "INFO").upper(),
-                "location": f"{finding.get('path', '')}:{start.get('line', '')}".rstrip(":"),
+                "location": f"{_relative_location(str(finding.get('path', '')), source_path)}:{start.get('line', '')}".rstrip(":"),
                 "evidence": {
                     "lines": str(extra.get("lines") or "")[:4000],
                     "cwe": metadata.get("cwe", []), "owasp": metadata.get("owasp", []),

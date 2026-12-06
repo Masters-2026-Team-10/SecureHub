@@ -91,3 +91,11 @@ def test_run_scan_reports_errors_as_incomplete(monkeypatch):
     assert normalized["outcome"] == "INCOMPLETE"
     assert normalized["failureCode"] == "SCANNER_ERRORS"
     assert "warnings" not in normalized
+
+
+def test_finding_location_is_relative_to_the_scanned_source():
+    checkout = "/tmp/securehub-semgrep-abc123"
+    assert worker._relative_location(f"{checkout}/app/views.py", checkout) == "app/views.py"
+    assert worker._relative_location(f"{checkout}/app/views.py", checkout + "/") == "app/views.py"
+    assert worker._relative_location("/other/app/views.py", checkout) == "/other/app/views.py"
+    assert worker._relative_location(f"{checkout}-other/x.py", checkout) == f"{checkout}-other/x.py"
