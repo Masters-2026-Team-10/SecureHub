@@ -220,7 +220,7 @@ Only `BHAARATH002` can run a destroy, and only while `PREPROD_ENABLED` is `true`
 
 **What destroy removes:** everything OpenTofu created (the cluster and its nodes, the firewall, the VPC and the `securehub-preprod` project). After this, the node's ~$48/month charge stops.
 
-**Volumes:** destroying the cluster also deletes the block-storage volumes Kubernetes created for RabbitMQ and the TLS certificates, and their data. The preview lists them under the plan. A later apply and deploy creates new, empty volumes. If the run summary still shows volumes under **Volumes left**, delete them in the DigitalOcean console under **Volumes** (**More → Destroy**) or with `doctl compute volume delete <id>`; this cannot be undone.
+**Volumes:** the destroy also deletes the block-storage volumes Kubernetes created for RabbitMQ and the TLS certificates, and their data. The preview lists them under the plan. A later apply and deploy creates new, empty volumes. If the run summary still shows volumes under **Volumes left**, delete them in the DigitalOcean console under **Volumes** (**More → Destroy**) or with `doctl compute volume delete <id>`; this cannot be undone.
 
 The DuckDNS name `securehub-preprod.duckdns.org` stays registered (free) and points at an unused IP until the cluster is rebuilt.
 

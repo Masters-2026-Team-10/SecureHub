@@ -25,7 +25,7 @@ An environment is identified by its folder name. The workflow runs the stack wit
 | `digitalocean_project_resources.cluster` | Puts the cluster in the project. Only this attachment is managed, so the volumes DigitalOcean adds to the project do not show as drift |
 | `terraform_data.project_empty_before_delete` | Nothing on create. On destroy it waits (up to 15 minutes) until the project is empty, which DigitalOcean requires before deleting it |
 
-Destroying the cluster also deletes the block-storage volumes and load balancers Kubernetes created for it (`destroy_all_associated_resources = true`). A rebuilt cluster never reattaches old volumes, so keeping them would only cost money. Data that must outlive the cluster belongs outside it, like preprod's database on Supabase.
+A destroy also deletes the block-storage volumes Kubernetes created for the cluster: after the cluster delete, `terraform_data.project_empty_before_delete` deletes the volumes the DigitalOcean CSI driver created in the environment's project, then the project. (`destroy_all_associated_resources = true` asks DigitalOcean to do this with the cluster, but it left the volumes in a test on 2026-12-06.) A rebuilt cluster never reattaches old volumes, so keeping them would only cost money. Data that must outlive the cluster belongs outside it, like preprod's database on Supabase.
 
 The node pool starts at `min_nodes` and the autoscaler owns the node count after that; OpenTofu ignores later changes to it.
 
@@ -132,7 +132,7 @@ The destroy run refuses to go ahead when:
 - the state changed after the preview;
 - someone other than the owner starts the run or re-runs it.
 
-The cluster delete also removes the block-storage volumes and load balancers Kubernetes created for it (RabbitMQ, certificates, and PostgreSQL when it runs in the cluster), and their data. They are not in the OpenTofu plan, so the preview lists them separately, as DigitalOcean reports them. After the destroy, the run summary lists any `pvc-` volume still in the region, with a warning. A cluster created before this setting was applied keeps its volumes: run an apply first, or delete them in the console afterwards.
+The destroy also deletes the block-storage volumes Kubernetes created in the environment's project (RabbitMQ, certificates, and PostgreSQL when it runs in the cluster), and their data. They are not in the OpenTofu plan, so the preview lists them separately. After the destroy, the run summary lists any `pvc-` volume still in the region, with a warning.
 
 The owner check is in the workflow file. Repository admins can still change that file through a reviewed pull request, or delete a cluster in the DigitalOcean console with access to that account.
 
