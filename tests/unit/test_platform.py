@@ -3,12 +3,28 @@ import os
 from datetime import datetime, timezone
 from unittest.mock import patch
 
-from fastapi import HTTPException
+import pytest
+from fastapi import HTTPException, Request
+from fastapi.testclient import TestClient
 
 os.environ.setdefault("DATABASE_URL", "postgresql://unused:unused@localhost/unused")
+
+@pytest.fixture(autouse=True)
+def _patch_resolve_actor_for_tests(monkeypatch):
+    """Make rate-limit and platform tests independent of database availability."""
+
+    def resolve_actor(credential, db, auth_provider):
+        return (1, f"{credential}@example.com", credential)
+
+    monkeypatch.setattr("backend.app.middleware.resolve_actor", resolve_actor)
+
+
+from backend.app.application import create_app
 from backend.app.middleware import SessionIdentityMiddleware
+from backend.domains.authentication.auth_service import create_csrf_token
 from backend.domains.ai_analysis import ai_service
 from backend.domains.ai_analysis.schemas import AISettingsIn, ChatIn
+from backend.shared.securehub.config import get_settings
 from backend.shared.securehub.redaction import redact
 from backend.shared.securehub import routing
 from backend.shared.securehub.routing import owner as route_owner
@@ -271,3 +287,117 @@ def test_session_identity_middleware_mutates_scope_in_place():
     # The same dict object must have been mutated
     assert id(original_scope) == scope_id_before
     assert (b"x-demo-user", b"my-token") in original_scope["headers"]
+
+
+@pytest.fixture
+def composed_app_factory(monkeypatch):
+    def build(limit: int = 120):
+        monkeypatch.setenv("SERVICE_NAME", "platform")
+        monkeypatch.setenv("PUBLIC_URL", "http://localhost:8080")
+        monkeypatch.setenv("API_RATE_LIMIT_REQUESTS", str(limit))
+        monkeypatch.setenv("API_RATE_LIMIT_WINDOW_SECONDS", "60")
+        monkeypatch.setenv("TRUSTED_PROXY_IPS", "")
+        get_settings.cache_clear()
+        app = create_app()
+        actions = []
+
+        @app.post("/api/v1/test-boundary")
+        def boundary(request: Request):
+            actions.append(request.headers.get("x-demo-user"))
+            return {
+                "credential": request.headers.get("x-demo-user"),
+                "csrfProof": request.headers.get("x-csrf-token"),
+            }
+
+        app.state.boundary_actions = actions
+        return app, TestClient(app)
+
+    yield build
+    get_settings.cache_clear()
+
+
+def test_composed_platform_middleware_order(composed_app_factory):
+    app, _ = composed_app_factory()
+
+    assert [middleware.cls.__name__ for middleware in app.user_middleware] == [
+        "CorrelationIdMiddleware",
+        "CORSMiddleware",
+        "RateLimitMiddleware",
+        "CsrfProtectionMiddleware",
+        "SessionIdentityMiddleware",
+    ]
+
+
+def test_composed_platform_wraps_rate_limit_errors_with_cors_and_correlation(
+    composed_app_factory,
+):
+    _, client = composed_app_factory(limit=1)
+    origin = "http://localhost:8080"
+    preflight = client.options(
+        "/api/v1/test-boundary",
+        headers={
+            "Origin": origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "x-csrf-token",
+        },
+    )
+
+    assert preflight.status_code == 200
+    assert preflight.headers["Access-Control-Allow-Origin"] == origin
+    assert "x-csrf-token" in preflight.headers["Access-Control-Allow-Headers"].lower()
+
+    headers = {
+        "Origin": origin,
+        "Authorization": "Bearer bearer-token",
+        "X-Correlation-ID": "boundary-trace",
+    }
+    accepted = client.post("/api/v1/test-boundary", headers=headers)
+    rejected = client.post("/api/v1/test-boundary", headers=headers)
+
+    assert accepted.status_code == 200
+    assert accepted.json()["credential"] == "bearer-token"
+    assert accepted.headers["Access-Control-Allow-Origin"] == origin
+    assert accepted.headers["x-correlation-id"] == "boundary-trace"
+    assert rejected.status_code == 429
+    assert rejected.headers["Retry-After"] == "60"
+    assert rejected.headers["Access-Control-Allow-Origin"] == origin
+    assert rejected.headers["x-correlation-id"] == "boundary-trace"
+
+
+def test_composed_platform_enforces_csrf_and_preserves_bearer_requests(
+    composed_app_factory,
+):
+    app, client = composed_app_factory()
+    origin = "http://localhost:8080"
+    cookie_headers = {
+        "Origin": origin,
+        "Cookie": "securehub_session=cookie-token",
+    }
+
+    missing = client.post("/api/v1/test-boundary", headers=cookie_headers)
+    invalid = client.post(
+        "/api/v1/test-boundary",
+        headers={**cookie_headers, "X-CSRF-Token": "invalid"},
+    )
+    valid = client.post(
+        "/api/v1/test-boundary",
+        headers={
+            **cookie_headers,
+            "X-CSRF-Token": create_csrf_token("cookie-token"),
+        },
+    )
+    bearer = client.post(
+        "/api/v1/test-boundary",
+        headers={"Origin": origin, "Authorization": "Bearer bearer-token"},
+    )
+
+    assert missing.status_code == 403
+    assert invalid.status_code == 403
+    assert valid.status_code == 200
+    assert valid.json() == {
+        "credential": "cookie-token",
+        "csrfProof": create_csrf_token("cookie-token"),
+    }
+    assert bearer.status_code == 200
+    assert bearer.json()["credential"] == "bearer-token"
+    assert app.state.boundary_actions == ["cookie-token", "bearer-token"]

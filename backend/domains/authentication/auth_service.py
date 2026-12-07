@@ -14,7 +14,7 @@ from backend.shared.securehub.config import get_settings
 from backend.shared.securehub.database import connect
 from backend.domains.authentication.schemas import CognitoSessionIn, LoginIn, PasswordChangeIn
 from backend.shared.securehub.security import actor as resolve_actor
-from backend.shared.securehub.security import password_hash, password_valid
+from backend.shared.securehub.security import csrf_token_for_session, csrf_token_valid, password_hash, password_valid
 from backend.shared.securehub.security import verify_cognito_token
 
 
@@ -34,6 +34,31 @@ def authentication_config() -> dict[str, object]:
         "passwordChange": provider == "database",
         "oktaLogin": provider == "okta",
     }
+
+
+def create_csrf_token(credential: str) -> str:
+    """Derive a versioned CSRF proof from the high-entropy session credential."""
+
+    return csrf_token_for_session(credential)
+
+
+def csrf_proof_valid(credential: str, proof: str | None) -> bool:
+    """Validate a bounded CSRF header in constant time."""
+
+    if not proof or len(proof) != 64:
+        return False
+    # Reject non-ASCII proofs before reaching the constant-time comparison; valid
+    # hexadecimal proofs (64 hex characters) are still accepted.
+    try:
+        proof.encode("ascii")
+    except UnicodeEncodeError:
+        return False
+    # Ensure the proof is valid hexadecimal.
+    try:
+        int(proof, 16)
+    except ValueError:
+        return False
+    return csrf_token_valid(credential, proof)
 
 
 def current_user(credential: str | None) -> Any:
@@ -230,6 +255,15 @@ def change_password(credential: str | None, payload: PasswordChangeIn) -> None:
             "delete from auth_sessions where user_id=%s and token_hash<>%s",
             (user[0], hashlib.sha256(str(credential).encode()).hexdigest()),
         )
+
+
+def csrf_token(credential: str | None) -> str:
+    """Return the CSRF proof bound to the caller's live session."""
+
+    if not credential:
+        raise HTTPException(401, "authentication required")
+    current_user(credential)
+    return csrf_token_for_session(credential)
 
 
 def revoke_session(credential: str | None) -> None:

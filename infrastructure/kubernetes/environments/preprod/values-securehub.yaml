@@ -20,6 +20,12 @@ config:
   SCAN_PROVIDER: local
   SCAN_PROVIDERS_ALLOWED: local
   PORT: "8000"
+  # Broad /api/ fixed-window limit. Both values must be positive integers.
+  API_RATE_LIMIT_REQUESTS: "120"
+  API_RATE_LIMIT_WINDOW_SECONDS: "60"
+  # The API sees the web proxy as its immediate peer, so forwarded addresses
+  # are ignored until that proxy's address is listed here.
+  TRUSTED_PROXY_IPS: ""
   AI_BASE_URL: https://api.cloudflare.com/client/v4/accounts/46e32f6fb4bd724b4813d1fef1901296/ai/v1
   AI_MODEL: "@cf/openai/gpt-oss-20b"
   AI_PROBE_TIMEOUT_SECONDS: "10"

@@ -1,4 +1,5 @@
 import { createContext, useEffect, useState, type ReactNode } from "react";
+import { clearCsrfToken } from "../api/client";
 import { authenticationApi } from "../api/endpoints/authentication";
 import type { LoginSession } from "../types/domain";
 
@@ -23,6 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     const restore = async () => {
+      clearCsrfToken();
       try {
         // A Cognito hosted-UI return carries a code; complete it before the
         // session probe, otherwise the app would bounce to /login first.
@@ -47,10 +49,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
           const user = await authenticationApi.currentUser();
           if (!active) return;
+          await authenticationApi.csrfToken().catch(() => undefined);
+          if (!active) return;
           setEmail(user.email);
           setDisplayName(user.displayName);
         } catch {
           if (!active) return;
+          clearCsrfToken();
           setEmail("");
           setDisplayName("");
         }
