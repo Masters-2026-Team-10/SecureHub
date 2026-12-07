@@ -35,13 +35,6 @@ function errorKind(status: number): ApiErrorKind {
 /** Header carrying the session-bound proof required on unsafe requests. */
 export const CSRF_HEADER = "X-CSRF-Token";
 
-const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
-
-// Sign-in and credential-recovery exchanges run before the session the proof
-// derives from exists, so they never trigger an acquisition of their own. A
-// proof acquired earlier is still attached when present.
-const CSRF_BOOTSTRAP_EXEMPT_PREFIX = "/v1/auth/";
-
 let csrfProof: string | null = null;
 let csrfRequest: Promise<void> | null = null;
 // Bumped when the session ends so a proof still in flight cannot be cached
