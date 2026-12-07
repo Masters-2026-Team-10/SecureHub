@@ -197,7 +197,7 @@ describe("apiRequest", () => {
     expect(
       request.mock.calls.filter(([url]) => String(url).endsWith("/csrf-token")),
     ).toHaveLength(1);
-        const protectedCalls = request.mock.calls.filter(
+    const protectedCalls = request.mock.calls.filter(
       ([url]) => String(url) === "/api/v1/example",
     );
     expect(protectedCalls).toHaveLength(2);
@@ -207,8 +207,7 @@ describe("apiRequest", () => {
     expect(
       protectedCalls.every(([, init]) =>
         Object.entries(init?.headers as Record<string, string>).some(
-          ([name, value]) =>
-            name === "X-CSRF-Token" && value === "csrf-proof",
+          ([name, value]) => name === "X-CSRF-Token" && value === "csrf-proof",
         ),
       ),
     ).toBe(true);
@@ -236,7 +235,9 @@ describe("apiRequest", () => {
         }),
       );
     await acquireCsrfToken();
-    await expect(apiRequest("/v1/example", { method: "POST" })).rejects.toMatchObject({
+    await expect(
+      apiRequest("/v1/example", { method: "POST" }),
+    ).rejects.toMatchObject({
       status: 401,
     });
     await expect(
