@@ -32,47 +32,6 @@ function errorKind(status: number): ApiErrorKind {
   return status >= 500 ? "server" : "unexpected";
 }
 
-/** Header carrying the session-bound proof required on unsafe requests. */
-export const CSRF_HEADER = "X-CSRF-Token";
-
-let csrfProof: string | null = null;
-let csrfRequest: Promise<void> | null = null;
-// Bumped when the session ends so a proof still in flight cannot be cached
-// against the session that replaced it.
-let csrfGeneration = 0;
-
-/** Drop the cached proof when the session ends. */
-export function clearCsrfProof(): void {
-  csrfProof = null;
-  csrfRequest = null;
-  csrfGeneration += 1;
-}
-
-/**
- * Acquire the session-bound CSRF proof once per page load. Unauthenticated
- * callers have no proof to send, so a failure here is not an error.
- */
-export function ensureCsrfProof(): Promise<void> {
-  if (csrfProof) return Promise.resolve();
-  if (csrfRequest) return csrfRequest;
-  const generation = csrfGeneration;
-  csrfRequest = apiRequest<{ token?: unknown }>("/v1/auth/csrf")
-    .then((body) => {
-      if (
-        generation === csrfGeneration &&
-        body &&
-        typeof body.token === "string" &&
-        body.token
-      )
-        csrfProof = body.token;
-    })
-    .catch(() => undefined)
-    .finally(() => {
-      if (generation === csrfGeneration) csrfRequest = null;
-    });
-  return csrfRequest;
-}
-
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -211,7 +170,6 @@ export async function apiRequest<T = unknown>(
     "Content-Type": "application/json",
     ...(options.headers as Record<string, string>),
   };
-  if (unsafe && csrfProof) headers[CSRF_HEADER] = csrfProof;
 
   // Caller timeout and cancellation start before proof acquisition so a
   // deadline or cancellation stops this request from waiting. The shared
