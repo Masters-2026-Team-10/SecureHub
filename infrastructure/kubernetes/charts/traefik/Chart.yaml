@@ -1,0 +1,9 @@
+apiVersion: v2
+name: traefik
+description: Traefik ingress for SecureHub preprod, bound to the node's ports 80 and 443 with Let's Encrypt certificates.
+type: application
+version: 0.1.0
+dependencies:
+  - name: traefik
+    version: 42.4.3
+    repository: https://traefik.github.io/charts

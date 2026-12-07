@@ -136,6 +136,42 @@ def test_analysis_uses_chat_completions_with_a_json_schema(monkeypatch):
     assert "not the input evidence" in prompt
 
 
+VALID_ANALYSIS = '{"summary":"ok","risk":"low","falsePositiveAssessment":"uncertain","confidence":0.5,"rationale":"review","remediation":[],"verification":[],"limitations":[],"citations":[]}'
+
+
+def test_analysis_retries_once_when_the_answer_ignores_the_schema(monkeypatch):
+    monkeypatch.setenv("AI_BASE_URL", BASE_URL)
+    answers = ['{"severity":"High","finding":"extra fields"}', VALID_ANALYSIS]
+    calls = []
+
+    def post(url, **kwargs):
+        calls.append(url)
+        return _CompletionResponse(answers[len(calls) - 1])
+
+    monkeypatch.setattr(ai_service.httpx, "post", post)
+    result, usage, _ = ai_service.ai_analysis({"findings": []})
+
+    assert len(calls) == 2
+    assert result["summary"] == "ok"
+    assert usage["total_tokens"] == 40  # both attempts count toward the budget
+
+
+def test_analysis_fails_after_two_invalid_answers(monkeypatch):
+    monkeypatch.setenv("AI_BASE_URL", BASE_URL)
+    calls = []
+
+    def post(url, **kwargs):
+        calls.append(url)
+        return _CompletionResponse("not json")
+
+    monkeypatch.setattr(ai_service.httpx, "post", post)
+    with pytest.raises(ai_service.HTTPException) as error:
+        ai_service.ai_analysis({"findings": []})
+
+    assert error.value.status_code == 502
+    assert len(calls) == ai_service.ANALYSIS_ATTEMPTS == 2
+
+
 def test_chat_sends_no_authorization_header_without_a_key(monkeypatch):
     monkeypatch.setenv("AI_BASE_URL", BASE_URL)
     monkeypatch.delenv("AI_API_KEY", raising=False)

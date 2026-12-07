@@ -1,4 +1,4 @@
-name: SecureHub 3 - Local Acceptance
+name: SecureHub 6 - Local Acceptance
 
 on:
   workflow_call:

@@ -1,0 +1,50 @@
+# Creates or updates the `keda` RabbitMQ user after every install or upgrade.
+# It only has the monitoring tag and no read, write or configure rights, so
+# KEDA can count messages but never consume or publish them.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rabbitmq-keda-user
+  labels: {{- include "securehub-data.labels" (dict "name" "rabbitmq-keda-user") | nindent 4 }}
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        {{- include "securehub-data.labels" (dict "name" "rabbitmq-keda-user") | nindent 8 }}
+        securehub.io/rabbitmq-admin-client: "true"
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 100
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: create-user
+          image: {{ .Values.kedaUser.image }}
+          env:
+            - name: ADMIN_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ .Values.appSecret }}, key: RABBITMQ_PASSWORD}}
+            - name: KEDA_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ .Values.kedaSecret }}, key: password}}
+          command:
+            - sh
+            - -ec
+            - |
+              api=http://rabbitmq:15672/api
+              until curl -fsS -o /dev/null -u "securehub:$ADMIN_PASSWORD" "$api/overview"; do sleep 5; done
+              body=$(printf '{"password":"%s","tags":"monitoring"}' "$KEDA_PASSWORD")
+              curl -fsS -o /dev/null -u "securehub:$ADMIN_PASSWORD" -X PUT -H 'content-type: application/json' \
+                --data "$body" "$api/users/keda"
+              curl -fsS -o /dev/null -u "securehub:$ADMIN_PASSWORD" -X PUT -H 'content-type: application/json' \
+                --data '{"configure":"^$","write":"^$","read":"^$"}' "$api/permissions/%2F/keda"
+              echo "keda user ready"
+          securityContext: {{- include "securehub-data.containerSecurity" . | nindent 12 }}
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {memory: 64Mi}

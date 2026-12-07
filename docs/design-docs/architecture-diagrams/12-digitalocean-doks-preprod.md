@@ -141,7 +141,7 @@ Outbound transfer is included with the node (pooled across the cluster). A secon
 PostgreSQL and RabbitMQ store their data on DigitalOcean block storage volumes through StatefulSet volume claims on the `do-block-storage-retain` storage class.
 
 - Data is kept across pod restarts, Helm upgrades and rollbacks, `helm uninstall`, and node replacement during DOKS upgrades. A replaced node reattaches the volume, with about a minute of database downtime.
-- Data is lost if the volume is deleted. The cluster is configured not to delete associated volumes when it is destroyed.
+- Data is lost if the volume is deleted. Destroying the cluster deletes its associated volumes too.
 - The environment has no backups. A weekly volume snapshot (about $0.30/month for 5 GiB) can be added later.
 
 ## Delivery
@@ -236,10 +236,10 @@ An environment is a folder name: `environments/preprod` under both `digitalocean
 
 | Principal | Scope | Stored in |
 | --- | --- | --- |
-| DigitalOcean API token (custom scopes, expiring) | create/read/update/delete: kubernetes, vpc, firewall; access_cluster: kubernetes; create/read/update: project; create/read: tag; read: regions, sizes, actions, droplet, block_storage, load_balancer, image, snapshot | Repository secret `PREPROD_DIGITALOCEAN_TOKEN` |
+| DigitalOcean API token (custom scopes, expiring) | create/read/update/delete: kubernetes, vpc, firewall; access_cluster: kubernetes; create/read/update/delete: project; create/read: tag; read: regions, sizes, actions, droplet, block_storage, load_balancer, image, snapshot | Repository secret `PREPROD_DIGITALOCEAN_TOKEN` |
 | DuckDNS token | Update the `securehub-preprod` record | Repository secret `PREPROD_DUCKDNS_TOKEN` |
 | OpenTofu state passphrase | Encrypts state and plans | Repository secret `PREPROD_TOFU_STATE_PASSPHRASE`, plus an offline copy |
-| Kubernetes ServiceAccount `securehub-deployer` | Namespaced Role in `securehub` only | Repository secret `PREPROD_KUBECONFIG_DEPLOYER` |
+| Kubernetes ServiceAccount `securehub-deployer` | Namespaced Role in `securehub` only | Not stored: workflow 10 builds it for each deploy from a 10-minute admin login (`deployer-kubeconfig.sh`) |
 | `GITHUB_TOKEN` | `packages: write` in the publish workflow | Issued per run |
 | GHCR pull token | `read:packages` | Kubernetes Secret `ghcr-pull` |
 | Application secrets | Session, internal token, database, RabbitMQ, AI, Telegram, Cognito | Repository secrets `PREPROD_*`, applied as Kubernetes Secrets |

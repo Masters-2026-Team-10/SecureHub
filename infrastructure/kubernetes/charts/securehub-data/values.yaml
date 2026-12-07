@@ -1,0 +1,24 @@
+# Secret created by the deploy workflow; this chart only references it.
+appSecret: securehub-app
+kedaSecret: keda-rabbitmq
+kedaNamespace: keda
+
+# StorageClass for both volumes; empty uses the cluster default.
+storageClass: ""
+
+# false when the environment uses an external PostgreSQL (DATABASE_URL secret):
+# the database is not deployed and its clients may reach it on TCP 5432.
+postgres:
+  enabled: true
+  image: postgres:16.4-alpine
+  storage: 1Gi
+  resources: {}
+
+rabbitmq:
+  image: rabbitmq:3.13.7-management-alpine
+  storage: 1Gi
+  resources: {}
+
+# Creates the read-only `keda` monitoring user that KEDA polls queue depth with.
+kedaUser:
+  image: curlimages/curl:8.10.1

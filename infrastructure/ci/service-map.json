@@ -48,6 +48,7 @@
   },
   "releasePaths": [
     "infrastructure/kubernetes/charts/securehub/**",
+    "infrastructure/kubernetes/charts/securehub-data/**",
     "infrastructure/kubernetes/environments/**"
   ]
 }

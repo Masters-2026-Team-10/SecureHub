@@ -1,0 +1,79 @@
+# Preprod settings for the securehub chart. Secrets are never here: the deploy
+# workflow creates them from PREPROD_* GitHub secrets. The workflow also sets
+# host, the image tags, the Cognito IDs and PLATFORM_ADMIN_EMAILS from
+# PREPROD_* variables.
+#
+# Every key in .env.example is either in `config` below, in the app secret,
+# set per workload, or listed as unused in tests/unit/test_env_coverage.py.
+
+images:
+  registry: ghcr.io/masters-2026-team-10
+
+config:
+  # Any value other than "local" keeps the session cookie HTTPS-only (#100).
+  SECUREHUB_ENV: preprod
+  AUTH_PROVIDER: cognito
+  COGNITO_USER_POOL_ID: ""
+  COGNITO_USER_POOL_CLIENT_ID: ""
+  SESSION_HOURS: "12"
+  PLATFORM_ADMIN_EMAILS: ""
+  SCAN_PROVIDER: local
+  SCAN_PROVIDERS_ALLOWED: local
+  PORT: "8000"
+  AI_BASE_URL: https://api.cloudflare.com/client/v4/accounts/46e32f6fb4bd724b4813d1fef1901296/ai/v1
+  AI_MODEL: "@cf/openai/gpt-oss-20b"
+  AI_PROBE_TIMEOUT_SECONDS: "10"
+  AI_TIMEOUT_SECONDS: "300"
+  AI_MAX_FINDINGS: "50"
+  AI_MAX_OUTPUT_TOKENS: "2000"
+  AI_AUTO_ANALYZE: "true"
+  AI_REDACT_SECRETS: "true"
+  AI_REDACT_PII: "true"
+  AI_REQUIRE_HUMAN_REVIEW: "true"
+  AI_MIN_CONFIDENCE: "0.6"
+  AI_MONTHLY_TOKEN_BUDGET: "100000"
+  TELEGRAM_BOT_USERNAME: ""
+  TELEGRAM_MODE: polling
+  GRAFANA_CLOUD_OTLP_ENDPOINT: https://otlp-gateway-prod-ap-southeast-1.grafana.net/otlp
+  GRAFANA_CLOUD_INSTANCE_ID: "1935954"
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  OTEL_DEPLOYMENT_ENVIRONMENT: preprod
+  AI_SERVICE_URL: http://platform:8000
+  SCANS_SERVICE_URL: http://platform:8000
+  PYTHONDONTWRITEBYTECODE: "1"
+
+# Memory budget for one s-4vcpu-8gb node (about 6.5 GiB allocatable).
+backend:
+  platform-api:
+    resources:
+      requests: {cpu: 100m, memory: 384Mi}
+      limits: {memory: 512Mi}
+workerResources:
+  requests: {cpu: 50m, memory: 192Mi}
+  limits: {memory: 384Mi}
+
+web:
+  resources:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {memory: 128Mi}
+
+scannerScaling:
+  minReplicas: 0
+  maxReplicas: 2
+  pollingInterval: 15
+  cooldownPeriod: 300
+scannerResources:
+  requests: {cpu: 250m, memory: 1Gi}
+  limits: {memory: 1536Mi}
+
+otelCollector:
+  tracePercent: "100"
+  # The provider's model catalogue, filtered to AI_MODEL: proves the account,
+  # key and model without running inference, so it uses none of the free quota.
+  aiProbeUrl: https://api.cloudflare.com/client/v4/accounts/46e32f6fb4bd724b4813d1fef1901296/ai/models/search?search=gpt-oss-20b
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 256Mi}
+
+duckdns:
+  schedule: "*/5 * * * *"

@@ -1,0 +1,13 @@
+# Namespace that holds every SecureHub workload.
+namespace: securehub
+
+# Pod Security Admission level for that namespace. Environments may lower it
+# (see environments/<env>/values-cluster-bootstrap.yaml).
+podSecurity: restricted
+
+# Namespaces whose pods may reach SecureHub pods (ingress controller, KEDA).
+ingressNamespace: traefik
+kedaNamespace: keda
+
+deployer:
+  name: securehub-deployer

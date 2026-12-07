@@ -17,8 +17,14 @@ name: SecureHub 8 - Infrastructure
 #                        2. destroy: typed confirmation again plus the preview
 #                           run ID; applies exactly the reviewed plan
 #
-# Affected environments: every environment when the stack, this workflow or its
-# scripts change; otherwise those whose values.tfvars changed.
+# Affected environments: every environment when the stack, the cluster add-on
+# charts, this workflow or its scripts change; otherwise those whose
+# values.tfvars or add-on values (infrastructure/kubernetes/environments/<env>/
+# values-{cluster-bootstrap,keda,traefik}.yaml) changed.
+#
+# Each apply then installs the cluster-wide charts (cluster-bootstrap, KEDA,
+# Traefik) with that environment's values and a 20-minute admin credential
+# (the token needs kubernetes:access_cluster), and verifies the cluster.
 #
 # Preflight fails before anything touches DigitalOcean when a secret or variable
 # is missing, the token is rejected or the tfstate branch is absent. A manual
@@ -33,9 +39,9 @@ name: SecureHub 8 - Infrastructure
 #   secrets    <ENV>_DIGITALOCEAN_TOKEN, <ENV>_TOFU_STATE_PASSPHRASE
 #   variables  <ENV>_ENABLED, <ENV>_ACME_EMAIL
 #
-# Adding an environment: copy environments/preprod to environments/<env>, edit
-# its values.tfvars, add the <ENV>_ secrets and variables, and add <env> to the
-# `environment` choice below.
+# Adding an environment: copy environments/preprod here and under
+# infrastructure/kubernetes/environments/, edit the values, add the <ENV>_
+# secrets and variables, and add <env> to the `environment` choice below.
 
 on:
   pull_request:
@@ -45,6 +51,14 @@ on:
       - infrastructure/scripts/validate-tofu.sh
       - infrastructure/scripts/check-config.sh
       - infrastructure/scripts/commit-state.sh
+      - infrastructure/scripts/validate-charts.sh
+      - infrastructure/scripts/verify-cluster.sh
+      - infrastructure/kubernetes/charts/cluster-bootstrap/**
+      - infrastructure/kubernetes/charts/keda/**
+      - infrastructure/kubernetes/charts/traefik/**
+      - infrastructure/kubernetes/environments/*/values-cluster-bootstrap.yaml
+      - infrastructure/kubernetes/environments/*/values-keda.yaml
+      - infrastructure/kubernetes/environments/*/values-traefik.yaml
       - .github/workflows/08-infrastructure.yml
   push:
     branches: [master]
@@ -53,6 +67,14 @@ on:
       - infrastructure/scripts/validate-tofu.sh
       - infrastructure/scripts/check-config.sh
       - infrastructure/scripts/commit-state.sh
+      - infrastructure/scripts/validate-charts.sh
+      - infrastructure/scripts/verify-cluster.sh
+      - infrastructure/kubernetes/charts/cluster-bootstrap/**
+      - infrastructure/kubernetes/charts/keda/**
+      - infrastructure/kubernetes/charts/traefik/**
+      - infrastructure/kubernetes/environments/*/values-cluster-bootstrap.yaml
+      - infrastructure/kubernetes/environments/*/values-keda.yaml
+      - infrastructure/kubernetes/environments/*/values-traefik.yaml
       - .github/workflows/08-infrastructure.yml
   workflow_dispatch:
     inputs:
@@ -80,6 +102,8 @@ permissions:
 
 env:
   TOFU_VERSION: "1.13.10"
+  HELM_VERSION: v4.3.2
+  CHARTS: infrastructure/kubernetes/charts
   DOKS_DIR: infrastructure/digitalocean/doks
   STACK_DIR: infrastructure/digitalocean/doks/stack
   STATE_DIR: tfstate
@@ -123,12 +147,14 @@ jobs:
             names=$all
           else
             changed=$(git diff --name-only "$BASE" "$HEAD")
-            shared='^(infrastructure/digitalocean/doks/stack/|\.github/workflows/08-infrastructure\.yml$|infrastructure/scripts/(validate-tofu|check-config|commit-state)\.sh$)'
+            shared='^(infrastructure/digitalocean/doks/stack/|infrastructure/kubernetes/charts/(cluster-bootstrap|keda|traefik)/|\.github/workflows/08-infrastructure\.yml$|infrastructure/scripts/(validate-tofu|check-config|commit-state|validate-charts|verify-cluster)\.sh$)'
             if printf '%s\n' "$changed" | grep -Eq "$shared"; then
               names=$all
             else
-              names=$(printf '%s\n' "$changed" | sed -n "s|^$DOKS_DIR/environments/\([^/]*\)/.*|\1|p" | sort -u \
-                | while read -r name; do printf '%s\n' "$all" | grep -x "$name" || true; done)
+              names=$(printf '%s\n' "$changed" | sed -n -E \
+                  -e "s#^$DOKS_DIR/environments/([^/]+)/.*#\1#p" \
+                  -e 's#^infrastructure/kubernetes/environments/([^/]+)/values-(cluster-bootstrap|keda|traefik)\.yaml$#\1#p' \
+                | sort -u | while read -r name; do printf '%s\n' "$all" | grep -x "$name" || true; done)
             fi
           fi
           matrix=$(printf '%s\n' "$names" | jq -R -s -c 'split("\n") | map(select(length > 0)) |
@@ -156,6 +182,12 @@ jobs:
           tofu_wrapper: false
       - name: Validate the stack and every environment's values
         run: ./infrastructure/scripts/validate-tofu.sh
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - name: Lint and render the charts for every environment
+        run: ./infrastructure/scripts/validate-charts.sh
 
   preflight:
     name: Preflight (${{ matrix.environment.name }})
@@ -298,6 +330,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write # push the encrypted state to the tfstate branch
+      actions: write # start the first deploy of a new cluster (workflow 09)
     strategy:
       fail-fast: false
       matrix:
@@ -373,6 +406,72 @@ jobs:
             tofu output -no-color
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+      # Cluster-wide add-ons with this environment's values, then verification.
+      - name: Set up Helm
+        if: ${{ steps.apply.outcome == 'success' }}
+        uses: azure/setup-helm@v4
+        with:
+          version: ${{ env.HELM_VERSION }}
+      - name: Install doctl
+        if: ${{ steps.apply.outcome == 'success' }}
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: ${{ secrets[format('{0}_DIGITALOCEAN_TOKEN', matrix.environment.prefix)] }}
+      - name: Connect with a short-lived admin credential
+        if: ${{ steps.apply.outcome == 'success' }}
+        run: |
+          umask 077
+          doctl kubernetes cluster kubeconfig show "securehub-$NAME" --expiry-seconds 1200 > "$RUNNER_TEMP/kubeconfig"
+          echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
+      - name: Install cluster-bootstrap, KEDA and Traefik
+        if: ${{ steps.apply.outcome == 'success' }}
+        env:
+          VALUES: ${{ format('infrastructure/kubernetes/environments/{0}', matrix.environment.name) }}
+          ACME_EMAIL: ${{ vars[format('{0}_ACME_EMAIL', matrix.environment.prefix)] }}
+        run: |
+          helm repo add kedacore https://kedacore.github.io/charts --force-update >/dev/null
+          helm repo add traefik https://traefik.github.io/charts --force-update >/dev/null
+          helm dependency build "$CHARTS/keda" >/dev/null
+          helm dependency build "$CHARTS/traefik" >/dev/null
+          helm upgrade --install cluster-bootstrap "$CHARTS/cluster-bootstrap" -n kube-system \
+            -f "$VALUES/values-cluster-bootstrap.yaml" --rollback-on-failure --wait --timeout 5m
+          helm upgrade --install keda "$CHARTS/keda" -n keda --create-namespace \
+            -f "$VALUES/values-keda.yaml" --rollback-on-failure --wait --timeout 10m
+          helm upgrade --install traefik "$CHARTS/traefik" -n traefik --create-namespace \
+            -f "$VALUES/values-traefik.yaml" \
+            --set-string traefik.certificatesResolvers.letsencrypt.acme.email="$ACME_EMAIL" \
+            --rollback-on-failure --wait --timeout 10m
+          {
+            echo "### Cluster add-ons: $NAME"
+            helm list -A -o json | jq -r '.[] | "- \(.name) (\(.namespace)): \(.status), chart \(.chart)"'
+          } >> "$GITHUB_STEP_SUMMARY"
+      # Nodes, add-on pods, KEDA's metrics API, the securehub namespace and the
+      # deployer token, and the node answering on ports 80/443 from outside.
+      - name: Verify the cluster
+        id: verify
+        if: ${{ steps.apply.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          ./infrastructure/scripts/verify-cluster.sh "$NAME" | tee "$RUNNER_TEMP/verify.txt"
+      # A new or re-created cluster has no app yet, and workflows 09/10 compare
+      # with the deployed/<env> tag of the previous cluster, so they would find
+      # nothing to release. Start a full publish; workflow 10 follows it.
+      - name: Start the first deploy of a new cluster
+        if: ${{ steps.verify.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if helm status securehub -n securehub >/dev/null 2>&1; then
+            echo "The app is already deployed to $NAME; nothing to start."
+            exit 0
+          fi
+          gh workflow run 09-publish-images.yml --repo "$GITHUB_REPOSITORY" --ref master -f force_all=true
+          echo "### $NAME: no app deployed yet; started workflow 09 with force_all, then workflow 10 deploys" >> "$GITHUB_STEP_SUMMARY"
+      - name: Summarise the verification
+        if: ${{ always() && steps.verify.outcome != 'skipped' }}
+        run: |
+          [ -f "$RUNNER_TEMP/verify.txt" ] || exit 0
+          { echo "### Cluster verification: $NAME"; echo '```'; cat "$RUNNER_TEMP/verify.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
   destroy-preview:
     name: Destroy preview (${{ needs.environments.outputs.name }})
@@ -435,6 +534,24 @@ jobs:
           tofu plan -destroy -input=false -no-color -var-file="../environments/$NAME/values.tfvars" \
             -out=destroy.tfplan | tee destroy-plan.txt
           git -C "$GITHUB_WORKSPACE/$STATE_DIR" rev-parse HEAD > state-commit.txt
+      # The destroy also deletes the volumes Kubernetes created in the
+      # environment's project (terraform_data.project_empty_before_delete).
+      - name: List the volumes the destroy also deletes
+        working-directory: ${{ env.STACK_DIR }}
+        run: |
+          set -o pipefail
+          project_id=$(tofu output -json | jq -r '.project_id.value // empty')
+          if [ -z "$project_id" ]; then
+            echo "No project in state." > associated.txt
+            exit 0
+          fi
+          api() { curl -fsS --max-time 30 -H "Authorization: Bearer $TF_VAR_do_token" "https://api.digitalocean.com/v2/$1"; }
+          : > associated.txt
+          for urn in $(api "projects/$project_id/resources?per_page=200" | jq -r '.resources[].urn | select(startswith("do:volume:"))'); do
+            api "volumes/${urn#do:volume:}" |
+              jq -r 'select(.volume.description == "Created by DigitalOcean CSI driver") | "volume  \(.volume.name)  \(.volume.size_gigabytes) GiB"' >> associated.txt
+          done
+          [ -s associated.txt ] || echo "None." > associated.txt
       # The plan file is encrypted by OpenTofu (plan encryption is enforced).
       - name: Keep the reviewed plan for the destroy run
         uses: actions/upload-artifact@v4
@@ -453,7 +570,11 @@ jobs:
             echo '```'
             grep -E '^  # |^Plan:|^No changes' destroy-plan.txt || true
             echo '```'
-            echo "Block-storage volumes (RabbitMQ, certificates, and PostgreSQL when it runs in the cluster) are not in this plan and are kept."
+            echo
+            echo "The destroy also deletes the volumes Kubernetes created in the project (RabbitMQ, certificates, PostgreSQL when in the cluster), and their data. They are not in the plan above:"
+            echo '```'
+            cat associated.txt
+            echo '```'
             echo
             echo "If this is what you expect, run this workflow again on master with:"
             echo
@@ -522,15 +643,6 @@ jobs:
           [ "$(echo "$run" | jq -r .head_sha)" = "$GITHUB_SHA" ] || fail "master has changed since the preview; run destroy-preview again."
           created=$(date -d "$(echo "$run" | jq -r .created_at)" +%s)
           [ $(( $(date +%s) - created )) -le $(( DESTROY_PREVIEW_MAX_AGE_HOURS * 3600 )) ] || fail "it is older than $DESTROY_PREVIEW_MAX_AGE_HOURS hours."
-      # The artifact name includes the environment, so a preview of a different
-      # environment cannot be used here.
-      - name: Download the reviewed plan
-        uses: actions/download-artifact@v4
-        with:
-          name: ${{ env.DESTROY_PLAN_ARTIFACT }}
-          run-id: ${{ inputs.preview_run_id }}
-          github-token: ${{ github.token }}
-          path: reviewed-plan
       - name: Check out SecureHub
         uses: actions/checkout@v7
         with:
@@ -549,6 +661,17 @@ jobs:
         id: init
         working-directory: ${{ env.STACK_DIR }}
         run: tofu init -input=false -reconfigure -backend-config="path=$GITHUB_WORKSPACE/$STATE_DIR/$STATE_FILE"
+      # After the checkouts: actions/checkout cleans the workspace, which would
+      # delete a plan downloaded before it.
+      # The artifact name includes the environment, so a preview of a different
+      # environment cannot be used here.
+      - name: Download the reviewed plan
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.DESTROY_PLAN_ARTIFACT }}
+          run-id: ${{ inputs.preview_run_id }}
+          github-token: ${{ github.token }}
+          path: reviewed-plan
       - name: Check the state has not changed since the preview
         run: |
           current=$(git -C "$STATE_DIR" rev-parse HEAD)
@@ -567,21 +690,24 @@ jobs:
         working-directory: ${{ env.STATE_DIR }}
         run: |
           "$GITHUB_WORKSPACE/infrastructure/scripts/commit-state.sh" "$NAME" destroy
-      # Volumes are kept on purpose (destroy_all_associated_resources = false)
-      # and the token has no block-storage delete scope, so list them instead.
-      - name: List kept block-storage volumes
+      # The destroy deletes the cluster's volumes; this reports any that are
+      # still in the region, for example after a destroy that stopped early.
+      - name: Check no cluster volumes are left
         if: ${{ always() }}
         env:
           DO_TOKEN: ${{ secrets[format('{0}_DIGITALOCEAN_TOKEN', needs.environments.outputs.prefix)] }}
         run: |
-          region=$(sed -n 's/^[[:space:]]*region[[:space:]]*=[[:space:]]*"\([a-z0-9]*\)".*/\1/p' "$DOKS_DIR/environments/$NAME/values.tfvars")
+          values="$DOKS_DIR/environments/$NAME/values.tfvars"
+          [ -f "$values" ] || { echo "Repository not checked out; volumes not checked."; exit 0; }
+          region=$(sed -n 's/^[[:space:]]*region[[:space:]]*=[[:space:]]*"\([a-z0-9]*\)".*/\1/p' "$values")
           volumes=$(curl -sS -H "Authorization: Bearer $DO_TOKEN" \
             "https://api.digitalocean.com/v2/volumes?region=$region&per_page=200" |
             jq -r '.volumes[]? | select(.name | startswith("pvc-")) | "\(.name)  \(.size_gigabytes) GiB"')
           {
-            echo "### Kept volumes ($region)"
+            echo "### Volumes left ($region)"
             if [ -n "$volumes" ]; then
-              echo 'These still cost USD 0.10 per GiB-month. A new apply and deploy creates new, empty volumes and does not reuse these; delete them in the DigitalOcean console (Volumes) once their data is no longer needed.'
+              echo "::warning::Volumes are still in $region after the destroy; they cost USD 0.10 per GiB-month." >&2
+              echo 'These were not deleted with the cluster and still cost USD 0.10 per GiB-month. A new apply and deploy does not reuse them; delete them in the DigitalOcean console (Volumes) or with doctl compute volume delete.'
               echo '```'
               echo "$volumes"
               echo '```'

@@ -1,0 +1,87 @@
+# Keeps the DuckDNS name pointing at the node's public IP. With ip= empty,
+# DuckDNS records the caller's address, which is the node this pod runs on, so
+# it must run on the same node as Traefik.
+#
+# The CronJob keeps the name current. The hook Job updates it once before every
+# install or upgrade creates the ingress, so Traefik's first Let's Encrypt
+# challenge already resolves to this node; on a new cluster the CronJob alone
+# can be up to a schedule interval late, and Traefik does not retry a failed
+# certificate by itself.
+{{- define "securehub.duckdnsPod" -}}
+metadata:
+  labels:
+    {{- include "securehub.labels" (dict "name" "duckdns-updater") | nindent 4 }}
+    securehub.io/internet-egress: "true"
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext: {{- include "securehub.podSecurity" .root | nindent 4 }}
+  affinity:
+    podAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - topologyKey: kubernetes.io/hostname
+          namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .root.Values.ingressNamespace }}
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+  containers:
+    - name: update
+      image: {{ .root.Values.duckdns.image }}
+      envFrom:
+        - secretRef: {name: {{ .root.Values.secrets.duckdns }}}
+      command:
+        - sh
+        - -ec
+        - |
+          result=$(curl -fsS --max-time 30 "https://www.duckdns.org/update?domains=${DUCKDNS_SUBDOMAIN}&token=${DUCKDNS_TOKEN}&ip=") || result="no answer"
+          if [ "$result" != OK ]; then
+            echo "DuckDNS update failed: $result"
+            {{- if .hook }}
+            # A DuckDNS outage must not block a deploy; the CronJob retries.
+            exit 0
+            {{- else }}
+            exit 1
+            {{- end }}
+          fi
+          echo "DuckDNS updated"
+      resources:
+        requests: {cpu: 5m, memory: 8Mi}
+        limits: {memory: 32Mi}
+      securityContext:
+        {{- include "securehub.containerSecurity" .root | nindent 8 }}
+        readOnlyRootFilesystem: true
+{{- end }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: duckdns-updater
+  labels: {{- include "securehub.labels" (dict "name" "duckdns-updater") | nindent 4 }}
+spec:
+  schedule: {{ .Values.duckdns.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 120
+      template:
+        {{- include "securehub.duckdnsPod" (dict "root" . "hook" false) | nindent 8 }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: duckdns-update-before-ingress
+  labels: {{- include "securehub.labels" (dict "name" "duckdns-updater") | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    # Before the migration hook (weight 0), so DNS starts moving first.
+    helm.sh/hook-weight: "-10"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 120
+  template:
+    {{- include "securehub.duckdnsPod" (dict "root" . "hook" true) | nindent 4 }}

@@ -1,0 +1,15 @@
+# Preprod data services. PostgreSQL is external (Supabase, Singapore session
+# pooler): its URL comes from the PREPROD_DATABASE_URL secret and its data
+# outlives the cluster. RabbitMQ runs in the cluster on a retained volume, so
+# its queues survive pod restarts, deploys and node replacement; a cluster
+# destroy deletes the volume.
+storageClass: do-block-storage-retain
+
+postgres:
+  enabled: false
+
+rabbitmq:
+  storage: 1Gi
+  resources:
+    requests: {cpu: 100m, memory: 384Mi}
+    limits: {memory: 512Mi}

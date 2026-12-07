@@ -44,7 +44,7 @@ gh auth status   # if not logged in: gh auth login
 **2a. Account**
 1. Open https://cloud.digitalocean.com/registrations/new and sign up.
 2. Verify your email and add a payment card.
-3. If it offers to create a Droplet or project, **skip it**. OpenTofu creates the project.
+3. If it offers to create a Droplet or project, **skip it**. OpenTofu creates the `securehub-preprod` project with the cluster.
 4. Turn on 2FA: avatar (top right) → **My Account** → **Security** → **Two-factor authentication** → set up with an authenticator app. Save the backup codes in Passwords.
 
 **2b. Billing alert:** **Billing** (left menu) → **Billing Alerts** → On → **$60** → Save.
@@ -198,16 +198,10 @@ With `PREPROD_ENABLED=false`, checks and plans still run, but nothing is applied
 2. **Optional:** add the repository variable `PREPROD_PLATFORM_ADMIN_EMAILS` with the email(s) that should be platform admins, separated by commas.
 3. Set `PREPROD_ENABLED` to `true`.
 4. **Create the cluster:**
-   - Run **Actions → SecureHub 8 - Infrastructure → Run workflow** on `master` with `environment: preprod` and `operation: plan`, and check the summary says `4 to add`.
+   - Run **Actions → SecureHub 8 - Infrastructure → Run workflow** on `master` with `environment: preprod` and `operation: plan`, and check the summary says `3 to add` (VPC, cluster, firewall).
    - Run it again with `operation: apply`. About 10 minutes: the cluster, then the add-ons KEDA and Traefik.
-5. **Store the deploy credential.** From the repository folder on your Mac:
-   ```sh
-   doctl auth switch --context securehub-preprod
-   ./infrastructure/scripts/create-deployer-kubeconfig.sh preprod
-   ```
-   It prints `PREPROD_KUBECONFIG_DEPLOYER updated (namespace securehub only).` The credential itself is never shown.
-6. **First deploy:** run **Actions → SecureHub 9 - Publish images → Run workflow** on `master` with `force_all` ticked. When it finishes, **SecureHub 10 - Deploy** starts by itself and deploys to preprod.
-7. Open `https://securehub-preprod.duckdns.org`. The first visit can take a few minutes while DNS updates and the certificate is issued.
+5. **First deploy:** starts by itself. When the apply finds no app on the cluster (a new or re-created cluster), it runs **SecureHub 9 - Publish images** with `force_all`, and **SecureHub 10 - Deploy** follows and deploys to preprod. To start it by hand, run workflow 9 on `master` with `force_all` ticked. Each deploy makes its own namespace-only credential from `PREPROD_DIGITALOCEAN_TOKEN`, so nothing is stored and a re-created cluster needs no extra step.
+6. Open `https://securehub-preprod.duckdns.org`. The first visit can take a few minutes while DNS updates and the certificate is issued.
 
 ## 10. Destroying preprod (only BHAARATH002)
 
@@ -215,7 +209,7 @@ Only `BHAARATH002` can run a destroy, and only while `PREPROD_ENABLED` is `true`
 
 1. **Preview.**
    - Set `operation: destroy-preview` and `confirm_destroy: destroy securehub-preprod`.
-   - Open the run summary and check the list: the cluster, firewall, VPC and project (`4 to destroy`).
+   - Open the run summary and check the list: the cluster, firewall and VPC (`3 to destroy`).
    - Note the run ID the summary shows.
 2. **Destroy.** Within 24 hours, run again with:
    - `operation: destroy`,
@@ -224,10 +218,9 @@ Only `BHAARATH002` can run a destroy, and only while `PREPROD_ENABLED` is `true`
    
    It removes exactly what the preview showed. If `master` or the state changed in between, it refuses; run a new preview.
 
-**What destroy removes:** everything OpenTofu created (the cluster and its nodes, the firewall, the VPC and the project). After this, the node's ~$48/month charge stops.
+**What destroy removes:** everything OpenTofu created (the cluster and its nodes, the firewall, the VPC and the `securehub-preprod` project). After this, the node's ~$48/month charge stops.
 
-**What it does not remove:** the block-storage volumes for RabbitMQ and the TLS certificates. Kubernetes creates them when the app is deployed, not OpenTofu, and destroy leaves them so their data is never lost by accident. They cost about $0.20/month together. The destroy run lists them under **Kept volumes**. A later apply and deploy does **not** reuse them; it creates new, empty volumes.
-- **To delete them:** in the DigitalOcean console open **Volumes**, find the `pvc-…` volumes listed in the run summary, choose **More → Destroy** on each, and confirm. Or run `doctl compute volume delete <id>`. This cannot be undone. Check that the bill reaches $0 under **Billing** the next day.
+**Volumes:** the destroy also deletes the block-storage volumes Kubernetes created for RabbitMQ and the TLS certificates, and their data. The preview lists them under the plan. A later apply and deploy creates new, empty volumes. If the run summary still shows volumes under **Volumes left**, delete them in the DigitalOcean console under **Volumes** (**More → Destroy**) or with `doctl compute volume delete <id>`; this cannot be undone.
 
 The DuckDNS name `securehub-preprod.duckdns.org` stays registered (free) and points at an unused IP until the cluster is rebuilt.
 
