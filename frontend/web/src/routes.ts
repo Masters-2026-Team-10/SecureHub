@@ -19,6 +19,34 @@ const workspacePages = {
 export type ProjectTab = keyof typeof projectSections;
 export type Page =
   "Dashboard" | "Projects" | "Project" | keyof typeof workspacePages;
+export type RouteView = Page | "Login" | "Not Found";
+export type RouteChunk = "workspace" | "projects" | "settings";
+export type RouteId =
+  | "Dashboard"
+  | "Login"
+  | "Projects"
+  | "Project"
+  | "ProjectOverview"
+  | "ProjectSources"
+  | "ProjectScans"
+  | "ProjectFindings"
+  | "ProjectSettings"
+  | "WorkspaceScans"
+  | "WorkspaceFindings"
+  | "WorkspaceReports"
+  | "WorkspaceInsights"
+  | "WorkspaceSettings"
+  | "NotFound";
+
+export interface RouteDefinition {
+  id: RouteId;
+  path: string;
+  view: RouteView;
+  tab: ProjectTab;
+  destination?: string;
+  chunk?: RouteChunk;
+  redirect?: (params: { projectId?: string }, search: string) => string | null;
+}
 
 const PROJECT_DESTINATIONS = [
   "Overview",
@@ -58,66 +86,125 @@ export function activeDestination(page: string, tab?: string) {
   return page;
 }
 
-export function legacyPathRedirect(
-  pathname: string,
-  search = "",
-): string | null {
-  const route = resolveRoute(pathname);
-  if (!route?.projectId) return null;
+function querySuffix(search: string) {
   const params = new URLSearchParams(
     search.startsWith("?") ? search.slice(1) : search,
   );
   const query = params.toString();
-  const suffix = query ? `?${query}` : "";
-  // /sources bookmarks go to Scans, which now holds repository actions.
-  if (route.page === "Project" && route.tab === "Sources")
-    return `${projectPath(route.projectId, "Scans")}${suffix}`;
-  if (route.page === "Scans")
-    return `${projectPath(route.projectId, "Scans")}${suffix}`;
-  if (route.page === "Findings")
-    return `${projectPath(route.projectId, "Findings")}${suffix}`;
-  if (route.page === "Insights" || route.page === "Reports")
-    return `${projectPath(route.projectId, "Overview")}${suffix}`;
-  if (route.page === "Settings")
-    return `${projectPath(route.projectId, "Settings")}${suffix}`;
-  return null;
+  return query ? `?${query}` : "";
 }
 
-const routePatterns: RouteObject[] = [
-  { path: "/", id: "Dashboard" },
-  { path: "/projects", id: "Projects" },
-  { path: "/projects/:projectId", id: "Project" },
-  ...Object.values(projectSections).map((section) => ({
-    path: `/projects/:projectId/${section}`,
-    id: `project-${section}`,
-  })),
-  ...Object.entries(workspacePages).map(([page, section]) => ({
+function redirectToProjectTab(
+  projectId: string | undefined,
+  tab: ProjectTab,
+  search: string,
+) {
+  if (!projectId) return null;
+  return `${projectPath(projectId, tab)}${querySuffix(search)}`;
+}
+
+/**
+ * The single route table: `resolveRoute` uses its paths for matching, and the
+ * app renders the same definitions through React Router's `useRoutes`.
+ */
+export const ROUTES: readonly RouteDefinition[] = [
+  {
+    id: "Dashboard",
+    path: "/",
+    view: "Dashboard",
+    tab: "Overview",
+    destination: "Overview",
+    chunk: "workspace",
+  },
+  { id: "Login", path: "/login", view: "Login", tab: "Overview" },
+  {
+    id: "Projects",
+    path: "/projects",
+    view: "Projects",
+    tab: "Overview",
+    destination: "Projects",
+    chunk: "projects",
+  },
+  {
+    id: "Project",
+    path: "/projects/:projectId",
+    view: "Project",
+    tab: "Overview",
+    destination: "Overview",
+    chunk: "workspace",
+  },
+  ...Object.entries(projectSections).map(([name, section]): RouteDefinition => {
+    const tab = name as ProjectTab;
+    // /sources bookmarks go to Scans, which now holds repository actions.
+    const redirect =
+      tab === "Sources"
+        ? (params: { projectId?: string }, search: string) =>
+            redirectToProjectTab(params.projectId, "Scans", search)
+        : undefined;
+    return {
+      id: `Project${name}` as RouteId,
+      path: `/projects/:projectId/${section}`,
+      view: "Project",
+      tab,
+      destination: tab === "Sources" ? "Scans" : tab,
+      chunk: tab === "Settings" ? "settings" : "workspace",
+      redirect,
+    };
+  }),
+  ...Object.entries(workspacePages).map(([name, section]): RouteDefinition => ({
+    id: `Workspace${name}` as RouteId,
     path: `/projects/:projectId/views/${section}`,
-    id: page,
+    view: name as keyof typeof workspacePages,
+    tab: "Overview",
+    redirect: (params, search) =>
+      redirectToProjectTab(
+        params.projectId,
+        name === "Reports" || name === "Insights"
+          ? "Overview"
+          : (name as ProjectTab),
+        search,
+      ),
   })),
+  { id: "NotFound", path: "*", view: "Not Found", tab: "Overview" },
 ];
+
+const matchableRoutes: RouteObject[] = ROUTES.map(({ id, path }) => ({
+  id,
+  path,
+}));
+
+const definitionsById = new Map(ROUTES.map((route) => [route.id, route]));
+
+export interface ResolvedRoute {
+  id: RouteId;
+  view: RouteView;
+  tab: ProjectTab;
+  chunk?: RouteChunk;
+  projectId?: string;
+  redirectTo?: string;
+}
 
 export function resolveRoute(
   pathname: string,
-): { page: Page; tab: ProjectTab; projectId?: string } | null {
-  const match = matchRoutes(routePatterns, pathname)?.at(-1);
-  if (!match) return null;
-  const id = match.route.id;
-  if (id === "Project")
-    return {
-      page: "Project",
-      tab: "Overview",
-      projectId: match.params.projectId,
-    };
-  if (id?.startsWith("project-")) {
-    const tab = (Object.keys(projectSections) as ProjectTab[]).find(
-      (name) => projectSections[name] === id.slice(8),
-    );
-    if (tab) return { page: "Project", tab, projectId: match.params.projectId };
-  }
+  search = "",
+): ResolvedRoute | null {
+  const match = matchRoutes(matchableRoutes, pathname)?.at(-1);
+  const definition = match && definitionsById.get(match.route.id as RouteId);
+  if (!definition || !match) return null;
+  const params = { projectId: match.params.projectId };
   return {
-    page: id as Page,
-    tab: "Overview",
-    projectId: match.params.projectId,
+    id: definition.id,
+    view: definition.view,
+    tab: definition.tab,
+    chunk: definition.chunk,
+    projectId: params.projectId,
+    redirectTo: definition.redirect?.(params, search) ?? undefined,
   };
+}
+
+export function legacyPathRedirect(
+  pathname: string,
+  search = "",
+): string | null {
+  return resolveRoute(pathname, search)?.redirectTo ?? null;
 }

@@ -84,6 +84,18 @@ beforeEach(() => {
   catalog.projects = [accessibleProject];
 });
 
+it("renders a direct /login load without redirecting or loading project data", async () => {
+  render(
+    <MemoryRouter initialEntries={["/login"]}>
+      <App />
+      <LocationProbe />
+    </MemoryRouter>,
+  );
+  expect(await screen.findByText("SecureHub login")).toBeInTheDocument();
+  expect(screen.getByTestId("location")).toHaveTextContent("/login");
+  expect(apiCalls.paths).toEqual([]);
+});
+
 it("redirects a protected direct link to login and retains its return address", async () => {
   render(
     <MemoryRouter initialEntries={["/projects/project-1/findings?scan=scan-1"]}>
