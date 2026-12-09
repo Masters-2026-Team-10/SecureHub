@@ -16,5 +16,6 @@
 - `doctor` reports whether telemetry is exported to Grafana Cloud or only summarized in the collector log, and whether the collector is healthy.
 - The production deploy prints the collector mode, and the smoke test checks the browser telemetry path `/otlp/v1/traces`.
 - To rotate a Grafana token, revoke it in grafana.com → Access policies, issue a new one, update the GitHub secret (or local `.env`) and redeploy (or restart the collector).
+- Optional [Langfuse](https://langfuse.com) LLM tracing records the AI/LLM calls (model, token usage, cost, redacted prompts) as Langfuse traces alongside Grafana. It is disabled unless `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_BASE_URL` are set in `.env` (or the corresponding GitHub secrets in Kubernetes); see the README's "Langfuse LLM tracing" section.
 
 Recovery limits: no point-in-time recovery, off-site copy, automated retention cleanup, or restore verification exists in the baseline.

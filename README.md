@@ -1000,6 +1000,18 @@ S3-compatible evidence storage is not configured in the environment templates or
 
 Never commit `.env`, provider credentials, bot tokens, private keys, or secret Terraform variable files.
 
+### Langfuse LLM tracing (optional)
+
+SecureHub can send its AI (LLM) traces to [Langfuse](https://langfuse.com) for observability, alongside the OpenTelemetry traces already shipped to Grafana. Tracing is off by default and never affects the AI request path. To enable it, create a Langfuse project (cloud or self-hosted), copy its API keys from **Settings → API Keys**, and set them in `.env`:
+
+```env
+LANGFUSE_PUBLIC_KEY=pk-lf-...
+LANGFUSE_SECRET_KEY=sk-lf-...
+LANGFUSE_BASE_URL=https://cloud.langfuse.com
+```
+
+Point `LANGFUSE_BASE_URL` at your Langfuse Cloud region (`https://cloud.langfuse.com` for EU, `https://us.cloud.langfuse.com` for US, or a self-hosted URL). With these set, every AI analysis and chat turn is recorded as one Langfuse trace: a `generation` per LLM call carrying model name, token usage and cost, nested under a per-request span, with redacted input and output. Leave the keys empty (the default) to keep Langfuse off; set `LANGFUSE_TRACING_ENABLED=false` to force it off even when keys are present. In Kubernetes, set the `LANGFUSE_PUBLIC_KEY`/`LANGFUSE_SECRET_KEY` GitHub secrets to enable it.
+
 ### Local AI (optional)
 
 Run any OpenAI-compatible model server on the host, listening on port 11434, and make the model named in `AI_MODEL` (default `qwen2.5-coder:7b`) available on it. Then check it with:

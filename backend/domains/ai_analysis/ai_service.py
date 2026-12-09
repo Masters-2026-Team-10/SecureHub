@@ -18,6 +18,7 @@ from backend.domains.ai_analysis.schemas import ChatIn, TelegramChatIn
 from backend.shared.securehub.redaction import redact
 from backend.shared.securehub.security import actor as resolve_actor
 from backend.shared.securehub.security import membership as require_membership
+from backend.shared.securehub.langfuse_tracing import attributes, generation, span
 
 
 # A schema-invalid analysis is retried once before the request fails.
@@ -211,7 +212,43 @@ def require_ai_available() -> dict[str, Any]:
     return {"model": ai_model(), "configured": True}
 
 
+def _usage_details(usage: dict[str, Any] | None) -> dict[str, int]:
+    """Normalize provider token usage to Langfuse's input/output/total buckets."""
+
+    usage = usage or {}
+
+    def pick(*keys: str) -> int:
+        for key in keys:
+            value = usage.get(key)
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                return int(value)
+        return 0
+
+    prompt = pick("prompt_tokens", "input_tokens", "input")
+    completion = pick("completion_tokens", "output_tokens", "output")
+    total = pick("total_tokens", "totalTokens") or (prompt + completion)
+    return {"input": prompt, "output": completion, "total": total}
+
+
 def _chat_completion(messages: list[dict[str, str]], response_format: dict[str, Any] | None = None) -> tuple[str, dict[str, Any], str]:
+    """Call the OpenAI-compatible chat completions API under a Langfuse generation.
+
+    The returned tuple is unchanged; the call is wrapped in a Langfuse
+    ``generation`` so model name, token usage, and cost reach the trace.
+    """
+
+    with generation(
+        "chat-completion",
+        model=ai_model(),
+        input=redact(messages, True),
+        metadata={"response_format": bool(response_format)},
+    ) as observation:
+        content, usage, model = _complete(messages, response_format)
+        observation.update(output=redact(content, True), usage_details=_usage_details(usage))
+        return content, usage, model
+
+
+def _complete(messages: list[dict[str, str]], response_format: dict[str, Any] | None = None) -> tuple[str, dict[str, Any], str]:
     """Call the OpenAI-compatible chat completions API and return (content, usage, model)."""
 
     model = ai_model()
@@ -341,6 +378,20 @@ def run_security_chat(
 
 
 def telegram_chat(project: str, payload: TelegramChatIn) -> dict[str, Any]:
+    """Answer one authenticated Telegram question, traced as one Langfuse turn."""
+
+    with attributes(
+        user_id=str(payload.user_id),
+        metadata={"project_id": project},
+        tags=["ai-telegram"],
+    ):
+        with span("telegram-chat", input={"question": redact(payload.question, True)}) as trace:
+            answer = _telegram_chat(project, payload)
+            trace.update(output={"answer": answer.get("answer")}, metadata={"model": answer.get("model")})
+            return answer
+
+
+def _telegram_chat(project: str, payload: TelegramChatIn) -> dict[str, Any]:
     """Answer one authenticated Telegram question without creating a chat session."""
 
     try:
@@ -534,6 +585,26 @@ def analysis_items(project: str, scan_id: str | None = None, finding_id: str | N
 
 
 def create_analysis(project: str, user: Any, scan_id: str | None = None, finding_id: str | None = None) -> dict[str, Any]:
+    """Create and persist one bounded advisory analysis, traced as one Langfuse trace."""
+
+    with attributes(
+        user_id=str(user[0]) if user else None,
+        metadata={"project_id": project, "scan_id": scan_id, "finding_id": finding_id},
+        tags=["ai-analysis"],
+    ):
+        with span(
+            "scan-analysis" if scan_id else "finding-analysis",
+            input={"project_id": project, "scan_id": scan_id, "finding_id": finding_id},
+        ) as trace:
+            analysis = _create_analysis(project, user, scan_id, finding_id)
+            trace.update(
+                output=analysis.get("result"),
+                metadata={"status": analysis.get("status"), "model": analysis.get("model")},
+            )
+            return analysis
+
+
+def _create_analysis(project: str, user: Any, scan_id: str | None = None, finding_id: str | None = None) -> dict[str, Any]:
     """Create and persist one bounded advisory analysis."""
 
     items = analysis_items(project, scan_id, finding_id)
@@ -760,6 +831,27 @@ def conversation_messages_for_user(project: str, conversation_id: str, user: Any
 
 
 def chat_for_user(project: str, payload: ChatIn, user: Any) -> dict[str, Any]:
+    """Persist and answer one project chat message, traced as one Langfuse chat turn."""
+
+    with attributes(
+        user_id=str(user[0]) if user else None,
+        session_id=str(payload.conversation_id) if payload.conversation_id else None,
+        metadata={"project_id": project, "finding_id": payload.finding_id},
+        tags=["ai-chat"],
+    ):
+        with span("project-chat", input={"question": redact(payload.question, True)}) as trace:
+            answer = _chat_for_user(project, payload, user)
+            trace.update(
+                output={"answer": answer.get("answer")},
+                metadata={
+                    "model": answer.get("model"),
+                    "conversation_id": str(answer.get("conversationId")),
+                },
+            )
+            return answer
+
+
+def _chat_for_user(project: str, payload: ChatIn, user: Any) -> dict[str, Any]:
     """Persist and answer one project chat message for an authorized user."""
 
     rules = guardrails_for(project)

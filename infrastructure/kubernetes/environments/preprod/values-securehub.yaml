@@ -44,6 +44,10 @@ config:
   GRAFANA_CLOUD_INSTANCE_ID: "1935954"
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
   OTEL_DEPLOYMENT_ENVIRONMENT: preprod
+  # Langfuse LLM tracing endpoint; tracing stays off until the LANGFUSE_PUBLIC_KEY
+  # and LANGFUSE_SECRET_KEY GitHub secrets are set. Point this at your Langfuse
+  # Cloud region or a self-hosted URL when enabling it.
+  LANGFUSE_BASE_URL: https://cloud.langfuse.com
   AI_SERVICE_URL: http://platform:8000
   SCANS_SERVICE_URL: http://platform:8000
   PYTHONDONTWRITEBYTECODE: "1"

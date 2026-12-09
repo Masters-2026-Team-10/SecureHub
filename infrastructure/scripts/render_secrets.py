@@ -36,6 +36,8 @@ APP_SECRET_SOURCES = {
 OPTIONAL_APP_SECRET_SOURCES = {
     "AI_API_KEY": "AI_API_KEY",
     "TELEGRAM_BOT_TOKEN": "TELEGRAM_BOT_TOKEN",
+    "LANGFUSE_PUBLIC_KEY": "LANGFUSE_PUBLIC_KEY",
+    "LANGFUSE_SECRET_KEY": "LANGFUSE_SECRET_KEY",
 }
 # Built here from the passwords and in-cluster service names. An environment
 # with an external PostgreSQL sets <ENV>_DATABASE_URL, which replaces the
