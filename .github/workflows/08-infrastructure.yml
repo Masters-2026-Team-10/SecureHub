@@ -4,8 +4,8 @@ name: SecureHub 8 - Infrastructure
 # One shared stack (infrastructure/digitalocean/doks/stack) holds all the code;
 # an environment is a folder that holds only its values:
 # infrastructure/digitalocean/doks/environments/<env>/values.tfvars.
-# Independent of CI and of the Droplet workflows 04/05: it never builds images
-# or deploys the app.
+# Independent of CI and of the image/deploy workflows 09/10: it never builds
+# images or deploys the app.
 #
 #   pull_request       validate, then plan the affected environments
 #   push to master     apply the affected environments whose <ENV>_ENABLED is
