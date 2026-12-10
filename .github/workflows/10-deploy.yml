@@ -244,6 +244,8 @@ jobs:
           GRAFANA_CLOUD_OTLP_TOKEN: ${{ secrets[format('{0}_GRAFANA_CLOUD_OTLP_TOKEN', needs.target.outputs.prefix)] }}
           AI_API_KEY: ${{ secrets[format('{0}_AI_API_KEY', needs.target.outputs.prefix)] }}
           TELEGRAM_BOT_TOKEN: ${{ secrets[format('{0}_TELEGRAM_BOT_TOKEN', needs.target.outputs.prefix)] }}
+          LANGFUSE_PUBLIC_KEY: ${{ secrets[format('{0}_LANGFUSE_PUBLIC_KEY', needs.target.outputs.prefix)] }}
+          LANGFUSE_SECRET_KEY: ${{ secrets[format('{0}_LANGFUSE_SECRET_KEY', needs.target.outputs.prefix)] }}
         run: |
           set -o pipefail
           python3 infrastructure/scripts/render_secrets.py "$NAME" manifest | kubectl apply -n "$NAMESPACE" -f -
