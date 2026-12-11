@@ -21,7 +21,7 @@
 
 ## 4. Align documentation and CI
 
-- [ ] 4.1 Update `.github/workflows/01-backend-validation.yml` compile targets to cover `backend/domains`, `backend/shared`, `backend/app`, `backend/workers`; keep `pytest -q tests/unit` as the unit-test command
+- [ ] 4.1 Update `.github/workflows/00-securehub-ci.yml` compile targets to cover `backend/domains`, `backend/shared`, `backend/app`, `backend/workers`; keep `pytest -q tests/unit` as the unit-test command
 - [ ] 4.2 Update `CONTRIBUTING.md`, `README.md`, `backend/README.md`, `docs/design-docs/repository-structure.md` to name `backend/domains`, `backend/shared`, `backend/app`, `backend/workers`; retain `services/scanners` paths
 - [ ] 4.3 Replace obsolete `backend/services/*` references and removed per-service API entrypoint references; label historical references as such
 - [ ] 4.4 Document that backend unit tests stay at root while spanning multiple domains; frontend unit tests remain under `frontend/web/tests/unit`; running-stack tests under `tests/acceptance`

@@ -1,11 +1,11 @@
-name: SecureHub 8 - Infrastructure
+name: SecureHub 3 - Infrastructure
 
 # Provisions each environment's DigitalOcean Kubernetes cluster with OpenTofu.
 # One shared stack (infrastructure/digitalocean/doks/stack) holds all the code;
 # an environment is a folder that holds only its values:
 # infrastructure/digitalocean/doks/environments/<env>/values.tfvars.
-# Independent of CI and of the image/deploy workflows 09/10: it never builds
-# images or deploys the app.
+# Independent of CI and of the release workflow 04: it never builds images
+# or deploys the app.
 #
 #   pull_request       validate, then plan the affected environments
 #   push to master     apply the affected environments whose <ENV>_ENABLED is
@@ -59,7 +59,7 @@ on:
       - infrastructure/kubernetes/environments/*/values-cluster-bootstrap.yaml
       - infrastructure/kubernetes/environments/*/values-keda.yaml
       - infrastructure/kubernetes/environments/*/values-traefik.yaml
-      - .github/workflows/08-infrastructure.yml
+      - .github/workflows/03-infrastructure.yml
   push:
     branches: [master]
     paths:
@@ -75,7 +75,7 @@ on:
       - infrastructure/kubernetes/environments/*/values-cluster-bootstrap.yaml
       - infrastructure/kubernetes/environments/*/values-keda.yaml
       - infrastructure/kubernetes/environments/*/values-traefik.yaml
-      - .github/workflows/08-infrastructure.yml
+      - .github/workflows/03-infrastructure.yml
   workflow_dispatch:
     inputs:
       environment:
@@ -147,7 +147,7 @@ jobs:
             names=$all
           else
             changed=$(git diff --name-only "$BASE" "$HEAD")
-            shared='^(infrastructure/digitalocean/doks/stack/|infrastructure/kubernetes/charts/(cluster-bootstrap|keda|traefik)/|\.github/workflows/08-infrastructure\.yml$|infrastructure/scripts/(validate-tofu|check-config|commit-state|validate-charts|verify-cluster)\.sh$)'
+            shared='^(infrastructure/digitalocean/doks/stack/|infrastructure/kubernetes/charts/(cluster-bootstrap|keda|traefik)/|\.github/workflows/03-infrastructure\.yml$|infrastructure/scripts/(validate-tofu|check-config|commit-state|validate-charts|verify-cluster)\.sh$)'
             if printf '%s\n' "$changed" | grep -Eq "$shared"; then
               names=$all
             else
@@ -330,7 +330,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write # push the encrypted state to the tfstate branch
-      actions: write # start the first deploy of a new cluster (workflow 09)
+      actions: write # start the first deploy of a new cluster (workflow 04)
     strategy:
       fail-fast: false
       matrix:
@@ -453,9 +453,9 @@ jobs:
         run: |
           set -o pipefail
           ./infrastructure/scripts/verify-cluster.sh "$NAME" | tee "$RUNNER_TEMP/verify.txt"
-      # A new or re-created cluster has no app yet, and workflows 09/10 compare
-      # with the deployed/<env> tag of the previous cluster, so they would find
-      # nothing to release. Start a full publish; workflow 10 follows it.
+      # A new or re-created cluster has no app yet, and workflow 04 compares
+      # with the deployed/<env> tag of the previous cluster, so it would find
+      # nothing to release. Start a full publish; it builds and deploys.
       - name: Start the first deploy of a new cluster
         if: ${{ steps.verify.outcome == 'success' }}
         env:
@@ -465,8 +465,8 @@ jobs:
             echo "The app is already deployed to $NAME; nothing to start."
             exit 0
           fi
-          gh workflow run 09-publish-images.yml --repo "$GITHUB_REPOSITORY" --ref master -f force_all=true
-          echo "### $NAME: no app deployed yet; started workflow 09 with force_all, then workflow 10 deploys" >> "$GITHUB_STEP_SUMMARY"
+          gh workflow run 04-release.yml --repo "$GITHUB_REPOSITORY" --ref master -f force_all=true
+          echo "### $NAME: no app deployed yet; started workflow 04 with force_all; it builds and deploys" >> "$GITHUB_STEP_SUMMARY"
       - name: Summarise the verification
         if: ${{ always() && steps.verify.outcome != 'skipped' }}
         run: |
@@ -635,7 +635,7 @@ jobs:
           run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIEW_RUN_ID") || {
             echo "::error::Run $PREVIEW_RUN_ID was not found."; exit 1; }
           fail() { echo "::error::Preview run $PREVIEW_RUN_ID cannot be used: $1"; exit 1; }
-          [ "$(echo "$run" | jq -r .path)" = ".github/workflows/08-infrastructure.yml" ] || fail "it is not a run of this workflow."
+          [ "$(echo "$run" | jq -r .path)" = ".github/workflows/03-infrastructure.yml" ] || fail "it is not a run of this workflow."
           [ "$(echo "$run" | jq -r .event)" = "workflow_dispatch" ] || fail "it was not started manually."
           [ "$(echo "$run" | jq -r .head_branch)" = "master" ] || fail "it did not run on master."
           [ "$(echo "$run" | jq -r .conclusion)" = "success" ] || fail "it did not succeed."

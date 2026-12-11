@@ -1,13 +1,20 @@
-name: SecureHub 10 - Deploy
+name: SecureHub 4 - Release
 
-# Continuous delivery, step 2 of 2. Deploys the images workflow 09 published to
-# one environment, coupled to 09 only by its success event and its
-# release-manifest.json. After CI, it deploys to AUTO_DEPLOY_ENVIRONMENT; a
-# manual run redeploys the running tags of the chosen environment, for example
-# after rotating a secret, or, with publish_run_id, deploys that 09 run's
-# manifest (09 does this itself for the first deploy of a new cluster).
+# Continuous delivery. After CI succeeds on master it builds the images of that
+# commit once and deploys them to an environment in the same run; the commit SHA
+# and the images built from it are the only contract with CI. It can also be run
+# by hand. (This workflow merges the former publish-images and deploy
+# workflows.)
 #
 #   target     the environment, its secret prefix and the commit
+#   detect     images whose inputs changed since deployed/<env> of the
+#              automatically deployed environment (infrastructure/ci/
+#              service-map.json); a missing tag selects all
+#   build      builds and Trivy-scans each changed image; pushes it to GHCR,
+#              tagged with the commit SHA, only when <ENV>_ENABLED is "true";
+#              attests it when the repository is public
+#   manifest   uploads release-manifest.json (audit trail and the input of
+#              publish_run_id redeploys)
 #   preflight  checks every deploy secret and variable is set (names only)
 #   render     lints and renders the charts for every environment; runs even
 #              when the environment is switched off
@@ -18,6 +25,18 @@ name: SecureHub 10 - Deploy
 #              scripts/smoke-test.sh and scanner network isolation.
 #              Services whose image did not change keep the tag already running.
 #
+# Modes (workflow_dispatch):
+#   (default)      build the changed images and deploy them
+#   force_all      rebuild every image, not only the changed ones
+#   publish_run_id deploy the release manifest of that run instead of building
+#   redeploy       redeploy the running tags without building, for example
+#                  after rotating a secret
+#
+# The web image has the Cognito IDs baked in at build time, so it is built for
+# AUTO_DEPLOY_ENVIRONMENT. An environment with a different Cognito pool needs
+# its own web build. Variables: <ENV>_ENABLED, <ENV>_COGNITO_USER_POOL_ID,
+# <ENV>_COGNITO_USER_POOL_CLIENT_ID.
+#
 # Helm values: infrastructure/kubernetes/environments/<env>/. Secrets and
 # variables are prefixed with the environment name in capitals (PREPROD_ for
 # preprod). Each deploy mints the namespaced deployer credential from
@@ -26,7 +45,7 @@ name: SecureHub 10 - Deploy
 
 on:
   workflow_run:
-    workflows: ["SecureHub 9 - Publish images"]
+    workflows: ["SecureHub 1 - Build, Test and Acceptance"]
     types: [completed]
     branches: [master]
   workflow_dispatch:
@@ -36,21 +55,30 @@ on:
         type: choice
         options: [preprod]
         default: preprod
+      force_all:
+        description: "Rebuild every image, not only the changed ones"
+        type: boolean
+        default: false
       publish_run_id:
-        description: "Optional: deploy the release manifest of this workflow 09 run"
+        description: "Deploy the release manifest of this run instead of building"
         type: string
         default: ""
+      redeploy:
+        description: "Redeploy the running tags without building (e.g. after rotating a secret)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: deploy-${{ inputs.environment || 'auto' }}
+  group: release
   cancel-in-progress: false
 
 env:
-  # The environment that CI deploys to automatically (workflow 09 uses the same).
+  # The environment this workflow deploys to automatically after CI.
   AUTO_DEPLOY_ENVIRONMENT: preprod
+  TRIVY_IMAGE: aquasec/trivy:0.58.1
   HELM_VERSION: v4.3.2
   NAMESPACE: securehub
   CHARTS: infrastructure/kubernetes/charts
@@ -66,10 +94,6 @@ jobs:
       prefix: ${{ steps.target.outputs.prefix }}
       sha: ${{ steps.target.outputs.sha }}
     steps:
-      - name: Check out SecureHub
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
       - name: Resolve environment and commit
         id: target
         env:
@@ -84,6 +108,188 @@ jobs:
             echo "prefix=$(printf '%s' "$name" | tr 'a-z-' 'A-Z_')"
             echo "sha=${RUN_SHA:-$GITHUB_SHA}"
           } >> "$GITHUB_OUTPUT"
+
+  detect:
+    name: Detect changed images
+    # Images are published from master only: after CI succeeds there, or by hand
+    # on master (a manual run on another branch does nothing). Runs only when
+    # this run builds; redeploy and publish_run_id runs deploy without building.
+    if: >-
+      ${{ (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' &&
+           inputs.publish_run_id == '' && inputs.redeploy != true) ||
+          (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+      images: ${{ steps.changes.outputs.images }}
+      release: ${{ steps.changes.outputs.release }}
+      matrix: ${{ steps.changes.outputs.matrix }}
+      push: ${{ steps.switch.outputs.push }}
+      prefix: ${{ steps.target.outputs.prefix }}
+    steps:
+      - name: Name the target environment
+        id: target
+        run: |
+          {
+            echo "prefix=$(printf '%s' "$AUTO_DEPLOY_ENVIRONMENT" | tr 'a-z-' 'A-Z_')"
+            echo "deployed_tag=deployed/$AUTO_DEPLOY_ENVIRONMENT"
+          } >> "$GITHUB_OUTPUT"
+      - name: Resolve the commit to release
+        id: sha
+        env:
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: echo "sha=${RUN_SHA:-$GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+      - name: Check the environment switch
+        id: switch
+        env:
+          ENABLED: ${{ vars[format('{0}_ENABLED', steps.target.outputs.prefix)] }}
+          PREFIX: ${{ steps.target.outputs.prefix }}
+        run: |
+          if [ "$ENABLED" = "true" ]; then
+            echo "push=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "push=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::${PREFIX}_ENABLED is not 'true'; images are built and scanned but not pushed."
+          fi
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.sha.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect changes
+        id: changes
+        uses: ./infrastructure/ci/actions/detect-changes
+        with:
+          base-ref: ${{ steps.target.outputs.deployed_tag }}
+          head-ref: ${{ steps.sha.outputs.sha }}
+          force-all: ${{ inputs.force_all || 'false' }}
+
+  build:
+    name: Build ${{ matrix.image }}
+    needs: detect
+    if: ${{ needs.detect.outputs.images != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write      # push to GHCR
+      id-token: write      # sign the provenance attestation
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.detect.outputs.matrix) }}
+    env:
+      SHA: ${{ needs.detect.outputs.sha }}
+      PUSH: ${{ needs.detect.outputs.push }}
+    steps:
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.detect.outputs.sha }}
+          persist-credentials: false
+      - name: Name the image
+        id: name
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/securehub-${{ matrix.image }}" >> "$GITHUB_OUTPUT"
+      # The web bundle reads these at build time; other Dockerfiles take no arguments.
+      - name: Build arguments
+        id: args
+        env:
+          IMAGE: ${{ matrix.image }}
+          COGNITO_USER_POOL_ID: ${{ vars[format('{0}_COGNITO_USER_POOL_ID', needs.detect.outputs.prefix)] }}
+          COGNITO_USER_POOL_CLIENT_ID: ${{ vars[format('{0}_COGNITO_USER_POOL_CLIENT_ID', needs.detect.outputs.prefix)] }}
+        run: |
+          {
+            echo "args<<EOF"
+            if [ "$IMAGE" = web ]; then
+              echo "AUTH_PROVIDER=cognito"
+              echo "COGNITO_USER_POOL_ID=$COGNITO_USER_POOL_ID"
+              echo "COGNITO_USER_POOL_CLIENT_ID=$COGNITO_USER_POOL_CLIENT_ID"
+              echo "VITE_OTEL_ENABLED=true"
+              echo "VITE_OTEL_SAMPLE_RATE=1"
+            fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: ${{ steps.name.outputs.image }}:${{ env.SHA }}
+          build-args: ${{ steps.args.outputs.args }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ env.SHA }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,scope=${{ matrix.image }},mode=max
+      - name: Scan for HIGH and CRITICAL vulnerabilities
+        env:
+          IMAGE: ${{ steps.name.outputs.image }}
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$IMAGE:$SHA"
+      - name: Log in to GHCR
+        if: ${{ env.PUSH == 'true' }}
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Push
+        id: push
+        if: ${{ env.PUSH == 'true' }}
+        env:
+          IMAGE: ${{ steps.name.outputs.image }}
+        run: |
+          docker push "$IMAGE:$SHA"
+          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$SHA" | cut -d@ -f2)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      # GitHub stores attestations for private repositories only on Enterprise
+      # Cloud; elsewhere the action fails. Nothing downstream verifies them.
+      - name: Attest build provenance
+        if: ${{ env.PUSH == 'true' && !github.event.repository.private }}
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ${{ steps.name.outputs.image }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+  manifest:
+    name: Release manifest
+    needs: [detect, build]
+    if: ${{ always() && needs.detect.result == 'success' && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Write release-manifest.json
+        env:
+          SHA: ${{ needs.detect.outputs.sha }}
+          IMAGES: ${{ needs.detect.outputs.images }}
+          RELEASE: ${{ needs.detect.outputs.release }}
+          PUSHED: ${{ needs.detect.outputs.push }}
+        run: |
+          jq -n --arg sha "$SHA" --argjson images "$IMAGES" \
+            --argjson release "$RELEASE" --argjson pushed "$PUSHED" \
+            '{sha: $sha, release: $release, pushed: $pushed, images: ($images | map({(.): $sha}) | add // {})}' \
+            > release-manifest.json
+          {
+            echo '### Release manifest'
+            echo '```json'
+            cat release-manifest.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload release manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-manifest
+          path: release-manifest.json
+          retention-days: 30
 
   preflight:
     name: Preflight (${{ needs.target.outputs.name }})
@@ -168,13 +374,21 @@ jobs:
 
   deploy:
     name: Deploy (${{ needs.target.outputs.name }})
-    needs: [target, preflight, render]
-    if: ${{ needs.preflight.outputs.enabled == 'true' && github.ref == 'refs/heads/master' }}
+    needs: [target, detect, build, manifest, preflight, render]
+    if: >-
+      ${{ !cancelled() &&
+          github.ref == 'refs/heads/master' &&
+          needs.target.result == 'success' &&
+          needs.preflight.result == 'success' && needs.preflight.outputs.enabled == 'true' &&
+          needs.render.result == 'success' &&
+          (needs.detect.result == 'success' || needs.detect.result == 'skipped') &&
+          (needs.build.result == 'success' || needs.build.result == 'skipped') &&
+          (needs.manifest.result == 'success' || needs.manifest.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
       contents: write   # move the deployed/<env> tag
-      actions: read     # read the release manifest from workflow 09
+      actions: read     # read a release manifest from another run (publish_run_id)
     env:
       NAME: ${{ needs.target.outputs.name }}
       PREFIX: ${{ needs.target.outputs.prefix }}
@@ -189,11 +403,11 @@ jobs:
           ref: ${{ needs.target.outputs.sha }}
           fetch-depth: 0
       - name: Download the release manifest
-        if: ${{ github.event_name == 'workflow_run' || inputs.publish_run_id != '' }}
+        if: ${{ inputs.redeploy != true }}
         uses: actions/download-artifact@v4
         with:
           name: release-manifest
-          run-id: ${{ github.event.workflow_run.id || inputs.publish_run_id }}
+          run-id: ${{ inputs.publish_run_id || github.run_id }}
           github-token: ${{ github.token }}
           path: release
       - name: Decide what to release
@@ -201,7 +415,7 @@ jobs:
         run: |
           if [ -f release/release-manifest.json ]; then
             jq -e '.pushed == true' release/release-manifest.json >/dev/null || {
-              echo "::error::Workflow 09 did not push images (${PREFIX}_ENABLED was off). Run 09 again."; exit 1; }
+              echo "::error::This run did not push images (${PREFIX}_ENABLED was off). Run the release again."; exit 1; }
             {
               echo "release=$(jq -r .release release/release-manifest.json)"
               echo "images=$(jq -c .images release/release-manifest.json)"
@@ -254,6 +468,7 @@ jobs:
             --from-file=observability/otel-collector.yaml --from-file=observability/pipelines-cloud.yaml \
             --dry-run=client -o yaml | kubectl apply -f -
           echo "collector_checksum=$(cat observability/otel-collector.yaml observability/pipelines-cloud.yaml | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
       - name: Deploy PostgreSQL and RabbitMQ
         if: ${{ steps.plan.outputs.release == 'true' }}
         run: |
@@ -272,7 +487,7 @@ jobs:
             tag=$(jq -r --arg i "$image" '.[$i] // empty' <<<"$CHANGED")
             [ -n "$tag" ] || tag=$(jq -r --arg k "$key" '.images[$k].tag // empty' <<<"$current")
             if [ -z "$tag" ]; then
-              echo "::error::No image tag for $image: it was not built in this run and is not deployed to $NAME yet. Run workflow 09 with force_all."
+              echo "::error::No image tag for $image: it was not built in this run and is not deployed to $NAME yet. Run this workflow with force_all."
               exit 1
             fi
             args="$args --set-string images.$key.tag=$tag"

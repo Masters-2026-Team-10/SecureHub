@@ -11,19 +11,19 @@ An environment is identified by its folder name, which must match its folder und
 
 | Chart | Installed by | Namespace | Contents |
 |---|---|---|---|
-| `charts/cluster-bootstrap` | workflow 08, after apply | `securehub` | Namespace (pod security `baseline`), default-deny network policies, namespaced `securehub-deployer` account |
-| `charts/keda` | workflow 08 | `keda` | KEDA 2.21.1 (pinned in `Chart.lock`) |
-| `charts/traefik` | workflow 08 | `traefik` | Traefik 3.7 on the node's ports 80/443, Let's Encrypt HTTP-01, certificates on a retained 1 GiB volume, no load balancer |
-| `charts/securehub-data` | workflow 10 | `securehub` | RabbitMQ 3.13 on a retained volume and its read-only `keda` user; PostgreSQL 16 unless the environment uses an external database |
-| `charts/securehub` | workflow 10 | `securehub` | API, four workers, web, scanners (KEDA 0–2), migrations, collector, DuckDNS updater, ingress, network policies |
+| `charts/cluster-bootstrap` | workflow 03, after apply | `securehub` | Namespace (pod security `baseline`), default-deny network policies, namespaced `securehub-deployer` account |
+| `charts/keda` | workflow 03 | `keda` | KEDA 2.21.1 (pinned in `Chart.lock`) |
+| `charts/traefik` | workflow 03 | `traefik` | Traefik 3.7 on the node's ports 80/443, Let's Encrypt HTTP-01, certificates on a retained 1 GiB volume, no load balancer |
+| `charts/securehub-data` | workflow 04 | `securehub` | RabbitMQ 3.13 on a retained volume and its read-only `keda` user; PostgreSQL 16 unless the environment uses an external database |
+| `charts/securehub` | workflow 04 | `securehub` | API, four workers, web, scanners (KEDA 0–2), migrations, collector, DuckDNS updater, ingress, network policies |
 
-Each chart's own `values.yaml` holds only its structure: which processes exist, their commands, queue and Secret names, and pinned images. Everything specific to an environment lives in `environments/<env>/values-<chart>.yaml`: registry, configuration, sizes, scaling, storage class, Traefik ports and Let's Encrypt. Secrets are never in these files or in Helm values. Workflow 10 creates the Kubernetes Secrets from the environment's `<ENV>_*` GitHub secrets (`infrastructure/scripts/render_secrets.py <env>`), and the charts reference them by name.
+Each chart's own `values.yaml` holds only its structure: which processes exist, their commands, queue and Secret names, and pinned images. Everything specific to an environment lives in `environments/<env>/values-<chart>.yaml`: registry, configuration, sizes, scaling, storage class, Traefik ports and Let's Encrypt. Secrets are never in these files or in Helm values. Workflow 04 creates the Kubernetes Secrets from the environment's `<ENV>_*` GitHub secrets (`infrastructure/scripts/render_secrets.py <env>`), and the charts reference them by name.
 
 ## Delivery
 
-1. **CI** (workflow 00) passes on `master`.
-2. **Workflow 09** builds only the images whose inputs changed since the automatically deployed environment's `deployed/<env>` tag (`infrastructure/ci/service-map.json`). Images are built once per commit, not per environment; the web image has that environment's Cognito IDs baked in. It scans each with Trivy. When `<ENV>_ENABLED` is `true`, it pushes them to GHCR tagged with the commit SHA, and attests them when the repository is public (GitHub offers attestations for private repositories only on Enterprise Cloud).
-3. **Workflow 10** deploys to the automatically deployed environment (`AUTO_DEPLOY_ENVIRONMENT`, currently preprod), or to the environment chosen on a manual run. It applies the Secrets, then `securehub-data`, then `securehub`:
+1. **CI** (workflow 01) passes on `master`.
+2. **Workflow 04** builds only the images whose inputs changed since the automatically deployed environment's `deployed/<env>` tag (`infrastructure/ci/service-map.json`). Images are built once per commit, not per environment; the web image has that environment's Cognito IDs baked in. It scans each with Trivy. When `<ENV>_ENABLED` is `true`, it pushes them to GHCR tagged with the commit SHA, and attests them when the repository is public (GitHub offers attestations for private repositories only on Enterprise Cloud).
+3. **Workflow 04** then deploys to the automatically deployed environment (`AUTO_DEPLOY_ENVIRONMENT`, currently preprod), or to the environment chosen on a manual run. It applies the Secrets, then `securehub-data`, then `securehub`:
    - two hooks run first: the DuckDNS update, so the name points at Traefik's node before the ingress asks Let's Encrypt for a certificate, then the migration;
    - services whose image did not change keep their running tag;
    - it uses `--rollback-on-failure`, then verifies the deployment, then moves `deployed/<env>`.
@@ -53,14 +53,14 @@ Before merge, with no cluster needed:
 ./infrastructure/scripts/validate-charts.sh   # every chart, every environment: helm lint + render, kubeconform if installed
 ```
 
-**After every `apply`**, workflow 08 runs `infrastructure/scripts/verify-cluster.sh <env>` with the short-lived admin credential. It checks:
+**After every `apply`**, workflow 03 runs `infrastructure/scripts/verify-cluster.sh <env>` with the short-lived admin credential. It checks:
 - the nodes are Ready;
 - every pod in kube-system, keda and traefik is Ready;
 - KEDA's metrics API is available;
 - the `securehub` namespace enforces the pod-security level in the environment's values (`baseline` in preprod) and has the default-deny policy and the deployer token;
 - the node answers on ports 80 and 443 from the internet, which proves the firewall and Traefik's hostPort.
 
-**After every deploy**, workflow 10 runs `infrastructure/scripts/verify-deploy.sh <env> <host> <image>` with the deployer credential. It checks:
+**After every deploy**, workflow 04 runs `infrastructure/scripts/verify-deploy.sh <env> <host> <image>` with the deployer credential. It checks:
 - every always-on workload and both data stores are rolled out;
 - both KEDA scalers are Ready;
 - the public name serves a valid Let's Encrypt certificate (it waits up to 5 minutes for DNS and issuance on a first deploy);

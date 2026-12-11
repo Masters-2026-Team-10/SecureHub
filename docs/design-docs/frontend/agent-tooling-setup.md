@@ -1,6 +1,6 @@
 # Agent tooling and design-resource setup
 
-Development tooling only. Nothing here is imported by `frontend/web/src` or shipped in `dist/`. Checked on macOS 26 (arm64) with Node 26.10 and npm 11.19.1 on . CI (`02-frontend-build.yml`) uses Node 22.13.0.
+Development tooling only. Nothing here is imported by `frontend/web/src` or shipped in `dist/`. Checked on macOS 26 (arm64) with Node 26.10 and npm 11.19.1 on . CI (`01-ci.yml`) uses Node 22.13.0.
 
 ## 1. APM (Microsoft Agent Package Manager)
 

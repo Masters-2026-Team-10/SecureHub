@@ -202,7 +202,7 @@ stop
 
 Because the diff starts at the last successful deploy, a failed deploy is retried by the next run. Migrations run before the new pods start and must stay compatible with the previous release (expand, then contract).
 
-Infrastructure changes under `infrastructure/digitalocean/doks/` run through a separate workflow (`08-infrastructure`). A pull request plans the affected environments: all of them when the shared stack changes, otherwise those whose `values.tfvars` changed. A merge to `master` applies them while `<ENV>_ENABLED` is `true` and only plans them otherwise. A manual run plans, applies or (owner only) destroys one chosen environment.
+Infrastructure changes under `infrastructure/digitalocean/doks/` run through a separate workflow (`03-infrastructure`). A pull request plans the affected environments: all of them when the shared stack changes, otherwise those whose `values.tfvars` changed. A merge to `master` applies them while `<ENV>_ENABLED` is `true` and only plans them otherwise. A manual run plans, applies or (owner only) destroys one chosen environment.
 
 The repository variable `PREPROD_ENABLED` decides whether preprod can change. With `true`, infra apply and deploys run. With any other value, or unset, preprod is plan-only: preflight, `tofu plan`, image builds and scans, and chart rendering still run, but nothing is applied to DigitalOcean, no image is pushed and nothing is deployed. A manual apply or deploy fails with an "Apply blocked" message. Plan-only mode does not delete the cluster. Every workflow starts with a preflight job that lists any missing secret or variable by name and stops before anything touches DigitalOcean or the cluster. For `08`, the preflight also checks that DigitalOcean accepts the token and that the `tfstate` branch exists.
 
@@ -222,12 +222,11 @@ infrastructure/
     environments/preprod/     per-chart values for preprod
   ci/
     service-map.json          path to image to workload mapping
-    actions/detect-changes/   composite action used by workflow 09
+    actions/detect-changes/   composite action used by workflow 04
   scripts/                    environment-neutral helpers; each takes the environment name
 .github/workflows/
-  08-infrastructure.yml       OpenTofu plan/apply/destroy for a chosen environment
-  09-publish-images.yml       build, scan and publish changed images (once per commit)
-  10-deploy.yml               deploy to an environment (preprod automatically after CI)
+  03-infrastructure.yml       OpenTofu plan/apply/destroy for a chosen environment
+  04-release.yml              build, scan and publish changed images (once per commit), then deploy (preprod automatically after CI)
 ```
 
 An environment is a folder name: `environments/preprod` under both `digitalocean/doks/` (one `values.tfvars`) and `kubernetes/` (one values file per chart). The code is shared, so environments cannot drift apart structurally. Its GitHub secrets and variables carry the name in capitals as a prefix (`PREPROD_`), so a later `prod` only needs copies of the two folders with its own values, `PROD_*` secrets and variables, and an entry in the workflows' `environment` choices. Workflow files stay in `.github/workflows/` because GitHub only loads them from there. Dockerfiles stay with the service that owns them.
@@ -239,8 +238,8 @@ An environment is a folder name: `environments/preprod` under both `digitalocean
 | DigitalOcean API token (custom scopes, expiring) | create/read/update/delete: kubernetes, vpc, firewall; access_cluster: kubernetes; create/read/update/delete: project; create/read: tag; read: regions, sizes, actions, droplet, block_storage, load_balancer, image, snapshot | Repository secret `PREPROD_DIGITALOCEAN_TOKEN` |
 | DuckDNS token | Update the `securehub-preprod` record | Repository secret `PREPROD_DUCKDNS_TOKEN` |
 | OpenTofu state passphrase | Encrypts state and plans | Repository secret `PREPROD_TOFU_STATE_PASSPHRASE`, plus an offline copy |
-| Kubernetes ServiceAccount `securehub-deployer` | Namespaced Role in `securehub` only | Not stored: workflow 10 builds it for each deploy from a 10-minute admin login (`deployer-kubeconfig.sh`) |
-| `GITHUB_TOKEN` | `packages: write` in the publish workflow | Issued per run |
+| Kubernetes ServiceAccount `securehub-deployer` | Namespaced Role in `securehub` only | Not stored: workflow 04 builds it for each deploy from a 10-minute admin login (`deployer-kubeconfig.sh`) |
+| `GITHUB_TOKEN` | `packages: write` in the release workflow | Issued per run |
 | GHCR pull token | `read:packages` | Kubernetes Secret `ghcr-pull` |
 | Application secrets | Session, internal token, database, RabbitMQ, AI, Telegram, Cognito | Repository secrets `PREPROD_*`, applied as Kubernetes Secrets |
 
@@ -258,7 +257,7 @@ GitHub repository secrets are the only place secret values live; none are commit
 | --- | --- |
 | Local (`scripts/local_setup/securehub`, `infrastructure/compose.yml`, `infrastructure/local/`) | Unchanged. |
 | Render staging (`staging` branch, secrets held in Render, Supabase database) | Unchanged. Preprod workflows run only on `master`, use their own database, and share no secrets with Render. |
-| DigitalOcean Droplet (`infrastructure/digitalocean/`, workflows `04` and `05`) | Unchanged, with separate state. |
+| DigitalOcean Droplet (`infrastructure/digitalocean/`) | Unchanged, with separate state. The droplet deploy workflows were removed; deployment goes through workflow `09`. |
 
 Preprod uses its own Cognito app client, Grafana Cloud access token and Telegram bot so that it does not interfere with the other environments.
 

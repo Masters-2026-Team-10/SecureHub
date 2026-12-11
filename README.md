@@ -75,7 +75,7 @@ Only independently deployable processes have Dockerfiles. See the [repository st
 
 Every contributor and coding agent must follow [CONTRIBUTING.md](CONTRIBUTING.md) and the [SecureHub engineering standards skill](.apm/skills/securehub-engineering-standards/SKILL.md). The standards cover pragmatic SOLID and object-oriented design, Python/FastAPI, TypeScript/React, microservice contracts, secure coding, observability, testing, and [PR handoff](.apm/skills/securehub-engineering-standards/references/pull-request-handoff.md).
 
-Pull requests receive the repository checklist automatically. CI validates that the standards package remains present and complete before continuing to frontend and acceptance stages. Configure the `SecureHub Build, Test and Acceptance` workflow as a required branch-protection check on `master` so changes cannot merge when CI fails.
+Pull requests receive the repository checklist automatically. CI validates that the standards package remains present and complete before continuing to frontend and acceptance stages. Configure the `SecureHub 1 - Build, Test and Acceptance` workflow as a required branch-protection check on `master` so changes cannot merge when CI fails.
 
 Run the standards check locally with:
 
@@ -166,10 +166,10 @@ The code keeps domain ownership boundaries while the platform API deploys as one
 | `infrastructure/digitalocean/` | Terraform, cloud-init, Caddy, and production-Compose starting point. Planning is supported; push-button deployment is not. |
 | `tests/unit/test_platform.py` | Fast unit/contract/security regression suite used by CI. |
 | `tests/acceptance/run.sh` | End-to-end HTTP acceptance checks against a running local stack. |
-| `.github/workflows/00-securehub-ci.yml` | CI orchestrator triggered by pushes and pull requests. It calls the numbered reusable workflows in order and stops the pipeline when a stage fails. |
-| `.github/workflows/01-backend-validation.yml` | Reusable backend compilation, unit-test, and launcher-validation stage. |
-| `.github/workflows/02-frontend-build.yml` | Reusable frontend dependency audit and production-build stage. |
-| `.github/workflows/03-local-acceptance.yml` | Reusable Docker build, integration, acceptance, failure-log, and cleanup stage. |
+| `.github/workflows/01-ci.yml` | The CI pipeline for pushes and pull requests: lint, backend validation, database migrations, security scans (Trivy, Semgrep), frontend build, and Docker acceptance, one job per stage. A failing stage stops the pipeline. |
+| `.github/workflows/02-grafana-provision.yml` | Validates dashboard and alert JSON on pull requests and applies it to Grafana Cloud after a merge to master. |
+| `.github/workflows/03-infrastructure.yml` | OpenTofu plan/apply/destroy for the DigitalOcean Kubernetes environments, with a two-step gated destroy. |
+| `.github/workflows/04-release.yml` | Continuous delivery: builds, Trivy-scans and publishes the changed images of a commit, then deploys them to an environment and verifies the release. |
 | `scripts/validate-deployment.sh` | Static validation of Compose and DigitalOcean deployment files. |
 | `docs/design-docs/architecture-diagrams/README.md` | Current local, current DigitalOcean, and future target architecture diagrams (Mermaid sources with rendered SVG/PNG exports). |
 | `docs/design-docs/operations.md` | Startup, monitoring, backup, recovery, and incident-oriented operations. |
@@ -1010,7 +1010,7 @@ LANGFUSE_SECRET_KEY=sk-lf-...
 LANGFUSE_BASE_URL=https://cloud.langfuse.com
 ```
 
-Point `LANGFUSE_BASE_URL` at your Langfuse Cloud region (`https://cloud.langfuse.com` for EU, `https://us.cloud.langfuse.com` for US, or a self-hosted URL). With these set, every AI analysis and chat turn is recorded as one Langfuse trace: a `generation` per LLM call carrying model name, token usage and cost, nested under a per-request span, with redacted input and output. Leave the keys empty (the default) to keep Langfuse off; set `LANGFUSE_TRACING_ENABLED=false` to force it off even when keys are present. In Kubernetes, set the `LANGFUSE_PUBLIC_KEY`/`LANGFUSE_SECRET_KEY` GitHub secrets to enable it.
+Point `LANGFUSE_BASE_URL` at your Langfuse Cloud region (`https://cloud.langfuse.com` for EU, `https://us.cloud.langfuse.com` for US, or a self-hosted URL). With these set, every AI analysis and chat turn is recorded as one Langfuse trace: a `generation` per LLM call carrying model name, token usage and cost, nested under a per-request span, with redacted input and output. Leave the keys empty (the default) to keep Langfuse off; set `LANGFUSE_TRACING_ENABLED=false` to force it off even when keys are present. For the Kubernetes deployment (workflow `SecureHub 4 - Release`), set the environment-prefixed GitHub secrets `PREPROD_LANGFUSE_PUBLIC_KEY`/`PREPROD_LANGFUSE_SECRET_KEY` under Settings → Secrets and variables → Actions; `LANGFUSE_BASE_URL` is non-secret configuration in `infrastructure/kubernetes/environments/preprod/values-securehub.yaml`.
 
 ### Local AI (optional)
 
@@ -1100,13 +1100,13 @@ TELEGRAM_WEBHOOK_SECRET=replace-with-at-least-32-random-bytes
 PUBLIC_URL=https://securehub.example.com
 ```
 
-The production adapter registers `https://securehub.example.com/api/v1/telegram/webhook`. Caddy must have a valid certificate and DNS must point to the Droplet before Telegram can deliver updates. Do not reuse a development token if development polling will remain active.
+The production adapter registers `https://securehub.example.com/api/v1/telegram/webhook`. The hosted origin must have a valid certificate and DNS must point to it before Telegram can deliver updates. Do not reuse a development token if development polling will remain active.
 
 Never paste a bot token into chat, source code, screenshots, or Git. If a token is exposed, revoke it through BotFather and issue a replacement.
 
 ## DigitalOcean infrastructure
 
-Initial Terraform files in `infrastructure/digitalocean` describe a VPC, one Ubuntu Droplet, firewall, monitoring, backups, and DNS. This is a capstone topology, not a complete or highly available deployment.
+Initial Terraform files in `infrastructure/digitalocean` describe a VPC, one Ubuntu Droplet, firewall, monitoring, backups, and DNS. This is a capstone topology, not a complete or highly available deployment. The droplet deploy workflows were removed; the supported automated deployment path is the Kubernetes pipeline (`03-infrastructure.yml` provisions the cluster and `04-release.yml` builds, publishes and deploys the images).
 
 The repository also contains `compose.production.yml` and a Caddy configuration that exposes only ports 80/443 and provisions HTTPS for `DOMAIN`. PostgreSQL and backend services stay on the control network; workers use a separate network shared with Scans, RabbitMQ, and scanner workers, with no direct database network access or database credentials. That worker network still has public egress for GitHub and authorized DAST targets, so production firewall rules must block private/reserved and metadata destinations, including redirects. Validate the hosted definitions locally with:
 

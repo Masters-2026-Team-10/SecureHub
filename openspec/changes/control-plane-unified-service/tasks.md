@@ -9,7 +9,7 @@
 ## 2. Dependency manifests and domain packages
 
 - [ ] 2.1 Move `backend/shared/requirements.txt` → `backend/requirements.txt` and `backend/shared/requirements-dev.txt` → `backend/requirements-dev.txt`; verify `rg "backend/shared/requirements"` returns no runtime, CI, or contributor references
-- [ ] 2.2 Update `backend/Dockerfile`, `.github/workflows/01-backend-validation.yml`, `README.md`, `CONTRIBUTING.md` to point at the new manifest paths; verify `pip install --dry-run -r backend/requirements-dev.txt` succeeds
+- [ ] 2.2 Update `backend/Dockerfile`, `.github/workflows/00-securehub-ci.yml`, `README.md`, `CONTRIBUTING.md` to point at the new manifest paths; verify `pip install --dry-run -r backend/requirements-dev.txt` succeeds
 - [ ] 2.3 Convert `backend/services/authentication/`, `projects/`, `scans/`, `findings/`, `ai-analysis/`, `notifications/`, `telegram/` into `backend/domains/*/` importable packages with `__init__.py` files; verify domain helper imports use `backend.domains.<domain>.*`
 - [ ] 2.4 Convert all `securehub.*`, bare sibling-module, and dynamic-file imports to `backend.shared.securehub.*` or `backend.domains.<domain>.*`; remove `sys.path` edits and `importlib` file loading; verify `pytest tests/test_unified_service.py tests/test_unified_routes.py -q` passes
 
