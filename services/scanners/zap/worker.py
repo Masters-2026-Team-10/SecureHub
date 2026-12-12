@@ -5,13 +5,14 @@ from __future__ import annotations
 import ipaddress
 import json
 import os
+import shutil
 import socket
 import tempfile
 import threading
 import urllib.parse
 from typing import Any
 
-from runtime import redact_scanner_secret, run_process, serve_health
+from runtime import logger, redact_scanner_secret, run_process, serve_health
 
 
 def authorized_target(target: str) -> bool:
@@ -59,25 +60,34 @@ def run_scan(
         # password) inside the workspace that is wiped when this scan ends.
         zap_home = os.path.join(work, "home")
         os.makedirs(zap_home)
+        bundled_plugins = "/home/zap/.ZAP/plugin"
+        if os.path.isdir(bundled_plugins):
+            shutil.copytree(
+                bundled_plugins,
+                os.path.join(zap_home, ".ZAP", "plugin"),
+                dirs_exist_ok=True,
+            )
         report_path = os.path.join(work, "report.json")
         report_name = os.path.relpath(report_path, zap_work_root)
         command = ["/zap/zap-baseline.py", "-t", target, "-J", report_name, "-I", "-m", "1"]
+        debug_enabled = os.getenv("ZAP_DEBUG", "").strip().lower() in {"1", "true", "yes", "on"}
+        if debug_enabled:
+            command.append("-d")
+        zap_options = ["-silent"]
         if not local_fixture:
             proxy = os.getenv("SCANNER_EGRESS_PROXY_HOST", "scanner-egress-proxy")
             port = int(os.getenv("SCANNER_EGRESS_PROXY_PORT", "3128"))
             # ZAP's own proxy-chain settings are required; Java does not
             # consistently honor HTTP_PROXY environment variables.
-            command.extend([
-                "-z",
-                " ".join([
-                    "-config connection.proxyChain.enabled=true",
-                    f"-config connection.proxyChain.hostName={proxy}",
-                    f"-config connection.proxyChain.port={port}",
-                    "-config connection.proxyChain.userName=securehub",
-                    f"-config connection.proxyChain.password={egress_credential}",
-                    "-config connection.proxyChain.authEnabled=true",
-                ]),
+            zap_options.extend([
+                "-config connection.proxyChain.enabled=true",
+                f"-config connection.proxyChain.hostName={proxy}",
+                f"-config connection.proxyChain.port={port}",
+                "-config connection.proxyChain.userName=securehub",
+                f"-config connection.proxyChain.password={egress_credential}",
+                "-config connection.proxyChain.authEnabled=true",
             ])
+        command.extend(["-z", " ".join(zap_options)])
         code, stdout, stderr, was_cancelled, timed_out = run_process(
             command,
             cancelled,
@@ -87,6 +97,15 @@ def run_scan(
         )
         stdout = redact_scanner_secret(stdout, egress_credential)
         stderr = redact_scanner_secret(stderr, egress_credential)
+        if debug_enabled:
+            logger.info(
+                "ZAP debug output captured; return_code=%s timed_out=%s\nstdout tail:\n%s\nstderr tail:\n%s",
+                code,
+                timed_out,
+                stdout[-6000:] or "[empty]",
+                stderr[-4000:] or "[empty]",
+                extra={"outcome": "TIMED_OUT" if timed_out else "COMPLETED"},
+            )
         if was_cancelled:
             return (
                 {"outcome": "CANCELLED", "scanner": "zap", "parserVersion": "2", "findings": []},
