@@ -1,0 +1,20 @@
+# Reviewed exceptions for the Trivy misconfiguration gate in
+# .github/workflows/06-security-scan.yml. Each entry is limited to the files
+# it covers; any new HIGH or CRITICAL misconfiguration still fails the build.
+# Firewall rules are excepted inline (#trivy:ignore) on the reviewed rule
+# itself, so a new rule in the same file is still reported.
+# Remove an entry when its finding is fixed.
+misconfigurations:
+  - id: AVD-KSV-0056
+    paths:
+      - "infrastructure/kubernetes/charts/cluster-bootstrap/templates/deployer.yaml"
+    statement: >-
+      The namespace-scoped deployer role installs the chart's Services and
+      NetworkPolicies, so it needs to manage them.
+  - id: AVD-DS-0002
+    paths:
+      - "frontend/web/Dockerfile"
+      - "services/scanners/semgrep/Dockerfile"
+    statement: >-
+      The images declare no non-root USER. In Kubernetes the pods run as
+      non-root through the chart's securityContext; set USER in the images.
