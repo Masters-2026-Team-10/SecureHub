@@ -1,26 +1,10 @@
 # Reviewed exceptions for the Trivy misconfiguration gate in
 # .github/workflows/06-security-scan.yml. Each entry is limited to the files
 # it covers; any new HIGH or CRITICAL misconfiguration still fails the build.
+# Firewall rules are excepted inline (#trivy:ignore) on the reviewed rule
+# itself, so a new rule in the same file is still reported.
 # Remove an entry when its finding is fixed.
 misconfigurations:
-  - id: AVD-DIG-0001
-    paths:
-      - "infrastructure/digitalocean/doks/stack/main.tf"
-    statement: >-
-      public_web opens only TCP 80 and 443 to the internet so browsers can
-      reach Traefik on the node ports; every other port stays closed.
-  - id: AVD-DIG-0001
-    paths:
-      - "infrastructure/digitalocean/main.tf"
-    statement: >-
-      Single-Droplet deployment (workflow 05): 80 and 443 serve the site.
-      Port 22 is also open to any address; restrict SSH to known ranges.
-  - id: AVD-DIG-0003
-    paths:
-      - "infrastructure/digitalocean/main.tf"
-    statement: >-
-      Single-Droplet deployment: scanners and package updates need outbound
-      HTTPS to arbitrary approved targets.
   - id: AVD-KSV-0056
     paths:
       - "infrastructure/kubernetes/charts/cluster-bootstrap/templates/deployer.yaml"
