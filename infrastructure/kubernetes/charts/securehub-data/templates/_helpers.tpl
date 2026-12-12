@@ -11,6 +11,7 @@ app.kubernetes.io/part-of: securehub
 
 {{- define "securehub-data.containerSecurity" -}}
 allowPrivilegeEscalation: false
+readOnlyRootFilesystem: true
 capabilities:
   drop: [ALL]
 {{- end -}}

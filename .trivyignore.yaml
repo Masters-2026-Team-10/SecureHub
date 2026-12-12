@@ -27,13 +27,6 @@ misconfigurations:
     statement: >-
       The namespace-scoped deployer role installs the chart's Services and
       NetworkPolicies, so it needs to manage them.
-  - id: AVD-KSV-0014
-    paths:
-      - "infrastructure/kubernetes/charts/securehub-data/templates/postgres.yaml"
-      - "infrastructure/kubernetes/charts/securehub-data/templates/rabbitmq.yaml"
-    statement: >-
-      The upstream PostgreSQL and RabbitMQ images write outside their data
-      volumes at startup; a read-only root needs extra writable mounts.
   - id: AVD-DS-0002
     paths:
       - "frontend/web/Dockerfile"
