@@ -1,8 +1,10 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import { MemoryRouter, useLocation, useNavigate } from "react-router";
 import App from "../../src/App";
+import { useScans } from "../../src/features/scans/useScans";
+import type { Scan } from "../../src/types/domain";
 
 const session = vi.hoisted(() => ({ user: "" }));
 vi.mock("../../src/auth/useAuth", () => ({
@@ -82,6 +84,41 @@ beforeEach(() => {
   localStorage.clear();
   apiCalls.paths = [];
   catalog.projects = [accessibleProject];
+});
+
+it("advances the active scan timer without another scan response", async () => {
+  session.user = "owner@example.test";
+  const { unmount } = render(
+    <MemoryRouter initialEntries={["/projects/project-1/scans"]}>
+      <App />
+    </MemoryRouter>,
+  );
+  await screen.findByRole("heading", { name: "Scan history" });
+
+  const updateScans = vi.mocked(useScans).mock.lastCall![3];
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date("2026-12-13T10:00:05Z"));
+    const scan: Scan = {
+      id: "scan-1",
+      targetType: "SAST",
+      target: "example-repo",
+      status: "RUNNING",
+      createdAt: "2026-12-13T10:00:00Z",
+      findingCount: 0,
+    };
+    act(() => updateScans([scan]));
+    expect(screen.getByText("· 5s")).toBeInTheDocument();
+
+    act(() => vi.advanceTimersByTime(3000));
+    expect(screen.getByText("· 8s")).toBeInTheDocument();
+
+    act(() => updateScans([{ ...scan, status: "SUCCEEDED" }]));
+    expect(screen.queryByTitle("Time since the scan was requested")).toBeNull();
+  } finally {
+    unmount();
+    vi.useRealTimers();
+  }
 });
 
 it("renders a direct /login load without redirecting or loading project data", async () => {

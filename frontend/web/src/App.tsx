@@ -26,7 +26,7 @@ import { ConnectivityBanner } from "./components/ConnectivityBanner";
 import { TopBar } from "./layout/TopBar";
 import type { SearchResult } from "./layout/Search";
 import type { NotificationItem } from "./layout/NotificationPanel";
-import type { Project, Scan } from "./types/domain";
+import { ACTIVE_SCAN_STATUSES, type Project, type Scan } from "./types/domain";
 import type { ScanProfile } from "./features/scans/scan.types";
 import {
   EMPTY_PROJECT_DATA,
@@ -148,6 +148,7 @@ export default function App() {
     [data, setData] = useState<ProjectData>(EMPTY_PROJECT_DATA),
     [loaded, setLoaded] = useState<LoadedResources>(NOTHING_LOADED),
     [quietPolls, setQuietPolls] = useState(0),
+    [scanClockNow, setScanClockNow] = useState(Date.now),
     [error, setError] = useState(""),
     [search, setSearch] = useState(""),
     [searchOpen, setSearchOpen] = useState(false),
@@ -367,8 +368,25 @@ export default function App() {
     };
   }, [user, pageReady, loaded, loadResources]);
   const hasActiveScan = scans.some((scan) =>
-    ["QUEUED", "RUNNING"].includes(scan.status),
+    ACTIVE_SCAN_STATUSES.has(scan.status),
   );
+  const showScanClock =
+    Boolean(user && pageReady) && projectTab === "Scans" && hasActiveScan;
+  useEffect(() => {
+    if (!showScanClock) return;
+
+    // Elapsed time keeps moving even while a status request is pending.
+    const refreshClock = () => {
+      if (document.visibilityState === "visible") setScanClockNow(Date.now());
+    };
+    refreshClock();
+    const timer = window.setInterval(refreshClock, 1000);
+    document.addEventListener("visibilitychange", refreshClock);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshClock);
+    };
+  }, [showScanClock, projectId]);
   // Poll only what the visible page shows; back off while nothing changes.
   const intervalMs = pollInterval(hasActiveScan, quietPolls);
   const recordPoll = useCallback(
@@ -530,6 +548,7 @@ export default function App() {
         projectId={projectId}
         project={project}
         tab={projectTab}
+        scanClockNow={scanClockNow}
         setTab={(tab) => navigate(projectPath(projectId, tab as ProjectTab))}
         repos={data.repos}
         scans={scans}

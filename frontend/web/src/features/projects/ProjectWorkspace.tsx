@@ -22,6 +22,7 @@ interface WorkspaceProps {
   projectId: string;
   project: Project;
   tab: string;
+  scanClockNow?: number;
   setTab: (tab: string) => void;
   repos: Repository[];
   scans: Scan[];
@@ -45,6 +46,7 @@ export function ProjectWorkspace({
   projectId,
   project,
   tab,
+  scanClockNow,
   setTab,
   repos,
   scans,
@@ -139,6 +141,7 @@ export function ProjectWorkspace({
           <section className="card scan-history-card" id="scan-history">
             <ScanHistory
               scans={scans}
+              scanClockNow={scanClockNow}
               repositories={repos}
               onView={onViewScan}
               onCancel={project.role === "VIEWER" ? undefined : cancelScan}

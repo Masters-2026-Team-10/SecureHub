@@ -8,6 +8,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { elapsed, titleCase } from "../lib/format";
+import { ACTIVE_SCAN_STATUSES, type ScanStatus } from "../types/domain";
 
 const STATUS: Record<string, [string, string, LucideIcon]> = {
   QUEUED: ["Queued", "neutral", Clock],
@@ -21,27 +22,22 @@ const STATUS: Record<string, [string, string, LucideIcon]> = {
   CANCELLED: ["Cancelled", "neutral", CircleDot],
 };
 
-const ACTIVE_STATUSES = new Set([
-  "QUEUED",
-  "RUNNING",
-  "RETRY_WAIT",
-  "PROCESSING_RESULTS",
-  "CANCELLATION_REQUESTED",
-]);
-
 export function StatusBadge({
   status,
   since,
+  now,
 }: {
-  status: string;
+  status: ScanStatus;
   since?: string;
+  now?: number;
 }) {
   const [label, tone, Icon] = STATUS[status] ?? [
     titleCase(status),
     "neutral",
     CircleDot,
   ];
-  const age = since && ACTIVE_STATUSES.has(status) ? elapsed(since) : "";
+  const age =
+    since && ACTIVE_SCAN_STATUSES.has(status) ? elapsed(since, now) : "";
   return (
     <span className={`status tone-${tone} status-${status.toLowerCase()}`}>
       <Icon size={14} aria-hidden="true" />
