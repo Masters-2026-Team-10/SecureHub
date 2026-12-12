@@ -127,7 +127,9 @@ jobs:
       - name: Name the image
         id: name
         run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/securehub-${{ matrix.image }}" >> "$GITHUB_OUTPUT"
-      # The web bundle reads these at build time; other Dockerfiles take no arguments.
+      # Every image takes the build date, which refreshes its OS security
+      # updates daily despite the layer cache; the web bundle also reads the
+      # Cognito and telemetry settings at build time.
       - name: Build arguments
         id: args
         env:
@@ -137,6 +139,7 @@ jobs:
         run: |
           {
             echo "args<<EOF"
+            echo "OS_UPDATES_DATE=$(date -u +%F)"
             if [ "$IMAGE" = web ]; then
               echo "AUTH_PROVIDER=cognito"
               echo "COGNITO_USER_POOL_ID=$COGNITO_USER_POOL_ID"
