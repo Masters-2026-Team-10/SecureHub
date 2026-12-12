@@ -16,6 +16,9 @@ COPY public ./public
 RUN npm ci --ignore-scripts && npm run build
 FROM nginx:1.30.8-alpine
 # Base images lag Alpine security fixes; take them at build time.
+# Workflow 09 passes the build date: the first build on a new date reruns this
+# step instead of reusing a cached one, so it takes newer security updates.
+ARG OS_UPDATES_DATE
 RUN apk upgrade --no-cache
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
