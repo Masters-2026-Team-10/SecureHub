@@ -19,7 +19,7 @@ from backend.shared.securehub import telemetry as backend_telemetry  # noqa: E40
 JOB = {"jobId": "job-1", "scanId": "scan-1", "correlationId": "scan-corr-1"}
 
 
-def _succeeded_scan(_snapshot, _cancel):
+def _succeeded_scan(_snapshot, _cancel, _credential=None):
     return (
         {"outcome": "SUCCEEDED", "scanner": "semgrep", "parserVersion": "v1", "findings": []},
         {"scanner": "semgrep"},
@@ -27,15 +27,18 @@ def _succeeded_scan(_snapshot, _cancel):
 
 
 def _deliver(headers, posts, claim_error=None):
-    def fake_post(url, payload, timeout=20, trace_headers=None):
+    def fake_post(url, payload, timeout=20, trace_headers=None, credential=None):
         posts.append((url.rsplit("/", 1)[-1], dict(trace_headers or {})))
         if url.endswith("/claim"):
             if claim_error:
                 raise claim_error
-            return {"attemptId": "a-1", "fencingToken": 1, "leaseSeconds": 60, "targetSnapshot": {}}
+            return {
+                "attemptId": "a-1", "fencingToken": 1, "leaseSeconds": 60,
+                "targetSnapshot": {}, "egressCredential": "signed-attempt-credential",
+            }
         return {"active": True}
 
-    with patch.object(runtime, "_post_json", side_effect=fake_post), patch.dict(os.environ, {"INTERNAL_TOKEN": "t"}):
+    with patch.object(runtime, "_post_json", side_effect=fake_post), patch.dict(os.environ, {"SCANNER_SAST_CLAIM_TOKEN": "t"}):
         return runtime._process_delivery(json.dumps(JOB).encode(), "SAST", _succeeded_scan, headers)
 
 
@@ -88,7 +91,7 @@ def test_job_metrics_use_bounded_attributes(span_exporter, metric_reader):
         assert set(attributes) <= {"scan_type", "outcome"}
 
 
-def test_internal_token_cannot_be_overridden_by_trace_headers():
+def test_scanner_claim_token_cannot_be_overridden_by_trace_headers():
     captured = {}
 
     class Response:
@@ -105,10 +108,11 @@ def test_internal_token_cannot_be_overridden_by_trace_headers():
         captured.update(request.header_items())
         return Response()
 
-    with patch.object(runtime.urllib.request, "urlopen", side_effect=fake_urlopen), patch.dict(
-        os.environ, {"INTERNAL_TOKEN": "real"}
-    ):
-        runtime._post_json("http://platform/x", {}, trace_headers={"Authorization": "Bearer forged", "traceparent": "t"})
+    with patch.object(runtime.urllib.request, "urlopen", side_effect=fake_urlopen):
+        runtime._post_json(
+            "http://platform/x", {}, credential="real",
+            trace_headers={"Authorization": "Bearer forged", "traceparent": "t"},
+        )
     assert captured["Authorization"] == "Bearer real"
     assert captured["Traceparent"] == "t"
 

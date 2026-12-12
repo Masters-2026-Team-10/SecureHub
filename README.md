@@ -429,7 +429,7 @@ The command:
 
 1. Confirms Docker and Docker Compose are available.
 2. Generates `.env` from `.env.example` if it is missing.
-3. Creates local session, internal-service, database, RabbitMQ, and MinIO secrets.
+3. Creates local session, internal-service, database, RabbitMQ, scanner-claim, egress-signing, and MinIO secrets.
 4. Protects the generated file using `umask 077`.
 5. Runs `apm install` to deploy the APM-managed agent skills from `apm.yml`/`apm.lock.yaml`.
 6. Builds and starts the Docker Compose environment.
@@ -665,7 +665,7 @@ SecureHub implements the applicable no-license-cost controls from common AI-gove
 
 AI provider calls are bounded and stateless even though SecureHub persists authorized application history. Finding/scan recommendations, user-owned AI conversations, evidence, usage, and audit events are stored in PostgreSQL. A chat request sends only the latest 12 messages plus bounded authorized finding context; analysis requests use at most the configured number of findings and excerpts from five global and five project references. Telegram stores only bounded routing context. API keys remain server-side environment variables.
 
-Local Docker services have explicit memory and process limits. Domain API services are limited to 384 MiB, the gateway to 192 MiB, PostgreSQL to 512 MiB, scanner workers to 1 GiB, and the web proxy to 128 MiB. Semgrep and ZAP work is isolated in worker containers. For production, replace these local limits with measured orchestrator requests/limits, encrypted managed storage, centralized secret management, retention jobs, and monitoring alerts.
+Local Docker services have explicit memory, process, and CPU limits. Domain API services are limited to 384 MiB, the gateway to 192 MiB, PostgreSQL to 512 MiB, scanner workers to 1 GiB and one CPU, and the web proxy to 128 MiB. Semgrep and ZAP work is isolated in worker containers. Kubernetes sets independent scanner CPU, memory, and temporary-storage requests/limits so a larger deployment can tune them for its repositories.
 
 Free/open capabilities implemented locally include scheduled scans, audit history, recurrence and remediation metrics, provider inventory, lineage, SARIF-compatible scanner normalization foundations, knowledge-reference deduplication, and AI policy enforcement. Jira, ServiceNow, Slack, Teams, SSO group mapping, and hosted ticket/notification flows require external accounts and are intentionally not reported as working integrations.
 
@@ -745,7 +745,7 @@ Both actions return immediately with status `QUEUED`. A database outbox publishe
 
 Workers use one-message prefetch and manually acknowledge only after the result API accepts the submission. The recovery role polls expired leases, republishes due retries, and redrives Findings events that lack a committed inbox marker; job claims and event processing remain idempotent if RabbitMQ redelivers. **View results** opens a scan-filtered Findings view. It shows normalized findings or a persisted failure reason.
 
-Website targets must use HTTPS on port 443. SecureHub blocks URLs containing credentials or fragments and rejects private, loopback, link-local, and reserved IP addresses at registration and again in the ZAP worker. This is a baseline SSRF control, not proof of ownership: organizations should add DNS/HTTP challenge verification and isolated scanner egress before public multi-tenant deployment. Never scan a website without explicit authorization.
+Website targets must use HTTPS on port 443. SecureHub blocks URLs containing credentials or fragments and rejects private, loopback, link-local, and reserved IP addresses at registration, in the ZAP worker, and again in the egress proxy. This is a baseline SSRF control, not proof of ownership: before public multi-tenant deployment, add DNS/HTTP challenge verification. Never scan a website without explicit authorization.
 
 ### Findings
 
@@ -768,7 +768,7 @@ Docker named volumes preserve PostgreSQL state across `./scripts/local_setup/sec
 
 Repository source is cloned into a disposable worker directory for each scan attempt. Raw tool JSON is stored in `scan_attempt_results.raw_report_json`, with a canonical JSON SHA-256 digest and byte size; the public API does not return this raw evidence. Normalized finding evidence remains in the findings table. MinIO/S3 storage is intentionally deferred for team discussion.
 
-Scanner workers do not receive `DATABASE_URL` or the general backend environment file. Compose connects them to a separate network with Scans, RabbitMQ, and the other scanner workers, away from the general control-plane and database network. Public outbound access is required for GitHub clones and authorized DAST targets; production still needs deployment-level egress filtering to block private, reserved, and metadata addresses, including redirect and DNS-rebinding paths.
+Scanner workers do not receive `DATABASE_URL`, the backend `INTERNAL_TOKEN`, or the broker's general account. Each worker has a queue-only RabbitMQ user and a claim-only API credential; a successful claim returns an attempt-scoped credential. Workers have no direct internet route. They use the dedicated egress proxy, which authorizes SAST connections only to GitHub and DAST connections only to the configured HTTPS origin, checks the active lease, resolves DNS itself, rejects non-public IPs, and connects to the validated address. An off-origin redirect is blocked at the proxy and recorded in its logs; the rest of a same-origin scan can continue.
 
 ## Database migrations
 
@@ -962,10 +962,13 @@ S3-compatible evidence storage is not configured in the environment templates or
 | `SESSION_HOURS` | Database-session lifetime in hours |
 | `SESSION_SECRET` | Generated local session secret |
 | `PLATFORM_ADMIN_EMAILS` | Comma-separated platform administrators (for example, service health); local defaults to `owner@demo.local`, while cloud must set this explicitly |
-| `INTERNAL_TOKEN` | Shared baseline worker authorization token |
+| `INTERNAL_TOKEN` | Internal authorization token used by trusted backend services |
+| `SCANNER_SAST_CLAIM_TOKEN`, `SCANNER_DAST_CLAIM_TOKEN` | Separate scanner-only credentials used to claim SAST or DAST jobs |
+| `SCANNER_EGRESS_SECRET` | Backend-only signing key for short-lived, per-attempt scanner credentials |
 | `DATABASE_URL` | Shared PostgreSQL connection string used by the backend domain services |
 | `REDIS_URL` | Redis endpoint; currently unused by the API |
-| `RABBITMQ_URL` | RabbitMQ endpoint used by the outbox relay, event consumers, and scanner workers |
+| `RABBITMQ_URL` | General RabbitMQ account used by trusted backend services |
+| `RABBITMQ_SAST_PASSWORD`, `RABBITMQ_DAST_PASSWORD` | Separate queue-only RabbitMQ passwords for the two scanner types |
 | `SCAN_LEASE_SECONDS` | Worker lease duration; defaults to 60 seconds |
 | `SCAN_HARD_DEADLINE_SECONDS` | Maximum lifetime of one scan job; defaults to 600 seconds |
 | `SCAN_DISPATCH_RETRY_SECONDS` | Redrive a queued job if no worker claims it; defaults to 300 seconds |
@@ -1096,7 +1099,7 @@ Never paste a bot token into chat, source code, screenshots, or Git. If a token 
 
 Initial Terraform files in `infrastructure/digitalocean` describe a VPC, one Ubuntu Droplet, firewall, monitoring, backups, and DNS. This is a capstone topology, not a complete or highly available deployment.
 
-The repository also contains `compose.production.yml` and a Caddy configuration that exposes only ports 80/443 and provisions HTTPS for `DOMAIN`. PostgreSQL and backend services stay on the control network; workers use a separate network shared with Scans, RabbitMQ, and scanner workers, with no direct database network access or database credentials. That worker network still has public egress for GitHub and authorized DAST targets, so production firewall rules must block private/reserved and metadata destinations, including redirects. Validate the hosted definitions locally with:
+The repository also contains `compose.production.yml` and a Caddy configuration that exposes only ports 80/443 and provisions HTTPS for `DOMAIN`. PostgreSQL and trusted backend services stay on the control network. Scanner containers have no direct internet or database route; only the dedicated egress proxy joins an outbound network. The proxy checks the active scan target and resolves each destination before connecting. Validate the hosted definitions locally with:
 
 ```bash
 ./scripts/validate-deployment.sh

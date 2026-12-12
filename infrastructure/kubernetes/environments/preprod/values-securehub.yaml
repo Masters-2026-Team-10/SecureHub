@@ -69,8 +69,10 @@ scannerScaling:
   pollingInterval: 15
   cooldownPeriod: 300
 scannerResources:
-  requests: {cpu: 250m, memory: 1Gi}
-  limits: {memory: 1536Mi}
+  # Keep a scanner bounded while leaving room for larger Git checkouts.
+  # Raise ephemeral-storage if the largest authorized repository needs more.
+  requests: {cpu: 250m, memory: 1Gi, ephemeral-storage: 2Gi}
+  limits: {cpu: "1", memory: 1536Mi, ephemeral-storage: 30Gi}
 
 otelCollector:
   tracePercent: "100"

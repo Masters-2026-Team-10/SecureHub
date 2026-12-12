@@ -80,7 +80,7 @@ services:
 
   semgrep-worker:
     build: {context: ../services/scanners, dockerfile: semgrep/Dockerfile}
-    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", RABBITMQ_URL: "${RABBITMQ_URL}", SCAN_SERVICE_URL: "http://platform:8000"}
+    environment: {SCANNER_SAST_CLAIM_TOKEN: "${SCANNER_SAST_CLAIM_TOKEN}", RABBITMQ_URL: "amqp://securehub-sast:${RABBITMQ_SAST_PASSWORD}@rabbitmq:5672/%2f", SCAN_SERVICE_URL: "http://platform:8000", SCANNER_EGRESS_PROXY_URL: "http://scanner-egress-proxy:3128"}
     volumes: [../fixtures/source:/fixtures/source:ro]
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
     networks: [scanner-control]
@@ -89,7 +89,7 @@ services:
 
   zap-worker:
     build: {context: ../services/scanners, dockerfile: zap/Dockerfile}
-    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", RABBITMQ_URL: "${RABBITMQ_URL}", SCAN_SERVICE_URL: "http://platform:8000"}
+    environment: {SCANNER_DAST_CLAIM_TOKEN: "${SCANNER_DAST_CLAIM_TOKEN}", RABBITMQ_URL: "amqp://securehub-dast:${RABBITMQ_DAST_PASSWORD}@rabbitmq:5672/%2f", SCAN_SERVICE_URL: "http://platform:8000", SCANNER_EGRESS_PROXY_HOST: "scanner-egress-proxy", SCANNER_EGRESS_PROXY_PORT: "3128"}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
     networks: [scanner-control, scanner-targets]
     mem_limit: 1g
@@ -128,5 +128,5 @@ services:
 volumes: {pgdata: {}, rabbitdata: {}}
 networks:
   control: {}
-  scanner-control: {}
+  scanner-control: {internal: true}
   scanner-targets: {internal: true}

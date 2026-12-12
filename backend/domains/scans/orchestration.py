@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 import json
 import os
 import random
 import uuid
 from datetime import datetime, timezone
 from typing import Any
+from urllib.parse import urlparse
 
 from fastapi import HTTPException
 
@@ -260,6 +262,98 @@ def heartbeat(job_id: str, attempt_id: str, fencing_token: int) -> dict[str, Any
             "cancellationRequested": cancel or deadline_exceeded,
             "deadlineExceeded": deadline_exceeded,
         }
+
+
+def _normalized_host(value: str | None) -> str | None:
+    if not value or any(character.isspace() for character in value):
+        return None
+    host = value.rstrip(".").lower()
+    if not host or "%" in host:
+        return None
+    try:
+        return ipaddress.ip_address(host).compressed
+    except ValueError:
+        try:
+            ascii_host = host.encode("idna").decode("ascii")
+        except UnicodeError:
+            return None
+        labels = ascii_host.split(".")
+        if len(ascii_host) > 253 or any(
+            not label or len(label) > 63 or label.startswith("-") or label.endswith("-")
+            or not all(character.isalnum() or character == "-" for character in label)
+            for label in labels
+        ):
+            return None
+        return ascii_host
+
+
+def authorize_egress(job_id: str, attempt_id: str, fencing_token: int, hostname: str, port: int) -> None:
+    """Allow only the active attempt's configured GitHub or DAST origin."""
+
+    requested_host = _normalized_host(hostname)
+    if not requested_host or port != 443:
+        raise HTTPException(403, "scanner egress destination is not authorized")
+
+    with db() as connection:
+        row = connection.execute(
+            "select j.job_type,j.target_snapshot,j.state,j.current_attempt_id,j.fencing_counter,"
+            "j.cancel_requested_at,j.hard_deadline_at,a.state,a.lease_expires_at "
+            "from scan_jobs j join scan_attempts a on a.job_id=j.id "
+            "where j.id=%s and a.id=%s",
+            (job_id, attempt_id),
+        ).fetchone()
+    if not row:
+        raise HTTPException(403, "scanner attempt is no longer active")
+
+    (job_type, snapshot, job_state, current_attempt, current_fence, cancel_at,
+     hard_deadline, attempt_state, lease_expiry) = row
+    now = datetime.now(timezone.utc)
+    if isinstance(snapshot, str):
+        try:
+            snapshot = json.loads(snapshot)
+        except json.JSONDecodeError:
+            snapshot = {}
+    active = (
+        job_state == "RUNNING"
+        and attempt_state == "RUNNING"
+        and str(current_attempt) == attempt_id
+        and current_fence == fencing_token
+        and cancel_at is None
+        and lease_expiry is not None
+        and lease_expiry > now
+        and hard_deadline is not None
+        and hard_deadline > now
+    )
+    if not active or not isinstance(snapshot, dict):
+        raise HTTPException(403, "scanner attempt is no longer active")
+
+    if job_type == "SAST":
+        source = urlparse(str(snapshot.get("repoUrl") or ""))
+        configured_host = _normalized_host(source.hostname)
+        allowed = (
+            source.scheme == "https"
+            and source.port in (None, 443)
+            and source.username is None
+            and source.password is None
+            and source.path.endswith(".git")
+            and configured_host in {"github.com", "www.github.com"}
+            and requested_host in {"github.com", "www.github.com"}
+        )
+    elif job_type == "DAST":
+        target = urlparse(str(snapshot.get("target") or ""))
+        configured_host = _normalized_host(target.hostname)
+        allowed = (
+            target.scheme == "https"
+            and target.port in (None, 443)
+            and target.username is None
+            and target.password is None
+            and configured_host is not None
+            and requested_host == configured_host
+        )
+    else:
+        allowed = False
+    if not allowed:
+        raise HTTPException(403, "scanner egress destination is not authorized")
 
 
 def accept_result(

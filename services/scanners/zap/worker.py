@@ -11,7 +11,7 @@ import threading
 import urllib.parse
 from typing import Any
 
-from runtime import run_process, serve_health
+from runtime import redact_scanner_secret, run_process, serve_health
 
 
 def authorized_target(target: str) -> bool:
@@ -37,25 +37,56 @@ def _failure(message: str, code: str, report: dict[str, Any] | None = None) -> t
     )
 
 
-def run_scan(snapshot: dict[str, Any], cancelled: threading.Event) -> tuple[dict[str, Any], dict[str, Any]]:
+def run_scan(
+    snapshot: dict[str, Any],
+    cancelled: threading.Event,
+    egress_credential: str | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
     """Run a baseline scan with an isolated report directory for this attempt."""
 
     target = str(snapshot.get("target") or "")
     if not authorized_target(target):
         return _failure("target is not authorized for DAST", "TARGET_NOT_AUTHORIZED")
+    local_fixture = target == "http://vulnerable-web:3000"
+    if not local_fixture and not egress_credential:
+        return _failure("scanner attempt credential is unavailable", "SCANNER_CREDENTIAL_MISSING")
 
     # zap-baseline.py resolves -J under /zap/wrk in Docker, regardless of cwd.
     zap_work_root = "/zap/wrk"
     os.makedirs(zap_work_root, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="securehub-zap-", dir=zap_work_root) as work:
+        # Keep ZAP's user config (which contains the attempt-scoped proxy
+        # password) inside the workspace that is wiped when this scan ends.
+        zap_home = os.path.join(work, "home")
+        os.makedirs(zap_home)
         report_path = os.path.join(work, "report.json")
         report_name = os.path.relpath(report_path, zap_work_root)
+        command = ["/zap/zap-baseline.py", "-t", target, "-J", report_name, "-I", "-m", "1"]
+        if not local_fixture:
+            proxy = os.getenv("SCANNER_EGRESS_PROXY_HOST", "scanner-egress-proxy")
+            port = int(os.getenv("SCANNER_EGRESS_PROXY_PORT", "3128"))
+            # ZAP's own proxy-chain settings are required; Java does not
+            # consistently honor HTTP_PROXY environment variables.
+            command.extend([
+                "-z",
+                " ".join([
+                    "-config connection.proxyChain.enabled=true",
+                    f"-config connection.proxyChain.hostName={proxy}",
+                    f"-config connection.proxyChain.port={port}",
+                    "-config connection.proxyChain.userName=securehub",
+                    f"-config connection.proxyChain.password={egress_credential}",
+                    "-config connection.proxyChain.authEnabled=true",
+                ]),
+            ])
         code, stdout, stderr, was_cancelled, timed_out = run_process(
-            ["/zap/zap-baseline.py", "-t", target, "-J", report_name, "-I", "-m", "1"],
+            command,
             cancelled,
             timeout_seconds=int(os.getenv("ZAP_TIMEOUT_SECONDS", "240")),
             cwd=work,
+            env={"HOME": zap_home, "JAVA_TOOL_OPTIONS": f"-Duser.home={zap_home}"},
         )
+        stdout = redact_scanner_secret(stdout, egress_credential)
+        stderr = redact_scanner_secret(stderr, egress_credential)
         if was_cancelled:
             return (
                 {"outcome": "CANCELLED", "scanner": "zap", "parserVersion": "2", "findings": []},

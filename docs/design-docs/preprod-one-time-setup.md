@@ -21,8 +21,12 @@ Rules:
 - Every value goes into the **Passwords** app first, in an entry named `SecureHub preprod – …`.
 - Never paste a value into chat, an issue, a commit or a screenshot.
 - In GitHub, use **Repository** secrets and variables only. Don't touch the existing unprefixed secrets, `DOMAIN`/`PUBLIC_URL`, or the `staging - …` environments.
+- Local `.env` keys use neutral names, such as `SCANNER_EGRESS_SECRET`. GitHub Actions names the preprod copy `PREPROD_SCANNER_EGRESS_SECRET`; workflow 10 removes the `PREPROD_` prefix when it creates the Kubernetes Secret. Use different random values for local and preprod, and different values for each secret.
 
-## 0. Mac tools (≈10 min)
+## 0. Local tools (optional)
+You do not need to install these tools locally to run the GitHub Actions infrastructure and deployment workflows; the workflows install them on their runners. Install them locally only if you need to inspect or operate the cluster from your computer.
+
+For macOS:
 ```sh
 brew install doctl helm opentofu kubectl
 gh auth status   # if not logged in: gh auth login
@@ -93,18 +97,38 @@ This generates the passphrase and copies it to your clipboard without showing it
 Paste it into Passwords → `SecureHub preprod – Tofu state passphrase` → Password. Also keep a second offline copy (e.g. printed). **If it's lost, the infrastructure state can't be read.**
 
 ## 4. App secrets (3 min)
-Do this five times. Each run generates a value and copies it straight to your clipboard:
+Create a different value for each of the ten secrets below. They should be preprod-only values, not copies of your local `.env` values.
+
+On **Windows PowerShell**, run this once per secret. It copies a fresh 64-character hex value to the clipboard without printing it:
+```powershell
+$bytes = New-Object byte[] 32
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+Set-Clipboard -Value (-join ($bytes | ForEach-Object { $_.ToString('x2') }))
+$rng.Dispose()
+```
+
+Paste the clipboard value into the named entry in Passwords, then repeat to generate the next secret. On macOS/Linux, the equivalent is:
 ```sh
-openssl rand -base64 32 | pbcopy
+openssl rand -hex 32 | pbcopy
 ```
 After each run, paste into Passwords → `SecureHub preprod – App secrets` → Notes, on its own line:
 ```
 PREPROD_SESSION_SECRET=<paste>
 PREPROD_INTERNAL_TOKEN=<paste>
+PREPROD_SCANNER_SAST_CLAIM_TOKEN=<paste>
+PREPROD_SCANNER_DAST_CLAIM_TOKEN=<paste>
+PREPROD_SCANNER_EGRESS_SECRET=<paste>
+PREPROD_RABBITMQ_SAST_PASSWORD=<paste>
+PREPROD_RABBITMQ_DAST_PASSWORD=<paste>
 PREPROD_POSTGRES_PASSWORD=<paste>
 PREPROD_RABBITMQ_PASSWORD=<paste>
 PREPROD_KEDA_RABBITMQ_PASSWORD=<paste>
 ```
+
+Preprod also needs `PREPROD_DATABASE_URL`, which is **not** one of the generated values above. Preprod uses the Supabase **session pooler** connection URI (port 5432, `sslmode=require`), not the local Docker `DATABASE_URL`. Store the full connection URI, including its database password, in Passwords and add it as a GitHub repository secret in §8. Keep it separate from the local `.env` connection string.
+
+The five scanner-egress values are `SCANNER_SAST_CLAIM_TOKEN`, `SCANNER_DAST_CLAIM_TOKEN`, `SCANNER_EGRESS_SECRET`, `RABBITMQ_SAST_PASSWORD` and `RABBITMQ_DAST_PASSWORD`. There is no separate proxy token to create: the backend uses `SCANNER_EGRESS_SECRET` to sign short-lived per-attempt credentials at runtime. Keep that signing secret in the backend app secret; do not give it directly to the scanner or proxy pods.
 
 ## 5. GitHub (≈15 min)
 **5a. Container-registry pull token** (lets the cluster download your private images)
@@ -168,11 +192,21 @@ Repo → **Settings** → **Secrets and variables** → **Actions**.
 | `PREPROD_GHCR_PULL_TOKEN` | §5a |
 | `PREPROD_SESSION_SECRET` | §4 |
 | `PREPROD_INTERNAL_TOKEN` | §4 |
+| `PREPROD_SCANNER_SAST_CLAIM_TOKEN` | §4 |
+| `PREPROD_SCANNER_DAST_CLAIM_TOKEN` | §4 |
+| `PREPROD_SCANNER_EGRESS_SECRET` | §4 |
+| `PREPROD_RABBITMQ_SAST_PASSWORD` | §4 |
+| `PREPROD_RABBITMQ_DAST_PASSWORD` | §4 |
 | `PREPROD_POSTGRES_PASSWORD` | §4 |
+| `PREPROD_DATABASE_URL` | Supabase session-pooler URI described in §4 |
 | `PREPROD_RABBITMQ_PASSWORD` | §4 |
 | `PREPROD_KEDA_RABBITMQ_PASSWORD` | §4 |
 | `PREPROD_GRAFANA_CLOUD_OTLP_TOKEN` | §6 |
 | `PREPROD_TELEGRAM_BOT_TOKEN`, `PREPROD_AI_API_KEY` | optional |
+
+You do not need to create a generic `GITHUB_TOKEN` secret. GitHub supplies the workflow token automatically for image publishing and workflow dispatch. `PREPROD_GHCR_PULL_TOKEN` is separate: it lets Kubernetes pull private images from GHCR.
+
+For example, store the generated scanner claim value under `PREPROD_SCANNER_SAST_CLAIM_TOKEN`. The workflow maps that to the Kubernetes Secret key `SCANNER_SAST_CLAIM_TOKEN`, which is the same neutral key name used by local `.env`. Do not add a separate `PREPROD_` prefix inside the value. Workflow 10 renders and applies the Kubernetes Secrets; you do not need to create them manually with `kubectl`.
 
 **Variables tab → Repository variables → New repository variable:**
 
@@ -192,6 +226,8 @@ gh variable list | grep PREPROD_
 ```
 
 With `PREPROD_ENABLED=false`, checks and plans still run, but nothing is applied to DigitalOcean and nothing is deployed to the cluster. A manual apply or deploy fails with an "Apply blocked" message. It does **not** delete the cluster or stop its billing. Either way, each workflow first checks that its secrets and variables are set and lists any missing names before touching DigitalOcean or the cluster.
+
+For a real Kubernetes scanner-egress deployment test, the `PREPROD_*` repository secrets and variables must be present and `PREPROD_ENABLED` must be `true`. Workflow 09 publishes the changed images after CI succeeds on `master`; workflow 10 deploys them and runs `verify-deploy.sh`, which checks the scanner and proxy network boundaries. Without a running DOKS cluster, chart lint/render and CI can validate the manifests, but they cannot prove the live cluster network policies. The exact checks and workflow sequence are in [`infrastructure/kubernetes/README.md`](../../infrastructure/kubernetes/README.md#checks).
 
 ## 9. First rollout (after the preprod PRs are merged)
 1. **DigitalOcean token:** if your token does not have `kubernetes:access_cluster` (§2c), create a new token with it and paste it over `PREPROD_DIGITALOCEAN_TOKEN`. Run `doctl auth init --context securehub-preprod` again with the new token.

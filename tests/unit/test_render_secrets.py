@@ -24,8 +24,13 @@ _SPEC.loader.exec_module(render_secrets)
 ENV = {
     "SESSION_SECRET": "session-value",
     "INTERNAL_TOKEN": "internal-value",
+    "SCANNER_SAST_CLAIM_TOKEN": "scanner-sast-claim-value",
+    "SCANNER_DAST_CLAIM_TOKEN": "scanner-dast-claim-value",
+    "SCANNER_EGRESS_SECRET": "scanner-egress-secret-value-long-enough",
     "POSTGRES_PASSWORD": "pg/pass+word=",
     "RABBITMQ_PASSWORD": "mq/pass+word=",
+    "RABBITMQ_SAST_PASSWORD": "sast/pass+word=",
+    "RABBITMQ_DAST_PASSWORD": "dast/pass+word=",
     "KEDA_RABBITMQ_PASSWORD": "keda/pass+word=",
     "GRAFANA_CLOUD_OTLP_TOKEN": "grafana-value",
     "DUCKDNS_TOKEN": "duckdns-value",
@@ -63,6 +68,13 @@ def test_connection_urls_encode_passwords_and_use_service_names():
     assert (broker.hostname, broker.port) == ("rabbitmq", 5672)
     assert unquote(broker.password) == ENV["RABBITMQ_PASSWORD"]
     assert broker.path == "/%2f"
+
+    sast_broker = urlsplit(data["SCANNER_SAST_RABBITMQ_URL"])
+    dast_broker = urlsplit(data["SCANNER_DAST_RABBITMQ_URL"])
+    assert sast_broker.username == "securehub-sast"
+    assert unquote(sast_broker.password) == ENV["RABBITMQ_SAST_PASSWORD"]
+    assert dast_broker.username == "securehub-dast"
+    assert unquote(dast_broker.password) == ENV["RABBITMQ_DAST_PASSWORD"]
 
 
 def test_external_database_url_replaces_the_in_cluster_address():

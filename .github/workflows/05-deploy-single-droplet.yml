@@ -63,6 +63,11 @@ jobs:
           SESSION_SECRET=${{ secrets.SESSION_SECRET }}
           PLATFORM_ADMIN_EMAILS=
           INTERNAL_TOKEN=${{ secrets.INTERNAL_TOKEN }}
+          SCANNER_SAST_CLAIM_TOKEN=${{ secrets.SCANNER_SAST_CLAIM_TOKEN }}
+          SCANNER_DAST_CLAIM_TOKEN=${{ secrets.SCANNER_DAST_CLAIM_TOKEN }}
+          SCANNER_EGRESS_SECRET=${{ secrets.SCANNER_EGRESS_SECRET }}
+          RABBITMQ_SAST_PASSWORD=${{ secrets.RABBITMQ_SAST_PASSWORD }}
+          RABBITMQ_DAST_PASSWORD=${{ secrets.RABBITMQ_DAST_PASSWORD }}
           POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
           RABBITMQ_PASSWORD=${{ secrets.RABBITMQ_PASSWORD }}
           DATABASE_URL=postgresql://securehub:${{ secrets.POSTGRES_PASSWORD }}@postgres:5432/securehub

@@ -23,7 +23,7 @@ The diagram is a **logical decomposition**, not a deployment manifest. It groups
 - **Public Edge** — the React SPA, Caddy TLS termination, and Nginx `/api` proxy. The platform API performs session resolution and domain authorization; the browser cannot reach domain modules directly.
 - **Trusted Control Plane** — Identity, Scan, Findings, Notification, and AI services. The current implementation uses one shared PostgreSQL cluster/schema as a transitional boundary. Scan state, attempts, raw reports, and event processing are durable there.
 - **Messaging** — the transactional outbox relay, RabbitMQ job/event queues and dead-letter queues. RabbitMQ transports work; PostgreSQL remains the source of truth.
-- **Restricted Execution Zone** — horizontally scalable SAST (Semgrep) and DAST (OWASP ZAP) workers on a separate network with Scans, RabbitMQ, and other scanner workers. Workers receive no database credentials and use ephemeral workspaces and time limits. Public outbound access is required; production egress filtering for private/reserved destinations and redirects remains an operational requirement.
+- **Restricted Execution Zone** — horizontally scalable SAST (Semgrep) and DAST (OWASP ZAP) workers on a separate network. Workers use queue-only RabbitMQ users and per-attempt API credentials, have no database credentials or direct internet route, and reach GitHub or one authorized DAST origin through a destination-aware egress proxy. Kubernetes applies CPU, memory, temporary-storage and wall-clock bounds.
 - **External systems** — Git providers, authorized DAST targets, Telegram, and the LLM provider.
 - **Observability** — metrics, centralized logs, and distributed tracing.
 

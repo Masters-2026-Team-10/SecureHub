@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scanner-egress-proxy
+  labels: {{- include "securehub.labels" (dict "name" "scanner-egress-proxy") | nindent 4 }}
+spec:
+  replicas: {{ .Values.scannerEgressProxy.replicas }}
+  selector:
+    matchLabels: {{- include "securehub.selector" (dict "name" "scanner-egress-proxy") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "securehub.labels" (dict "name" "scanner-egress-proxy") | nindent 8 }}
+        securehub.io/scanner-egress-proxy: "true"
+        securehub.io/internet-egress: "true"
+      annotations:
+        checksum/secrets: {{ .Values.secretsChecksum | quote }}
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets: [{name: {{ .Values.imagePullSecret }}}]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: scanner-egress-proxy
+          image: {{ include "securehub.image" (dict "root" . "key" "egressProxy") }}
+          env:
+            - {name: SCAN_SERVICE_URL, value: "http://platform:8000"}
+            - {name: EGRESS_PROXY_PORT, value: "3128"}
+          ports:
+            - {name: proxy, containerPort: 3128}
+          readinessProbe:
+            tcpSocket: {port: proxy}
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket: {port: proxy}
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources: {{- toYaml .Values.scannerEgressProxy.resources | nindent 12 }}
+          securityContext:
+            {{- include "securehub.containerSecurity" . | nindent 12 }}
+            readOnlyRootFilesystem: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: scanner-egress-proxy
+  labels: {{- include "securehub.labels" (dict "name" "scanner-egress-proxy") | nindent 4 }}
+spec:
+  selector: {{- include "securehub.selector" (dict "name" "scanner-egress-proxy") | nindent 4 }}
+  ports:
+    - {name: proxy, port: 3128, targetPort: proxy}

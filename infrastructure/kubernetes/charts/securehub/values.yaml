@@ -10,6 +10,7 @@ images:
   web: {repository: securehub-web, tag: ""}
   semgrepWorker: {repository: securehub-semgrep-worker, tag: ""}
   zapWorker: {repository: securehub-zap-worker, tag: ""}
+  egressProxy: {repository: securehub-egress-proxy, tag: ""}
 imagePullSecret: ghcr-pull
 
 # Secrets created by the deploy workflow; this chart only references them.
@@ -55,10 +56,14 @@ scanners:
     image: semgrepWorker
     scannerType: SAST
     queue: securehub.scanner.sast
+    rabbitmqUrlKey: SCANNER_SAST_RABBITMQ_URL
+    claimTokenKey: SCANNER_SAST_CLAIM_TOKEN
   zap-worker:
     image: zapWorker
     scannerType: DAST
     queue: securehub.scanner.dast
+    rabbitmqUrlKey: SCANNER_DAST_RABBITMQ_URL
+    claimTokenKey: SCANNER_DAST_CLAIM_TOKEN
 scannerScaling:
   minReplicas: 0
   maxReplicas: 1
@@ -67,6 +72,12 @@ scannerScaling:
   # Above the Semgrep (300 s) and ZAP (240 s) timeouts, so a running scan can finish.
   terminationGracePeriodSeconds: 330
 scannerResources: {}
+
+scannerEgressProxy:
+  replicas: 2
+  resources:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {cpu: 250m, memory: 256Mi}
 
 otelCollector:
   # How often the collector probes the site, API, database and AI provider (httpcheck).

@@ -41,6 +41,33 @@ services:
     networks: [control, scanner-control]
     healthcheck: {test: [CMD, rabbitmq-diagnostics, -q, ping], <<: *health}
 
+  rabbitmq-scanner-users:
+    image: curlimages/curl:8.10.1
+    restart: "no"
+    environment:
+      RABBITMQ_PASSWORD: "${RABBITMQ_PASSWORD}"
+      RABBITMQ_SAST_PASSWORD: "${RABBITMQ_SAST_PASSWORD}"
+      RABBITMQ_DAST_PASSWORD: "${RABBITMQ_DAST_PASSWORD}"
+    command:
+      - sh
+      - -ec
+      - |
+        api=http://rabbitmq:15672/api
+        until curl -fsS -o /dev/null -u "securehub:$$RABBITMQ_PASSWORD" "$$api/overview"; do sleep 2; done
+        put_scanner_user() {
+          username="$$1"; password="$$2"; queue_pattern="$$3"
+          body=$(printf '{"password":"%s","tags":""}' "$$password")
+          permissions=$(printf '{"configure":"^$","write":"^$","read":"%s"}' "$$queue_pattern")
+          curl -fsS -o /dev/null -u "securehub:$$RABBITMQ_PASSWORD" -X PUT -H 'content-type: application/json' --data "$$body" "$$api/users/$$username"
+          curl -fsS -o /dev/null -u "securehub:$$RABBITMQ_PASSWORD" -X PUT -H 'content-type: application/json' --data "$$permissions" "$$api/permissions/%2F/$$username"
+        }
+        put_scanner_user securehub-sast "$$RABBITMQ_SAST_PASSWORD" '^securehub[.]scanner[.]sast$'
+        put_scanner_user securehub-dast "$$RABBITMQ_DAST_PASSWORD" '^securehub[.]scanner[.]dast$'
+        echo "scanner RabbitMQ users ready"
+    networks: [control]
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+
   minio:
     image: bitnamilegacy/minio:2025.7.23-debian-12-r5
     profiles: [future-infrastructure]
@@ -88,20 +115,41 @@ services:
       rabbitmq: {condition: service_healthy}
 
   semgrep-worker:
-    environment: {<<: *otel, INTERNAL_TOKEN: "${INTERNAL_TOKEN}", RABBITMQ_URL: "${RABBITMQ_URL}", SCAN_SERVICE_URL: "http://platform:8000"}
+    environment: {<<: *otel, SCANNER_SAST_CLAIM_TOKEN: "${SCANNER_SAST_CLAIM_TOKEN}", RABBITMQ_URL: "amqp://securehub-sast:${RABBITMQ_SAST_PASSWORD}@rabbitmq:5672/%2f", SCAN_SERVICE_URL: "http://platform:8000", SCANNER_EGRESS_PROXY_URL: "http://scanner-egress-proxy:3128"}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
     networks: [scanner-control]
+    cpus: 1.0
+    mem_limit: 1536m
+    pids_limit: 256
     depends_on:
       rabbitmq: {condition: service_healthy}
+      rabbitmq-scanner-users: {condition: service_completed_successfully}
       platform: {condition: service_healthy}
+      scanner-egress-proxy: {condition: service_healthy}
 
   zap-worker:
-    environment: {<<: *otel, INTERNAL_TOKEN: "${INTERNAL_TOKEN}", RABBITMQ_URL: "${RABBITMQ_URL}", SCAN_SERVICE_URL: "http://platform:8000"}
+    environment: {<<: *otel, SCANNER_DAST_CLAIM_TOKEN: "${SCANNER_DAST_CLAIM_TOKEN}", RABBITMQ_URL: "amqp://securehub-dast:${RABBITMQ_DAST_PASSWORD}@rabbitmq:5672/%2f", SCAN_SERVICE_URL: "http://platform:8000", SCANNER_EGRESS_PROXY_HOST: "scanner-egress-proxy", SCANNER_EGRESS_PROXY_PORT: "3128"}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
     networks: [scanner-control]
+    cpus: 1.0
+    mem_limit: 1536m
+    pids_limit: 256
     depends_on:
       rabbitmq: {condition: service_healthy}
+      rabbitmq-scanner-users: {condition: service_completed_successfully}
       platform: {condition: service_healthy}
+      scanner-egress-proxy: {condition: service_healthy}
+
+  scanner-egress-proxy:
+    build: {context: ../services/scanners, dockerfile: egress-proxy/Dockerfile}
+    restart: unless-stopped
+    environment: {SCAN_SERVICE_URL: "http://platform:8000", EGRESS_PROXY_PORT: "3128"}
+    healthcheck: {test: [CMD, python, -c, "import socket; socket.create_connection(('127.0.0.1',3128),timeout=2).close()"], <<: *health}
+    networks: [scanner-control, scanner-egress]
+    depends_on:
+      platform: {condition: service_healthy}
+    mem_limit: 256m
+    pids_limit: 128
 
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.165.0
@@ -132,5 +180,6 @@ services:
 volumes: {pgdata: {}, rabbitdata: {}, miniodata: {}}
 networks:
   control: {}
-  scanner-control: {}
+  scanner-control: {internal: true}
+  scanner-egress: {}
   scanner-targets: {internal: true}

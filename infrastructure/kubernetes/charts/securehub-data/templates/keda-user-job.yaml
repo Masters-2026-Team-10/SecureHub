@@ -1,10 +1,9 @@
-# Creates or updates the `keda` RabbitMQ user after every install or upgrade.
-# It only has the monitoring tag and no read, write or configure rights, so
-# KEDA can count messages but never consume or publish them.
+# Creates or updates the KEDA monitoring account and queue-scoped SAST/DAST
+# consumer accounts after every install or upgrade.
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: rabbitmq-keda-user
+  name: rabbitmq-client-users
   labels: {{- include "securehub-data.labels" (dict "name" "rabbitmq-keda-user") | nindent 4 }}
   annotations:
     helm.sh/hook: post-install,post-upgrade
@@ -32,6 +31,10 @@ spec:
               valueFrom: {secretKeyRef: {name: {{ .Values.appSecret }}, key: RABBITMQ_PASSWORD}}
             - name: KEDA_PASSWORD
               valueFrom: {secretKeyRef: {name: {{ .Values.kedaSecret }}, key: password}}
+            - name: SAST_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ .Values.appSecret }}, key: RABBITMQ_SAST_PASSWORD}}
+            - name: DAST_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ .Values.appSecret }}, key: RABBITMQ_DAST_PASSWORD}}
           command:
             - sh
             - -ec
@@ -43,7 +46,18 @@ spec:
                 --data "$body" "$api/users/keda"
               curl -fsS -o /dev/null -u "securehub:$ADMIN_PASSWORD" -X PUT -H 'content-type: application/json' \
                 --data '{"configure":"^$","write":"^$","read":"^$"}' "$api/permissions/%2F/keda"
-              echo "keda user ready"
+              put_scanner_user() {
+                username="$1"; password="$2"; queue_pattern="$3"
+                body=$(printf '{"password":"%s","tags":""}' "$password")
+                permissions=$(printf '{"configure":"^$","write":"^$","read":"%s"}' "$queue_pattern")
+                curl -fsS -o /dev/null -u "securehub:$ADMIN_PASSWORD" -X PUT -H 'content-type: application/json' \
+                  --data "$body" "$api/users/$username"
+                curl -fsS -o /dev/null -u "securehub:$ADMIN_PASSWORD" -X PUT -H 'content-type: application/json' \
+                  --data "$permissions" "$api/permissions/%2F/$username"
+              }
+              put_scanner_user securehub-sast "$SAST_PASSWORD" '^securehub[.]scanner[.]sast$'
+              put_scanner_user securehub-dast "$DAST_PASSWORD" '^securehub[.]scanner[.]dast$'
+              echo "RabbitMQ client users ready"
           securityContext: {{- include "securehub-data.containerSecurity" . | nindent 12 }}
           resources:
             requests: {cpu: 10m, memory: 16Mi}

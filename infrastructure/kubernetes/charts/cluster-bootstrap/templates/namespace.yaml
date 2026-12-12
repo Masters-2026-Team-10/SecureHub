@@ -21,15 +21,19 @@ spec:
   podSelector: {}
   policyTypes: [Ingress, Egress]
 ---
-# Every pod may resolve names and talk to other pods in the namespace. Which
-# pods accept that traffic is decided by the ingress policies of each chart.
+# Trusted application pods may resolve names and talk to other pods in the
+# namespace. Scanner workers and the egress proxy use narrower policies in the
+# application chart below.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: allow-dns-and-namespace-egress
   namespace: {{ .Values.namespace }}
 spec:
-  podSelector: {}
+  podSelector:
+    matchExpressions:
+      - {key: securehub.io/scanner-worker, operator: DoesNotExist}
+      - {key: securehub.io/scanner-egress-proxy, operator: DoesNotExist}
   policyTypes: [Egress]
   egress:
     - to:
@@ -45,8 +49,8 @@ spec:
     - to:
         - podSelector: {}
 ---
-# Pods labelled for internet egress may reach public addresses only: never the
-# node network, other private ranges or the cloud metadata endpoint.
+# Pods labelled for internet egress may reach public HTTPS addresses only:
+# never the node network, other private ranges or the cloud metadata endpoint.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -67,3 +71,5 @@ spec:
               - 192.168.0.0/16
               - 169.254.0.0/16
               - 100.64.0.0/10
+      ports:
+        - {protocol: TCP, port: 443}
