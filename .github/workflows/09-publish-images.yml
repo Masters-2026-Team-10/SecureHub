@@ -127,9 +127,10 @@ jobs:
       - name: Name the image
         id: name
         run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/securehub-${{ matrix.image }}" >> "$GITHUB_OUTPUT"
-      # Every image takes the build date, which refreshes its OS security
-      # updates daily despite the layer cache; the web bundle also reads the
-      # Cognito and telemetry settings at build time.
+      # Every image takes the build date so a build on a new date reruns its OS
+      # security updates instead of reusing the cached layer (no schedule: this
+      # only applies when the workflow already runs). The web bundle also reads
+      # the Cognito and telemetry settings at build time.
       - name: Build arguments
         id: args
         env:

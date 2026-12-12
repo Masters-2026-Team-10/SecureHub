@@ -1,8 +1,8 @@
 FROM ghcr.io/zaproxy/zaproxy:stable
 USER root
 # The stable tag lags Debian security fixes; take them at build time.
-# Workflow 09 passes the build date, so this layer misses the build cache
-# once a day and takes security updates published since the last build.
+# Workflow 09 passes the build date: the first build on a new date reruns this
+# step instead of reusing a cached one, so it takes newer security updates.
 ARG OS_UPDATES_DATE
 RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 # Keep the dependency outside Debian's externally managed system Python. The base
