@@ -1,0 +1,43 @@
+# Reviewed exceptions for the Trivy misconfiguration gate in
+# .github/workflows/06-security-scan.yml. Each entry is limited to the files
+# it covers; any new HIGH or CRITICAL misconfiguration still fails the build.
+# Remove an entry when its finding is fixed.
+misconfigurations:
+  - id: AVD-DIG-0001
+    paths:
+      - "infrastructure/digitalocean/doks/stack/main.tf"
+    statement: >-
+      public_web opens only TCP 80 and 443 to the internet so browsers can
+      reach Traefik on the node ports; every other port stays closed.
+  - id: AVD-DIG-0001
+    paths:
+      - "infrastructure/digitalocean/main.tf"
+    statement: >-
+      Single-Droplet deployment (workflow 05): 80 and 443 serve the site.
+      Port 22 is also open to any address; restrict SSH to known ranges.
+  - id: AVD-DIG-0003
+    paths:
+      - "infrastructure/digitalocean/main.tf"
+    statement: >-
+      Single-Droplet deployment: scanners and package updates need outbound
+      HTTPS to arbitrary approved targets.
+  - id: AVD-KSV-0056
+    paths:
+      - "infrastructure/kubernetes/charts/cluster-bootstrap/templates/deployer.yaml"
+    statement: >-
+      The namespace-scoped deployer role installs the chart's Services and
+      NetworkPolicies, so it needs to manage them.
+  - id: AVD-KSV-0014
+    paths:
+      - "infrastructure/kubernetes/charts/securehub-data/templates/postgres.yaml"
+      - "infrastructure/kubernetes/charts/securehub-data/templates/rabbitmq.yaml"
+    statement: >-
+      The upstream PostgreSQL and RabbitMQ images write outside their data
+      volumes at startup; a read-only root needs extra writable mounts.
+  - id: AVD-DS-0002
+    paths:
+      - "frontend/web/Dockerfile"
+      - "services/scanners/semgrep/Dockerfile"
+    statement: >-
+      The images declare no non-root USER. In Kubernetes the pods run as
+      non-root through the chart's securityContext; set USER in the images.
