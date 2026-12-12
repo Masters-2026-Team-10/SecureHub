@@ -100,14 +100,12 @@ function coverageWarning(warnings: ScannerWarnings) {
 
 export function ScanHistory({
   scans,
-  scanClockNow,
   repositories = [],
   onView,
   onCancel,
   compact = false,
 }: {
   scans: Scan[];
-  scanClockNow?: number;
   repositories?: Repository[];
   onView?: (scan: Scan) => void;
   /** Present only for roles allowed to cancel scans. */
@@ -343,11 +341,7 @@ export function ScanHistory({
                     <td data-label="Type">{s.targetType}</td>
                     <td data-label="Status">
                       <div className="scan-status-cell">
-                        <StatusBadge
-                          status={s.status}
-                          since={s.createdAt}
-                          now={scanClockNow}
-                        />
+                        <StatusBadge status={s.status} since={s.createdAt} />
                         {!compact &&
                           (s.status === "INCOMPLETE" ||
                             s.status === "FAILED") && (
