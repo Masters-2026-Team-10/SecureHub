@@ -67,6 +67,7 @@ EXPECTED_DOMAIN_ROUTES = {
         ("POST", "/api/internal/scanner-jobs/{job_id}/claim"),
         ("POST", "/api/internal/scanner-jobs/{job_id}/heartbeat"),
         ("POST", "/api/internal/scanner-jobs/{job_id}/result"),
+        ("POST", "/api/internal/scanner-egress/authorize"),
     },
     "findings": {
         ("GET", "/api/v1/projects/{project}/findings"),

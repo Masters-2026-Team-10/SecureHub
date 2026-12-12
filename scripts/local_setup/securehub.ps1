@@ -109,7 +109,7 @@ function Initialize-Environment {
     $changed = $false
 
     # Generate fresh secrets for any key that is missing or still a placeholder.
-    foreach ($key in @("SESSION_SECRET", "INTERNAL_TOKEN", "LOCAL_DEMO_PASSWORD", "POSTGRES_PASSWORD", "RABBITMQ_PASSWORD", "MINIO_ROOT_PASSWORD", "S3_SECRET_KEY", "TELEGRAM_WEBHOOK_SECRET")) {
+    foreach ($key in @("SESSION_SECRET", "INTERNAL_TOKEN", "SCANNER_SAST_CLAIM_TOKEN", "SCANNER_DAST_CLAIM_TOKEN", "SCANNER_EGRESS_SECRET", "LOCAL_DEMO_PASSWORD", "POSTGRES_PASSWORD", "RABBITMQ_PASSWORD", "RABBITMQ_SAST_PASSWORD", "RABBITMQ_DAST_PASSWORD", "MINIO_ROOT_PASSWORD", "S3_SECRET_KEY", "TELEGRAM_WEBHOOK_SECRET")) {
         $current = ""
         if ($map.Contains($key)) { $current = $map[$key] }
         if ($current -eq "" -or $current -eq "generated-by-setup") {
@@ -179,15 +179,14 @@ function Show-Doctor {
         & docker compose version
         if ($LASTEXITCODE -ne 0) { Write-Warning "Docker Desktop or Compose is not ready." }
     } else { Write-Warning "Docker Desktop is missing." }
-    # AI is optional: probe the OpenAI-compatible endpoint the way ai-analysis does (host view of AI_BASE_URL).
-    $aiUrl = if ($env:AI_HOST_URL) { $env:AI_HOST_URL } else { "http://localhost:11434/v1" }
-    $aiModel = if ($env:AI_MODEL) { $env:AI_MODEL } else { "qwen2.5-coder:7b" }
-    try {
-        $models = Invoke-RestMethod -Uri "$aiUrl/models" -TimeoutSec 3
-        Write-Host "[ok] AI endpoint $aiUrl"
-        if (@($models.data | ForEach-Object { $_.id }) -contains $aiModel) { Write-Host "[ok] AI model $aiModel" }
-        else { Write-Warning "AI model $aiModel is not listed by the endpoint." }
-    } catch { Write-Host "[optional] No AI endpoint at $aiUrl; AI features stay unavailable until AI_BASE_URL points at an OpenAI-compatible server." }
+    # AI settings live in .env for the backend; avoid assuming a local Ollama /models endpoint.
+    $aiBaseUrlConfigured = (Test-Path $EnvFile) -and (Select-String -Path $EnvFile -Pattern '^AI_BASE_URL=.+$' -Quiet)
+    $aiModelConfigured = (Test-Path $EnvFile) -and (Select-String -Path $EnvFile -Pattern '^AI_MODEL=.+$' -Quiet)
+    if ($aiBaseUrlConfigured -and $aiModelConfigured) {
+        Write-Host "[ok] AI settings found in .env (doctor does not verify provider reachability)."
+    } else {
+        Write-Host "[optional] AI is not fully configured; set AI_BASE_URL and AI_MODEL in .env."
+    }
     $autoCrlf = Get-GitAutoCrlf
     if ($null -eq $autoCrlf) { Write-Warning "Git is missing." }
     elseif ($autoCrlf -eq "true") { Write-Warning "git core.autocrlf=true makes apm install fail with a content hash mismatch. Run setup, or: git config --global core.autocrlf input" }

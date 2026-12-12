@@ -33,6 +33,7 @@ docker build \
 build platform . backend/Dockerfile
 build semgrep-worker services/scanners services/scanners/semgrep/Dockerfile
 build zap-worker services/scanners services/scanners/zap/Dockerfile
+build egress-proxy services/scanners services/scanners/egress-proxy/Dockerfile
 
 echo "==> start stack"
 docker compose \
