@@ -20,7 +20,8 @@ helm dependency build "$CHARTS/traefik" >/dev/null
 # Placeholder tags and host: only the rendering is checked here.
 APP_SETTINGS="--set-string host=validate.example.invalid \
   --set-string images.platform.tag=validate --set-string images.web.tag=validate \
-  --set-string images.semgrepWorker.tag=validate --set-string images.zapWorker.tag=validate"
+  --set-string images.semgrepWorker.tag=validate --set-string images.zapWorker.tag=validate \
+  --set-string images.egressProxy.tag=validate"
 
 found=0
 for dir in "$ENVIRONMENTS"/*/; do

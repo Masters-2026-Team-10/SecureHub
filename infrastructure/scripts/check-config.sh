@@ -27,8 +27,8 @@ case "$stage" in
     ;;
   deploy)
     required="DIGITALOCEAN_TOKEN GHCR_PULL_TOKEN GHCR_PULL_USERNAME
-      SESSION_SECRET INTERNAL_TOKEN POSTGRES_PASSWORD
-      RABBITMQ_PASSWORD KEDA_RABBITMQ_PASSWORD
+      SESSION_SECRET INTERNAL_TOKEN SCANNER_SAST_CLAIM_TOKEN SCANNER_DAST_CLAIM_TOKEN SCANNER_EGRESS_SECRET POSTGRES_PASSWORD
+      RABBITMQ_PASSWORD RABBITMQ_SAST_PASSWORD RABBITMQ_DAST_PASSWORD KEDA_RABBITMQ_PASSWORD
       DUCKDNS_TOKEN DUCKDNS_SUBDOMAIN ACME_EMAIL
       GRAFANA_CLOUD_OTLP_TOKEN"
     optional="COGNITO_USER_POOL_ID COGNITO_USER_POOL_CLIENT_ID PLATFORM_ADMIN_EMAILS"
@@ -81,6 +81,13 @@ email=$(value_of ACME_EMAIL)
 if [ -n "$email" ] && ! printf '%s' "$email" | grep -q '@'; then
   problem "${prefix}_ACME_EMAIL must be an email address."
 fi
+
+for key in SCANNER_SAST_CLAIM_TOKEN SCANNER_DAST_CLAIM_TOKEN SCANNER_EGRESS_SECRET RABBITMQ_SAST_PASSWORD RABBITMQ_DAST_PASSWORD; do
+  secret=$(value_of "$key")
+  if [ "$stage" = deploy ] && [ -n "$secret" ] && [ "${#secret}" -lt 32 ]; then
+    problem "${prefix}_${key} must be at least 32 characters."
+  fi
+done
 
 if [ "$problems" -gt 0 ]; then
   echo "$environment $stage configuration: $problems problem(s); nothing was changed." >&2

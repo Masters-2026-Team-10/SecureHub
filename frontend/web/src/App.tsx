@@ -26,7 +26,7 @@ import { ConnectivityBanner } from "./components/ConnectivityBanner";
 import { TopBar } from "./layout/TopBar";
 import type { SearchResult } from "./layout/Search";
 import type { NotificationItem } from "./layout/NotificationPanel";
-import type { Project, Scan } from "./types/domain";
+import { ACTIVE_SCAN_STATUSES, type Project, type Scan } from "./types/domain";
 import type { ScanProfile } from "./features/scans/scan.types";
 import {
   EMPTY_PROJECT_DATA,
@@ -367,7 +367,7 @@ export default function App() {
     };
   }, [user, pageReady, loaded, loadResources]);
   const hasActiveScan = scans.some((scan) =>
-    ["QUEUED", "RUNNING"].includes(scan.status),
+    ACTIVE_SCAN_STATUSES.has(scan.status),
   );
   // Poll only what the visible page shows; back off while nothing changes.
   const intervalMs = pollInterval(hasActiveScan, quietPolls);

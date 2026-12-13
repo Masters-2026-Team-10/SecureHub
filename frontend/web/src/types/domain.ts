@@ -9,6 +9,13 @@ export type ScanStatus =
   | "INCOMPLETE"
   | "FAILED"
   | "CANCELLED";
+export const ACTIVE_SCAN_STATUSES: ReadonlySet<ScanStatus> = new Set([
+  "QUEUED",
+  "RUNNING",
+  "RETRY_WAIT",
+  "PROCESSING_RESULTS",
+  "CANCELLATION_REQUESTED",
+]);
 export type FindingReviewState = "NEEDS_REVIEW" | "TO_FIX" | "ACCEPTED";
 
 export interface SessionUser {

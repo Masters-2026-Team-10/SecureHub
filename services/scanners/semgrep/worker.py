@@ -9,7 +9,7 @@ import threading
 import urllib.parse
 from typing import Any
 
-from runtime import run_process, serve_health
+from runtime import redact_scanner_secret, run_process, scanner_process_environment, serve_health
 
 
 def _failure(message: str, code: str, raw: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -63,7 +63,11 @@ def _relative_location(path: str, source_path: str) -> str:
     return path.removeprefix(root)
 
 
-def run_scan(snapshot: dict[str, Any], cancelled: threading.Event) -> tuple[dict[str, Any], dict[str, Any]]:
+def run_scan(
+    snapshot: dict[str, Any],
+    cancelled: threading.Event,
+    egress_credential: str | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
     """Clone only approved public GitHub sources and return raw plus normalized output."""
 
     source_path = str(snapshot.get("path") or "/fixtures/source")
@@ -73,16 +77,34 @@ def run_scan(snapshot: dict[str, Any], cancelled: threading.Event) -> tuple[dict
         parsed = urllib.parse.urlparse(repo_url)
         if parsed.scheme != "https" or parsed.hostname not in {"github.com", "www.github.com"} or not parsed.path.endswith(".git"):
             return _failure("repository clone URL is not authorized", "REPOSITORY_NOT_AUTHORIZED")
+        if not egress_credential:
+            return _failure("scanner attempt credential is unavailable", "SCANNER_CREDENTIAL_MISSING")
         branch = str(snapshot.get("branch") or "main")
         if not branch or len(branch) > 200 or not all(c.isalnum() or c in "._/-" for c in branch):
             return _failure("repository branch is invalid", "INVALID_BRANCH")
         work = tempfile.TemporaryDirectory(prefix="securehub-semgrep-")
         source_path = work.name
-        code, stdout, stderr, was_cancelled, timed_out = run_process(
-            ["git", "clone", "--depth", "1", "--single-branch", "--branch", branch, "--", repo_url, source_path],
-            cancelled,
-            timeout_seconds=120,
+        proxy = os.getenv("SCANNER_EGRESS_PROXY_URL", "http://scanner-egress-proxy:3128").rstrip("/")
+        proxy_parts = urllib.parse.urlsplit(proxy)
+        proxy_url = urllib.parse.urlunsplit(
+            (proxy_parts.scheme, f"securehub:{urllib.parse.quote(egress_credential, safe='')}@{proxy_parts.netloc}", "", "", "")
         )
+        clone_env = scanner_process_environment()
+        for name in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
+            clone_env[name] = proxy_url
+        # A caller-provided no_proxy value must not create a direct egress path.
+        clone_env["NO_PROXY"] = ""
+        clone_env["no_proxy"] = ""
+        try:
+            code, stdout, stderr, was_cancelled, timed_out = run_process(
+                ["git", "clone", "--depth", "1", "--single-branch", "--branch", branch, "--", repo_url, source_path],
+                cancelled,
+                timeout_seconds=120,
+                env=clone_env,
+            )
+        except Exception:
+            work.cleanup()
+            raise
         if was_cancelled:
             work.cleanup()
             return ({"outcome": "CANCELLED", "scanner": "semgrep", "parserVersion": "2", "findings": []},
@@ -91,7 +113,9 @@ def run_scan(snapshot: dict[str, Any], cancelled: threading.Event) -> tuple[dict
             work.cleanup()
             return _failure("repository clone failed", "REPOSITORY_CLONE_FAILED", {
                 "tool": "git", "outcome": "FAILED", "returnCode": code,
-                "stderr": stderr[-8000:], "stdout": stdout[-2000:], "timedOut": timed_out,
+                "stderr": redact_scanner_secret(stderr, egress_credential)[-8000:],
+                "stdout": redact_scanner_secret(stdout, egress_credential)[-2000:],
+                "timedOut": timed_out,
             })
 
     try:

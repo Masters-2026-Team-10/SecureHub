@@ -91,8 +91,10 @@ resource "digitalocean_firewall" "public_web" {
   dynamic "inbound_rule" {
     for_each = var.public_ports
     content {
-      protocol         = "tcp"
-      port_range       = inbound_rule.value
+      protocol   = "tcp"
+      port_range = inbound_rule.value
+      # Only the ports in var.public_ports (80 and 443) for Traefik.
+      #trivy:ignore:AVD-DIG-0001
       source_addresses = ["0.0.0.0/0", "::/0"]
     }
   }

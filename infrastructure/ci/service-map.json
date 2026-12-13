@@ -44,6 +44,15 @@
         "services/scanners/zap/**"
       ],
       "workloads": ["zap-worker"]
+    },
+    "egress-proxy": {
+      "context": "services/scanners",
+      "dockerfile": "services/scanners/egress-proxy/Dockerfile",
+      "paths": [
+        "services/scanners/egress_proxy.py",
+        "services/scanners/egress-proxy/**"
+      ],
+      "workloads": ["scanner-egress-proxy"]
     }
   },
   "releasePaths": [

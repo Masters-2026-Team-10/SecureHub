@@ -135,15 +135,17 @@ jobs:
           ignore-unfixed: true
           exit-code: "1"
           format: table
+      # OpenTofu, Helm charts and Dockerfiles. Reviewed exceptions live in
+      # .trivyignore.yaml, scoped to their files; anything new fails.
       - name: Scan infrastructure and Dockerfiles for misconfiguration
         uses: aquasecurity/trivy-action@v0.36.0
+        env:
+          TRIVY_IGNOREFILE: .trivyignore.yaml
         with:
-          scan-type: fs
+          scan-type: config
           scan-ref: .
-          scanners: misconfig
           severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          exit-code: "0"
+          exit-code: "1"
           format: table
 
   semgrep:

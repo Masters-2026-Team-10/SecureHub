@@ -1,5 +1,6 @@
 import { ChevronRight, FolderKanban, History, Settings } from "lucide-react";
 import { IconAction } from "../../components/IconAction";
+import { ACTIVE_SCAN_STATUSES } from "../../types/domain";
 import { ScanHistory } from "../scans/ScanHistory";
 import type { Finding, Project, Scan } from "../../types/domain";
 
@@ -31,7 +32,7 @@ export function Dashboard({
     ["CRITICAL", "HIGH", "ERROR"].includes(finding.severity),
   );
   const activeScans = scans.filter((scan) =>
-    ["QUEUED", "RUNNING"].includes(scan.status),
+    ACTIVE_SCAN_STATUSES.has(scan.status),
   );
   const failures = scans.filter((scan) => scan.status === "FAILED");
   return (

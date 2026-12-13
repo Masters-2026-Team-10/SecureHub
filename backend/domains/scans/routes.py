@@ -3,6 +3,7 @@
 import os
 import secrets
 import uuid
+from datetime import datetime
 
 import psycopg
 from fastapi import APIRouter, Header, HTTPException
@@ -24,6 +25,12 @@ from backend.domains.scans.scans_service import (
     stop_scans_runtime,
 )
 from backend.domains.scans.orchestration import accept_result, claim_job, enqueue_scan, heartbeat, request_cancel, scan_attempts
+from backend.domains.scans.orchestration import authorize_egress
+from backend.domains.scans.credentials import (
+    issue_attempt_credential,
+    require_attempt_signing_configuration,
+    verify_attempt_credential,
+)
 
 SERVICE = 'scans'
 router = APIRouter()
@@ -35,6 +42,25 @@ def _require_internal_token(authorization: str | None) -> None:
     expected = os.getenv("INTERNAL_TOKEN")
     if not expected or not secrets.compare_digest(authorization or "", "Bearer " + expected):
         raise HTTPException(403, "invalid internal service credential")
+
+
+def _require_scanner_claim_token(authorization: str | None, scan_type: str) -> None:
+    """Allow scanner workers to claim only queued jobs of their scanner type."""
+
+    expected = os.getenv(f"SCANNER_{scan_type}_CLAIM_TOKEN")
+    if not expected or not secrets.compare_digest(authorization or "", "Bearer " + expected):
+        raise HTTPException(403, "invalid scanner claim credential")
+
+
+def _attempt_claim(authorization: str | None, job_id: str, attempt_id: str, fencing_token: int) -> dict:
+    claims = verify_attempt_credential(authorization)
+    if (
+        claims["jobId"] != job_id
+        or claims["attemptId"] != attempt_id
+        or claims["fencingToken"] != fencing_token
+    ):
+        raise HTTPException(403, "scanner attempt credential does not match this request")
+    return claims
 
 
 @router.post("/api/internal/scans/projects/{project}/telegram", status_code=202)
@@ -175,7 +201,6 @@ def attempts(project:str,scan_id:str,x_demo_user:str|None=Header(None)):
 
 @router.post("/api/internal/scanner-jobs/{job_id}/claim")
 def internal_claim(job_id:str,payload:dict[str,str],authorization:str|None=Header(None)):
-    _require_internal_token(authorization)
     try:
         worker_id=str(payload["workerId"])
         scan_type=str(payload["scanType"]).upper()
@@ -183,21 +208,40 @@ def internal_claim(job_id:str,payload:dict[str,str],authorization:str|None=Heade
         raise HTTPException(422,"workerId and scanType are required")
     if scan_type not in {"SAST","DAST"} or not worker_id or len(worker_id)>160:
         raise HTTPException(422,"invalid worker claim")
-    return claim_job(job_id,worker_id,scan_type)
+    _require_scanner_claim_token(authorization, scan_type)
+    require_attempt_signing_configuration()
+    claim = claim_job(job_id,worker_id,scan_type)
+    deadline = claim.get("hardDeadlineAt")
+    try:
+        if isinstance(deadline, datetime):
+            expires_at = int(deadline.timestamp())
+        elif isinstance(deadline, str):
+            expires_at = int(datetime.fromisoformat(deadline.replace("Z", "+00:00")).timestamp())
+        else:
+            raise ValueError("missing hard deadline")
+    except ValueError as exc:
+        raise HTTPException(503, "scanner job is missing a hard deadline") from exc
+    # Keep a short result-upload window after the hard deadline. The API can
+    # retain a stale report for audit, while the proxy separately refuses all
+    # egress as soon as the attempt lease/deadline is no longer active.
+    expires_at += 300
+    claim["egressCredential"] = issue_attempt_credential(
+        claim["jobId"], claim["attemptId"], claim["fencingToken"], expires_at
+    )
+    return claim
 
 @router.post("/api/internal/scanner-jobs/{job_id}/heartbeat")
 def internal_heartbeat(job_id:str,payload:dict[str,object],authorization:str|None=Header(None)):
-    _require_internal_token(authorization)
     try:
         attempt_id=str(payload["attemptId"])
         fencing_token=int(payload["fencingToken"])
     except (KeyError,TypeError,ValueError):
         raise HTTPException(422,"attemptId and fencingToken are required")
+    _attempt_claim(authorization, job_id, attempt_id, fencing_token)
     return heartbeat(job_id,attempt_id,fencing_token)
 
 @router.post("/api/internal/scanner-jobs/{job_id}/result",status_code=202)
 def internal_result(job_id:str,payload:dict[str,object],authorization:str|None=Header(None)):
-    _require_internal_token(authorization)
     try:
         attempt_id=str(payload["attemptId"])
         fencing_token=int(payload["fencingToken"])
@@ -206,9 +250,29 @@ def internal_result(job_id:str,payload:dict[str,object],authorization:str|None=H
         raw_report=payload["rawReport"]
     except (KeyError,TypeError,ValueError):
         raise HTTPException(422,"attempt, outcome, rawReport, and normalizedResult are required")
+    _attempt_claim(authorization, job_id, attempt_id, fencing_token)
     if not isinstance(normalized,dict) or not isinstance(raw_report,dict):
         raise HTTPException(422,"rawReport and normalizedResult must be JSON objects")
     return accept_result(job_id,attempt_id,fencing_token,outcome,normalized,raw_report,str(payload.get("failureCode") or "")[:120] or None)
+
+
+@router.post("/api/internal/scanner-egress/authorize")
+def internal_scanner_egress_authorize(
+    payload: dict[str, object],
+    authorization: str | None = Header(None),
+):
+    """Revalidate each proxy destination against the live job and scan target."""
+
+    claims = verify_attempt_credential(authorization)
+    try:
+        hostname = str(payload["hostname"])
+        port = int(payload["port"])
+    except (KeyError, TypeError, ValueError):
+        raise HTTPException(422, "hostname and port are required")
+    authorize_egress(
+        claims["jobId"], claims["attemptId"], claims["fencingToken"], hostname, port
+    )
+    return {"allowed": True}
 
 def register_routes(app):
     """Register this domain's routes on the service application."""

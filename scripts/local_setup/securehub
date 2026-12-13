@@ -45,14 +45,38 @@ generate_env() {
   umask 077
   session=$(openssl rand -hex 32)
   internal=$(openssl rand -hex 32)
+  scanner_sast_claim=$(openssl rand -hex 32)
+  scanner_dast_claim=$(openssl rand -hex 32)
+  scanner_egress=$(openssl rand -hex 32)
   db=$(openssl rand -hex 20)
   mq=$(openssl rand -hex 20)
+  mq_sast=$(openssl rand -hex 20)
+  mq_dast=$(openssl rand -hex 20)
   s3=$(openssl rand -hex 20)
   telegram_webhook=$(openssl rand -hex 32)
   local_password=$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-20)
-  sed -e "s/SESSION_SECRET=generated-by-setup/SESSION_SECRET=$session/" -e "s/INTERNAL_TOKEN=generated-by-setup/INTERNAL_TOKEN=$internal/" -e "s/LOCAL_DEMO_PASSWORD=generated-by-setup/LOCAL_DEMO_PASSWORD=$local_password/" -e "s/securehub:generated@postgres/securehub:$db@postgres/" -e "s/securehub:generated@rabbitmq/securehub:$mq@rabbitmq/" -e "s/S3_SECRET_KEY=generated-by-setup/S3_SECRET_KEY=$s3/" -e "s/TELEGRAM_WEBHOOK_SECRET=generated-by-setup/TELEGRAM_WEBHOOK_SECRET=$telegram_webhook/" "$ROOT/.env.example" > "$ROOT/.env"
-  printf 'POSTGRES_PASSWORD=%s\nRABBITMQ_PASSWORD=%s\nMINIO_ROOT_PASSWORD=%s\n' "$db" "$mq" "$s3" >> "$ROOT/.env"
+  sed -e "s/SESSION_SECRET=generated-by-setup/SESSION_SECRET=$session/" -e "s/INTERNAL_TOKEN=generated-by-setup/INTERNAL_TOKEN=$internal/" -e "s/SCANNER_SAST_CLAIM_TOKEN=generated-by-setup/SCANNER_SAST_CLAIM_TOKEN=$scanner_sast_claim/" -e "s/SCANNER_DAST_CLAIM_TOKEN=generated-by-setup/SCANNER_DAST_CLAIM_TOKEN=$scanner_dast_claim/" -e "s/SCANNER_EGRESS_SECRET=generated-by-setup/SCANNER_EGRESS_SECRET=$scanner_egress/" -e "s/LOCAL_DEMO_PASSWORD=generated-by-setup/LOCAL_DEMO_PASSWORD=$local_password/" -e "s/POSTGRES_PASSWORD=generated-by-setup/POSTGRES_PASSWORD=$db/" -e "s/RABBITMQ_PASSWORD=generated-by-setup/RABBITMQ_PASSWORD=$mq/" -e "s/RABBITMQ_SAST_PASSWORD=generated-by-setup/RABBITMQ_SAST_PASSWORD=$mq_sast/" -e "s/RABBITMQ_DAST_PASSWORD=generated-by-setup/RABBITMQ_DAST_PASSWORD=$mq_dast/" -e "s/MINIO_ROOT_PASSWORD=generated-by-setup/MINIO_ROOT_PASSWORD=$s3/" -e "s/securehub:generated@postgres/securehub:$db@postgres/" -e "s/securehub:generated@rabbitmq/securehub:$mq@rabbitmq/" -e "s/S3_SECRET_KEY=generated-by-setup/S3_SECRET_KEY=$s3/" -e "s/TELEGRAM_WEBHOOK_SECRET=generated-by-setup/TELEGRAM_WEBHOOK_SECRET=$telegram_webhook/" "$ROOT/.env.example" > "$ROOT/.env"
   printf 'Local login: owner@demo.local / %s\n' "$local_password"
+}
+ensure_scanner_secrets() {
+  [ -f "$ROOT/.env" ] || return
+  for key in SCANNER_SAST_CLAIM_TOKEN SCANNER_DAST_CLAIM_TOKEN SCANNER_EGRESS_SECRET RABBITMQ_SAST_PASSWORD RABBITMQ_DAST_PASSWORD; do
+    current=$(sed -n "s/^${key}=//p" "$ROOT/.env" | head -n 1)
+    case "$current" in
+      ""|generated-by-setup)
+        secret=$(openssl rand -hex 32)
+        if grep -q "^${key}=" "$ROOT/.env"; then
+          temporary=$(mktemp "$ROOT/.env.XXXXXX")
+          awk -v key="$key" -v secret="$secret" \
+            'index($0, key "=") == 1 { print key "=" secret; next } { print }' \
+            "$ROOT/.env" > "$temporary"
+          mv "$temporary" "$ROOT/.env"
+        else
+          printf '%s=%s\n' "$key" "$secret" >> "$ROOT/.env"
+        fi
+        ;;
+    esac
+  done
 }
 doctor() {
   echo "SecureHub doctor"
@@ -70,19 +94,11 @@ doctor() {
   else
     echo "[missing] Docker"
   fi
-  # AI is optional: probe the OpenAI-compatible endpoint the way ai-analysis does (host view of AI_BASE_URL).
-  ai_url=${AI_HOST_URL:-http://localhost:11434/v1}
-  model=${AI_MODEL:-$(sed -n 's/^AI_MODEL=//p' "$ROOT/.env" 2>/dev/null)}
-  model=${model:-qwen2.5-coder:7b}
-  if models=$(curl -fsS --max-time 3 "$ai_url/models" 2>/dev/null); then
-    echo "[ok] AI endpoint $ai_url"
-    if printf '%s' "$models" | grep -q "\"$model\""; then
-      echo "[ok] AI model $model"
-    else
-      echo "[missing] AI model $model is not listed by the endpoint"
-    fi
+  # AI settings live in .env for the backend; avoid assuming a local Ollama /models endpoint.
+  if grep -Eq '^AI_BASE_URL=.+$' "$ROOT/.env" 2>/dev/null && grep -Eq '^AI_MODEL=.+$' "$ROOT/.env" 2>/dev/null; then
+    echo "[ok] AI settings found in .env (doctor does not verify provider reachability)"
   else
-    echo "[optional] No AI endpoint at $ai_url; AI features stay unavailable until AI_BASE_URL points at an OpenAI-compatible server"
+    echo "[optional] AI is not fully configured; set AI_BASE_URL and AI_MODEL in .env"
   fi
   if command -v graphify >/dev/null 2>&1; then
     echo "[ok] graphify"
@@ -111,9 +127,9 @@ doctor() {
 confirm() { printf '%s [type yes]: ' "$1"; read answer; [ "$answer" = yes ] || { echo cancelled; exit 1; }; }
 cmd=${1:-help}; sub=${2:-}
 case "$cmd:$sub" in
-  setup:) need_docker; generate_env; apm_install; need_openspec; need_graphify; $COMPOSE up -d postgres; $COMPOSE up -d --build --remove-orphans; "$0" local test ;;
+  setup:) need_docker; generate_env; ensure_scanner_secrets; apm_install; need_openspec; need_graphify; $COMPOSE up -d postgres; $COMPOSE up -d --build --remove-orphans; "$0" local test ;;
   doctor:) doctor ;;
-  local:up) need_docker; generate_env; $COMPOSE up -d postgres; $COMPOSE up -d --build --remove-orphans ;;
+  local:up) need_docker; generate_env; ensure_scanner_secrets; $COMPOSE up -d postgres; $COMPOSE up -d --build --remove-orphans ;;
   local:down) need_docker; $COMPOSE down ;;
   local:status) need_docker; $COMPOSE ps ;;
   local:logs) need_docker; $COMPOSE logs -f --tail=200 ;;
@@ -121,7 +137,7 @@ case "$cmd:$sub" in
   local:backup) need_docker; mkdir -p "$ROOT/backups"; stamp=$(date -u +%Y%m%dT%H%M%SZ); $COMPOSE exec -T postgres pg_dump -U securehub securehub | gzip > "$ROOT/backups/db-$stamp.sql.gz"; echo "Created backups/db-$stamp.sql.gz" ;;
   local:restore) need_docker; [ -n "${3:-}" ] || { echo "usage: ./scripts/local_setup/securehub local restore FILE"; exit 2; }; confirm "Overwrite the local database?"; gunzip -c "$3" | $COMPOSE exec -T postgres psql -U securehub securehub ;;
   local:reset) need_docker; confirm "Delete all SecureHub local volumes?"; $COMPOSE down -v ;;
-  configure:integrations) generate_env; echo "Edit $ROOT/.env. Required live values: OIDC client credentials, GitHub App credentials, AI provider key, Telegram token, DigitalOcean token/domain. Optional: GRAFANA_CLOUD_OTLP_TOKEN (your own write-only token) to send telemetry to Grafana Cloud. Secrets are never printed." ;;
+  configure:integrations) generate_env; ensure_scanner_secrets; echo "Edit $ROOT/.env. Required live values: OIDC client credentials, GitHub App credentials, AI provider key, Telegram token, DigitalOcean token/domain. Optional: GRAFANA_CLOUD_OTLP_TOKEN (your own write-only token) to send telemetry to Grafana Cloud. Secrets are never printed." ;;
   cloud:plan) terraform -chdir="$ROOT/infrastructure/digitalocean" init -backend=false; terraform -chdir="$ROOT/infrastructure/digitalocean" validate; terraform -chdir="$ROOT/infrastructure/digitalocean" plan ;;
   cloud:deploy) echo "Cloud deployment is not implemented. Review cloud plan and infrastructure/digitalocean/README.md; do not apply billable changes without explicit authorization."; exit 2 ;;
   cloud:status) terraform -chdir="$ROOT/infrastructure/digitalocean" output ;;

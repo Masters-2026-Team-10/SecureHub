@@ -40,8 +40,10 @@ spec:
           ports:
             - {name: amqp, containerPort: 5672}
             - {name: management, containerPort: 15672}
+          # Ready only once the AMQP and management listeners accept
+          # connections; `ping` passes while the broker is still booting.
           readinessProbe:
-            exec: {command: [rabbitmq-diagnostics, -q, ping]}
+            exec: {command: [rabbitmq-diagnostics, -q, check_port_connectivity]}
             periodSeconds: 10
             timeoutSeconds: 8
           livenessProbe:
