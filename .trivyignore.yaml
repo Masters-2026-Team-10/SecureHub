@@ -1,6 +1,7 @@
 # Reviewed exceptions for the Trivy misconfiguration gate in
-# .github/workflows/06-security-scan.yml. Each entry is limited to the files
-# it covers; any new HIGH or CRITICAL misconfiguration still fails the build.
+# .github/workflows/01-ci.yml (Stage 4 - Security scan). Each entry is
+# limited to the files it covers; any new HIGH or CRITICAL misconfiguration
+# still fails the build.
 # Firewall rules are excepted inline (#trivy:ignore) on the reviewed rule
 # itself, so a new rule in the same file is still reported.
 # Remove an entry when its finding is fixed.
