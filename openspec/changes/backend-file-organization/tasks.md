@@ -4,7 +4,7 @@
 
 - [ ] 1.1 Record every reference to `backend/shared/requirements*.txt`; confirm scanner Dockerfiles use their own manifests or intentionally reuse only shared scanner code; verify no runtime/CI/contributor references remain after the move
 - [ ] 1.2 Move `backend/shared/requirements.txt` → `backend/requirements.txt` and `backend/shared/requirements-dev.txt` → `backend/requirements-dev.txt`; keep `requirements-dev.txt` including `-r requirements.txt`; verify `rg "backend/shared/requirements"` returns no matches
-- [ ] 1.3 Update `backend/Dockerfile`, `.github/workflows/01-backend-validation.yml`, `README.md`, `CONTRIBUTING.md` to point at `backend/requirements*.txt`; verify `pip install --dry-run -r backend/requirements-dev.txt` succeeds in Python 3.12
+- [ ] 1.3 Update `backend/Dockerfile`, `.github/workflows/00-securehub-ci.yml`, `README.md`, `CONTRIBUTING.md` to point at `backend/requirements*.txt`; verify `pip install --dry-run -r backend/requirements-dev.txt` succeeds in Python 3.12
 
 ## 2. Domain packages and app composition
 
@@ -24,4 +24,4 @@
 
 - [ ] 4.1 Audit every `backend/services`, `api-gateway`, and per-domain `Dockerfile` reference via `rg`; classify each as import, test fixture, historical document, or active deployment reference
 - [ ] 4.2 Remove unused per-service API Dockerfiles and `main.py` files after Compose, deployment workflows, scripts, tests, and docs point to the platform API; remove `backend/services/api-gateway/` only after route-ownership tests are replaced by platform route-composition coverage
-- [ ] 4.3 Update `backend/README.md`, `docs/design-docs/repository-structure.md`, `README.md`, `.github/workflows/04-deploy-digitalocean.yml` and deployment scripts; verify final validation: `pytest --collect-only -q`, `python -m compileall -q backend`, both Compose config checks, deployment validation script, `git diff --check`
+- [ ] 4.3 Update `backend/README.md`, `docs/design-docs/repository-structure.md`, `README.md` and deployment scripts; verify final validation: `pytest --collect-only -q`, `python -m compileall -q backend`, both Compose config checks, deployment validation script, `git diff --check`

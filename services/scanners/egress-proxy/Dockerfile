@@ -1,6 +1,6 @@
 FROM python:3.12.16-slim-bookworm
 
-# Refresh Debian packages when workflow 09 changes the build date.
+# Refresh Debian packages when workflow 04 changes the build date.
 ARG OS_UPDATES_DATE
 RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 

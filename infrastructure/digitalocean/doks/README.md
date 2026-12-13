@@ -58,14 +58,14 @@ DigitalOcean App Platform needs no cluster to look after, but it cannot run Secu
 
 ## Changing an environment
 
-Edit its `values.tfvars` in a pull request. The pull request shows the plan for that environment only. When it merges to `master`, workflow 08 applies it, if `<ENV>_ENABLED` is `true`; otherwise it only plans. A change to `stack/` plans, and on merge applies, every environment.
+Edit its `values.tfvars` in a pull request. The pull request shows the plan for that environment only. When it merges to `master`, workflow 03 applies it, if `<ENV>_ENABLED` is `true`; otherwise it only plans. A change to `stack/` plans, and on merge applies, every environment.
 
 `validate-tofu.sh` rejects an environment folder that holds anything besides `values.tfvars`, a values file that sets a variable the stack does not declare, or one that sets `environment`, `do_token` or `state_passphrase`.
 
 ## Adding an environment
 
 1. Copy `environments/preprod` to `environments/<env>` and edit `values.tfvars` (use a network range that does not overlap another environment).
-2. Add the `<ENV>_` secrets and variables listed in workflow 08.
+2. Add the `<ENV>_` secrets and variables listed in workflow 03.
 3. Add `<env>` to the workflow's `environment` choice.
 
 ## Hosting on another DigitalOcean account
@@ -95,11 +95,11 @@ The cluster is billed to whichever account issues `<ENV>_DIGITALOCEAN_TOKEN`. To
    `block_storage` delete lets a destroy delete the cluster's volumes.
 2. Replaces the `<ENV>_DIGITALOCEAN_TOKEN` repository secret with the new token.
 3. Points the local `doctl` at the new account: `doctl auth init --context securehub-<env>`.
-4. Sets the `<ENV>_ENABLED` variable to `true`, then runs **SecureHub 8 - Infrastructure** on `master` with `operation: apply`. The first apply on a new account starts from empty state. If the environment already ran on another account, destroy it there first. Its state describes resources on that account.
+4. Sets the `<ENV>_ENABLED` variable to `true`, then runs **SecureHub 3 - Infrastructure** on `master` with `operation: apply`. The first apply on a new account starts from empty state. If the environment already ran on another account, destroy it there first. Its state describes resources on that account.
 
 ## Running it
 
-Only the **SecureHub 8 - Infrastructure** workflow applies changes. On a manual run, choose the environment and the operation.
+Only the **SecureHub 3 - Infrastructure** workflow applies changes. On a manual run, choose the environment and the operation.
 
 - A pull request validates the stack and plans the affected environments. The plans are in the run summary.
 - A merge to `master` applies the affected environments that are switched on.

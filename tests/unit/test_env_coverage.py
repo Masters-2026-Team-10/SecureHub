@@ -28,9 +28,9 @@ _SPEC.loader.exec_module(render_secrets)
 # Set by the chart for each workload, or derived from the public host name.
 PER_WORKLOAD = {"SERVICE_NAME", "PUBLIC_URL"}
 
-# Baked into the web image by workflow 09 as build arguments.
+# Baked into the web image by workflow 04 as build arguments.
 WEB_BUILD_ARGS = {"VITE_OTEL_ENABLED", "VITE_OTEL_SAMPLE_RATE"}
-PUBLISH_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "09-publish-images.yml"
+PUBLISH_WORKFLOW = REPO_ROOT / ".github" / "workflows" / "04-release.yml"
 
 # Not used in the Kubernetes environments, and why.
 UNUSED = {

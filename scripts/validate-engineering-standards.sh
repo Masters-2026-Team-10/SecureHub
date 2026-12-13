@@ -23,7 +23,7 @@ grep -q 'pull-request-handoff.md' .apm/skills/securehub-engineering-standards/SK
 grep -q 'pull-request-handoff.md' AGENTS.md
 grep -q 'pull-request-handoff.md' CONTRIBUTING.md
 grep -q 'typescript-react.md' frontend/web/AGENTS.md
-grep -q 'format:check' .github/workflows/02-frontend-build.yml
+grep -q 'format:check' .github/workflows/01-ci.yml
 if grep -R -n -E '\[TODO|TODO:' .apm/skills/securehub-engineering-standards CONTRIBUTING.md AGENTS.md; then
   echo 'Unresolved TODO found in engineering standards' >&2
   exit 1

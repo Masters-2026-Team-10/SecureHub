@@ -23,7 +23,7 @@ The endpoint and instance ID are identifiers, not credentials. They are committe
 1. **Account.** Sign up at grafana.com and choose the **Free** plan; no card is needed. Sign-up creates one stack automatically, and the Free plan allows only one, so "Add Stack" stays disabled. Use the default stack as it is. A new account starts with a 14-day trial of unlimited usage, then falls back to the Free limits on its own.
 2. **Write token for the collector.** In grafana.com → your stack → **Details**, open the **OpenTelemetry** tile.
    1. Create an access policy, `securehub-otlp-writer`, limited to this stack, with only these scopes: `metrics:write`, `logs:write`, `traces:write`.
-   2. Add a token named `droplet-production` and store it as the GitHub secret **`GRAFANA_CLOUD_OTLP_TOKEN`**.
+   2. Add a token named `production` and store it as the GitHub secret **`PREPROD_GRAFANA_CLOUD_OTLP_TOKEN`** (the deploy workflow renders it into the `grafana-cloud` Kubernetes Secret).
    3. Don't use the auto-generated policy that the tile offers; it also has alerting and rules scopes.
    4. Ignore the separate Prometheus, Loki, Tempo, Graphite and Alloy pages: the OTLP gateway feeds all three backends.
 3. **Service account for dashboards and alerts.** In the stack, go to **Administration → Users and access → Service accounts**.
@@ -36,20 +36,20 @@ The endpoint and instance ID are identifiers, not credentials. They are committe
 
 | Name | Secret | Where | Used by |
 | --- | --- | --- | --- |
-| `GRAFANA_CLOUD_OTLP_TOKEN` | yes | GitHub secret; your local `.env` | the collector (basic-auth password) |
-| `GRAFANA_SA_TOKEN` | yes | GitHub secret | workflow 07 (dashboards and alerts) |
+| `<ENV>_GRAFANA_CLOUD_OTLP_TOKEN` | yes | GitHub secret; your local `.env` | the collector (basic-auth password) |
+| `GRAFANA_SA_TOKEN` | yes | GitHub secret | workflow 02 (dashboards and alerts) |
 | `GRAFANA_CLOUD_OTLP_ENDPOINT`, `GRAFANA_CLOUD_INSTANCE_ID` | no | `.env.example`, Compose defaults | the collector |
 | `OTEL_DEPLOYMENT_ENVIRONMENT` | no | `.env` (`local-<name>`); production sets `production` | separates environments in Grafana |
 | `VITE_OTEL_ENABLED`, `VITE_OTEL_SAMPLE_RATE` | no | `.env` / web build args; production deploy sets `true` / `1` | browser tracing |
 
-- **Production:** workflow `05-deploy-single-droplet.yml` writes `GRAFANA_CLOUD_OTLP_TOKEN` into `.env.cloud`. For the registry path (`04-deploy-digitalocean.yml`), add the same line to the `ENV_CLOUD` secret.
+- **Production:** workflow `04-release.yml` passes `<ENV>_GRAFANA_CLOUD_OTLP_TOKEN` to `infrastructure/scripts/render_secrets.py`, which writes the `grafana-cloud` Kubernetes Secret the collector mounts.
 - **Local development:** create your own token named `local-<name>` under the same access policy, so it can be revoked alone. Put it in `.env` with `OTEL_DEPLOYMENT_ENVIRONMENT=local-<name>`, then run `./scripts/local_setup/securehub doctor`, which reports the telemetry mode. With no token, the collector only summarizes telemetry in its own log and sends nothing.
 
 ## Dashboards and alerts
 
 These live in `observability/grafana/`. Change the JSON there, never in the Grafana UI, because the next apply overwrites UI edits.
 
-- **Pull requests:** workflow `07-grafana-provision.yml` runs `scripts/grafana_provision.py --check`.
+- **Pull requests:** workflow `02-grafana-provision.yml` runs `scripts/grafana_provision.py --check`.
 - **After a merge to `master`:** the same workflow runs `--apply`. It creates or updates the **SecureHub** folder, the five dashboards (API, Scan lifecycle, Workers and queues, Frontend, Infrastructure) and the `securehub` alert rule group. It can also be started by hand from the Actions tab.
 - **Notifications:** alerts are evaluated only for `deployment_environment="production"` and notify the stack's default contact point. Change routing in the Grafana UI (Alerting → Contact points / Notification policies); the script does not manage it.
 

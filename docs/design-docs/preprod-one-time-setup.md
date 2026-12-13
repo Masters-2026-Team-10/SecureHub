@@ -21,7 +21,7 @@ Rules:
 - Every value goes into the **Passwords** app first, in an entry named `SecureHub preprod – …`.
 - Never paste a value into chat, an issue, a commit or a screenshot.
 - In GitHub, use **Repository** secrets and variables only. Don't touch the existing unprefixed secrets, `DOMAIN`/`PUBLIC_URL`, or the `staging - …` environments.
-- Local `.env` keys use neutral names, such as `SCANNER_EGRESS_SECRET`. GitHub Actions names the preprod copy `PREPROD_SCANNER_EGRESS_SECRET`; workflow 10 removes the `PREPROD_` prefix when it creates the Kubernetes Secret. Use different random values for local and preprod, and different values for each secret.
+- Local `.env` keys use neutral names, such as `SCANNER_EGRESS_SECRET`. GitHub Actions names the preprod copy `PREPROD_SCANNER_EGRESS_SECRET`; workflow 04 removes the `PREPROD_` prefix when it creates the Kubernetes Secret. Use different random values for local and preprod, and different values for each secret.
 
 ## 0. Local tools (optional)
 You do not need to install these tools locally to run the GitHub Actions infrastructure and deployment workflows; the workflows install them on their runners. Install them locally only if you need to inspect or operate the cluster from your computer.
@@ -206,7 +206,7 @@ Repo → **Settings** → **Secrets and variables** → **Actions**.
 
 You do not need to create a generic `GITHUB_TOKEN` secret. GitHub supplies the workflow token automatically for image publishing and workflow dispatch. `PREPROD_GHCR_PULL_TOKEN` is separate: it lets Kubernetes pull private images from GHCR.
 
-For example, store the generated scanner claim value under `PREPROD_SCANNER_SAST_CLAIM_TOKEN`. The workflow maps that to the Kubernetes Secret key `SCANNER_SAST_CLAIM_TOKEN`, which is the same neutral key name used by local `.env`. Do not add a separate `PREPROD_` prefix inside the value. Workflow 10 renders and applies the Kubernetes Secrets; you do not need to create them manually with `kubectl`.
+For example, store the generated scanner claim value under `PREPROD_SCANNER_SAST_CLAIM_TOKEN`. The workflow maps that to the Kubernetes Secret key `SCANNER_SAST_CLAIM_TOKEN`, which is the same neutral key name used by local `.env`. Do not add a separate `PREPROD_` prefix inside the value. Workflow 04 renders and applies the Kubernetes Secrets; you do not need to create them manually with `kubectl`.
 
 **Variables tab → Repository variables → New repository variable:**
 
@@ -227,21 +227,21 @@ gh variable list | grep PREPROD_
 
 With `PREPROD_ENABLED=false`, checks and plans still run, but nothing is applied to DigitalOcean and nothing is deployed to the cluster. A manual apply or deploy fails with an "Apply blocked" message. It does **not** delete the cluster or stop its billing. Either way, each workflow first checks that its secrets and variables are set and lists any missing names before touching DigitalOcean or the cluster.
 
-For a real Kubernetes scanner-egress deployment test, the `PREPROD_*` repository secrets and variables must be present and `PREPROD_ENABLED` must be `true`. Workflow 09 publishes the changed images after CI succeeds on `master`; workflow 10 deploys them and runs `verify-deploy.sh`, which checks the scanner and proxy network boundaries. Without a running DOKS cluster, chart lint/render and CI can validate the manifests, but they cannot prove the live cluster network policies. The exact checks and workflow sequence are in [`infrastructure/kubernetes/README.md`](../../infrastructure/kubernetes/README.md#checks).
+For a real Kubernetes scanner-egress deployment test, the `PREPROD_*` repository secrets and variables must be present and `PREPROD_ENABLED` must be `true`. Workflow 04 publishes the changed images after CI succeeds on `master`, then deploys them and runs `verify-deploy.sh`, which checks the scanner and proxy network boundaries. Without a running DOKS cluster, chart lint/render and CI can validate the manifests, but they cannot prove the live cluster network policies. The exact checks and workflow sequence are in [`infrastructure/kubernetes/README.md`](../../infrastructure/kubernetes/README.md#checks).
 
 ## 9. First rollout (after the preprod PRs are merged)
 1. **DigitalOcean token:** if your token does not have `kubernetes:access_cluster` (§2c), create a new token with it and paste it over `PREPROD_DIGITALOCEAN_TOKEN`. Run `doctl auth init --context securehub-preprod` again with the new token.
 2. **Optional:** add the repository variable `PREPROD_PLATFORM_ADMIN_EMAILS` with the email(s) that should be platform admins, separated by commas.
 3. Set `PREPROD_ENABLED` to `true`.
 4. **Create the cluster:**
-   - Run **Actions → SecureHub 8 - Infrastructure → Run workflow** on `master` with `environment: preprod` and `operation: plan`, and check the summary says `3 to add` (VPC, cluster, firewall).
+   - Run **Actions → SecureHub 3 - Infrastructure → Run workflow** on `master` with `environment: preprod` and `operation: plan`, and check the summary says `3 to add` (VPC, cluster, firewall).
    - Run it again with `operation: apply`. About 10 minutes: the cluster, then the add-ons KEDA and Traefik.
-5. **First deploy:** starts by itself. When the apply finds no app on the cluster (a new or re-created cluster), it runs **SecureHub 9 - Publish images** with `force_all`, and **SecureHub 10 - Deploy** follows and deploys to preprod. To start it by hand, run workflow 9 on `master` with `force_all` ticked. Each deploy makes its own namespace-only credential from `PREPROD_DIGITALOCEAN_TOKEN`, so nothing is stored and a re-created cluster needs no extra step.
+5. **First deploy:** starts by itself. When the apply finds no app on the cluster (a new or re-created cluster), it runs **SecureHub 4 - Release** with `force_all`, which builds and deploys to preprod. To start it by hand, run **SecureHub 4 - Release** on `master` with `force_all` ticked. Each deploy makes its own namespace-only credential from `PREPROD_DIGITALOCEAN_TOKEN`, so nothing is stored and a re-created cluster needs no extra step.
 6. Open `https://securehub-preprod.duckdns.org`. The first visit can take a few minutes while DNS updates and the certificate is issued.
 
 ## 10. Destroying preprod (only BHAARATH002)
 
-Only `BHAARATH002` can run a destroy, and only while `PREPROD_ENABLED` is `true`. It takes two runs of **Actions → SecureHub 8 - Infrastructure → Run workflow** on `master`, both with `environment: preprod`:
+Only `BHAARATH002` can run a destroy, and only while `PREPROD_ENABLED` is `true`. It takes two runs of **Actions → SecureHub 3 - Infrastructure → Run workflow** on `master`, both with `environment: preprod`:
 
 1. **Preview.**
    - Set `operation: destroy-preview` and `confirm_destroy: destroy securehub-preprod`.

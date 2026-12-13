@@ -168,10 +168,14 @@ def configure_telemetry(service_name: str) -> None:
     for name in ("httpx", "httpcore"):
         logging.getLogger(name).setLevel(logging.WARNING)
 
-    if not export_enabled():
-        return
-    _configure_export(service_name, root, context_filter)
-    _prime_counters(service_name)
+    if export_enabled():
+        _configure_export(service_name, root, context_filter)
+        _prime_counters(service_name)
+    # Register Langfuse's span processor on the global TracerProvider after it is
+    # established above (or after deciding there is none) and before any span is
+    # emitted, so LLM spans reach Langfuse while the OTLP exporter keeps feeding
+    # Grafana. This stays a no-op when Langfuse credentials are not configured.
+    _configure_langfuse()
 
 
 # Label sets each process can emit. A counter series that first appears at 1
@@ -263,6 +267,14 @@ def _configure_export(service_name: str, root: logging.Logger, context_filter: l
         logger_provider.shutdown()
 
     atexit.register(shutdown)
+
+
+def _configure_langfuse() -> None:
+    # Registered on the global TracerProvider set above, so Langfuse receives the
+    # LLM-focused spans while the OTLP exporter continues feeding Grafana.
+    from backend.shared.securehub.langfuse_tracing import configure_langfuse
+
+    configure_langfuse()
 
 
 def safe_url(url: Any) -> str:

@@ -1,4 +1,4 @@
-name: SecureHub 7 - Grafana dashboards and alerts
+name: SecureHub 2 - Grafana dashboards and alerts
 
 # Pull requests validate the dashboard and alert JSON offline, with no secrets.
 # A merge to master (or a manual run) applies them to the Grafana Cloud stack.
@@ -7,13 +7,13 @@ on:
     paths:
       - observability/grafana/**
       - scripts/grafana_provision.py
-      - .github/workflows/07-grafana-provision.yml
+      - .github/workflows/02-grafana-provision.yml
   push:
     branches: [master]
     paths:
       - observability/grafana/**
       - scripts/grafana_provision.py
-      - .github/workflows/07-grafana-provision.yml
+      - .github/workflows/02-grafana-provision.yml
   workflow_dispatch:
 
 permissions:

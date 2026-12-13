@@ -17,7 +17,7 @@ Status: decision record for the web client. Checked against the repository on . 
 | Session identity | Platform middleware maps the session cookie or bearer token to the established `x-demo-user` route header | `backend/main.py` |
 | CORS | Each domain service allows exactly `PUBLIC_URL` with credentials; the gateway itself has no CORS middleware | `backend/shared/securehub/app_factory.py`, `config.py:61` |
 | Logout | `POST /api/v1/auth/logout` revokes the session and deletes the cookie; the client clears `localStorage` keys `user` and `project` | `routes.py`, `src/auth/AuthProvider.tsx` |
-| Deployment | `04-deploy-digitalocean.yml` builds/pushes images, Trivy-scans, applies Terraform, deploys Compose to one Droplet and smoke-tests `PUBLIC_URL` | `.github/workflows/04-deploy-digitalocean.yml` |
+| Deployment | `04-release.yml` builds, Trivy-scans and pushes per-SHA images to GHCR, deploys them to the preprod DOKS cluster and smoke-tests `PUBLIC_URL` | `.github/workflows/04-release.yml` |
 
 ## Options
 

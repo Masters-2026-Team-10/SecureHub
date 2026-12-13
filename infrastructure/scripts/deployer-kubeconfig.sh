@@ -1,6 +1,6 @@
 #!/bin/sh
 # Writes a kubeconfig for the namespaced securehub-deployer account of an
-# environment's cluster to <output>. Workflow 10 runs it on every deploy, so the
+# environment's cluster to <output>. Workflow 04 runs it on every deploy, so the
 # credential always matches the current cluster, survives a destroy and
 # re-create, and is never stored. The credential is never printed.
 #
@@ -39,7 +39,7 @@ umask 077
 
 cluster_id=$(api "kubernetes/clusters?per_page=200" |
   jq -r --arg name "$CLUSTER" '.kubernetes_clusters[] | select(.name == $name) | .id')
-[ -n "$cluster_id" ] || { echo "No cluster named $CLUSTER; run workflow 08 apply first." >&2; exit 1; }
+[ -n "$cluster_id" ] || { echo "No cluster named $CLUSTER; run workflow 03 apply first." >&2; exit 1; }
 
 # Short-lived admin access, only to read the deployer token.
 api "kubernetes/clusters/$cluster_id/kubeconfig?expiry_seconds=600" > "$work/admin"
@@ -48,7 +48,7 @@ server=$(KUBECONFIG="$work/admin" kubectl config view --raw -o jsonpath='{.clust
 KUBECONFIG="$work/admin" kubectl get secret "$ACCOUNT-token" -n "$NAMESPACE" -o json > "$work/secret.json"
 token=$(jq -r '.data.token // empty' "$work/secret.json" | base64 -d)
 ca=$(jq -r '.data["ca.crt"] // empty' "$work/secret.json")
-[ -n "$token" ] && [ -n "$ca" ] || { echo "The $ACCOUNT token is not ready; run workflow 08 apply first." >&2; exit 1; }
+[ -n "$token" ] && [ -n "$ca" ] || { echo "The $ACCOUNT token is not ready; run workflow 03 apply first." >&2; exit 1; }
 
 cat > "$work/deployer" <<KUBECONFIG
 apiVersion: v1

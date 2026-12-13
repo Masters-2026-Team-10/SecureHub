@@ -6,7 +6,7 @@ WORKDIR /app
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Workflow 09 passes the build date: the first build on a new date reruns this
+# Workflow 04 passes the build date: the first build on a new date reruns this
 # step instead of reusing a cached one, so it takes newer security updates.
 ARG OS_UPDATES_DATE
 RUN apt-get update && \

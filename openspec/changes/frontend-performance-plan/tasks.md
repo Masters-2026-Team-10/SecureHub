@@ -65,9 +65,9 @@
 
 ## 10. Phase 9 — Keep it fixed in CI
 
-- [ ] 10.1 Add `scripts/check-bundle-budget.mjs` (initial JS ≤ 80 KB gzip, CSS ≤ 12 KB, largest page chunk ≤ 25 KB, each image ≤ 50 KB, no PNG/JPG/GIF in bundle); add `02-frontend-build.yml` CI job
+- [ ] 10.1 Add `scripts/check-bundle-budget.mjs` (initial JS ≤ 80 KB gzip, CSS ≤ 12 KB, largest page chunk ≤ 25 KB, each image ≤ 50 KB, no PNG/JPG/GIF in bundle); add `00-securehub-ci.yml` CI job
 - [ ] 10.2 Add `@lhci/cli@0.14.0` Lighthouse CI on `/login` (performance ≥ 0.9, accessibility ≥ 0.95, LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms, modern/responsive images)
-- [ ] 10.3 Add `tests/e2e/performance.spec.ts` (10 routes usable on Slow 3G ≤ 6 s, CLS ≤ 0.05, long tasks ≤ 200 ms, 2000-finding filter ≤ 200 ms, brand check in OS dark mode); add to `03-local-acceptance.yml`
+- [ ] 10.3 Add `tests/e2e/performance.spec.ts` (10 routes usable on Slow 3G ≤ 6 s, CLS ≤ 0.05, long tasks ≤ 200 ms, 2000-finding filter ≤ 200 ms, brand check in OS dark mode); add to `00-securehub-ci.yml`
 - [ ] 10.4 Fix accessibility: `heading-order` on Overview/AI Assistant, label-content-name on Scans; verify Lighthouse accessibility 100
 
 ## 11. Phase 10 — Frontend skills for every page and every AI tool
