@@ -32,6 +32,11 @@ passwords use hex so they are URL-safe (letters, digits only — no `@`, `:`,
 | `DROPLET_SSH_USER`         | No       | Defaults to `root`                                       |
 | `SESSION_SECRET`           | Yes      | 64-char hex string                                        |
 | `INTERNAL_TOKEN`           | Yes      | 64-char hex string                                        |
+| `SCANNER_SAST_CLAIM_TOKEN` | Yes      | 64-char hex string; used only to claim SAST jobs             |
+| `SCANNER_DAST_CLAIM_TOKEN` | Yes      | 64-char hex string; used only to claim DAST jobs             |
+| `SCANNER_EGRESS_SECRET`    | Yes      | 64-char hex string; keep it on the backend only            |
+| `RABBITMQ_SAST_PASSWORD`   | Yes      | 64-char hex password for the SAST queue-only account        |
+| `RABBITMQ_DAST_PASSWORD`   | Yes      | 64-char hex password for the DAST queue-only account        |
 | `POSTGRES_PASSWORD`        | Yes      | Hex string (URL-safe), used in `DATABASE_URL`             |
 | `RABBITMQ_PASSWORD`        | Yes      | Hex string (URL-safe), used in `RABBITMQ_URL`             |
 | `LOCAL_DEMO_PASSWORD`      | Yes      | Password used to seed the three demo accounts             |

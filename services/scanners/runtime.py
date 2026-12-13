@@ -2,24 +2,87 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import logging
 import os
+import shutil
 import signal
 import socket
 import subprocess
+import tempfile
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable
 
 from scanner_telemetry import configure_telemetry, job_duration, job_span, jobs_in_flight
-from securehub_messaging import declare_topology, open_connection
+from securehub_messaging import open_connection
 
 logger = logging.getLogger("securehub.scanner")
+
+
+def redact_scanner_secret(value: str, credential: str | None) -> str:
+    """Remove an attempt credential from scanner output before it is persisted."""
+
+    if not credential:
+        return value
+    encoded_basic = base64.b64encode(f"securehub:{credential}".encode()).decode("ascii")
+    for secret in (credential, urllib.parse.quote(credential, safe=""), encoded_basic):
+        if secret:
+            value = value.replace(secret, "[REDACTED]")
+    return value
+
+
+def cleanup_stale_workspaces(root: str, prefix: str) -> None:
+    """Remove per-attempt scratch directories left by a forcibly stopped worker."""
+
+    try:
+        entries = list(os.scandir(root))
+    except OSError:
+        return
+    for entry in entries:
+        if not entry.name.startswith(prefix):
+            continue
+        try:
+            if entry.is_symlink():
+                os.unlink(entry.path)
+            elif entry.is_dir(follow_symlinks=False):
+                shutil.rmtree(entry.path, ignore_errors=True)
+        except OSError:
+            logger.warning("could not remove stale scanner workspace")
+
+
+def scanner_process_environment() -> dict[str, str]:
+    """Return an inherited environment with worker-only credentials removed."""
+
+    result = os.environ.copy()
+    for name in (
+        "INTERNAL_TOKEN",
+        "SCANNER_SAST_CLAIM_TOKEN",
+        "SCANNER_DAST_CLAIM_TOKEN",
+        "SCANNER_EGRESS_SECRET",
+        "RABBITMQ_URL",
+        "RABBITMQ_PASSWORD",
+        "RABBITMQ_SAST_PASSWORD",
+        "RABBITMQ_DAST_PASSWORD",
+        "DATABASE_URL",
+        "POSTGRES_PASSWORD",
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "ALL_PROXY",
+        "NO_PROXY",
+        "http_proxy",
+        "https_proxy",
+        "all_proxy",
+        "no_proxy",
+    ):
+        result.pop(name, None)
+    return result
 
 
 def _post_json(
@@ -27,10 +90,14 @@ def _post_json(
     payload: dict[str, Any],
     timeout: int = 20,
     trace_headers: dict[str, str] | None = None,
+    credential: str | None = None,
 ) -> dict[str, Any]:
     body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
     headers = {**(trace_headers or {}), "Content-Type": "application/json"}
-    headers["Authorization"] = "Bearer " + os.environ["INTERNAL_TOKEN"]
+    if not credential:
+        raise RuntimeError("scanner API credential is required")
+    token = credential
+    headers["Authorization"] = "Bearer " + token
     request = urllib.request.Request(url, data=body, headers=headers, method="POST")
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return json.loads(response.read())
@@ -46,12 +113,14 @@ def run_process(
     *,
     timeout_seconds: int,
     cwd: str | None = None,
+    env: dict[str, str] | None = None,
 ) -> tuple[int, str, str, bool, bool]:
     """Run a scanner process group with cancellation and a hard local timeout."""
 
     process = subprocess.Popen(
         command,
         cwd=cwd,
+        env={**scanner_process_environment(), **(env or {})},
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
@@ -86,7 +155,7 @@ def run_process(
 def _process_delivery(
     body: bytes,
     scanner_type: str,
-    run_scan: Callable[[dict[str, Any], threading.Event], tuple[dict[str, Any], dict[str, Any]]],
+    run_scan: Callable[[dict[str, Any], threading.Event, str | None], tuple[dict[str, Any], dict[str, Any]]],
     headers: dict[str, Any] | None = None,
 ) -> bool:
     """Trace and time one job; return whether the delivery was handled."""
@@ -109,7 +178,7 @@ def _process_delivery(
 def _run_job(
     event: dict[str, Any],
     scanner_type: str,
-    run_scan: Callable[[dict[str, Any], threading.Event], tuple[dict[str, Any], dict[str, Any]]],
+    run_scan: Callable[[dict[str, Any], threading.Event, str | None], tuple[dict[str, Any], dict[str, Any]]],
     trace_headers: dict[str, str],
 ) -> tuple[bool, str]:
     """Claim, run, heartbeat, and submit one job; return (handled, outcome)."""
@@ -121,11 +190,16 @@ def _run_job(
             f"{base_url}/api/internal/scanner-jobs/{job_id}/claim",
             {"workerId": f"{socket.gethostname()}:{os.getpid()}:{uuid.uuid4()}", "scanType": scanner_type},
             trace_headers=trace_headers,
+            credential=os.environ[f"SCANNER_{scanner_type}_CLAIM_TOKEN"],
         )
     except urllib.error.HTTPError as exc:
         if exc.code in {404, 409}:
             return True, "NOT_CLAIMED"
         raise
+
+    egress_credential = str(claim.get("egressCredential") or "")
+    if not egress_credential:
+        raise RuntimeError("scanner claim did not include an attempt credential")
 
     cancel_event = threading.Event()
     hard_deadline_event = threading.Event()
@@ -140,6 +214,7 @@ def _run_job(
                     f"{base_url}/api/internal/scanner-jobs/{job_id}/heartbeat",
                     {"attemptId": claim["attemptId"], "fencingToken": claim["fencingToken"]},
                     trace_headers=trace_headers,
+                    credential=egress_credential,
                 )
                 errors = 0
                 if state.get("deadlineExceeded"):
@@ -158,10 +233,13 @@ def _run_job(
     heartbeat_thread = threading.Thread(target=renew_lease, name="scan-lease-heartbeat", daemon=True)
     heartbeat_thread.start()
     try:
-        normalized, raw_report = run_scan(claim.get("targetSnapshot") or {}, cancel_event)
+        normalized, raw_report = run_scan(
+            claim.get("targetSnapshot") or {}, cancel_event, egress_credential
+        )
     except Exception as exc:
-        normalized = {"outcome": "FAILED", "scanner": scanner_type.lower(), "parserVersion": "v1", "findings": [], "error": str(exc)[:1000]}
-        raw_report = {"scanner": scanner_type.lower(), "outcome": "FAILED", "error": str(exc)[:2000]}
+        safe_error = redact_scanner_secret(str(exc), egress_credential)
+        normalized = {"outcome": "FAILED", "scanner": scanner_type.lower(), "parserVersion": "v1", "findings": [], "error": safe_error[:1000]}
+        raw_report = {"scanner": scanner_type.lower(), "outcome": "FAILED", "error": safe_error[:2000]}
     finally:
         stop_heartbeat.set()
         heartbeat_thread.join(timeout=2)
@@ -194,6 +272,7 @@ def _run_job(
             result_payload,
             timeout=90,
             trace_headers=trace_headers,
+            credential=egress_credential,
         )
         return True, outcome
     except urllib.error.HTTPError as exc:
@@ -211,7 +290,6 @@ def consume(scanner_type: str, run_scan: Callable[..., tuple[dict[str, Any], dic
         try:
             connection = open_connection()
             channel = connection.channel()
-            declare_topology(channel)
             channel.basic_qos(prefetch_count=1)
 
             def on_message(ch, method, properties, body):
@@ -246,6 +324,10 @@ def serve_health(scanner_type: str, run_scan: Callable[..., tuple[dict[str, Any]
     """Run the worker queue consumer beside a small HTTP health endpoint."""
 
     configure_telemetry(f"{scanner_type.lower()}-worker")
+    if scanner_type.upper() == "SAST":
+        cleanup_stale_workspaces(tempfile.gettempdir(), "securehub-semgrep-")
+    elif scanner_type.upper() == "DAST":
+        cleanup_stale_workspaces("/zap/wrk", "securehub-zap-")
     threading.Thread(
         target=consume,
         args=(scanner_type, run_scan),

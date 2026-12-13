@@ -112,7 +112,7 @@ services:
   semgrep-worker:
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/semgrep-worker:${IMAGE_VERSION:-latest}
     restart: unless-stopped
-    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", SCANNER_TYPE: SAST, RABBITMQ_URL: "${RABBITMQ_URL}", SCAN_SERVICE_URL: "http://platform:8000"}
+    environment: {SCANNER_SAST_CLAIM_TOKEN: "${SCANNER_SAST_CLAIM_TOKEN}", SCANNER_TYPE: SAST, RABBITMQ_URL: "amqp://securehub-sast:${RABBITMQ_SAST_PASSWORD}@rabbitmq:5672/%2f", SCAN_SERVICE_URL: "http://platform:8000", SCANNER_EGRESS_PROXY_URL: "http://scanner-egress-proxy:3128"}
     depends_on:
       rabbitmq: {condition: service_healthy}
       platform: {condition: service_healthy}
@@ -122,12 +122,23 @@ services:
   zap-worker:
     image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/zap-worker:${IMAGE_VERSION:-latest}
     restart: unless-stopped
-    environment: {INTERNAL_TOKEN: "${INTERNAL_TOKEN}", SCANNER_TYPE: DAST, RABBITMQ_URL: "${RABBITMQ_URL}", SCAN_SERVICE_URL: "http://platform:8000"}
+    environment: {SCANNER_DAST_CLAIM_TOKEN: "${SCANNER_DAST_CLAIM_TOKEN}", SCANNER_TYPE: DAST, RABBITMQ_URL: "amqp://securehub-dast:${RABBITMQ_DAST_PASSWORD}@rabbitmq:5672/%2f", SCAN_SERVICE_URL: "http://platform:8000", SCANNER_EGRESS_PROXY_HOST: "scanner-egress-proxy", SCANNER_EGRESS_PROXY_PORT: "3128"}
     depends_on:
       rabbitmq: {condition: service_healthy}
       platform: {condition: service_healthy}
     healthcheck: {test: [CMD, curl, -fsS, http://localhost:8000/health], <<: *health}
     networks: [scanner-control]
+
+  scanner-egress-proxy:
+    image: ${SECUREHUB_REGISTRY:-registry.digitalocean.com/securehub}/egress-proxy:${IMAGE_VERSION:-latest}
+    restart: unless-stopped
+    environment: {SCAN_SERVICE_URL: "http://platform:8000", EGRESS_PROXY_PORT: "3128"}
+    depends_on:
+      platform: {condition: service_healthy}
+    healthcheck: {test: [CMD, python, -c, "import socket; socket.create_connection(('127.0.0.1',3128),timeout=2).close()"], <<: *health}
+    networks: [scanner-control, scanner-egress]
+    mem_limit: 256m
+    pids_limit: 128
 
   otel-collector:
     environment:
@@ -138,4 +149,5 @@ services:
 volumes: {pgdata: {}, redisdata: {}, rabbitdata: {}, caddy_data: {}, caddy_config: {}}
 networks:
   control: {}
-  scanner-control: {}
+  scanner-control: {internal: true}
+  scanner-egress: {}

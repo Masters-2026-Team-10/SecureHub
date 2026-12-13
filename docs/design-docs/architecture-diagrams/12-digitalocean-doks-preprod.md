@@ -267,6 +267,6 @@ Preprod uses its own Cognito app client, Grafana Cloud access token and Telegram
 - One node: a DOKS upgrade causes a short outage while the node is replaced.
 - The public address follows the node IP. After a node replacement the site is unreachable for about 5–10 minutes, until the DuckDNS record updates.
 - The node exposes ports 80 and 443 directly to the internet; every other inbound port is closed by the cloud firewall.
-- Scanners share the node with the API. Isolation relies on NetworkPolicy (scanner egress excludes `10.0.0.0/8` and `169.254.169.254/32`) and per-pod security settings.
+- Scanners share the node with the API. Scanner NetworkPolicies allow only DNS, the API, RabbitMQ, telemetry and the egress proxy. Only the proxy gets public HTTPS egress, and it checks the live attempt's host allow-list and DNS answers before opening each tunnel.
 - The namespace uses the `baseline` Pod Security level because the `web` image runs nginx as root on port 80.
 - Backend workers have no readiness probe; Kubernetes restarts them if the process exits.

@@ -119,6 +119,11 @@ jobs:
           GHCR_PULL_USERNAME: ${{ vars[format('{0}_GHCR_PULL_USERNAME', needs.target.outputs.prefix)] }}
           SESSION_SECRET: ${{ secrets[format('{0}_SESSION_SECRET', needs.target.outputs.prefix)] }}
           INTERNAL_TOKEN: ${{ secrets[format('{0}_INTERNAL_TOKEN', needs.target.outputs.prefix)] }}
+          SCANNER_SAST_CLAIM_TOKEN: ${{ secrets[format('{0}_SCANNER_SAST_CLAIM_TOKEN', needs.target.outputs.prefix)] }}
+          SCANNER_DAST_CLAIM_TOKEN: ${{ secrets[format('{0}_SCANNER_DAST_CLAIM_TOKEN', needs.target.outputs.prefix)] }}
+          SCANNER_EGRESS_SECRET: ${{ secrets[format('{0}_SCANNER_EGRESS_SECRET', needs.target.outputs.prefix)] }}
+          RABBITMQ_SAST_PASSWORD: ${{ secrets[format('{0}_RABBITMQ_SAST_PASSWORD', needs.target.outputs.prefix)] }}
+          RABBITMQ_DAST_PASSWORD: ${{ secrets[format('{0}_RABBITMQ_DAST_PASSWORD', needs.target.outputs.prefix)] }}
           POSTGRES_PASSWORD: ${{ secrets[format('{0}_POSTGRES_PASSWORD', needs.target.outputs.prefix)] }}
           DATABASE_URL: ${{ secrets[format('{0}_DATABASE_URL', needs.target.outputs.prefix)] }}
           RABBITMQ_PASSWORD: ${{ secrets[format('{0}_RABBITMQ_PASSWORD', needs.target.outputs.prefix)] }}
@@ -235,6 +240,11 @@ jobs:
           GHCR_PULL_USERNAME: ${{ vars[format('{0}_GHCR_PULL_USERNAME', needs.target.outputs.prefix)] }}
           SESSION_SECRET: ${{ secrets[format('{0}_SESSION_SECRET', needs.target.outputs.prefix)] }}
           INTERNAL_TOKEN: ${{ secrets[format('{0}_INTERNAL_TOKEN', needs.target.outputs.prefix)] }}
+          SCANNER_SAST_CLAIM_TOKEN: ${{ secrets[format('{0}_SCANNER_SAST_CLAIM_TOKEN', needs.target.outputs.prefix)] }}
+          SCANNER_DAST_CLAIM_TOKEN: ${{ secrets[format('{0}_SCANNER_DAST_CLAIM_TOKEN', needs.target.outputs.prefix)] }}
+          SCANNER_EGRESS_SECRET: ${{ secrets[format('{0}_SCANNER_EGRESS_SECRET', needs.target.outputs.prefix)] }}
+          RABBITMQ_SAST_PASSWORD: ${{ secrets[format('{0}_RABBITMQ_SAST_PASSWORD', needs.target.outputs.prefix)] }}
+          RABBITMQ_DAST_PASSWORD: ${{ secrets[format('{0}_RABBITMQ_DAST_PASSWORD', needs.target.outputs.prefix)] }}
           POSTGRES_PASSWORD: ${{ secrets[format('{0}_POSTGRES_PASSWORD', needs.target.outputs.prefix)] }}
           DATABASE_URL: ${{ secrets[format('{0}_DATABASE_URL', needs.target.outputs.prefix)] }}
           RABBITMQ_PASSWORD: ${{ secrets[format('{0}_RABBITMQ_PASSWORD', needs.target.outputs.prefix)] }}
@@ -265,7 +275,7 @@ jobs:
         run: |
           current=$(helm get values securehub -n "$NAMESPACE" -o json 2>/dev/null || echo '{}')
           args=""
-          for pair in platform:platform web:web semgrep-worker:semgrepWorker zap-worker:zapWorker; do
+          for pair in platform:platform web:web semgrep-worker:semgrepWorker zap-worker:zapWorker egress-proxy:egressProxy; do
             image=${pair%%:*}; key=${pair#*:}
             tag=$(jq -r --arg i "$image" '.[$i] // empty' <<<"$CHANGED")
             [ -n "$tag" ] || tag=$(jq -r --arg k "$key" '.images[$k].tag // empty' <<<"$current")

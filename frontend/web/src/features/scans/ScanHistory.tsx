@@ -10,6 +10,7 @@ import { useSearchParams } from "react-router";
 import { DetailDrawer } from "../../components/DetailDrawer";
 import { IconAction } from "../../components/IconAction";
 import { StatusBadge } from "../../components/StatusBadge";
+import { ACTIVE_SCAN_STATUSES } from "../../types/domain";
 import type {
   Repository,
   Scan,
@@ -26,13 +27,6 @@ const scanDateFormatter = new Intl.DateTimeFormat(undefined, {
   minute: "2-digit",
 });
 
-const ACTIVE_STATUSES: ReadonlySet<ScanStatus> = new Set([
-  "QUEUED",
-  "RUNNING",
-  "RETRY_WAIT",
-  "PROCESSING_RESULTS",
-  "CANCELLATION_REQUESTED",
-]);
 // The API finalises queued scans at once and asks running ones to stop; a scan
 // already importing results cannot be cancelled.
 const CANCELLABLE_STATUSES: ReadonlySet<ScanStatus> = new Set([
@@ -155,7 +149,8 @@ export function ScanHistory({
     });
   const statusCounts = useMemo(
     () => ({
-      active: scans.filter((scan) => ACTIVE_STATUSES.has(scan.status)).length,
+      active: scans.filter((scan) => ACTIVE_SCAN_STATUSES.has(scan.status))
+        .length,
       attention: scans.filter(
         (scan) => scan.status === "FAILED" || scan.status === "INCOMPLETE",
       ).length,
@@ -171,7 +166,7 @@ export function ScanHistory({
         .includes(query.toLowerCase());
       const matchesStatus =
         statusFilter === "ALL" ||
-        (statusFilter === "ACTIVE" && ACTIVE_STATUSES.has(scan.status)) ||
+        (statusFilter === "ACTIVE" && ACTIVE_SCAN_STATUSES.has(scan.status)) ||
         (statusFilter === "ATTENTION" &&
           (scan.status === "FAILED" || scan.status === "INCOMPLETE")) ||
         (statusFilter === "COMPLETED" && COMPLETED_STATUSES.has(scan.status));

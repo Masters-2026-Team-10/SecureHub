@@ -14,7 +14,7 @@ spec:
       labels:
         {{- include "securehub.labels" (dict "name" $name) | nindent 8 }}
         securehub.io/rabbitmq-client: "true"
-        securehub.io/internet-egress: "true"
+        securehub.io/scanner-worker: "true"
       annotations:
         checksum/secrets: {{ $.Values.secretsChecksum | quote }}
     spec:
@@ -23,6 +23,26 @@ spec:
       terminationGracePeriodSeconds: {{ $.Values.scannerScaling.terminationGracePeriodSeconds }}
       securityContext:
         seccompProfile: {type: RuntimeDefault}
+      initContainers:
+        - name: wait-for-egress-proxy
+          image: {{ include "securehub.image" (dict "root" $ "key" $spec.image) }}
+          command:
+            - python3
+            - -c
+            - |
+              import socket, time
+              for _ in range(90):
+                  try:
+                      socket.create_connection(("scanner-egress-proxy", 3128), timeout=2).close()
+                      break
+                  except OSError:
+                      time.sleep(2)
+              else:
+                  raise SystemExit("scanner egress proxy did not become ready")
+          securityContext: {{- include "securehub.containerSecurity" $ | nindent 12 }}
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {memory: 64Mi}
       containers:
         - name: {{ $name }}
           image: {{ include "securehub.image" (dict "root" $ "key" $spec.image) }}
@@ -33,10 +53,10 @@ spec:
             - {name: OTEL_DEPLOYMENT_ENVIRONMENT, value: preprod}
             - name: SECUREHUB_ENV
               valueFrom: {configMapKeyRef: {name: securehub-config, key: SECUREHUB_ENV}}
-            - name: INTERNAL_TOKEN
-              valueFrom: {secretKeyRef: {name: {{ $.Values.secrets.app }}, key: INTERNAL_TOKEN}}
+            - name: SCANNER_{{ $spec.scannerType }}_CLAIM_TOKEN
+              valueFrom: {secretKeyRef: {name: {{ $.Values.secrets.app }}, key: {{ $spec.claimTokenKey }}}}
             - name: RABBITMQ_URL
-              valueFrom: {secretKeyRef: {name: {{ $.Values.secrets.app }}, key: RABBITMQ_URL}}
+              valueFrom: {secretKeyRef: {name: {{ $.Values.secrets.app }}, key: {{ $spec.rabbitmqUrlKey }}}}
           ports:
             - {name: http, containerPort: 8000}
           readinessProbe:

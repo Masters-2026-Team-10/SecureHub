@@ -62,6 +62,11 @@ class CsrfProtectionMiddleware:
         if scope["type"] != "http" or not scope["path"].startswith("/api/"):
             await self.app(scope, receive, send)
             return
+        # Scanner proxy requests are authenticated by a signed attempt token,
+        # not by a browser session cookie or CSRF proof.
+        if scope["path"] == "/api/internal/scanner-egress/authorize":
+            await self.app(scope, receive, send)
+            return
 
         method = scope.get("method", "GET").upper()
         headers = Headers(scope=scope)
@@ -233,6 +238,22 @@ class RateLimitMiddleware:
         if scope["type"] != "http" or not scope["path"].startswith("/api/"):
             await self.app(scope, receive, send)
             return
+
+        # Egress authorization is called once per CONNECT and periodically for
+        # open tunnels. Valid attempt tokens already have a narrow scope and
+        # expiry; charging those internal proxy checks to the public IP bucket
+        # would throttle concurrent scans. Invalid tokens still use the normal
+        # public rate limit.
+        if scope["path"] == "/api/internal/scanner-egress/authorize":
+            try:
+                from backend.domains.scans.credentials import verify_attempt_credential
+
+                verify_attempt_credential(Headers(scope=scope).get("authorization"))
+            except Exception:
+                pass
+            else:
+                await self.app(scope, receive, send)
+                return
 
         now = self.clock()
         headers = Headers(scope=scope)

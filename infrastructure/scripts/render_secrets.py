@@ -29,8 +29,13 @@ NAMESPACE = "securehub"
 APP_SECRET_SOURCES = {
     "SESSION_SECRET": "SESSION_SECRET",
     "INTERNAL_TOKEN": "INTERNAL_TOKEN",
+    "SCANNER_SAST_CLAIM_TOKEN": "SCANNER_SAST_CLAIM_TOKEN",
+    "SCANNER_DAST_CLAIM_TOKEN": "SCANNER_DAST_CLAIM_TOKEN",
+    "SCANNER_EGRESS_SECRET": "SCANNER_EGRESS_SECRET",
     "POSTGRES_PASSWORD": "POSTGRES_PASSWORD",
     "RABBITMQ_PASSWORD": "RABBITMQ_PASSWORD",
+    "RABBITMQ_SAST_PASSWORD": "RABBITMQ_SAST_PASSWORD",
+    "RABBITMQ_DAST_PASSWORD": "RABBITMQ_DAST_PASSWORD",
 }
 # Set only when the GitHub secret exists; the feature stays off otherwise.
 OPTIONAL_APP_SECRET_SOURCES = {
@@ -40,7 +45,12 @@ OPTIONAL_APP_SECRET_SOURCES = {
 # Built here from the passwords and in-cluster service names. An environment
 # with an external PostgreSQL sets <ENV>_DATABASE_URL, which replaces the
 # in-cluster address.
-DERIVED_APP_SECRET_KEYS = ("DATABASE_URL", "RABBITMQ_URL")
+DERIVED_APP_SECRET_KEYS = (
+    "DATABASE_URL",
+    "RABBITMQ_URL",
+    "SCANNER_SAST_RABBITMQ_URL",
+    "SCANNER_DAST_RABBITMQ_URL",
+)
 
 ENVIRONMENT_NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 
@@ -89,11 +99,15 @@ def app_secret_data(values: Values) -> dict[str, str]:
             data[key] = values.optional(source)
     postgres = quote(data["POSTGRES_PASSWORD"], safe="")
     rabbitmq = quote(data["RABBITMQ_PASSWORD"], safe="")
+    rabbitmq_sast = quote(data["RABBITMQ_SAST_PASSWORD"], safe="")
+    rabbitmq_dast = quote(data["RABBITMQ_DAST_PASSWORD"], safe="")
     external = values.optional("DATABASE_URL")
     if external and not external.startswith(("postgresql://", "postgres://")):
         raise MissingSecretError(f"{values.prefix}_DATABASE_URL must be a postgresql:// URL")
     data["DATABASE_URL"] = external or f"postgresql://securehub:{postgres}@postgres:5432/securehub"
     data["RABBITMQ_URL"] = f"amqp://securehub:{rabbitmq}@rabbitmq:5672/%2f"
+    data["SCANNER_SAST_RABBITMQ_URL"] = f"amqp://securehub-sast:{rabbitmq_sast}@rabbitmq:5672/%2f"
+    data["SCANNER_DAST_RABBITMQ_URL"] = f"amqp://securehub-dast:{rabbitmq_dast}@rabbitmq:5672/%2f"
     return data
 
 

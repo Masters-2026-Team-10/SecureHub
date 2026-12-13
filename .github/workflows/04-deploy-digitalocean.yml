@@ -97,6 +97,7 @@ jobs:
           build_and_push platform . backend/Dockerfile
           build_and_push semgrep-worker services/scanners services/scanners/semgrep/Dockerfile
           build_and_push zap-worker services/scanners services/scanners/zap/Dockerfile
+          build_and_push egress-proxy services/scanners services/scanners/egress-proxy/Dockerfile
       - name: Record image version
         id: version
         run: echo "image_version=$IMAGE_VERSION" >> "$GITHUB_OUTPUT"
@@ -121,7 +122,7 @@ jobs:
           registry="$REGISTRY/$REGISTRY_NAME"
           version="${{ needs.build-and-push.outputs.image_version }}"
           failed=0
-          for name in web platform semgrep-worker zap-worker; do
+          for name in web platform semgrep-worker zap-worker egress-proxy; do
             image="$registry/$name:$version"
             echo "::group::Trivy scan $image"
             if ! docker run --rm \
