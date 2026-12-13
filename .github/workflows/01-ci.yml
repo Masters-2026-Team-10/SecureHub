@@ -69,7 +69,7 @@ jobs:
 
   alembic-migrations:
     name: Stage 3 - Database migrations
-    needs: lint
+    needs: backend-validation
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
@@ -119,7 +119,7 @@ jobs:
 
   security-scan:
     name: Stage 4 - Security scan
-    needs: lint
+    needs: alembic-migrations
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -150,7 +150,7 @@ jobs:
 
   semgrep:
     name: Stage 5 - Semgrep SAST
-    needs: lint
+    needs: security-scan
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -167,7 +167,7 @@ jobs:
 
   frontend-build:
     name: Stage 6 - Frontend build
-    needs: [backend-validation, security-scan]
+    needs: semgrep
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

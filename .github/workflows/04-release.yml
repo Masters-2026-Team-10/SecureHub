@@ -94,6 +94,11 @@ jobs:
       prefix: ${{ steps.target.outputs.prefix }}
       sha: ${{ steps.target.outputs.sha }}
     steps:
+      - name: Check out SecureHub
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
       - name: Resolve environment and commit
         id: target
         env:
