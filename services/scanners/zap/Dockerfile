@@ -12,6 +12,10 @@ RUN python3 -m pip install --no-cache-dir --target=/opt/securehub-python pika==1
     opentelemetry-sdk==1.45.2 opentelemetry-exporter-otlp-proto-http==1.45.2 \
     && mkdir -p /zap/wrk && chown -R zap:zap /zap/wrk \
     && python3 -m pip uninstall -y --break-system-packages pip
+# Keep the database add-on required by the spider, but update its bundled
+# Jackson libraries until upstream ships the fix.
+RUN --mount=type=bind,source=zap/build/patch_database_jackson.py,target=/tmp/patch_database_jackson.py \
+    python3 /tmp/patch_database_jackson.py
 # Install the passive beta rules during image build, where network access is
 # available. Scanner jobs run with ZAP silent mode and cannot reach the public
 # add-on marketplace from the restricted execution network.
