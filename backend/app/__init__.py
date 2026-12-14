@@ -1,0 +1,1 @@
+"""SecureHub platform application package."""
