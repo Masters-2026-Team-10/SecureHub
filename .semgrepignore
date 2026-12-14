@@ -1,0 +1,26 @@
+# Paths Semgrep CI (Stage 5) must not scan. Everything excluded here is
+# tooling, documentation or generated: none of it is first-party code, and the
+# duplicated APM skill trees (thousands of lines each, once per agent
+# front-end) are what pushed Stage 5 past its CI budget.
+
+# APM agent-skill tooling, duplicated per agent front-end.
+/.agents/
+/.apm/
+/.claude/
+/.codex/
+/.cursor/
+/.kiro/
+/apm.yml
+/apm.lock.yaml
+
+# Documentation and change specs.
+/docs/
+/openspec/
+*.md
+
+# Generated dependency lockfiles: large JSON, no SAST signal.
+/package-lock.json
+/frontend/web/package-lock.json
+
+# Deliberately vulnerable DAST fixture: findings here are by design.
+/fixtures/
