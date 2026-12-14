@@ -18,7 +18,9 @@ concurrency:
 # One pipeline, one job per stage. The former reusable stage workflows
 # (lint, backend validation, security scan, frontend build, local acceptance)
 # and the former semgrep.yml are folded into this file.
-# Job order is enforced with `needs`; a failing stage stops the pipeline.
+# Stages 1-6 share nothing, so they run in parallel. Stage 7, the most
+# expensive one (the full stack), waits for all of them through `needs` and
+# does not start when any of them fails.
 # Stage numbers are scoped to this pipeline; workflow numbers (01-04) name
 # the whole files under .github/workflows/.
 
@@ -39,7 +41,6 @@ jobs:
 
   backend-validation:
     name: Stage 2 - Backend validation
-    needs: lint
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -62,7 +63,6 @@ jobs:
 
   alembic-migrations:
     name: Stage 3 - Database migrations
-    needs: backend-validation
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
@@ -112,7 +112,6 @@ jobs:
 
   security-scan:
     name: Stage 4 - Security scan
-    needs: alembic-migrations
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -143,7 +142,6 @@ jobs:
 
   semgrep:
     name: Stage 5 - Semgrep SAST
-    needs: security-scan
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -160,7 +158,6 @@ jobs:
 
   frontend-build:
     name: Stage 6 - Frontend build
-    needs: semgrep
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -223,7 +220,7 @@ jobs:
 
   local-acceptance:
     name: Stage 7 - Local acceptance
-    needs: frontend-build
+    needs: [lint, backend-validation, alembic-migrations, security-scan, semgrep, frontend-build]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
