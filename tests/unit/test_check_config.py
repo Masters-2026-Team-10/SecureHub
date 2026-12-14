@@ -143,3 +143,24 @@ def test_external_database_url_must_be_a_postgresql_url():
     assert result.returncode == 1
     assert "PREPROD_DATABASE_URL must be a postgresql:// URL" in result.stdout
     assert "mysql://" not in result.stdout
+
+
+def test_external_database_url_rejects_the_transaction_pooler_port():
+    result = run("preprod", "deploy", {**DEPLOY, "DATABASE_URL": "postgresql://unit-test@db.example.invalid:6543/postgres"})
+
+    assert result.returncode == 1
+    assert "must use the session pooler (port 5432), not the transaction pooler (port 6543)" in result.stdout
+    assert "6543/postgres" not in result.stdout
+
+
+def test_external_database_url_allows_the_session_pooler_port():
+    result = run("preprod", "deploy", {**DEPLOY, "DATABASE_URL": "postgresql://unit-test@db.example.invalid:5432/postgres?sslmode=require"})
+
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_external_database_url_without_sslmode_only_warns():
+    result = run("preprod", "deploy", {**DEPLOY, "DATABASE_URL": "postgresql://unit-test@db.example.invalid:5432/postgres"})
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "::warning::PREPROD_DATABASE_URL has no sslmode=" in result.stdout

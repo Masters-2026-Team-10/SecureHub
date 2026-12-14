@@ -152,11 +152,16 @@ jobs:
     name: Stage 5 - Semgrep SAST
     needs: security-scan
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 30 matches Stage 7: the scan covers first-party code only (see
+    # .semgrepignore), but a killed job blocks every later stage and the
+    # release trigger, so the cap is generous while still bounding hangs.
+    timeout-minutes: 30
     env:
       SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
     container:
-      image: semgrep/semgrep
+      # Pinned: `latest` silently changes scan speed and behavior under CI.
+      # Bump this deliberately, alongside a full CI run.
+      image: semgrep/semgrep:1.189.0
     steps:
       - name: Check out SecureHub
         uses: actions/checkout@v7
