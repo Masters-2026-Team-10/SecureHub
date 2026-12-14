@@ -106,6 +106,14 @@ def app_secret_data(values: Values) -> dict[str, str]:
     external = values.optional("DATABASE_URL")
     if external and not external.startswith(("postgresql://", "postgres://")):
         raise MissingSecretError(f"{values.prefix}_DATABASE_URL must be a postgresql:// URL")
+    if external:
+        # Port 6543 is Supabase's transaction pooler, which cannot run
+        # migrations; the session pooler on port 5432 must be used instead.
+        hostport = re.split(r"[/?#]", external.rsplit("@", 1)[-1], maxsplit=1)[0]
+        if ":" in hostport and hostport.rsplit(":", 1)[-1] == "6543":
+            raise MissingSecretError(
+                f"{values.prefix}_DATABASE_URL must use the session pooler (port 5432), not the transaction pooler (port 6543)"
+            )
     data["DATABASE_URL"] = external or f"postgresql://securehub:{postgres}@postgres:5432/securehub"
     data["RABBITMQ_URL"] = f"amqp://securehub:{rabbitmq}@rabbitmq:5672/%2f"
     data["SCANNER_SAST_RABBITMQ_URL"] = f"amqp://securehub-sast:{rabbitmq_sast}@rabbitmq:5672/%2f"
