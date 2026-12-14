@@ -26,21 +26,28 @@ MERGE_MIGRATION = importlib.util.module_from_spec(MERGE_SPEC)
 MERGE_SPEC.loader.exec_module(MERGE_MIGRATION)
 
 
+DEFAULT_ROWS = [
+    ("repo-1", "https://github.com/acme/payments.git"),
+    ("repo-2", "https://www.github.com/contoso/portal.git"),
+]
+
+
 class FakeResult:
+    def __init__(self, rows):
+        self.rows = rows
+
     def fetchall(self):
-        return [
-            ("repo-1", "https://github.com/acme/payments.git"),
-            ("repo-2", "https://www.github.com/contoso/portal.git"),
-        ]
+        return self.rows
 
 
 class FakeConnection:
-    def __init__(self):
+    def __init__(self, rows=None):
         self.updates = None
+        self.rows = DEFAULT_ROWS if rows is None else rows
 
     def execute(self, statement, parameters=None):
         if str(statement) == "select id, clone_url from repositories":
-            return FakeResult()
+            return FakeResult(self.rows)
         assert str(statement) == "update repositories set name=:name where id=:id"
         self.updates = parameters
 
@@ -79,6 +86,41 @@ def test_repository_name_migration_updates_existing_rows():
         {"id": "repo-1", "name": "acme/payments"},
         {"id": "repo-2", "name": "contoso/portal"},
     ]
+
+
+def test_repository_name_migration_skips_legacy_clone_urls():
+    # A row stored before the GitHub HTTPS contract (an SSH URL here) must not
+    # abort the migration: it keeps its stored name instead.
+    connection = FakeConnection(
+        rows=[
+            ("repo-1", "https://github.com/acme/payments.git"),
+            ("repo-legacy", "git@github.com:acme/payments.git"),
+            ("repo-2", "https://www.github.com/contoso/portal.git"),
+        ]
+    )
+    with patch.object(MIGRATION.op, "get_bind", return_value=connection):
+        MIGRATION.upgrade()
+
+    assert connection.updates == [
+        {"id": "repo-1", "name": "acme/payments"},
+        {"id": "repo-2", "name": "contoso/portal"},
+    ]
+
+
+def test_merge_migration_skips_legacy_clone_urls():
+    connection = FakeConnection(
+        rows=[
+            ("repo-legacy", "git@github.com:acme/payments.git"),
+            ("repo-1", "https://github.com/acme/payments.git"),
+        ]
+    )
+    with (
+        patch.object(MERGE_MIGRATION.op, "get_bind", return_value=connection),
+        patch.object(MERGE_MIGRATION.op, "execute"),
+    ):
+        MERGE_MIGRATION.upgrade()
+
+    assert connection.updates == [{"id": "repo-1", "name": "acme/payments"}]
 
 
 def test_merge_migration_repairs_both_revision_0024_histories():
