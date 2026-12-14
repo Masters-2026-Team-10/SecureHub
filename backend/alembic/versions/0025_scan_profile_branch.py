@@ -49,10 +49,20 @@ def upgrade() -> None:
     repositories = connection.execute(
         sa.text("select id, clone_url from repositories")
     ).fetchall()
-    updates = [
-        {"id": repository_id, "name": repository_name_from_clone_url(clone_url)}
-        for repository_id, clone_url in repositories
-    ]
+    # Best-effort backfill: a row outside the GitHub HTTPS contract (an SSH URL
+    # or another host) keeps its stored name and is renamed on its next write.
+    # Historical data must never fail the migration and block a deploy.
+    updates = []
+    for repository_id, clone_url in repositories:
+        try:
+            name = repository_name_from_clone_url(clone_url)
+        except ValueError:
+            print(
+                f"0025: keeping the stored name of repository {repository_id}: "
+                "clone_url is not a GitHub HTTPS URL"
+            )
+            continue
+        updates.append({"id": repository_id, "name": name})
     if updates:
         connection.execute(
             sa.text("update repositories set name=:name where id=:id"), updates
