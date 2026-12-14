@@ -202,7 +202,7 @@ stop
 
 Because the diff starts at the last successful deploy, a failed deploy is retried by the next run. Migrations run before the new pods start and must stay compatible with the previous release (expand, then contract).
 
-Infrastructure changes under `infrastructure/digitalocean/doks/` run through a separate workflow (`03-infrastructure`). A pull request plans the affected environments: all of them when the shared stack changes, otherwise those whose `values.tfvars` changed. A merge to `master` applies them while `<ENV>_ENABLED` is `true` and only plans them otherwise. A manual run plans, applies or (owner only) destroys one chosen environment.
+Infrastructure changes under `infrastructure/digitalocean/doks/` run through a separate workflow (`03-infrastructure`). A pull request plans the affected environments: all of them when the shared stack changes, otherwise those whose `values.tfvars` changed. After a merge to `master`, once CI (`01-ci`) passes on that commit, it applies them while `<ENV>_ENABLED` is `true` and only plans them otherwise; a merge that touches none of its paths applies nothing. A manual run plans, applies or (owner only) destroys one chosen environment.
 
 The repository variable `PREPROD_ENABLED` decides whether preprod can change. With `true`, infra apply and deploys run. With any other value, or unset, preprod is plan-only: preflight, `tofu plan`, image builds and scans, and chart rendering still run, but nothing is applied to DigitalOcean, no image is pushed and nothing is deployed. A manual apply or deploy fails with an "Apply blocked" message. Plan-only mode does not delete the cluster. Every workflow starts with a preflight job that lists any missing secret or variable by name and stops before anything touches DigitalOcean or the cluster. For `08`, the preflight also checks that DigitalOcean accepts the token and that the `tfstate` branch exists.
 
@@ -226,7 +226,7 @@ infrastructure/
   scripts/                    environment-neutral helpers; each takes the environment name
 .github/workflows/
   03-infrastructure.yml       OpenTofu plan/apply/destroy for a chosen environment
-  04-release.yml              build, scan and publish changed images (once per commit), then deploy (preprod automatically after CI)
+  04-release.yml              build, scan and publish changed images (once per commit), then deploy (preprod automatically after CI and then workflow 03 succeed)
 ```
 
 An environment is a folder name: `environments/preprod` under both `digitalocean/doks/` (one `values.tfvars`) and `kubernetes/` (one values file per chart). The code is shared, so environments cannot drift apart structurally. Its GitHub secrets and variables carry the name in capitals as a prefix (`PREPROD_`), so a later `prod` only needs copies of the two folders with its own values, `PROD_*` secrets and variables, and an entry in the workflows' `environment` choices. Workflow files stay in `.github/workflows/` because GitHub only loads them from there. Dockerfiles stay with the service that owns them.

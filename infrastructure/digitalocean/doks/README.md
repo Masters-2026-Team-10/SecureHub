@@ -58,7 +58,7 @@ DigitalOcean App Platform needs no cluster to look after, but it cannot run Secu
 
 ## Changing an environment
 
-Edit its `values.tfvars` in a pull request. The pull request shows the plan for that environment only. When it merges to `master`, workflow 03 applies it, if `<ENV>_ENABLED` is `true`; otherwise it only plans. A change to `stack/` plans, and on merge applies, every environment.
+Edit its `values.tfvars` in a pull request. The pull request shows the plan for that environment only. When it merges to `master` and CI (workflow 01) passes on that commit, workflow 03 applies it, if `<ENV>_ENABLED` is `true`; otherwise it only plans. A change to `stack/` plans, and on merge applies, every environment.
 
 `validate-tofu.sh` rejects an environment folder that holds anything besides `values.tfvars`, a values file that sets a variable the stack does not declare, or one that sets `environment`, `do_token` or `state_passphrase`.
 
