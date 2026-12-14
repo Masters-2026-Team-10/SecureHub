@@ -15,7 +15,7 @@ name: SecureHub 3 - Infrastructure
 #                      starts the release workflow 04, which waits for it and
 #                      releases the commit recorded in its ci-commit artifact.
 #   workflow_dispatch  for one environment: plan, apply, or destroy in two runs
-#                      (owner only):
+#                      (approved destroyers only):
 #                        1. destroy-preview: typed confirmation, then tofu plan
 #                           -destroy; the encrypted plan is kept for 1 day
 #                        2. destroy: typed confirmation again plus the preview
@@ -104,10 +104,10 @@ env:
   DOKS_DIR: infrastructure/digitalocean/doks
   STACK_DIR: infrastructure/digitalocean/doks/stack
   STATE_DIR: tfstate
-  # Only this GitHub account may run destroy. The numeric ID survives a
-  # username change; changing the owner needs a reviewed change to this file.
-  DESTROY_OWNER_LOGIN: BHAARATH002
-  DESTROY_OWNER_ID: "22793886"
+  # Only these GitHub accounts may run destroy, as space-separated login:id
+  # pairs. Both must match; the numeric ID survives a username change.
+  # Changing the list needs a reviewed change to this file.
+  DESTROY_ALLOWED: "BHAARATH002:22793886 GrimPerspective:45945593"
   DESTROY_PREVIEW_MAX_AGE_HOURS: "24"
 
 jobs:
@@ -526,15 +526,23 @@ jobs:
     steps:
       # Both the account that started the run and the account that triggered
       # this attempt are checked, so a re-run by someone else is refused too.
-      - name: Only the owner may destroy
+      - name: Only an approved destroyer may destroy
         env:
           SENDER_ID: ${{ github.event.sender.id }}
           ACTOR: ${{ github.actor }}
           TRIGGERING_ACTOR: ${{ github.triggering_actor }}
           CONFIRM: ${{ inputs.confirm_destroy }}
         run: |
-          if [ "$SENDER_ID" != "$DESTROY_OWNER_ID" ] || [ "$ACTOR" != "$DESTROY_OWNER_LOGIN" ] || [ "$TRIGGERING_ACTOR" != "$DESTROY_OWNER_LOGIN" ]; then
-            echo "::error::Destroy refused: only $DESTROY_OWNER_LOGIN may destroy $NAME (requested by $TRIGGERING_ACTOR)."
+          allowed=false
+          for entry in $DESTROY_ALLOWED; do
+            login=${entry%%:*} id=${entry#*:}
+            if [ "$SENDER_ID" = "$id" ] && [ "$ACTOR" = "$login" ] && [ "$TRIGGERING_ACTOR" = "$login" ]; then
+              allowed=true
+            fi
+          done
+          if [ "$allowed" != true ]; then
+            names=$(printf '%s' "$DESTROY_ALLOWED" | sed -E 's/:[0-9]+//g; s/ /, /g')
+            echo "::error::Destroy refused: only $names may destroy $NAME (requested by $TRIGGERING_ACTOR)."
             exit 1
           fi
           if [ "$CONFIRM" != "$DESTROY_CONFIRMATION" ]; then
@@ -643,15 +651,23 @@ jobs:
     steps:
       # Both the account that started the run and the account that triggered
       # this attempt are checked, so a re-run by someone else is refused too.
-      - name: Only the owner may destroy
+      - name: Only an approved destroyer may destroy
         env:
           SENDER_ID: ${{ github.event.sender.id }}
           ACTOR: ${{ github.actor }}
           TRIGGERING_ACTOR: ${{ github.triggering_actor }}
           CONFIRM: ${{ inputs.confirm_destroy }}
         run: |
-          if [ "$SENDER_ID" != "$DESTROY_OWNER_ID" ] || [ "$ACTOR" != "$DESTROY_OWNER_LOGIN" ] || [ "$TRIGGERING_ACTOR" != "$DESTROY_OWNER_LOGIN" ]; then
-            echo "::error::Destroy refused: only $DESTROY_OWNER_LOGIN may destroy $NAME (requested by $TRIGGERING_ACTOR)."
+          allowed=false
+          for entry in $DESTROY_ALLOWED; do
+            login=${entry%%:*} id=${entry#*:}
+            if [ "$SENDER_ID" = "$id" ] && [ "$ACTOR" = "$login" ] && [ "$TRIGGERING_ACTOR" = "$login" ]; then
+              allowed=true
+            fi
+          done
+          if [ "$allowed" != true ]; then
+            names=$(printf '%s' "$DESTROY_ALLOWED" | sed -E 's/:[0-9]+//g; s/ /, /g')
+            echo "::error::Destroy refused: only $names may destroy $NAME (requested by $TRIGGERING_ACTOR)."
             exit 1
           fi
           if [ "$CONFIRM" != "$DESTROY_CONFIRMATION" ]; then
@@ -662,6 +678,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PREVIEW_RUN_ID: ${{ inputs.preview_run_id }}
+          SENDER_ID: ${{ github.event.sender.id }}
         run: |
           case "$PREVIEW_RUN_ID" in
             ''|*[!0-9]*) echo "::error::preview_run_id must be the numeric run ID of a destroy-preview run."; exit 1 ;;
@@ -673,7 +690,7 @@ jobs:
           [ "$(echo "$run" | jq -r .event)" = "workflow_dispatch" ] || fail "it was not started manually."
           [ "$(echo "$run" | jq -r .head_branch)" = "master" ] || fail "it did not run on master."
           [ "$(echo "$run" | jq -r .conclusion)" = "success" ] || fail "it did not succeed."
-          [ "$(echo "$run" | jq -r .actor.id)" = "$DESTROY_OWNER_ID" ] || fail "it was not started by $DESTROY_OWNER_LOGIN."
+          [ "$(echo "$run" | jq -r .actor.id)" = "$SENDER_ID" ] || fail "it was started by someone else; run your own destroy-preview first."
           [ "$(echo "$run" | jq -r .head_sha)" = "$GITHUB_SHA" ] || fail "master has changed since the preview; run destroy-preview again."
           created=$(date -d "$(echo "$run" | jq -r .created_at)" +%s)
           [ $(( $(date +%s) - created )) -le $(( DESTROY_PREVIEW_MAX_AGE_HOURS * 3600 )) ] || fail "it is older than $DESTROY_PREVIEW_MAX_AGE_HOURS hours."

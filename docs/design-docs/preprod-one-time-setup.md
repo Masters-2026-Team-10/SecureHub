@@ -239,9 +239,9 @@ For a real Kubernetes scanner-egress deployment test, the `PREPROD_*` repository
 5. **First deploy:** starts by itself. When the apply finds no app on the cluster (a new or re-created cluster), it runs **SecureHub 4 - Release** with `force_all`, which builds and deploys to preprod. To start it by hand, run **SecureHub 4 - Release** on `master` with `force_all` ticked. Each deploy makes its own namespace-only credential from `PREPROD_DIGITALOCEAN_TOKEN`, so nothing is stored and a re-created cluster needs no extra step.
 6. Open `https://securehub-preprod.duckdns.org`. The first visit can take a few minutes while DNS updates and the certificate is issued.
 
-## 10. Destroying preprod (only BHAARATH002)
+## 10. Destroying preprod (only BHAARATH002 or GrimPerspective)
 
-Only `BHAARATH002` can run a destroy, and only while `PREPROD_ENABLED` is `true`. It takes two runs of **Actions → SecureHub 3 - Infrastructure → Run workflow** on `master`, both with `environment: preprod`:
+Only `BHAARATH002` or `GrimPerspective` can run a destroy, only while `PREPROD_ENABLED` is `true`, and the destroy run must be started by the same person who ran its preview. It takes two runs of **Actions → SecureHub 3 - Infrastructure → Run workflow** on `master`, both with `environment: preprod`:
 
 1. **Preview.**
    - Set `operation: destroy-preview` and `confirm_destroy: destroy securehub-preprod`.

@@ -121,7 +121,7 @@ Static checks need no credentials and cover the stack and every environment's va
 
 ## Destroying an environment
 
-Only the owner (`BHAARATH002`, checked by GitHub user ID as well as name) can destroy a cluster, and only from a manual run on `master` while `<ENV>_ENABLED` is `true`. It takes two runs of the workflow, for the same environment:
+Only the approved destroyers (`BHAARATH002` and `GrimPerspective`, listed in `DESTROY_ALLOWED` in workflow 03 and checked by GitHub user ID as well as name) can destroy a cluster, and only from a manual run on `master` while `<ENV>_ENABLED` is `true`. It takes two runs of the workflow, for the same environment:
 
 1. **Preview:** `operation: destroy-preview`, `confirm_destroy: destroy securehub-<env>`. The run summary lists what will be destroyed and gives the run ID. The encrypted plan is kept for one day.
 2. **Destroy:** after checking the preview, `operation: destroy`, the same confirmation, and `preview_run_id: <that run ID>`. The run applies exactly the reviewed plan, then commits the emptied encrypted state to `tfstate`, even if it fails part-way.
