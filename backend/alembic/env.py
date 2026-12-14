@@ -27,14 +27,17 @@ def _psycopg_url(database_url: str) -> str:
 
     Alembic opens the engine through SQLAlchemy, so the URL must advertise the
     installed driver. `psycopg[binary]==3.2.1` is the sync driver and requires
-    the `postgresql+psycopg://` prefix; a bare `postgresql://` URL is rewritten
-    to it so the same DATABASE_URL works for both the app and migrations.
+    the `postgresql+psycopg://` prefix; the bare `postgresql://` scheme and the
+    legacy `postgres://` scheme are rewritten to it so the same DATABASE_URL
+    works for both the app and migrations. SQLAlchemy 2.x refuses the legacy
+    `postgres://` scheme outright (`NoSuchModuleError`), while the app's raw
+    psycopg connection accepts it, so an unrewritten URL fails only in the
+    migration runner — on every attempt.
     """
 
-    if database_url.startswith("postgresql+psycopg://"):
-        return database_url
-    if database_url.startswith("postgresql://"):
-        return "postgresql+psycopg://" + database_url[len("postgresql://") :]
+    for prefix in ("postgresql+psycopg://", "postgresql://", "postgres://"):
+        if database_url.startswith(prefix):
+            return "postgresql+psycopg://" + database_url[len(prefix) :]
     return database_url
 
 
