@@ -118,7 +118,7 @@ jobs:
     steps:
       - name: Check out SecureHub
         uses: actions/checkout@v7
-      - name: Scan dependencies for HIGH and CRITICAL vulnerabilities
+      - name: Trivy SCA - dependency vulnerability scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
@@ -130,7 +130,7 @@ jobs:
           format: table
       # OpenTofu, Helm charts and Dockerfiles. Reviewed exceptions live in
       # .trivyignore.yaml, scoped to their files; anything new fails.
-      - name: Scan infrastructure and Dockerfiles for misconfiguration
+      - name: Trivy IaC - infrastructure and Dockerfile misconfiguration scan
         uses: aquasecurity/trivy-action@v0.36.0
         env:
           TRIVY_IGNOREFILE: .trivyignore.yaml
