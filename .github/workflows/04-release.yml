@@ -515,6 +515,7 @@ jobs:
           done
           echo "args=$args" >> "$GITHUB_OUTPUT"
       - name: Deploy SecureHub
+        id: deploy
         if: ${{ steps.plan.outputs.release == 'true' }}
         env:
           TAG_ARGS: ${{ steps.tags.outputs.args }}
@@ -534,6 +535,24 @@ jobs:
             --set-string config.COGNITO_USER_POOL_CLIENT_ID="$COGNITO_USER_POOL_CLIENT_ID" \
             --set-string config.PLATFORM_ADMIN_EMAILS="$PLATFORM_ADMIN_EMAILS" \
             --rollback-on-failure --wait --timeout 15m
+      # The failed pre-install hook Job survives --rollback-on-failure (its
+      # delete policy removes it only on success or before the next attempt),
+      # so its logs can always be read here — diagnosing a failed migration
+      # must not require cluster access.
+      - name: Show migrate diagnostics
+        if: ${{ failure() && steps.deploy.outcome == 'failure' }}
+        run: |
+          {
+            echo "### Migrate diagnostics: $NAME"
+            echo '```'
+            kubectl -n "$NAMESPACE" get pods -l job-name=migrate -o wide || true
+            kubectl -n "$NAMESPACE" describe job migrate || true
+            for pod in $(kubectl -n "$NAMESPACE" get pods -l job-name=migrate -o name 2>/dev/null); do
+              echo "--- logs: $pod ---"
+              kubectl -n "$NAMESPACE" logs "$pod" --tail=200 || true
+            done
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       # Workloads, KEDA scalers, the Let's Encrypt certificate (waits for DNS
       # and issuance on a first deploy), the smoke test and scanner isolation.
       - name: Verify the deployment

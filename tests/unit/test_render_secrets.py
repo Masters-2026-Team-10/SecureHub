@@ -90,6 +90,17 @@ def test_external_database_url_must_be_a_postgresql_url():
         render_secrets.app_secret_data(values({**ENV, "DATABASE_URL": "mysql://db:3306/x"}))
 
 
+def test_external_database_url_rejects_the_transaction_pooler_port():
+    with pytest.raises(render_secrets.MissingSecretError, match="session pooler"):
+        render_secrets.app_secret_data(values({**ENV, "DATABASE_URL": "postgresql://ref:pw@pooler.example.com:6543/postgres"}))
+
+
+def test_external_database_url_allows_the_session_pooler_port():
+    data = render_secrets.app_secret_data(values({**ENV, "DATABASE_URL": "postgresql://ref:pw@pooler.example.com:5432/postgres?sslmode=require"}))
+
+    assert data["DATABASE_URL"].endswith(":5432/postgres?sslmode=require")
+
+
 def test_keda_host_uses_the_read_only_monitoring_user():
     data = render_secrets.keda_secret_data(values())
 

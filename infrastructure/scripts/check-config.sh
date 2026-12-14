@@ -75,6 +75,22 @@ if [ "$stage" = deploy ] && [ -n "$database_url" ]; then
     postgresql://*|postgres://*) ;;
     *) problem "${prefix}_DATABASE_URL must be a postgresql:// URL." ;;
   esac
+  # Port 6543 is Supabase's transaction pooler, which cannot run migrations;
+  # the session pooler on port 5432 must be used instead (see
+  # docs/design-docs/preprod-one-time-setup.md).
+  hostport=${database_url##*@}
+  hostport=${hostport%%[/?#]*}
+  case "$hostport" in
+    *:*)
+      if [ "${hostport##*:}" = "6543" ]; then
+        problem "${prefix}_DATABASE_URL must use the session pooler (port 5432), not the transaction pooler (port 6543)."
+      fi
+      ;;
+  esac
+  case "$database_url" in
+    *sslmode=*) ;;
+    *) echo "::warning::${prefix}_DATABASE_URL has no sslmode= parameter; the session pooler expects sslmode=require." ;;
+  esac
 fi
 
 email=$(value_of ACME_EMAIL)
