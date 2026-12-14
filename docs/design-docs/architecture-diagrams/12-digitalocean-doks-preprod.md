@@ -226,7 +226,7 @@ infrastructure/
   scripts/                    environment-neutral helpers; each takes the environment name
 .github/workflows/
   03-infrastructure.yml       OpenTofu plan/apply/destroy for a chosen environment
-  04-release.yml              build, scan and publish changed images (once per commit), then deploy (preprod automatically after CI)
+  04-release.yml              build, scan and publish changed images (once per commit), then deploy (preprod automatically after CI and then workflow 03 succeed)
 ```
 
 An environment is a folder name: `environments/preprod` under both `digitalocean/doks/` (one `values.tfvars`) and `kubernetes/` (one values file per chart). The code is shared, so environments cannot drift apart structurally. Its GitHub secrets and variables carry the name in capitals as a prefix (`PREPROD_`), so a later `prod` only needs copies of the two folders with its own values, `PROD_*` secrets and variables, and an entry in the workflows' `environment` choices. Workflow files stay in `.github/workflows/` because GitHub only loads them from there. Dockerfiles stay with the service that owns them.

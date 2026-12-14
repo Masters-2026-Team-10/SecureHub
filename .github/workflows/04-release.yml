@@ -1,9 +1,11 @@
 name: SecureHub 4 - Release
 
-# Continuous delivery. After CI succeeds on master it builds the images of that
-# commit once and deploys them to an environment in the same run; the commit SHA
-# and the images built from it are the only contract with CI. It can also be run
-# by hand. (This workflow merges the former publish-images and deploy
+# Continuous delivery. On master it runs after CI (workflow 01) and then the
+# infrastructure workflow 03 have succeeded, so the cluster is up to date before
+# the app is deployed. It builds the images of the commit CI tested once and
+# deploys them to an environment in the same run; that commit (handed over by
+# workflow 03 as its ci-commit artifact) and the images built from it are the
+# only contract with CI. It can also be run by hand. (This workflow merges the former publish-images and deploy
 # workflows.)
 #
 #   target     the environment, its secret prefix and the commit
@@ -44,8 +46,9 @@ name: SecureHub 4 - Release
 # always matches the current cluster and is never stored.
 
 on:
+  # Workflow 03 itself starts only after CI succeeds on master.
   workflow_run:
-    workflows: ["SecureHub 1 - Build, Test and Acceptance"]
+    workflows: ["SecureHub 3 - Infrastructure"]
     types: [completed]
     branches: [master]
   workflow_dispatch:
@@ -86,24 +89,55 @@ env:
 jobs:
   target:
     name: Target environment
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    # After workflow 03: only when it succeeded and was itself started by CI
+    # (not by a pull request or a manual plan, apply or destroy).
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+          (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'workflow_run') }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    permissions:
+      contents: read
+      actions: read # read workflow 03's ci-commit artifact
     outputs:
       name: ${{ steps.target.outputs.name }}
       prefix: ${{ steps.target.outputs.prefix }}
-      sha: ${{ steps.target.outputs.sha }}
+      sha: ${{ steps.commit.outputs.sha }}
     steps:
+      # Workflow 03 records the commit only when CI passed; without it there is
+      # nothing to release and every later job is skipped.
+      - name: Download the commit CI tested
+        if: ${{ github.event_name == 'workflow_run' }}
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: ci-commit
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: ci-commit
+      - name: Resolve the commit
+        id: commit
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != workflow_run ]; then
+            sha=$GITHUB_SHA
+          elif [ -f ci-commit/ci-commit.txt ]; then
+            sha=$(tr -d '[:space:]' < ci-commit/ci-commit.txt)
+          else
+            sha=""
+            echo "::notice::Workflow 03 recorded no tested commit (CI did not pass); nothing to release."
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - name: Check out SecureHub
+        if: ${{ steps.commit.outputs.sha != '' }}
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ steps.commit.outputs.sha }}
           persist-credentials: false
-      - name: Resolve environment and commit
+      - name: Resolve environment
         id: target
+        if: ${{ steps.commit.outputs.sha != '' }}
         env:
           SELECTED: ${{ inputs.environment }}
-          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           name=${SELECTED:-$AUTO_DEPLOY_ENVIRONMENT}
           [ -d "infrastructure/kubernetes/environments/$name" ] || {
@@ -111,7 +145,6 @@ jobs:
           {
             echo "name=$name"
             echo "prefix=$(printf '%s' "$name" | tr 'a-z-' 'A-Z_')"
-            echo "sha=${RUN_SHA:-$GITHUB_SHA}"
           } >> "$GITHUB_OUTPUT"
 
   detect:
@@ -119,10 +152,11 @@ jobs:
     # Images are published from master only: after CI succeeds there, or by hand
     # on master (a manual run on another branch does nothing). Runs only when
     # this run builds; redeploy and publish_run_id runs deploy without building.
+    needs: target
     if: >-
       ${{ (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' &&
            inputs.publish_run_id == '' && inputs.redeploy != true) ||
-          (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') }}
+          (github.event_name == 'workflow_run' && needs.target.outputs.sha != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -143,8 +177,8 @@ jobs:
       - name: Resolve the commit to release
         id: sha
         env:
-          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
-        run: echo "sha=${RUN_SHA:-$GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          TARGET_SHA: ${{ needs.target.outputs.sha }}
+        run: echo "sha=$TARGET_SHA" >> "$GITHUB_OUTPUT"
       - name: Check the environment switch
         id: switch
         env:
@@ -303,6 +337,7 @@ jobs:
   preflight:
     name: Preflight (${{ needs.target.outputs.name }})
     needs: target
+    if: ${{ needs.target.outputs.sha != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -356,6 +391,7 @@ jobs:
   render:
     name: Lint and render charts
     needs: target
+    if: ${{ needs.target.outputs.sha != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

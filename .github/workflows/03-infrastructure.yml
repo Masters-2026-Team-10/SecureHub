@@ -11,7 +11,9 @@ name: SecureHub 3 - Infrastructure
 #                      apply the affected environments whose <ENV>_ENABLED is
 #                      "true"; the others are planned only. A merge that changes
 #                      none of the paths below affects no environment, so
-#                      nothing runs past the Environments job.
+#                      nothing runs past the Environments job. The run then
+#                      starts the release workflow 04, which waits for it and
+#                      releases the commit recorded in its ci-commit artifact.
 #   workflow_dispatch  for one environment: plan, apply, or destroy in two runs
 #                      (owner only):
 #                        1. destroy-preview: typed confirmation, then tofu plan
@@ -177,6 +179,19 @@ jobs:
             echo "prefix=$(jq -r '.[0].prefix // ""' <<<"$matrix")"
           } >> "$GITHUB_OUTPUT"
           echo "Affected environments: $(jq -r 'map(.name) | join(", ") | if . == "" then "none" else . end' <<<"$matrix")" >> "$GITHUB_STEP_SUMMARY"
+      # Workflow 04 starts when this run completes and releases this commit.
+      # This job runs only after a successful CI, so a missing artifact tells
+      # workflow 04 that CI did not pass.
+      - name: Record the commit CI tested
+        if: ${{ github.event_name == 'workflow_run' }}
+        run: echo "$SOURCE_SHA" > ci-commit.txt
+      - name: Hand the commit to the release workflow
+        if: ${{ github.event_name == 'workflow_run' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-commit
+          path: ci-commit.txt
+          retention-days: 1
 
   validate:
     name: Validate OpenTofu
