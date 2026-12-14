@@ -4,12 +4,14 @@ name: SecureHub 3 - Infrastructure
 # One shared stack (infrastructure/digitalocean/doks/stack) holds all the code;
 # an environment is a folder that holds only its values:
 # infrastructure/digitalocean/doks/environments/<env>/values.tfvars.
-# Independent of CI and of the release workflow 04: it never builds images
-# or deploys the app.
+# It never builds images or deploys the app (that is workflow 04).
 #
 #   pull_request       validate, then plan the affected environments
-#   push to master     apply the affected environments whose <ENV>_ENABLED is
-#                      "true"; the others are planned only
+#   after CI on master once workflow 01 (CI) succeeds for a merge to master,
+#                      apply the affected environments whose <ENV>_ENABLED is
+#                      "true"; the others are planned only. A merge that changes
+#                      none of the paths below affects no environment, so
+#                      nothing runs past the Environments job.
 #   workflow_dispatch  for one environment: plan, apply, or destroy in two runs
 #                      (owner only):
 #                        1. destroy-preview: typed confirmation, then tofu plan
@@ -60,22 +62,13 @@ on:
       - infrastructure/kubernetes/environments/*/values-keda.yaml
       - infrastructure/kubernetes/environments/*/values-traefik.yaml
       - .github/workflows/03-infrastructure.yml
-  push:
+  # A merge to master is applied only after CI has passed on that commit.
+  # workflow_run has no path filter; the Environments job selects the affected
+  # environments from the files the merge changed.
+  workflow_run:
+    workflows: ["SecureHub 1 - Build, Test and Acceptance"]
+    types: [completed]
     branches: [master]
-    paths:
-      - infrastructure/digitalocean/doks/**
-      - infrastructure/scripts/validate-tofu.sh
-      - infrastructure/scripts/check-config.sh
-      - infrastructure/scripts/commit-state.sh
-      - infrastructure/scripts/validate-charts.sh
-      - infrastructure/scripts/verify-cluster.sh
-      - infrastructure/kubernetes/charts/cluster-bootstrap/**
-      - infrastructure/kubernetes/charts/keda/**
-      - infrastructure/kubernetes/charts/traefik/**
-      - infrastructure/kubernetes/environments/*/values-cluster-bootstrap.yaml
-      - infrastructure/kubernetes/environments/*/values-keda.yaml
-      - infrastructure/kubernetes/environments/*/values-traefik.yaml
-      - .github/workflows/03-infrastructure.yml
   workflow_dispatch:
     inputs:
       environment:
@@ -101,6 +94,8 @@ permissions:
   contents: read
 
 env:
+  # The commit CI tested (workflow_run), otherwise the event's commit.
+  SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
   TOFU_VERSION: "1.13.10"
   HELM_VERSION: v4.3.2
   CHARTS: infrastructure/kubernetes/charts
@@ -116,8 +111,12 @@ env:
 jobs:
   environments:
     name: Environments
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    permissions:
+      contents: read
+      actions: read # find the previous successful CI run on master
     outputs:
       matrix: ${{ steps.list.outputs.matrix }}
       name: ${{ steps.list.outputs.name }}
@@ -126,6 +125,7 @@ jobs:
       - name: Check out SecureHub
         uses: actions/checkout@v7
         with:
+          ref: ${{ env.SOURCE_SHA }}
           fetch-depth: 0
           persist-credentials: false
       # Environment names come from the folder names; the secret prefix is the
@@ -135,9 +135,21 @@ jobs:
         env:
           SELECTED: ${{ inputs.environment }}
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || env.SOURCE_SHA }}
+          EVENT: ${{ github.event_name }}
+          CI_CREATED_AT: ${{ github.event.workflow_run.created_at }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
+          # After CI: compare with the commit of the previous successful CI run
+          # on master, so a merge whose CI was cancelled by a later merge is
+          # still included. Without one, compare with the parent commit.
+          if [ "$EVENT" = workflow_run ]; then
+            BASE=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/01-ci.yml/runs?branch=master&event=push&status=success&per_page=20" \
+              --jq "[.workflow_runs[] | select(.head_sha != \"$HEAD\" and .created_at < \"$CI_CREATED_AT\")][0].head_sha // empty")
+            [ -n "$BASE" ] || BASE="$HEAD^"
+            echo "Changes since $BASE"
+          fi
           all=$(find "$DOKS_DIR/environments" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort)
           if [ -n "$SELECTED" ]; then
             printf '%s\n' "$all" | grep -qx "$SELECTED" || {
@@ -168,12 +180,15 @@ jobs:
 
   validate:
     name: Validate OpenTofu
+    needs: environments
+    if: ${{ needs.environments.outputs.matrix != '[]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Check out SecureHub
         uses: actions/checkout@v7
         with:
+          ref: ${{ env.SOURCE_SHA }}
           persist-credentials: false
       - name: Set up OpenTofu
         uses: opentofu/setup-opentofu@v1
@@ -219,6 +234,7 @@ jobs:
       - name: Check out SecureHub
         uses: actions/checkout@v7
         with:
+          ref: ${{ env.SOURCE_SHA }}
           persist-credentials: false
       - name: Check secrets and variables are set
         env:
@@ -271,6 +287,7 @@ jobs:
       - name: Check out SecureHub
         uses: actions/checkout@v7
         with:
+          ref: ${{ env.SOURCE_SHA }}
           persist-credentials: false
       - name: Check out encrypted state
         uses: actions/checkout@v7
@@ -321,7 +338,7 @@ jobs:
     needs: [environments, validate, preflight]
     if: >-
       ${{ needs.environments.outputs.matrix != '[]' && github.ref == 'refs/heads/master' && (
-        github.event_name == 'push' ||
+        github.event_name == 'workflow_run' ||
         (github.event_name == 'workflow_dispatch' && inputs.operation == 'apply' && needs.preflight.outputs.enabled == 'true')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -357,6 +374,7 @@ jobs:
       - name: Check out SecureHub
         uses: actions/checkout@v7
         with:
+          ref: ${{ env.SOURCE_SHA }}
           persist-credentials: false
       - name: Check out encrypted state
         uses: actions/checkout@v7
@@ -511,6 +529,7 @@ jobs:
       - name: Check out SecureHub
         uses: actions/checkout@v7
         with:
+          ref: ${{ env.SOURCE_SHA }}
           persist-credentials: false
       - name: Check out encrypted state
         uses: actions/checkout@v7
@@ -646,6 +665,7 @@ jobs:
       - name: Check out SecureHub
         uses: actions/checkout@v7
         with:
+          ref: ${{ env.SOURCE_SHA }}
           persist-credentials: false
       - name: Check out encrypted state
         uses: actions/checkout@v7
