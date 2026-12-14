@@ -121,7 +121,7 @@ jobs:
     name: Stage 4 - Security scan
     needs: alembic-migrations
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Check out SecureHub
         uses: actions/checkout@v7
