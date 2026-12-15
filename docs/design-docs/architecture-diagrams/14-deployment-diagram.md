@@ -1,4 +1,3 @@
-````markdown
 ```plantuml
 @startuml SecureHub_UML_Deployment
 
@@ -44,6 +43,7 @@ node "DOKS Node Pool: pool-platform\n3–5 × s-4vcpu-8gb\n<<device>>" as pool_p
             artifact "findings-consumer\n<<Deployment>> replicas 2\nidempotent ingest" as findings
             artifact "scans-events\n<<Deployment>> replicas 2\nfinalize scan | AI follow-up" as events
             artifact "recovery\n<<Deployment>> replicas 1\nlease expiry | retry scheduling" as recovery
+            artifact "otel-collector\n<<Deployment>> replicas 1\nOTLP ingest → Grafana Cloud" as otel
         }
 
         package "Namespace: securehub-messaging\nZone: Messaging" as ns_messaging {
@@ -62,6 +62,7 @@ node "DOKS Node Pool: pool-exec\n1–4 × s-4vcpu-8gb | taint zone=execution\n<<
         package "Namespace: securehub-exec\nZone: Restricted Execution" as ns_exec {
             artifact "semgrep-worker\n<<Deployment>> KEDA-scaled 0..N\nSAST | prefetch 1" as semgrep
             artifact "zap-worker\n<<Deployment>> KEDA-scaled 0..N\nDAST | prefetch 1" as zap
+            artifact "scanner-egress-proxy\n<<Deployment>> replicas 2\nper-attempt host authorization" as proxy
         }
     }
 }
@@ -69,6 +70,7 @@ node "DOKS Node Pool: pool-exec\n1–4 × s-4vcpu-8gb | taint zone=execution\n<<
 node "DO Managed PostgreSQL\nprimary + standby | shared schema\n<<device>>" as pg
 node "DO Block Storage\n3 × 10 GiB\n<<device>>" as bs
 node "LLM Provider\n<<external>>" as llm
+node "Grafana Cloud\n<<external>>" as grafana
 node "Approved GitHub Repositories\n<<external>>" as git
 node "Authorized HTTPS Targets\n<<external>>" as targets
 
@@ -98,9 +100,17 @@ semgrep --> rmq : AMQP consume
 zap --> rmq : AMQP consume
 semgrep --> api : /api/internal/scanner-jobs\nclaim | heartbeat | result
 zap --> api : /api/internal/scanner-jobs\nclaim | heartbeat | result
-semgrep --> git : HTTPS clone
-zap --> targets : HTTPS
+semgrep --> proxy : HTTPS CONNECT (authenticated)
+zap --> proxy : HTTPS CONNECT (authenticated)
+proxy --> git : HTTPS clone
+proxy --> targets : HTTPS
 keda ..> ns_exec : <<scale>>
+
+' ---- Observability ----
+api --> otel : OTLP
+semgrep --> otel : OTLP
+zap --> otel : OTLP
+otel --> grafana : OTLP/HTTPS
 
 ' ---- Layout ----
 ns_ingress -[hidden]down- ns_edge
@@ -110,11 +120,11 @@ pool_platform -[hidden]down- pool_exec
 
 note top of ns_exec
     Zone enforcement: default-deny NetworkPolicy;
-    egress only to RabbitMQ, internal API, GitHub (SAST),
-    allow-listed HTTPS (DAST); no database credentials.
+    egress only to RabbitMQ, internal API, OTLP collector and
+    the scanner egress proxy; public HTTPS (GitHub for SAST,
+    allow-listed origins for DAST) only via the proxy;
+    no database credentials.
 end note
 
 @enduml
 ```
-
-````

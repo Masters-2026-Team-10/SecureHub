@@ -36,6 +36,8 @@ cloud "GitHub (SaaS)" as github {
 cloud "Let's Encrypt\nACME CA" as acme
 cloud "LLM Provider\n(Cloudflare AI)" as llm
 cloud "Grafana Cloud\nap-southeast-1" as grafana
+cloud "Amazon Cognito\nidentity provider" as cognito
+cloud "Telegram Bot API" as telegram
 
 cloud "DigitalOcean — region sgp1" as digitalocean {
 
@@ -51,10 +53,12 @@ cloud "DigitalOcean — region sgp1" as digitalocean {
             rectangle "Public Edge\nReact SPA | Platform API Edge" as z_edge
             rectangle "Trusted Control Plane\nIdentity/RBAC | Scan | Findings | AI | Notifications\nRecovery | Findings Consumer | Scan Event Consumer" as z_control
             rectangle "Messaging\nTransactional Outbox Relay\nRabbitMQ cluster (3 quorum members)" as z_messaging
+            rectangle "Observability\nOpenTelemetry Collector (OTLP ingest)" as z_obs
         }
 
         node "Node Pool: pool-exec\n1–4 × s-4vcpu-8gb (cluster-autoscaled)\nTaint: zone=execution:NoSchedule" as pool_exec {
             rectangle "Restricted Execution Zone\nSAST Workers × N (Semgrep)\nDAST Workers × N (OWASP ZAP)\nNo database credentials" as z_exec
+            rectangle "Scanner Egress Proxy\nper-attempt host authorization" as z_proxy
         }
 
         database "DO Managed PostgreSQL\nPrimary + standby (HA) | connection pool\nPITR backups | private VPC endpoint\nOne shared schema" as pg
@@ -74,9 +78,14 @@ z_messaging --> pg : PostgreSQL TLS\n(outbox poll, relay role only)
 z_messaging -- bs : ReadWriteOnce PVC ×3
 z_exec --> z_messaging : AMQP 5672\n(consume SAST/DAST work)
 z_exec --> z_control : internal claim / heartbeat / result\n(cluster-internal only)
-z_exec --> git : TCP 443\nread-only clone (SAST)
-z_exec --> targets : TCP 443\nallow-listed (DAST)
+z_exec --> z_proxy : HTTPS CONNECT\n(authenticated, per-attempt)
+z_proxy --> git : TCP 443\nread-only clone (SAST)
+z_proxy --> targets : TCP 443\nallow-listed (DAST)
 z_control --> llm : HTTPS 443
+z_control --> cognito : OIDC / session validation
+z_control --> telegram : HTTPS 443 (Bot API)
+z_control --> z_obs : OTLP
+z_exec --> z_obs : OTLP
 pool_platform --> acme : ACME challenge
 pool_platform --> grafana : OTLP/HTTPS
 

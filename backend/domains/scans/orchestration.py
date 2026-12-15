@@ -15,6 +15,7 @@ from urllib.parse import urlparse
 from fastapi import HTTPException
 
 from backend.shared.securehub.database import connect
+from backend.domains.notifications.notifications_service import record_notifications_for_project
 from backend.shared.securehub.telemetry import scan_claims, scan_recoveries, scan_transitions, trace_headers
 
 db = connect
@@ -505,6 +506,14 @@ def accept_result(
                 (delay, job_uuid),
             )
             connection.execute("update scan_requests set status='RETRY_WAIT' where id=%s", (scan_id,))
+            record_notifications_for_project(
+                connection,
+                project_id,
+                "SCAN_RETRYING",
+                "Scan retrying",
+                str(normalized_result.get("error") or failure_code or "Scanner failed; scan will be retried")[:500],
+                f"/scans/{scan_id}",
+            )
             scan_transitions.add(1, {"status": "RETRY_WAIT"})
             return {"accepted": True, "acceptanceStatus": acceptance, "duplicate": False, "retry": True}
 
@@ -515,12 +524,13 @@ def accept_result(
             (terminal, str(normalized_result.get("error") or failure_code or "scanner failed")[:1000], scan_id),
         )
         if terminal == "FAILED":
-            connection.execute(
-                "insert into notifications(project_id,user_id,kind,title,body,link) "
-                "select m.project_id,m.user_id,'SCAN_FAILED','Scan failed',%s,%s from project_members m "
-                "left join notification_preferences p on p.project_id=m.project_id and p.user_id=m.user_id "
-                "where m.project_id=%s and coalesce(p.in_app,true)=true and coalesce(p.scan_completed,true)=true",
-                (str(normalized_result.get("error") or failure_code or "Scanner failed")[:500], f"/scans/{scan_id}", project_id),
+            record_notifications_for_project(
+                connection,
+                project_id,
+                "SCAN_FAILED",
+                "Scan failed",
+                str(normalized_result.get("error") or failure_code or "Scanner failed")[:500],
+                f"/scans/{scan_id}",
             )
         scan_transitions.add(1, {"status": terminal})
         return {"accepted": True, "acceptanceStatus": acceptance, "duplicate": False}
@@ -592,12 +602,13 @@ def mark_findings_ingested(event: dict[str, Any]) -> bool:
         ).rowcount
         if updated != 1 or job_updated != 1:
             raise ValueError("scan state changed before FindingsIngested was finalized")
-        connection.execute(
-            "insert into notifications(project_id,user_id,kind,title,body,link) "
-            "select m.project_id,m.user_id,'SCAN_COMPLETED',%s,%s,%s from project_members m "
-            "left join notification_preferences p on p.project_id=m.project_id and p.user_id=m.user_id "
-            "where m.project_id=%s and coalesce(p.in_app,true)=true and coalesce(p.scan_completed,true)=true",
-            (f"Scanner scan {status.lower()}", f"Scanner returned {finding_count} finding(s).", f"/scans/{scan_id}", project_id),
+        record_notifications_for_project(
+            connection,
+            project_id,
+            "SCAN_COMPLETED",
+            f"Scanner scan {status.lower()}",
+            f"Scanner returned {finding_count} finding(s).",
+            f"/scans/{scan_id}",
         )
     scan_transitions.add(1, {"status": status})
     return bool(updated)
@@ -620,12 +631,13 @@ def recover_expired_attempts(limit: int = 100) -> int:
                 "update scan_requests set status='FAILED',completed_at=now(),failure_reason='scan hard deadline expired' where id=%s",
                 (scan_id,),
             )
-            connection.execute(
-                "insert into notifications(project_id,user_id,kind,title,body,link) "
-                "select m.project_id,m.user_id,'SCAN_FAILED','Scan failed','scan hard deadline expired',%s "
-                "from project_members m left join notification_preferences p on p.project_id=m.project_id and p.user_id=m.user_id "
-                "where m.project_id=%s and coalesce(p.in_app,true)=true and coalesce(p.scan_completed,true)=true",
-                (f"/scans/{scan_id}", project_id),
+            record_notifications_for_project(
+                connection,
+                project_id,
+                "SCAN_FAILED",
+                "Scan failed",
+                "scan hard deadline expired",
+                f"/scans/{scan_id}",
             )
             scan_recoveries.add(1, {"reason": "QUEUED_DEADLINE_EXCEEDED"})
             scan_transitions.add(1, {"status": "FAILED"})
@@ -671,6 +683,14 @@ def recover_expired_attempts(limit: int = 100) -> int:
                     (delay, job_id),
                 )
                 connection.execute("update scan_requests set status='RETRY_WAIT' where id=%s", (scan_id,))
+                record_notifications_for_project(
+                    connection,
+                    project_id,
+                    "SCAN_RETRYING",
+                    "Scan retrying",
+                    f"{reason}; scan will be retried",
+                    f"/scans/{scan_id}",
+                )
                 scan_transitions.add(1, {"status": "RETRY_WAIT"})
             else:
                 connection.execute("update scan_jobs set state='FAILED',updated_at=now() where id=%s", (job_id,))
@@ -678,12 +698,13 @@ def recover_expired_attempts(limit: int = 100) -> int:
                     "update scan_requests set status='FAILED',completed_at=now(),failure_reason='worker lease expired after final attempt' where id=%s",
                     (scan_id,),
                 )
-                connection.execute(
-                    "insert into notifications(project_id,user_id,kind,title,body,link) "
-                    "select m.project_id,m.user_id,'SCAN_FAILED','Scan failed','worker lease expired after final attempt',%s "
-                    "from project_members m left join notification_preferences p on p.project_id=m.project_id and p.user_id=m.user_id "
-                    "where m.project_id=%s and coalesce(p.in_app,true)=true and coalesce(p.scan_completed,true)=true",
-                    (f"/scans/{scan_id}", project_id),
+                record_notifications_for_project(
+                    connection,
+                    project_id,
+                    "SCAN_FAILED",
+                    "Scan failed",
+                    "worker lease expired after final attempt",
+                    f"/scans/{scan_id}",
                 )
                 scan_transitions.add(1, {"status": "FAILED"})
             recovered += 1

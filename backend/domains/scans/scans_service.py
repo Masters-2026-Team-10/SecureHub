@@ -22,6 +22,7 @@ from backend.shared.securehub.security import membership as require_membership
 from backend.shared.securehub.validation import is_local_dast_fixture as allow_local_dast_fixture
 from backend.shared.securehub.validation import next_schedule as calculate_next_schedule
 from backend.shared.securehub.validation import validate_scan_target_url
+from backend.domains.notifications.notifications_service import record_notification
 from backend.domains.scans.orchestration import enqueue_scan
 
 logger = logging.getLogger(__name__)
@@ -347,10 +348,14 @@ def _trigger_ai_analysis(project: str, scan_id: uuid.UUID, findings_present: boo
         response.raise_for_status()
     except Exception as exc:
         with db() as connection:
-            connection.execute(
-                "insert into notifications(project_id,user_id,kind,title,body,link) "
-                "values(%s,%s,'AI_ANALYSIS_FAILED','AI analysis failed',%s,%s)",
-                (project, requester[0], str(exc)[:500], f"/scans/{scan_id}"),
+            record_notification(
+                connection,
+                project,
+                requester[0],
+                "AI_ANALYSIS_FAILED",
+                "AI analysis failed",
+                str(exc)[:500],
+                f"/scans/{scan_id}",
             )
 
 

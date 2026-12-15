@@ -44,7 +44,7 @@ The scanner tables each have defined responsibilities.
 
 #### Scenario: findings
 - **WHEN** findings are ingested
-- **THEN** `findings` stores normalized findings for the scan; `attempt_id` and `fingerprint` link imported findings to their accepted worker attempt and make ingestion idempotent
+- **THEN** `findings` stores normalized findings for the scan; `attempt_id` links imported findings to their accepted worker attempt, and uniqueness on `(project_id, scan_id, fingerprint)` makes ingestion idempotent per scan
 
 ### Requirement: Raw reports are internal evidence
 Raw reports are evidence for internal use and are not included in public API responses.
