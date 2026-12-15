@@ -1,112 +1,178 @@
 ```plantuml
+
+
 @startuml SecureHub_Logical_Architecture
 
-title SecureHub Scanner Architecture
+title SecureHub — Logical Architecture
+
+top to bottom direction
 
 skinparam shadowing false
 skinparam componentStyle rectangle
 skinparam nodesep 35
 skinparam ranksep 40
+skinparam linetype ortho
+
+skinparam rectangleBackgroundColor #f8f9fa
+skinparam componentBackgroundColor #e8f4fd
+skinparam databaseBackgroundColor #fff3e0
+skinparam cloudBackgroundColor #f8f9fa
 
 actor "User" as user
 
-rectangle "Public Edge" as edge {
+' ==========================================================
+' PUBLIC EDGE — PRESENTATION AND API BOUNDARY
+' ==========================================================
+
+rectangle "Public Edge\n<<subsystem>>" as edge {
+
     component "React SPA" as spa
-    component "Platform API Edge\nSession | Domain Routing" as gateway
+
+    component "Platform API Edge\n<<subsystem>>\nSession | Domain Routing" as gateway
 }
 
-rectangle "Trusted Control Plane" as trusted {
-    component "Scan API\nCreate | Cancel | Status" as scan
-    component "Recovery Role\nLease Expiry | Retry Scheduling" as recovery
-    component "Findings API + Consumer\nIdempotent Ingest" as findings
-    component "Scan Event Consumer\nFinalize Scan | AI Follow-up" as scan_events
-    component "AI Analysis Service" as ai
-    component "Identity / RBAC" as identity
-    component "Notifications" as notifications
-    database "Shared PostgreSQL\nscan_requests | scan_jobs | scan_attempts\nscan_attempt_results | outbox/inbox | findings" as db
+' ==========================================================
+' TRUSTED CONTROL PLANE — APPLICATION LOGIC
+' ==========================================================
+
+rectangle "Trusted Control Plane\n<<subsystem>>" as trusted {
+
+    component "Identity / RBAC\n<<control>>" as identity
+
+    component "Scan API\n<<control>>\nCreate | Cancel | Status" as scan
+
+    component "Recovery Role\n<<control>>\nLease Expiry | Retry Scheduling" as recovery
+
+    component "Findings API\n<<subsystem>>" as findings_api
+
+    component "Findings Consumer\n<<control>>\nIdempotent Ingest" as findings_consumer
+
+    component "Scan Event Consumer\n<<control>>\nFinalize Scan | AI Follow-up" as scan_events
+
+    component "AI Analysis Service\n<<control>>" as ai
+
+    component "Notifications\n<<control>>" as notifications
+
+    package "Domain Entities" as domain {
+
+        entity "Scan Request\n<<entity>>" as scan_request
+
+        entity "Scan Job\n<<entity>>" as scan_job
+
+        entity "Scan Attempt\n<<entity>>" as scan_attempt
+
+        entity "Scan Attempt Result\n<<entity>>" as scan_result
+
+        entity "Finding\n<<entity>>" as finding
+
+        entity "Inbox / Outbox Message\n<<entity>>" as messages
+    }
+
+    database "Shared PostgreSQL\n<<infrastructure>>\nscan_requests | scan_jobs | scan_attempts\nscan_attempt_results | inbox/outbox | findings" as db
 }
 
-rectangle "Messaging" as messaging {
-    component "Transactional Outbox Relay\nPublisher Confirms" as relay
-    queue "RabbitMQ Durable Queues\nSAST | DAST | Findings Events | DLQs" as rabbit
+' ==========================================================
+' MESSAGING — ASYNCHRONOUS COMMUNICATION BOUNDARY
+' ==========================================================
+
+rectangle "Messaging\n<<subsystem>>" as messaging {
+
+    component "Transactional Outbox Relay\n<<infrastructure>>\nPublisher Confirms" as relay
+
+    queue "RabbitMQ Durable Queues\n<<infrastructure>>\nSAST | DAST | Findings Events | DLQs" as rabbit
 }
 
-rectangle "Restricted Execution Zone" as execution {
-    component "SAST Workers × N\nSemgrep | Prefetch 1" as sast
-    component "DAST Workers × N\nOWASP ZAP | Prefetch 1" as dast
+' ==========================================================
+' RESTRICTED EXECUTION — SECURITY BOUNDARY
+' ==========================================================
+
+rectangle "Restricted Execution Zone\n<<subsystem>>" as execution {
+
+    component "SAST Workers × N\n<<control>>\nSemgrep | Prefetch 1" as sast
+
+    component "DAST Workers × N\n<<control>>\nOWASP ZAP | Prefetch 1" as dast
 }
 
-cloud "Approved GitHub Repositories" as git
-cloud "Authorized HTTPS Targets" as targets
-cloud "LLM Provider" as llm
+' ==========================================================
+' EXTERNAL SYSTEMS
+' ==========================================================
+
+cloud "Approved GitHub Repositories\n<<boundary>>" as git
+
+cloud "Authorized HTTPS Targets\n<<boundary>>" as targets
+
+cloud "LLM Provider\n<<boundary>>" as llm
+
+' ==========================================================
+' USER INTERACTION
+' ==========================================================
 
 user --> spa
 spa --> gateway
+
 gateway --> identity
 gateway --> scan
-gateway --> findings
+gateway --> findings_api
 
-scan --> db : transactional request/job/outbox
-recovery --> db : expire leases and schedule retries
-db --> relay : committed outbox rows
-relay --> rabbit : persistent publish + confirm
+' ==========================================================
+' DOMAIN OPERATIONS AND PERSISTENCE
+' ==========================================================
+
+scan --> db : Transactional request/job/outbox
+
+recovery --> db : Expire leases / schedule retries
+
+findings_api --> db : Query findings
+
+findings_consumer --> db : Validate result / write findings
+
+scan_events --> db : Finalize after ingestion
+
+notifications --> db : Read notification events
+
+db ..> relay : Committed outbox rows
+
+' ==========================================================
+' ASYNCHRONOUS MESSAGING
+' ==========================================================
+
+relay --> rabbit : Persistent publish + confirm
+
 rabbit --> sast : SAST work
 rabbit --> dast : DAST work
-rabbit --> findings : FindingsIngestRequested
+rabbit --> findings_consumer : FindingsIngestRequested
 rabbit --> scan_events : FindingsIngested
 
-sast --> scan : internal claim / heartbeat / result
-dast --> scan : internal claim / heartbeat / result
-scan --> db : verify fence/lease; save raw + normalized JSONB
+' ==========================================================
+' SCAN EXECUTION
+' ==========================================================
 
-findings --> db : read accepted result; write findings + outbox
-scan_events --> db : finalize after ingestion
-scan_events --> ai : optional AI follow-up
-ai --> llm
-notifications --> db
+sast --> scan : Internal claim / heartbeat / result
+dast --> scan : Internal claim / heartbeat / result
 
-sast --> git : read-only clone of approved source
-dast --> targets : allow-listed targets only
+scan --> db : Verify fence/lease\nSave raw + normalized JSONB
 
-note top of db
-    One shared PostgreSQL schema is used today.
-    It is the source of truth for scan state,
-    attempts, leases, results, and inbox/outbox.
-    Raw scanner JSON is stored in raw_report_json (jsonb).
-    It is not returned by a public API.
-    MinIO/S3 is deferred for team discussion.
-end note
+' ==========================================================
+' AI ANALYSIS
+' ==========================================================
 
-note right of scan
-    Scan lifecycle:
-    QUEUED → RUNNING → PROCESSING_RESULTS
-    RUNNING → RETRY_WAIT → QUEUED
-    terminal: SUCCEEDED | INCOMPLETE | FAILED | CANCELLED
-    cancellation: CANCELLATION_REQUESTED → CANCELLED
+scan_events --> ai : Optional AI follow-up
+ai --> llm : HTTPS API
 
-    Each attempt has its own lease and fencing token.
-    Only the current, unexpired attempt can be accepted.
-end note
+' ==========================================================
+' EXTERNAL SCAN TARGETS
+' ==========================================================
 
-note right of execution
-    Workers have no database credentials.
-    They use the internal Scan API and RabbitMQ.
-    They run one scan at a time per container,
-    in an ephemeral workspace with time limits.
-end note
+sast --> git : Read-only clone\nApproved source
+dast --> targets : Allow-listed targets only
 
-note right of rabbit
-    At-least-once delivery; duplicate deliveries are expected.
-    RabbitMQ does not own scan state or decide result authority.
-    Recovery detects expired DB leases, creates retries,
-    and redrives Findings events without inbox markers.
-end note
+' ==========================================================
+' DOMAIN ENTITY PERSISTENCE
+' ==========================================================
 
-note bottom of trusted
-    Authentication, Scan, Findings, AI, and Notification APIs
-    are domain modules in one platform API deployment.
-    Recovery, relay, and event consumers remain separate processes.
-end note
+domain ..> db : Persisted domain state
 
 @enduml
+
+
 ```

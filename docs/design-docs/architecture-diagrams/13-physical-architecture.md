@@ -1,131 +1,108 @@
 ```plantuml
-
 @startuml SecureHub_Physical_Architecture
 
-title SecureHub — Physical Architecture (Target Production)\nDigitalOcean sgp1 | DigitalOcean Kubernetes (DOKS)\nRealizes: "SecureHub Scanner Architecture" (logical view)
+title SecureHub — Physical Architecture (Target Production)\nDigitalOcean sgp1 | DigitalOcean Kubernetes (DOKS)
+
+top to bottom direction
+scale 0.85
 
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam nodesep 40
-skinparam ranksep 60
+skinparam nodesep 30
+skinparam ranksep 50
 skinparam nodeBackgroundColor #e8f4fd
 skinparam rectangleBackgroundColor #ffffff
+skinparam artifactBackgroundColor #fff8e1
+skinparam componentBackgroundColor #e8f5e9
 skinparam databaseBackgroundColor #fff3e0
 skinparam cloudBackgroundColor #f8f9fa
 
-' ==========================================================
-' Responsibility of this view:
-'   WHERE the system runs and HOW it is connected.
-'   Infrastructure resources, network segments, trust perimeters,
-'   managed services, capacity and scaling mechanisms.
-'   (Software artifacts and replica counts: see Deployment diagram.)
-' ==========================================================
+' Notation (UML deployment):
+'   <<device>> / <<executionEnvironment>>  nodes
+'   <<container image>> artifact  ..> <<manifest>>  <<component>>
 
-actor "Users" as users
+rectangle "DigitalOcean — Singapore (sgp1)" as digitalocean {
 
-cloud "Public Internet" as internet {
-    cloud "Approved GitHub Repositories\n(read-only source)" as git
-    cloud "Authorized HTTPS Targets\n(allow-listed DAST targets)" as targets
-}
+    node "DO DNS\n<<managed service>>\nA record → Load Balancer" as dns
+    node "Regional Load Balancer\n<<managed service>>\nTCP 80/443 | health-checked" as lb
+    node "DOKS Control Plane\n<<managed service>>\nAPI server | scheduler | cluster autoscaler" as cp
 
-cloud "GitHub (SaaS)" as github {
-    node "GitHub Actions\nCI/CD runner" as actions
-    artifact "GHCR\nghcr.io/masters-2026-team-10" as ghcr
-}
+    rectangle "VPC 10.40.0.0/20" as vpc {
 
-cloud "Let's Encrypt\nACME CA" as acme
-cloud "LLM Provider\n(Cloudflare AI)" as llm
-cloud "Grafana Cloud\nap-southeast-1" as grafana
-cloud "Amazon Cognito\nidentity provider" as cognito
-cloud "Telegram Bot API" as telegram
+        rectangle "DOKS Cluster" as cluster {
 
-cloud "DigitalOcean — region sgp1" as digitalocean {
+            ' =====================================================
+            node "Node Pool: pool-platform\n<<device>>\n3–5 × s-4vcpu-8gb | autoscaled" as platform {
+                node "Kubernetes / containerd\n<<executionEnvironment>>" as env_platform {
 
-    node "DO DNS\nA record → Load Balancer" as dns
+                    rectangle "Public Edge\n<<logical zone>>" as z_edge {
+                        artifact "traefik\n<<container image>>" as art_traefik
+                        component "Ingress Controller\n<<component>>\nTLS termination" as cmp_ingress
+                        artifact "securehub-web\n<<container image>>" as art_web
+                        component "React SPA\n<<component>>\nnginx static" as cmp_spa
+                    }
 
-    node "DOKS Control Plane\n<<managed, HA>>\nAPI server | scheduler | cluster autoscaler" as doks_cp
+                    rectangle "Trusted Control Plane\n<<logical zone>>" as z_control {
+                        artifact "securehub-platform\n<<container image>>" as art_platform
+                        component "Platform API\n<<component>>\nEdge | Identity/RBAC | Scan\nFindings | AI | Notifications" as cmp_api
+                        component "Recovery Role\n<<component>>" as cmp_recovery
+                        component "Findings Consumer\n<<component>>" as cmp_findings
+                        component "Scan Event Consumer\n<<component>>" as cmp_events
+                    }
 
-    rectangle "VPC 10.40.0.0/20\nPod CIDR 10.244.0.0/16 | Service CIDR 10.245.0.0/16" as vpc {
+                    rectangle "Messaging\n<<logical zone>>" as z_messaging {
+                        artifact "securehub-platform\n<<container image>>" as art_platform2
+                        component "Outbox Relay\n<<component>>" as cmp_relay
+                        artifact "rabbitmq 3.13-management\n<<container image>>" as art_rabbit
+                        component "RabbitMQ Broker ×3\n<<component>>\nquorum queues | DLQs" as cmp_broker
+                    }
 
-        node "Regional Load Balancer\nTCP 80/443 → Traefik NodePort\nhealth-checked" as lb
+                    rectangle "Platform Services\n<<cross-cutting, not a logical zone>>" as z_services {
+                        artifact "keda-operator\n<<container image>>" as art_keda
+                        component "KEDA Scaler\n<<component>>" as cmp_keda
+                        artifact "otel-collector\n<<container image>>" as art_otel
+                        component "OTLP Collector\n<<component>>" as cmp_otel
+                    }
+                }
+            }
 
-        node "Node Pool: pool-platform\n3–5 × s-4vcpu-8gb (cluster-autoscaled)\nPod anti-affinity across nodes" as pool_platform {
-            rectangle "Public Edge\nReact SPA | Platform API Edge" as z_edge
-            rectangle "Trusted Control Plane\nIdentity/RBAC | Scan | Findings | AI | Notifications\nRecovery | Findings Consumer | Scan Event Consumer" as z_control
-            rectangle "Messaging\nTransactional Outbox Relay\nRabbitMQ cluster (3 quorum members)" as z_messaging
-            rectangle "Observability\nOpenTelemetry Collector (OTLP ingest)" as z_obs
+            ' =====================================================
+            node "Node Pool: pool-exec\n<<device>>\n1–4 × s-4vcpu-8gb | taint zone=execution" as execution {
+                node "Kubernetes / containerd\n<<executionEnvironment>>" as env_exec {
+
+                    rectangle "Restricted Execution Zone\n<<logical zone>>" as z_exec {
+                        artifact "securehub-semgrep-worker\n<<container image>>" as art_semgrep
+                        component "SAST Worker × N\n<<component>>\nSemgrep | prefetch 1" as cmp_sast
+                        artifact "securehub-zap-worker\n<<container image>>" as art_zap
+                        component "DAST Worker × N\n<<component>>\nOWASP ZAP | prefetch 1" as cmp_dast
+                        artifact "scanner-egress-proxy\n<<container image>>" as art_proxy
+                        component "Scanner Egress Proxy\n<<component>>\nper-attempt host authorization" as cmp_proxy
+                    }
+                }
+            }
         }
 
-        node "Node Pool: pool-exec\n1–4 × s-4vcpu-8gb (cluster-autoscaled)\nTaint: zone=execution:NoSchedule" as pool_exec {
-            rectangle "Restricted Execution Zone\nSAST Workers × N (Semgrep)\nDAST Workers × N (OWASP ZAP)\nNo database credentials" as z_exec
-            rectangle "Scanner Egress Proxy\nper-attempt host authorization" as z_proxy
-        }
-
-        database "DO Managed PostgreSQL\nPrimary + standby (HA) | connection pool\nPITR backups | private VPC endpoint\nOne shared schema" as pg
     }
-
-    database "DO Block Storage\n3 × 10 GiB volumes\nstorageClass do-block-storage-retain\n(RabbitMQ quorum members)" as bs
 }
 
-' ---------- Ingress path ----------
-users --> dns : DNS lookup
-users --> lb : HTTPS 443
-lb --> z_edge : TCP 80/443 via NodePort\n(Traefik TLS termination)
+cloud "Supabase PostgreSQL\n<<external system>>\nSingapore session pooler\nshared schema" as postgres
+cloud "Amazon Cognito\n<<external system>>" as cognito
+cloud "Cloudflare AI\n<<external system>>\nLLM Provider" as llm
+cloud "Telegram Bot API\n<<external system>>" as telegram
+cloud "Grafana Cloud\n<<external system>>\nap-southeast-1" as grafana
+cloud "Let's Encrypt\n<<external system>>" as acme
+cloud "Approved GitHub Repositories\n<<external system>>" as git
+cloud "Authorized HTTPS Targets\n<<external system>>" as targets
 
-' ---------- Data plane paths (mirror logical flows) ----------
-z_control --> pg : PostgreSQL TLS\n(state, results, findings, inbox/outbox)
-z_messaging --> pg : PostgreSQL TLS\n(outbox poll, relay role only)
-z_messaging -- bs : ReadWriteOnce PVC ×3
-z_exec --> z_messaging : AMQP 5672\n(consume SAST/DAST work)
-z_exec --> z_control : internal claim / heartbeat / result\n(cluster-internal only)
-z_exec --> z_proxy : HTTPS CONNECT\n(authenticated, per-attempt)
-z_proxy --> git : TCP 443\nread-only clone (SAST)
-z_proxy --> targets : TCP 443\nallow-listed (DAST)
-z_control --> llm : HTTPS 443
-z_control --> cognito : OIDC / session validation
-z_control --> telegram : HTTPS 443 (Bot API)
-z_control --> z_obs : OTLP
-z_exec --> z_obs : OTLP
-pool_platform --> acme : ACME challenge
-pool_platform --> grafana : OTLP/HTTPS
+' ---------------- Layout ----------------
+dns -[hidden]right- lb
+lb -[hidden]down- cp
+z_edge -[hidden]down- z_control
+z_control -[hidden]down- z_messaging
+z_messaging -[hidden]down- z_services
+platform -[hidden]right- execution
 
-' ---------- Management & CI/CD ----------
-actions --> ghcr : docker push
-actions --> doks_cp : Helm / kubectl / OpenTofu\n(HTTPS, DO API token)
-ghcr ..> pool_platform : image pull
-ghcr ..> pool_exec : image pull
-doks_cp ..> pool_platform : manages / autoscales
-doks_cp ..> pool_exec : manages / autoscales
 
-note top of z_exec
-    Isolation of the Restricted Execution Zone (logical trust zone):
-    - dedicated, tainted node pool (no co-tenancy with control plane)
-    - default-deny NetworkPolicy; FQDN egress allow-list
-    - blocked egress: VPC CIDR, pod/service CIDR, 169.254.169.254
-    - only reachable services: RabbitMQ, internal Scan API, OTLP collector
-end note
-
-note bottom of pg
-    Managed service replaces the preprod external Supabase instance.
-    Trusted sources = this DOKS cluster only; no public endpoint.
-    Backups are managed by the provider (daily + PITR).
-end note
-
-note right of lb
-    Replaces preprod hostPort + DuckDNS: the public address is a stable
-    load-balancer IP, so no dynamic DNS updater is required.
-    Worker nodes accept inbound traffic only from the load balancer
-    and the VPC (cloud firewall).
-end note
-
-note top of doks_cp
-    Two distinct scaling mechanisms:
-    - KEDA (in cluster) scales scanner worker PODS on queue depth.
-    - DOKS cluster autoscaler adds/removes NODES in response to
-      unschedulable pods (pool-exec: 1–4 nodes).
-    DOKS nodes of a pool share one datacenter (sgp1): HA is node-level,
-    not availability-zone-level.
-end note
 
 @enduml
 
