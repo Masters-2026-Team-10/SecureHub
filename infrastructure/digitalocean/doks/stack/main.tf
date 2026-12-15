@@ -123,6 +123,10 @@ resource "digitalocean_project" "this" {
 # detached, and waits until the project is empty. A rebuilt cluster never
 # reattaches old volumes, so keeping them would only cost money. Anything else
 # in the project is left alone, and the destroy then stops here.
+# The project's resource list lags behind deletes: a cluster that is already
+# gone can reappear in it for a while. Deleting the project moves what that
+# list holds to the default project, which then fails with 404 "could not find
+# cluster". So the project must list as empty on 3 checks in a row, 10s apart.
 resource "terraform_data" "project_empty_before_delete" {
   input = digitalocean_project.this.id
 
@@ -132,6 +136,7 @@ resource "terraform_data" "project_empty_before_delete" {
     environment = { PROJECT_ID = self.output }
     command     = <<-EOT
       api() { curl -fsS --max-time 30 -H "Authorization: Bearer $TF_VAR_do_token" "$@" "https://api.digitalocean.com/v2/$path"; }
+      empty_checks=0
       for attempt in $(seq 1 90); do
         path="projects/$PROJECT_ID/resources?per_page=200"
         if ! body=$(api); then
@@ -140,7 +145,14 @@ resource "terraform_data" "project_empty_before_delete" {
           continue
         fi
         urns=$(printf '%s' "$body" | jq -r '.resources[].urn')
-        [ -z "$urns" ] && exit 0
+        if [ -z "$urns" ]; then
+          empty_checks=$((empty_checks + 1))
+          [ "$empty_checks" -ge 3 ] && exit 0
+          echo "Project $PROJECT_ID is empty ($empty_checks of 3 checks); confirming."
+          sleep 10
+          continue
+        fi
+        empty_checks=0
         for urn in $urns; do
           case "$urn" in do:volume:*) ;; *) continue ;; esac
           path="volumes/$${urn#do:volume:}"
