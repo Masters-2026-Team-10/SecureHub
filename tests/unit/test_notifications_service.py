@@ -111,6 +111,57 @@ def test_read_all_notifications_returns_updated_count():
     assert connection.cursor.statements[0][1] == ("project-id", "user-id")
 
 
+def test_record_notification_inserts_one_row_for_one_user():
+    connection = FakeConnection(FakeCursor())
+
+    notifications_service.record_notification(
+        connection.cursor,
+        "project-id",
+        "user-id",
+        "AI_ANALYSIS_FAILED",
+        "AI analysis failed",
+        "provider unavailable",
+        "/scans/scan-id",
+    )
+
+    query, params = connection.cursor.statements[0]
+    assert "insert into notifications(project_id,user_id,kind,title,body,link)" in query
+    assert "values(%s,%s,%s,%s,%s,%s)" in query
+    assert params == (
+        "project-id",
+        "user-id",
+        "AI_ANALYSIS_FAILED",
+        "AI analysis failed",
+        "provider unavailable",
+        "/scans/scan-id",
+    )
+
+
+def test_record_notifications_for_project_gates_on_preferences():
+    connection = FakeConnection(FakeCursor())
+
+    notifications_service.record_notifications_for_project(
+        connection.cursor,
+        "project-id",
+        "SCAN_RETRYING",
+        "Scan retrying",
+        "worker lease expired; scan will be retried",
+        "/scans/scan-id",
+    )
+
+    query, params = connection.cursor.statements[0]
+    assert "from project_members m" in query
+    assert "coalesce(p.in_app,true)=true" in query
+    assert "coalesce(p.scan_completed,true)=true" in query
+    assert params == (
+        "SCAN_RETRYING",
+        "Scan retrying",
+        "worker lease expired; scan will be retried",
+        "/scans/scan-id",
+        "project-id",
+    )
+
+
 def test_save_preferences_requires_telegram_configuration():
     payload = PreferenceIn(telegram=True)
     with patch.object(notifications_service, "membership", return_value=(("user-id",), "EDITOR")):

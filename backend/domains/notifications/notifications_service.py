@@ -39,6 +39,50 @@ def membership(
     return require_membership(project, credential, db, actor, write, owner)
 
 
+def record_notification(
+    connection: Any,
+    project_id: Any,
+    user_id: Any,
+    kind: str,
+    title: str,
+    body: str,
+    link: str | None,
+) -> None:
+    """Insert one notification on the caller's connection.
+
+    The caller owns the transaction, so recording stays atomic with the
+    state change that produced the notification (architecture doc 15:
+    Scan Orchestration must not write notification tables directly).
+    """
+
+    connection.execute(
+        "insert into notifications(project_id,user_id,kind,title,body,link) "
+        "values(%s,%s,%s,%s,%s,%s)",
+        (project_id, user_id, kind, title, body, link),
+    )
+
+
+def record_notifications_for_project(
+    connection: Any,
+    project_id: Any,
+    kind: str,
+    title: str,
+    body: str,
+    link: str | None,
+) -> None:
+    """Notify every project member who has in-app scan notifications enabled."""
+
+    connection.execute(
+        "insert into notifications(project_id,user_id,kind,title,body,link) "
+        "select m.project_id,m.user_id,%s,%s,%s,%s from project_members m "
+        "left join notification_preferences p "
+        "on p.project_id=m.project_id and p.user_id=m.user_id "
+        "where m.project_id=%s and coalesce(p.in_app,true)=true "
+        "and coalesce(p.scan_completed,true)=true",
+        (kind, title, body, link, project_id),
+    )
+
+
 def list_notifications(project: str, credential: str | None) -> dict[str, Any]:
     """Return project-scoped notifications and the user's preferences."""
 

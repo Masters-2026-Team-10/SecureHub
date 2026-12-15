@@ -32,6 +32,7 @@ Action-result messages (saved, created, queued, failed) go through `const notify
 - The default branch is read from GitHub by the API (`repositories/default-branch`), never guessed: a hard-coded `main` fails every clone of a `master` repository. Detection must not overwrite a branch the user typed, and saving a source on another branch must update that source after showing it will change.
 - A scan that finished and imported findings is Completed even when the scanner reports per-file parse warnings or rule timeouts. Show `scannerWarnings` as a coverage note in the scan drawer, never as a failure; `INCOMPLETE` means the scanner reported error-level problems, and its findings stay viewable.
 - `VIEWER` is read-only. After a run, `reload()` page resources and let scan polling take over; do not refetch everything.
+- Cancel lives in the scan drawer for `QUEUED`, `RUNNING` and `RETRY_WAIT` only; `PROCESSING_RESULTS` cannot be cancelled. `ScanHistory` shows it only when given `onCancel`, so leave it out for `VIEWER`.
 - Scan target links are named `<visible target>, inspect scan`.
 - A SAST scan stores its repository id as the target, so every scan of that source carries the same UUID. Show the repository name, not the raw id; keep the id only as the fallback when the source is no longer in the loaded list.
 - The row's Edit (pencil) action opens the full form for every field, frequency included. Saving a duplicate source switches the form to editing the saved configuration.
@@ -46,5 +47,6 @@ Action-result messages (saved, created, queued, failed) go through `const notify
 ## Project settings (`/projects/:id/settings`)
 
 - Only `OWNER` sees membership and invitation controls. Everyone manages their own notification preferences.
+- Removing access asks for confirmation in the person's access dialog. Never offer it on the caller's own row: the API refuses it, and a project must keep at least one Owner (409).
 - Partial member-load failures are listed (`Could not load members for: …`), not hidden. Do not show people outside projects the caller can open.
 - Telegram linking returns a URL only.

@@ -3,8 +3,6 @@
 ## 1. Context Map
 
 ```plantuml
-Securehub ddd
- · PUML
 @startuml SecureHub_Context_Map
  
 title SecureHub — Bounded Context Map\nDomain view derived from the logical architecture (no deployment concerns)
@@ -30,7 +28,7 @@ rectangle "Scan Orchestration\n<<Bounded Context>> <<Core>>\nLogical: Scan API |
 }
  
 rectangle "Scanner Execution\n<<Bounded Context>> <<Supporting>>\nLogical: SAST / DAST Workers\n(no persistent aggregates, no database)" as exc {
-    component "Scan run (transient)\nSemgrep adapter | OWASP ZAP adapter" as ex_core
+    component "Scan run (transient)\nSemgrep adapter | OWASP ZAP adapter\nNormalization ACL (raw report → normalized result v1)" as ex_core
 }
  
 rectangle "Findings\n<<Bounded Context>> <<Core>>\nLogical: Findings API + Consumer" as fnc {
@@ -76,8 +74,9 @@ aic --> llm_ext : ACL\nprovider-agnostic client
 note bottom of scc
     Core domain. Aggregate root ScanRequest owns ScanJob, ScanAttempt
     and ScanAttemptResult. Enforces fencing tokens, lease expiry,
-    attempt limits and the scan state machine. Also hosts the ACL that
-    normalizes raw scanner reports into the normalized result.
+    attempt limits and the scan state machine. Validates the normalized
+    result submitted by Scanner Execution, whose adapters host the ACL
+    that normalizes raw scanner reports.
 end note
  
 note bottom of fnc
@@ -136,7 +135,7 @@ package "Scan Orchestration Context" {
         --
         + enqueue() : ScannerJobRequested
         + requestCancel() : status → CANCELLATION_REQUESTED
-        + finalize(outcome) : status → SUCCEEDED | INCOMPLETE | FAILED
+        + finalize(outcome) : status → SUCCEEDED | INCOMPLETE | FAILED | CANCELLED
     }
 
     class "ScanJob\n<<Entity>>" as ScanJob {
@@ -153,7 +152,7 @@ package "Scan Orchestration Context" {
         --
         + claim(worker_id) : ScanAttempt
         + scheduleRetry(delay) : state → RETRY_WAIT
-        + expire() : state → FAILED
+        + expire() : attempt → TIMED_OUT, then RETRY_WAIT | FAILED | CANCELLED
     }
 
     class "ScanAttempt\n<<Entity>>" as ScanAttempt {
@@ -161,9 +160,8 @@ package "Scan Orchestration Context" {
         + attempt_number : int
         + worker_id : string
         + fencing_token : int
-        + state : RUNNING | SUCCEEDED | INCOMPLETE | FAILED | CANCELLED
+        + state : RUNNING | SUCCEEDED | INCOMPLETE | FAILED | TIMED_OUT | CANCELLED
         + lease_expires_at : timestamp
-        + hard_deadline_at : timestamp
         + started_at : timestamp
         + last_heartbeat_at : timestamp
         + finished_at : timestamp?
@@ -197,10 +195,6 @@ package "Scan Orchestration Context" {
         CANCELLED
     }
 
-    class "ScanResultNormalizer\n<<Domain Service / ACL>>" as Normalizer {
-        + normalize(raw_report) : normalized_result
-    }
-
     class "ScanApi\n<<Application Service>>\nLogical: Scan API" as ScanApi {
         + createScan(project, target, idempotency_key)
         + cancelScan(scan_id)
@@ -228,7 +222,6 @@ package "Scan Orchestration Context" {
     ScanJob ..> ScanStatus : state
     ScanApi ..> ScanRequest : creates / cancels
     ScanApi ..> ScanAttempt : claim / heartbeat / result
-    ScanAttempt ..> Normalizer : uses
     Recovery ..> ScanJob : expire / retry
     ScanEvents ..> ScanRequest : finalize
 }
@@ -239,6 +232,8 @@ package "Reliable Messaging (persistence pattern, not domain model)" {
         + aggregate_type : string
         + aggregate_id : UUID
         + event_type : string
+        + event_version : int
+        + exchange_name : string
         + routing_key : string
         + payload : JSONB
         + status : PENDING | PUBLISHED
@@ -247,13 +242,15 @@ package "Reliable Messaging (persistence pattern, not domain model)" {
         + available_at : timestamp
         + published_at : timestamp?
         + publish_attempts : int
+        + last_error : string?
+        + created_at : timestamp
     }
 
     class "InboxEvent\n<<Infrastructure>>" as InboxEvent {
         + event_id : UUID
         + consumer_name : string
         + payload_sha256 : string
-        + received_at : timestamp
+        + processed_at : timestamp
         --
         unique(event_id, consumer_name)
     }
@@ -269,7 +266,6 @@ package "Domain Events (Published Language)" {
         scanId : UUID
         scanType : SAST | DAST
         correlationId : UUID
-        targetSnapshot : JSONB
     }
 
     class "FindingsIngestRequested\n<<Domain Event>>" as EvtIngestReq {
@@ -279,6 +275,7 @@ package "Domain Events (Published Language)" {
         occurredAt : ISO-8601
         projectId : UUID
         scanId : UUID
+        jobId : UUID
         attemptId : UUID
         outcome : SUCCEEDED | INCOMPLETE
     }
@@ -311,6 +308,8 @@ note top of ScanRequest
     terminal: SUCCEEDED | INCOMPLETE | FAILED | CANCELLED
     Each attempt has its own lease and fencing token;
     only the current, unexpired attempt can be accepted.
+    Cancellation does not interrupt PROCESSING_RESULTS: a result has
+    already been accepted and findings finalization is in progress.
 end note
 
 note bottom of ScanAttemptResult
@@ -333,7 +332,7 @@ end note
 
 ---
 
-## 3. Bounded Context Detail — Findings (supporting domain)
+## 3. Bounded Context Detail — Findings (core domain)
 
 ```plantuml
 @startuml SecureHub_Findings_Aggregate
@@ -357,11 +356,15 @@ package "Findings Context" {
         + scanner : string
         + rule_id : string
         + title : string
-        + severity : INFO | LOW | MEDIUM | HIGH | CRITICAL
+        + severity : INFO | LOW | MEDIUM | HIGH | CRITICAL | WARNING | ERROR
         + location : string?
         + evidence : JSONB
+        + review_state : string
+        + assignee : string?
+        + resolved_at : timestamp?
         + fingerprint : string
         + created_at : timestamp
+        + updated_at : timestamp
         --
         fingerprint = SHA-256({scanner, ruleId, location, title})
         unique(project_id, scan_id, fingerprint)
