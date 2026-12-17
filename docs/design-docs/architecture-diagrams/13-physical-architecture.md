@@ -1,110 +1,120 @@
 ```plantuml
+
 @startuml SecureHub_Physical_Architecture
 
-title SecureHub — Physical Architecture (Target Production)\nDigitalOcean sgp1 | DigitalOcean Kubernetes (DOKS)
+title SecureHub — Physical Architecture (Target Production)\nDigitalOcean Singapore | DOKS | Supabase
 
 top to bottom direction
-scale 0.85
 
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam nodesep 30
-skinparam ranksep 50
-skinparam nodeBackgroundColor #e8f4fd
-skinparam rectangleBackgroundColor #ffffff
-skinparam artifactBackgroundColor #fff8e1
-skinparam componentBackgroundColor #e8f5e9
-skinparam databaseBackgroundColor #fff3e0
-skinparam cloudBackgroundColor #f8f9fa
+skinparam nodesep 35
+skinparam ranksep 45
+skinparam componentStyle rectangle
 
-' Notation (UML deployment):
-'   <<device>> / <<executionEnvironment>>  nodes
-'   <<container image>> artifact  ..> <<manifest>>  <<component>>
+actor "Users" as users
 
-rectangle "DigitalOcean — Singapore (sgp1)" as digitalocean {
+cloud "Internet" as internet
 
-    node "DO DNS\n<<managed service>>\nA record → Load Balancer" as dns
-    node "Regional Load Balancer\n<<managed service>>\nTCP 80/443 | health-checked" as lb
-    node "DOKS Control Plane\n<<managed service>>\nAPI server | scheduler | cluster autoscaler" as cp
+rectangle "DigitalOcean — Singapore (sgp1)" as do {
+
+    node "Regional Load Balancer\n<<managed service>>\nTCP 80/443" as lb
 
     rectangle "VPC 10.40.0.0/20" as vpc {
 
-        rectangle "DOKS Cluster" as cluster {
+        node "DOKS Cluster\n<<managed service>>" as doks {
 
-            ' =====================================================
-            node "Node Pool: pool-platform\n<<device>>\n3–5 × s-4vcpu-8gb | autoscaled" as platform {
-                node "Kubernetes / containerd\n<<executionEnvironment>>" as env_platform {
+            node "Platform Node Pool\n3–5 × s-4vcpu-8gb\n<<device>>" as platform {
 
-                    rectangle "Public Edge\n<<logical zone>>" as z_edge {
-                        artifact "traefik\n<<container image>>" as art_traefik
-                        component "Ingress Controller\n<<component>>\nTLS termination" as cmp_ingress
-                        artifact "securehub-web\n<<container image>>" as art_web
-                        component "React SPA\n<<component>>\nnginx static" as cmp_spa
-                    }
+                rectangle "Public Edge" as edge {
+                    component "Traefik\nIngress Controller" as ingress
+                    component "React SPA\nWeb Server" as web
+                }
 
-                    rectangle "Trusted Control Plane\n<<logical zone>>" as z_control {
-                        artifact "securehub-platform\n<<container image>>" as art_platform
-                        component "Platform API\n<<component>>\nEdge | Identity/RBAC | Scan\nFindings | AI | Notifications" as cmp_api
-                        component "Recovery Role\n<<component>>" as cmp_recovery
-                        component "Findings Consumer\n<<component>>" as cmp_findings
-                        component "Scan Event Consumer\n<<component>>" as cmp_events
-                    }
+                rectangle "Trusted Control Plane" as control {
+                    component "Platform API\nIdentity | Scans | Findings\nAI | Notifications" as api
+                    component "Background Services\nConsumers | Recovery | Outbox Relay" as background
+                }
 
-                    rectangle "Messaging\n<<logical zone>>" as z_messaging {
-                        artifact "securehub-platform\n<<container image>>" as art_platform2
-                        component "Outbox Relay\n<<component>>" as cmp_relay
-                        artifact "rabbitmq 3.13-management\n<<container image>>" as art_rabbit
-                        component "RabbitMQ Broker ×3\n<<component>>\nquorum queues | DLQs" as cmp_broker
-                    }
+                rectangle "Messaging" as messaging {
+                    component "RabbitMQ\n3-node cluster\nAMQP :5672" as rabbit
+                }
 
-                    rectangle "Platform Services\n<<cross-cutting, not a logical zone>>" as z_services {
-                        artifact "keda-operator\n<<container image>>" as art_keda
-                        component "KEDA Scaler\n<<component>>" as cmp_keda
-                        artifact "otel-collector\n<<container image>>" as art_otel
-                        component "OTLP Collector\n<<component>>" as cmp_otel
-                    }
+                rectangle "Platform Services" as services {
+                    component "KEDA" as keda
+                    component "OTel Collector" as otel
                 }
             }
 
-            ' =====================================================
-            node "Node Pool: pool-exec\n<<device>>\n1–4 × s-4vcpu-8gb | taint zone=execution" as execution {
-                node "Kubernetes / containerd\n<<executionEnvironment>>" as env_exec {
+            node "Execution Node Pool\n1–4 × s-4vcpu-8gb\n<<device>>" as execution {
 
-                    rectangle "Restricted Execution Zone\n<<logical zone>>" as z_exec {
-                        artifact "securehub-semgrep-worker\n<<container image>>" as art_semgrep
-                        component "SAST Worker × N\n<<component>>\nSemgrep | prefetch 1" as cmp_sast
-                        artifact "securehub-zap-worker\n<<container image>>" as art_zap
-                        component "DAST Worker × N\n<<component>>\nOWASP ZAP | prefetch 1" as cmp_dast
-                        artifact "scanner-egress-proxy\n<<container image>>" as art_proxy
-                        component "Scanner Egress Proxy\n<<component>>\nper-attempt host authorization" as cmp_proxy
-                    }
+                rectangle "Restricted Execution Zone" as restricted {
+                    component "SAST Workers\nSemgrep" as sast
+                    component "DAST Workers\nOWASP ZAP" as dast
+                    component "Scanner Egress Proxy" as proxy
                 }
             }
         }
 
+        database "DO Block Storage\n3 × 10 GiB\nRabbitMQ persistent volumes" as storage
     }
 }
 
-cloud "Supabase PostgreSQL\n<<external system>>\nSingapore session pooler\nshared schema" as postgres
-cloud "Amazon Cognito\n<<external system>>" as cognito
-cloud "Cloudflare AI\n<<external system>>\nLLM Provider" as llm
-cloud "Telegram Bot API\n<<external system>>" as telegram
-cloud "Grafana Cloud\n<<external system>>\nap-southeast-1" as grafana
-cloud "Let's Encrypt\n<<external system>>" as acme
-cloud "Approved GitHub Repositories\n<<external system>>" as git
-cloud "Authorized HTTPS Targets\n<<external system>>" as targets
+database "Supabase PostgreSQL\nManaged Database\nTLS :5432" as db
 
-' ---------------- Layout ----------------
-dns -[hidden]right- lb
-lb -[hidden]down- cp
-z_edge -[hidden]down- z_control
-z_control -[hidden]down- z_messaging
-z_messaging -[hidden]down- z_services
-platform -[hidden]right- execution
+cloud "External Integrations" as external {
+    component "Cloudflare AI" as llm
+    component "Telegram Bot API" as telegram
+    component "Grafana Cloud" as grafana
+    component "GitHub Repositories" as github
+    component "Authorized Scan Targets" as targets
+    component "Let's Encrypt" as acme
+}
 
+users --> internet
+internet --> lb : HTTPS
+lb --> ingress : TCP 80/443
 
+ingress --> web : HTTP
+ingress --> api : HTTP /api/*
+
+api --> db : PostgreSQL TLS
+background --> db : PostgreSQL TLS
+
+api --> rabbit : AMQP
+background --> rabbit : AMQP
+sast --> rabbit : AMQP
+dast --> rabbit : AMQP
+keda --> rabbit : Queue depth
+
+sast --> api : Internal HTTPS API
+dast --> api : Internal HTTPS API
+
+sast --> proxy : HTTPS CONNECT
+dast --> proxy : HTTPS CONNECT
+
+proxy --> github : HTTPS
+proxy --> targets : HTTPS
+
+api --> llm : HTTPS
+api --> telegram : HTTPS
+
+api --> otel : OTLP
+sast --> otel : OTLP
+dast --> otel : OTLP
+otel --> grafana : OTLP/HTTPS
+
+rabbit ..> storage : Persistent volumes
+ingress --> acme : ACME HTTP-01
+
+note bottom of execution
+  Restricted execution:
+  - Default-deny network policy
+  - No database credentials
+  - External scanning through egress proxy
+  - Dedicated node pool
+end note
 
 @enduml
 
 ```
-
