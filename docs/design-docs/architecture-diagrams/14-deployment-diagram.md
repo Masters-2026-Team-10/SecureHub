@@ -1,130 +1,163 @@
 ```plantuml
 @startuml SecureHub_UML_Deployment
 
+title SecureHub — UML Deployment Diagram (Target Production)\nDOKS | Kubernetes Workload Placement
+
 top to bottom direction
 
 skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam nodesep 30
-skinparam ranksep 45
+skinparam ranksep 40
+
 skinparam node {
-    BackgroundColor SkyBlue
-    BorderColor Black
-}
-skinparam artifact {
     BackgroundColor #e8f4fd
-    BorderColor Black
+    BorderColor #444444
 }
+
+skinparam artifact {
+    BackgroundColor #fff8e1
+    BorderColor #444444
+}
+
 skinparam package {
     BackgroundColor #f8f9fa
-    BorderColor Gray
+    BorderColor #888888
 }
 
-title SecureHub — UML Deployment Diagram (Target Production)\nDOKS | Namespaces mirror the logical trust zones
+node "DigitalOcean DOKS Cluster\n<<device>>" as cluster {
 
-' Responsibility: which artifacts run on which execution environments,
-' with deployment specifications. Sizing values are targets to be load-tested.
+    node "pool-platform\n3–5 × s-4vcpu-8gb\n<<device>>" as platform {
 
-node "DO Load Balancer\n<<device>>" as lb
+        node "Kubernetes / containerd\n<<executionEnvironment>>" as env_platform {
 
-node "DOKS Node Pool: pool-platform\n3–5 × s-4vcpu-8gb\n<<device>>" as pool_platform {
-    node "Kubernetes / containerd\n<<executionEnvironment>>" as env_platform {
+            package "Namespace: traefik" {
+                artifact "traefik\n<<container image>>\nDeployment × 2" as traefik
+            }
 
-        package "Namespace: traefik" as ns_ingress {
-            artifact "traefik\n<<Deployment>> replicas 2\nTLS termination\n/ → web | /api → platform-api\n/api/internal not routed" as traefik
+            package "Namespace: securehub-edge" {
+                artifact "securehub-web\n<<container image>>\nDeployment × 2" as web
+            }
+
+            package "Namespace: securehub-control" {
+                artifact "securehub-platform\n<<container image>>" as platform_img
+
+                artifact "platform-api\n<<Deployment>>\nReplicas 2–6 | HPA" as api
+                artifact "findings-consumer\n<<Deployment>>\nReplicas 2" as findings
+                artifact "scans-events\n<<Deployment>>\nReplicas 2" as events
+                artifact "recovery\n<<Deployment>>\nReplica 1" as recovery
+            }
+
+            package "Namespace: securehub-messaging" {
+                artifact "outbox-relay\n<<Deployment>>\nReplica 1" as relay
+
+                artifact "rabbitmq:3.13-management\n<<container image>>" as rabbit_img
+
+                artifact "rabbitmq\n<<StatefulSet>>\nReplicas 3 | Quorum queues" as rabbit
+            }
+
+            package "Namespace: keda" {
+                artifact "keda-operator\n<<Deployment>>\nScaledObjects" as keda
+            }
+
+            package "Namespace: observability" {
+                artifact "otel-collector\n<<Deployment>>\nReplica 1" as otel
+            }
         }
+    }
 
-        package "Namespace: securehub-edge\nZone: Public Edge" as ns_edge {
-            artifact "web\n<<Deployment>> replicas 2\nnginx serves React SPA" as web
-        }
+    node "pool-exec\n1–4 × s-4vcpu-8gb\nTaint: zone=execution:NoSchedule\n<<device>>" as execution {
 
-        package "Namespace: securehub-control\nZone: Trusted Control Plane" as ns_control {
-            artifact "platform-api\n<<Deployment>> replicas 2–6 (HPA)\nPlatform API Edge (session, routing)\nIdentity/RBAC | Scan | Findings | AI | Notifications\nSvc /api/* (public) | Svc /api/internal/* (cluster-only)" as api
-            artifact "findings-consumer\n<<Deployment>> replicas 2\nidempotent ingest" as findings
-            artifact "scans-events\n<<Deployment>> replicas 2\nfinalize scan | AI follow-up" as events
-            artifact "recovery\n<<Deployment>> replicas 1\nlease expiry | retry scheduling" as recovery
-            artifact "otel-collector\n<<Deployment>> replicas 1\nOTLP ingest → Grafana Cloud" as otel
-        }
+        node "Kubernetes / containerd\n<<executionEnvironment>>" as env_exec {
 
-        package "Namespace: securehub-messaging\nZone: Messaging" as ns_messaging {
-            artifact "outbox-relay\n<<Deployment>> replicas 1\npublisher confirms" as relay
-            artifact "rabbitmq\n<<StatefulSet>> replicas 3\nquorum queues + DLQs\nsast | dast | findings.ingest | findings-ingested" as rmq
-        }
+            package "Namespace: securehub-exec" {
 
-        package "Namespace: keda" as ns_keda {
-            artifact "keda-operator\nScaledObjects: semgrep-worker, zap-worker\ntrigger: queue depth" as keda
+                artifact "securehub-semgrep-worker\n<<container image>>" as semgrep_img
+                artifact "semgrep-worker\n<<Deployment>>\nKEDA-scaled 0..N" as semgrep
+
+                artifact "securehub-zap-worker\n<<container image>>" as zap_img
+                artifact "zap-worker\n<<Deployment>>\nKEDA-scaled 0..N" as zap
+
+                artifact "scanner-egress-proxy\n<<container image>>" as proxy_img
+                artifact "scanner-egress-proxy\n<<Deployment>>\nReplicas 2" as proxy
+            }
         }
     }
 }
 
-node "DOKS Node Pool: pool-exec\n1–4 × s-4vcpu-8gb | taint zone=execution\n<<device>>" as pool_exec {
-    node "Kubernetes / containerd\n<<executionEnvironment>>" as env_exec {
-        package "Namespace: securehub-exec\nZone: Restricted Execution" as ns_exec {
-            artifact "semgrep-worker\n<<Deployment>> KEDA-scaled 0..N\nSAST | prefetch 1" as semgrep
-            artifact "zap-worker\n<<Deployment>> KEDA-scaled 0..N\nDAST | prefetch 1" as zap
-            artifact "scanner-egress-proxy\n<<Deployment>> replicas 2\nper-attempt host authorization" as proxy
-        }
-    }
+cloud "Supabase\n<<managed service>>\nPostgreSQL" as db
+
+cloud "External Services" as external {
+    artifact "Cloudflare AI" as llm
+    artifact "Telegram Bot API" as telegram
+    artifact "Grafana Cloud" as grafana
+    artifact "GitHub / Authorized Targets" as targets
 }
 
-node "DO Managed PostgreSQL\nprimary + standby | shared schema\n<<device>>" as pg
-node "DO Block Storage\n3 × 10 GiB\n<<device>>" as bs
-node "LLM Provider\n<<external>>" as llm
-node "Grafana Cloud\n<<external>>" as grafana
-node "Approved GitHub Repositories\n<<external>>" as git
-node "Authorized HTTPS Targets\n<<external>>" as targets
+node "DO Block Storage\n<<device>>\n3 × 10 GiB PVC" as storage
 
-' ---- Ingress ----
-lb --> traefik : TCP 80/443
-traefik --> web : HTTP
-traefik --> api : HTTP /api/*
+' Artifact-to-workload relationships
+platform_img ..> api : image
+platform_img ..> findings : image
+platform_img ..> events : image
+platform_img ..> recovery : image
+platform_img ..> relay : image
 
-' ---- Control plane ----
-api --> pg : PostgreSQL TLS
-findings --> pg : PostgreSQL TLS
-events --> pg : PostgreSQL TLS
-recovery --> pg : PostgreSQL TLS
-events --> api : HTTP /api/internal/ai
+rabbit_img ..> rabbit : image
+
+semgrep_img ..> semgrep : image
+zap_img ..> zap : image
+proxy_img ..> proxy : image
+
+' Deployment dependencies
+api --> db : PostgreSQL TLS
 api --> llm : HTTPS
+api --> telegram : HTTPS
 
-' ---- Messaging ----
-relay --> pg : poll outbox
-relay --> rmq : AMQP publish + confirm
-findings --> rmq : AMQP consume
-events --> rmq : AMQP consume
-rmq ..> bs : PVC ×3
-keda ..> rmq : queue depth
+findings --> db
+events --> db
+recovery --> db
+relay --> db
 
-' ---- Restricted execution ----
-semgrep --> rmq : AMQP consume
-zap --> rmq : AMQP consume
-semgrep --> api : /api/internal/scanner-jobs\nclaim | heartbeat | result
-zap --> api : /api/internal/scanner-jobs\nclaim | heartbeat | result
-semgrep --> proxy : HTTPS CONNECT (authenticated)
-zap --> proxy : HTTPS CONNECT (authenticated)
-proxy --> git : HTTPS clone
+relay --> rabbit : AMQP
+findings --> rabbit : AMQP
+events --> rabbit : AMQP
+
+semgrep --> rabbit : AMQP
+zap --> rabbit : AMQP
+
+semgrep --> api : Internal HTTPS
+zap --> api : Internal HTTPS
+
+semgrep --> proxy : HTTPS CONNECT
+zap --> proxy : HTTPS CONNECT
+
 proxy --> targets : HTTPS
-keda ..> ns_exec : <<scale>>
 
-' ---- Observability ----
+keda --> rabbit : Queue depth
+rabbit ..> storage : PVC
+
 api --> otel : OTLP
 semgrep --> otel : OTLP
 zap --> otel : OTLP
 otel --> grafana : OTLP/HTTPS
 
-' ---- Layout ----
-ns_ingress -[hidden]down- ns_edge
-ns_edge -[hidden]down- ns_control
-ns_control -[hidden]down- ns_messaging
-pool_platform -[hidden]down- pool_exec
+note right of execution
+  **Execution isolation**
+  - Default-deny NetworkPolicy
+  - Dedicated tainted node pool
+  - No database credentials
+  - No direct external scanning
+end note
 
-note top of ns_exec
-    Zone enforcement: default-deny NetworkPolicy;
-    egress only to RabbitMQ, internal API, OTLP collector and
-    the scanner egress proxy; public HTTPS (GitHub for SAST,
-    allow-listed origins for DAST) only via the proxy;
-    no database credentials.
+note bottom of cluster
+  **Deployment assumptions**
+  - Node pool capacity is a target.
+  - KEDA controls worker replica counts.
+  - Kubernetes cluster autoscaler controls node capacity.
+  - Recovery uses a database advisory lock.
 end note
 
 @enduml
+
 ```
