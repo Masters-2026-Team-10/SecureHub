@@ -2,12 +2,15 @@
 // sign-in form: create a project, connect a repository, add/edit/run a SAST and a
 // DAST scan configuration, wait for the real scanners, triage a finding, ask the
 // AI to explain it, chat with the AI, request a Telegram link, read notifications.
+// With two more accounts, the Owner adds one as an Editor and one as a Viewer and
+// the test checks what each role may and may not do.
 // Steps use the application's API from the signed-in browser session (cookie +
 // CSRF token, exactly as the web app does) and screenshot the pages that show the
 // result. Each step's outcome is written to journey-log.json; secrets are not.
 import fs from "node:fs";
 import {
   expect,
+  type Browser,
   test,
   type APIRequestContext,
   type Page,
@@ -19,6 +22,9 @@ const repoUrl =
   process.env.LIVE_SAST_REPO ??
   "https://github.com/we45/Vulnerable-Flask-App.git";
 const dastUrl = process.env.LIVE_DAST_TARGET ?? "";
+// The Editor and Viewer accounts use the same password as the Owner.
+const editorEmail = process.env.SECUREHUB_E2E_EDITOR_EMAIL ?? "";
+const viewerEmail = process.env.SECUREHUB_E2E_VIEWER_EMAIL ?? "";
 const out = process.env.LIVE_SHOTS_DIR ?? "live-shots";
 const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
 const log: Record<string, unknown>[] = [];
@@ -40,6 +46,7 @@ let repository = "";
 const scans: Record<string, string> = {};
 const profiles: Record<string, string> = {};
 let finding = "";
+const members: Record<string, { page: Page; id: string }> = {};
 
 const csrf = async () =>
   (await (await api.get("/api/v1/auth/csrf-token")).json()).csrfToken as string;
@@ -78,6 +85,52 @@ async function waitForScan(id: string, minutes: number) {
   }
 }
 
+// The same CSRF-protected calls, made from another account's session.
+const asMember = async (
+  role: string,
+  method: "post" | "patch",
+  path: string,
+  data?: unknown,
+) => {
+  const request = members[role].page.request;
+  const token = (await (await request.get("/api/v1/auth/csrf-token")).json())
+    .csrfToken as string;
+  return request[method](path, { headers: { "X-CSRF-Token": token }, data });
+};
+
+// The Owner invites the account; the invitation is accepted when it signs in.
+async function addMember(
+  browser: Browser,
+  role: "EDITOR" | "VIEWER",
+  memberEmail: string,
+) {
+  const invited = await post(`/api/v1/projects/${project}/invitations`, {
+    email: memberEmail,
+    role,
+  });
+  expect(invited.status()).toBe(201);
+  const memberPage = await (await browser.newContext()).newPage();
+  await signIn(memberPage, memberEmail, password);
+  const list = (
+    await (await api.get(`/api/v1/projects/${project}/members`)).json()
+  ).members as { id: string; email: string; role: string }[];
+  const entry = list.find(
+    (m) => m.email.toLowerCase() === memberEmail.toLowerCase(),
+  );
+  expect(entry?.role).toBe(role);
+  members[role] = { page: memberPage, id: entry!.id };
+}
+
+async function signIn(target: Page, user: string, secret: string) {
+  await target.goto("/");
+  await target.getByLabel("Email address").fill(user);
+  await target.getByLabel("Password", { exact: true }).fill(secret);
+  await target.getByRole("button", { name: /Sign in/ }).click();
+  await expect(target.locator("#main-content")).toBeVisible({
+    timeout: 30_000,
+  });
+}
+
 async function openProjectView(view: string, shot: string) {
   await page
     .getByRole("navigation", { name: "Main navigation" })
@@ -90,11 +143,7 @@ async function openProjectView(view: string, shot: string) {
 
 test("J-01 sign in through the Cognito sign-in form", async ({ browser }) => {
   page = await browser.newPage();
-  await page.goto("/");
-  await page.getByLabel("Email address").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: /Sign in/ }).click();
-  await expect(page.locator("#main-content")).toBeVisible({ timeout: 30_000 });
+  await signIn(page, email, password);
   api = page.request;
   expect((await api.get("/api/v1/auth/me")).status()).toBe(200);
   record("J-01", "sign in", "signed in");
@@ -289,6 +338,13 @@ test("J-10 the results are visible in the web app", async () => {
   await page.screenshot({ path: `${out}/j-10-overview.png` });
   await openProjectView("Scans", "j-10-scans");
   await openProjectView("Findings", "j-10-findings");
+  // The triaged finding's detail shows the scanner evidence and the stored AI advisory.
+  await page.getByRole("row").filter({ hasText: "To fix" }).first().click();
+  await page.waitForTimeout(1500);
+  await page.screenshot({
+    path: `${out}/j-10-finding-detail.png`,
+    fullPage: true,
+  });
   record("J-10", "results visible in the web app", "screenshots j-10-*.png");
 });
 
@@ -333,6 +389,108 @@ test("J-11 add, edit and run a DAST scan configuration of an authorized HTTPS we
   expect(scan?.status).toBe("SUCCEEDED");
 });
 
+test("J-13 an Editor can triage but cannot manage members", async ({
+  browser,
+}) => {
+  test.skip(!editorEmail || !finding, "Set SECUREHUB_E2E_EDITOR_EMAIL");
+  await addMember(browser, "EDITOR", editorEmail);
+  const read = await members.EDITOR.page.request.get(
+    `/api/v1/projects/${project}/findings`,
+  );
+  const triage = await asMember(
+    "EDITOR",
+    "patch",
+    `/api/v1/projects/${project}/findings/${finding}`,
+    { review_state: "NEEDS_REVIEW" },
+  );
+  const comment = await asMember(
+    "EDITOR",
+    "post",
+    `/api/v1/projects/${project}/findings/${finding}/comments`,
+    { body: "Live journey test: Editor comment." },
+  );
+  const invite = await asMember(
+    "EDITOR",
+    "post",
+    `/api/v1/projects/${project}/invitations`,
+    { email: "someone@example.com", role: "VIEWER" },
+  );
+  record("J-13", "Editor role", {
+    readFindings: read.status(),
+    triageFinding: triage.status(),
+    comment: comment.status(),
+    inviteMember: invite.status(),
+  });
+  expect(read.status()).toBe(200);
+  expect(triage.status()).toBe(200);
+  expect(comment.status()).toBeLessThan(300);
+  expect(invite.status()).toBe(403);
+});
+
+test("J-14 a Viewer can read and chat but cannot change anything", async ({
+  browser,
+}) => {
+  test.skip(!viewerEmail || !finding, "Set SECUREHUB_E2E_VIEWER_EMAIL");
+  test.setTimeout(5 * 60_000);
+  await addMember(browser, "VIEWER", viewerEmail);
+  const viewer = members.VIEWER.page;
+  const read = await viewer.request.get(`/api/v1/projects/${project}/findings`);
+  const chat = await asMember(
+    "VIEWER",
+    "post",
+    `/api/v1/projects/${project}/ai/chat`,
+    { question: "What should I prioritize?" },
+  );
+  const triage = await asMember(
+    "VIEWER",
+    "patch",
+    `/api/v1/projects/${project}/findings/${finding}`,
+    { review_state: "TO_FIX" },
+  );
+  const analysis = await asMember(
+    "VIEWER",
+    "post",
+    `/api/v1/projects/${project}/findings/${finding}/analysis`,
+  );
+  const scan = await asMember(
+    "VIEWER",
+    "post",
+    `/api/v1/projects/${project}/scan-profiles/${profiles.SAST}/run`,
+  );
+  const invite = await asMember(
+    "VIEWER",
+    "post",
+    `/api/v1/projects/${project}/invitations`,
+    { email: "someone@example.com", role: "VIEWER" },
+  );
+  // What the Viewer sees: the finding without the triage controls.
+  await viewer.goto(`/projects/${project}/overview`);
+  await viewer.waitForLoadState("networkidle");
+  await viewer
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("button", { name: "Findings", exact: true })
+    .click();
+  await viewer.waitForLoadState("networkidle");
+  await viewer.getByRole("row").nth(1).click();
+  await viewer.waitForTimeout(1500);
+  await viewer.screenshot({
+    path: `${out}/j-14-viewer-finding.png`,
+    fullPage: true,
+  });
+  record("J-14", "Viewer role", {
+    readFindings: read.status(),
+    aiChat: chat.status(),
+    triageFinding: triage.status(),
+    requestAiAnalysis: analysis.status(),
+    runScan: scan.status(),
+    inviteMember: invite.status(),
+  });
+  expect(read.status()).toBe(200);
+  expect(chat.status()).toBeLessThan(300);
+  for (const refused of [triage, analysis, scan, invite])
+    expect(refused.status()).toBe(403);
+});
+
 // Clean-up runs even when a step failed, so no scan configuration is left behind.
 test.afterAll(async () => {
   if (!api || !project) return;
@@ -344,8 +502,14 @@ test.afterAll(async () => {
   const remaining = (
     await (await api.get(`/api/v1/projects/${project}/scan-profiles`)).json()
   ).length;
-  record("J-12", "scan configurations deleted (clean-up)", {
+  const membersRemoved: number[] = [];
+  for (const { id } of Object.values(members))
+    membersRemoved.push(
+      (await del(`/api/v1/projects/${project}/members/${id}`)).status(),
+    );
+  record("J-12", "scan configurations deleted, members removed (clean-up)", {
     deleted: results,
     remaining,
+    membersRemoved,
   });
 });

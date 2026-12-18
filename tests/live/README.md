@@ -6,12 +6,13 @@ Checks run by hand against preprod after workflow 03 has created it and workflow
 |---|---|---|
 | Infrastructure security: DigitalOcean firewall rules, cluster settings, TLS certificate, HTTP headers, open ports on each node, Kubernetes Pod Security, network policies and container security contexts | `doctl` and `kubectl` (read-only), `openssl`, `curl`, `nc` | `tests/live/collect-preprod-evidence.sh <out-dir>` |
 | Application, signed in through the real Cognito sign-in form (test account with MFA off): HTTPS redirect, security headers, API needs a session, internal routes refuse callers without the service credential, every main page loads without a server error, CSRF, SSRF guard, sign-out | Playwright, Chromium | `frontend/web/tests/live/preprod.spec.ts` |
+| User journey, signed in: create a project, connect a repository, add/edit/run SAST and DAST scan configurations on the real scanners, triage and comment, AI explanation and chat, Telegram link, notifications, members; then an Editor and a Viewer account check the role matrix (Editors triage but cannot manage members; Viewers read and chat but cannot change anything). Also run by workflow 04 after each deploy | Playwright, Chromium; DAST target: `fixtures/vulnerable-web` behind a Cloudflare quick tunnel (`LIVE_DAST_TARGET`) | `frontend/web/tests/live/journey.spec.ts` |
 | Passive DAST of the public web app | OWASP ZAP baseline | `zap-baseline.py -t https://<host>` |
 
 ```sh
 tests/live/collect-preprod-evidence.sh docs/test-evidence/phase-1/preprod-live
 cd frontend/web
-set -a; . ~/.securehub-preprod-test.env; set +a   # SECUREHUB_E2E_EMAIL, SECUREHUB_E2E_PASSWORD
+set -a; . ~/.securehub-preprod-test.env; set +a   # SECUREHUB_E2E_EMAIL, SECUREHUB_E2E_PASSWORD, SECUREHUB_E2E_EDITOR_EMAIL, SECUREHUB_E2E_VIEWER_EMAIL
 SECUREHUB_LIVE_URL=https://securehub-preprod.duckdns.org npx playwright test --config playwright.live.config.ts
 ```
 

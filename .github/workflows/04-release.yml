@@ -636,7 +636,9 @@ jobs:
   # explanation and chat, Telegram link. The DAST target is the repository's
   # fixture site, served from this runner through a Cloudflare quick tunnel.
   # Needs the <ENV>_E2E_EMAIL and <ENV>_E2E_PASSWORD secrets (an account
-  # without MFA); without them the job is skipped with a notice.
+  # without MFA); without them the job is skipped with a notice. With
+  # <ENV>_E2E_EDITOR_EMAIL and <ENV>_E2E_VIEWER_EMAIL (same password) it also
+  # checks what an Editor and a Viewer may do.
   live-test:
     name: Live test (${{ needs.target.outputs.name }})
     needs: [target, deploy]
@@ -650,6 +652,8 @@ jobs:
       SECUREHUB_LIVE_URL: ${{ format('https://{0}.duckdns.org', vars[format('{0}_DUCKDNS_SUBDOMAIN', needs.target.outputs.prefix)]) }}
       SECUREHUB_E2E_EMAIL: ${{ secrets[format('{0}_E2E_EMAIL', needs.target.outputs.prefix)] }}
       SECUREHUB_E2E_PASSWORD: ${{ secrets[format('{0}_E2E_PASSWORD', needs.target.outputs.prefix)] }}
+      SECUREHUB_E2E_EDITOR_EMAIL: ${{ secrets[format('{0}_E2E_EDITOR_EMAIL', needs.target.outputs.prefix)] }}
+      SECUREHUB_E2E_VIEWER_EMAIL: ${{ secrets[format('{0}_E2E_VIEWER_EMAIL', needs.target.outputs.prefix)] }}
     steps:
       - name: Check the test account
         id: account
