@@ -27,4 +27,6 @@ misconfigurations:
     statement: >-
       False positive: the securehub-config ConfigMap holds AI_MAX_OUTPUT_TOKENS
       and AI_MONTHLY_TOKEN_BUDGET, which are limits, not credentials. Secrets
-      are Kubernetes Secrets rendered at deploy time.
+      are Kubernetes Secrets rendered at deploy time. The path covers the whole
+      rendered file, so render-charts-for-scan.sh fails the build if any other
+      ConfigMap key looks like a credential.
