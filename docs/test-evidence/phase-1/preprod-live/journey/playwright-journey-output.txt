@@ -1,0 +1,22 @@
+
+Running 13 tests using 1 worker
+
+(node:46086) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/live/journey.spec.ts:144:1 › J-01 sign in through the Cognito sign-in form (4.1s)
+  ✓   2 tests/live/journey.spec.ts:152:1 › J-02 create a project (490ms)
+  ✓   3 tests/live/journey.spec.ts:162:1 › J-03 connect a public GitHub repository (1.0s)
+  ✓   4 tests/live/journey.spec.ts:186:1 › J-04 add, edit and run a SAST scan configuration; the Semgrep scan completes (3.6m)
+  ✓   5 tests/live/journey.spec.ts:225:1 › J-05 findings appear and can be triaged and commented (955ms)
+  ✓   6 tests/live/journey.spec.ts:258:1 › J-06 the AI explains a finding (5.7s)
+  ✓   7 tests/live/journey.spec.ts:286:1 › J-07 AI chat answers a question about the project (17.3s)
+  ✓   8 tests/live/journey.spec.ts:301:1 › J-08 a Telegram link is issued for the project (1.0s)
+  ✓   9 tests/live/journey.spec.ts:313:1 › J-09 notifications, members and dashboard reflect the activity (1.2s)
+  ✓  10 tests/live/journey.spec.ts:332:1 › J-10 the results are visible in the web app (7.9s)
+  ✓  11 tests/live/journey.spec.ts:356:1 › J-11 add, edit and run a DAST scan configuration of an authorized HTTPS website; the ZAP scan completes (1.2m)
+  ✓  12 tests/live/journey.spec.ts:397:1 › J-13 an Editor can triage but cannot manage members (5.2s)
+  ✓  13 tests/live/journey.spec.ts:435:1 › J-14 a Viewer can read and chat but cannot change anything (17.6s)
+
+  Slow test file: tests/live/journey.spec.ts (5.9m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  13 passed (5.9m)

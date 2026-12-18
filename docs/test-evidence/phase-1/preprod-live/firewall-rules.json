@@ -1,4 +1,4 @@
-# DigitalOcean firewalls (doctl compute firewall list) - 2026-12-18T06:18:02Z
+# DigitalOcean firewalls (doctl compute firewall list) - 2026-12-18T16:45:10Z
 [
   {
     "name": "securehub-preprod-public-web",
@@ -40,10 +40,10 @@
     "outbound_rules": []
   },
   {
-    "name": "k8s-69c7f494-ebe4-43ab-8c02-f7172752aa75-worker",
+    "name": "k8s-71bc329f-3f22-4711-ac10-2bbd6acf21f5-worker",
     "status": "succeeded",
     "tags": [
-      "k8s:69c7f494-ebe4-43ab-8c02-f7172752aa75"
+      "k8s:71bc329f-3f22-4711-ac10-2bbd6acf21f5"
     ],
     "droplet_count": 0,
     "inbound_rules": [
@@ -130,10 +130,10 @@
     ]
   },
   {
-    "name": "k8s-public-access-69c7f494-ebe4-43ab-8c02-f7172752aa75",
+    "name": "k8s-public-access-71bc329f-3f22-4711-ac10-2bbd6acf21f5",
     "status": "succeeded",
     "tags": [
-      "k8s:69c7f494-ebe4-43ab-8c02-f7172752aa75"
+      "k8s:71bc329f-3f22-4711-ac10-2bbd6acf21f5"
     ],
     "droplet_count": 0,
     "inbound_rules": [],

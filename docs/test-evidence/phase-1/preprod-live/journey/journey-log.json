@@ -1,0 +1,155 @@
+[
+  {
+    "id": "J-01",
+    "step": "sign in",
+    "result": "signed in",
+    "at": "2026-12-18T16:50:59.735Z"
+  },
+  {
+    "id": "J-02",
+    "step": "create project",
+    "result": {
+      "name": "live-journey-202612181650",
+      "status": 201
+    },
+    "at": "2026-12-18T16:51:00.232Z"
+  },
+  {
+    "id": "J-03",
+    "step": "connect repository",
+    "result": {
+      "repository": "vulnerable-apps/nodejs-goof",
+      "defaultBranch": "main",
+      "approved": true
+    },
+    "at": "2026-12-18T16:51:01.269Z"
+  },
+  {
+    "id": "J-04",
+    "step": "SAST configuration added, edited, run",
+    "result": {
+      "status": "SUCCEEDED",
+      "findings": 3,
+      "failure": null
+    },
+    "at": "2026-12-18T16:54:37.760Z"
+  },
+  {
+    "id": "J-05",
+    "step": "findings triaged and commented",
+    "result": {
+      "findings": 3,
+      "bySeverity": {
+        "ERROR": 3
+      },
+      "reviewState": "TO_FIX",
+      "comment": 201
+    },
+    "at": "2026-12-18T16:54:38.736Z"
+  },
+  {
+    "id": "J-06",
+    "step": "AI analysis of a finding",
+    "result": {
+      "status": "COMPLETED",
+      "fields": [
+        "id",
+        "scanId",
+        "findingId",
+        "provider",
+        "model",
+        "status",
+        "result",
+        "usage",
+        "error",
+        "createdAt"
+      ]
+    },
+    "at": "2026-12-18T16:54:44.460Z"
+  },
+  {
+    "id": "J-07",
+    "step": "AI chat",
+    "result": {
+      "status": 200,
+      "answerLength": 2048
+    },
+    "at": "2026-12-18T16:55:01.776Z"
+  },
+  {
+    "id": "J-08",
+    "step": "Telegram link issued",
+    "result": {
+      "linkForm": "https://t.me/<bot>?start=<one-time token>",
+      "expiresInSeconds": 600
+    },
+    "at": "2026-12-18T16:55:02.798Z"
+  },
+  {
+    "id": "J-09",
+    "step": "notifications, members, dashboard",
+    "result": {
+      "notifications": 1,
+      "members": 1,
+      "readAll": 200
+    },
+    "at": "2026-12-18T16:55:04.018Z"
+  },
+  {
+    "id": "J-10",
+    "step": "results visible in the web app",
+    "result": "screenshots j-10-*.png",
+    "at": "2026-12-18T16:55:11.896Z"
+  },
+  {
+    "id": "J-11",
+    "step": "DAST configuration added, edited, run",
+    "result": {
+      "withoutAuthorization": 400,
+      "status": "SUCCEEDED",
+      "findings": 4,
+      "failure": null
+    },
+    "at": "2026-12-18T16:56:25.460Z"
+  },
+  {
+    "id": "J-13",
+    "step": "Editor role",
+    "result": {
+      "readFindings": 200,
+      "triageFinding": 200,
+      "comment": 201,
+      "inviteMember": 403
+    },
+    "at": "2026-12-18T16:56:30.703Z"
+  },
+  {
+    "id": "J-14",
+    "step": "Viewer role",
+    "result": {
+      "readFindings": 200,
+      "aiChat": 200,
+      "triageFinding": 403,
+      "requestAiAnalysis": 403,
+      "runScan": 403,
+      "inviteMember": 403
+    },
+    "at": "2026-12-18T16:56:48.351Z"
+  },
+  {
+    "id": "J-12",
+    "step": "scan configurations deleted, members removed (clean-up)",
+    "result": {
+      "deleted": [
+        204,
+        204
+      ],
+      "remaining": 0,
+      "membersRemoved": [
+        204,
+        204
+      ]
+    },
+    "at": "2026-12-18T16:56:49.949Z"
+  }
+]

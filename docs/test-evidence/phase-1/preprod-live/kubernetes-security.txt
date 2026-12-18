@@ -1,46 +1,47 @@
-# Kubernetes security settings (kubectl, read-only) - 2026-12-18T06:19:01Z
+# Kubernetes security settings (kubectl, read-only) - 2026-12-18T16:45:39Z
 $ kubectl get nodes
 NAME             STATUS   ROLES    AGE   VERSION   INTERNAL-IP   EXTERNAL-IP       OS-IMAGE                       KERNEL-VERSION                 CONTAINER-RUNTIME
-default-3t9hyx   Ready    <none>   19m   v1.37.2   10.40.0.4     188.166.179.141   Debian GNU/Linux 13 (trixie)   6.12.113+deb13-amd64 (amd64)   containerd://2.3.6
+default-3l3rm7   Ready    <none>   32m   v1.37.2   10.40.0.3     168.144.247.114   Debian GNU/Linux 13 (trixie)   6.12.113+deb13-amd64 (amd64)   containerd://2.3.6
 
 $ kubectl get namespace securehub --show-labels
 NAME        STATUS   AGE   LABELS
-securehub   Active   17m   app.kubernetes.io/managed-by=Helm,kubernetes.io/metadata.name=securehub,pod-security.kubernetes.io/enforce-version=latest,pod-security.kubernetes.io/enforce=baseline,pod-security.kubernetes.io/warn-version=latest,pod-security.kubernetes.io/warn=restricted
+securehub   Active   30m   app.kubernetes.io/managed-by=Helm,kubernetes.io/metadata.name=securehub,pod-security.kubernetes.io/enforce-version=latest,pod-security.kubernetes.io/enforce=baseline,pod-security.kubernetes.io/warn-version=latest,pod-security.kubernetes.io/warn=restricted
 
 $ kubectl get networkpolicy -A
 NAMESPACE   NAME                             POD-SELECTOR                                                                AGE
-securehub   allow-dns-and-namespace-egress   !securehub.io/scanner-egress-proxy,!securehub.io/scanner-worker             17m
-securehub   allow-public-internet-egress     securehub.io/internet-egress=true                                           17m
-securehub   default-deny                     <none>                                                                      17m
-securehub   external-database-egress         securehub.io/postgres-client=true                                           9m10s
-securehub   otel-collector-ingress           app.kubernetes.io/name=otel-collector,app.kubernetes.io/part-of=securehub   7m21s
-securehub   otel-collector-probe-egress      app.kubernetes.io/name=otel-collector,app.kubernetes.io/part-of=securehub   7m21s
-securehub   platform-api-ingress             app.kubernetes.io/name=platform-api,app.kubernetes.io/part-of=securehub     7m21s
-securehub   rabbitmq-ingress                 app.kubernetes.io/name=rabbitmq,app.kubernetes.io/part-of=securehub         9m10s
-securehub   scanner-egress-proxy-egress      securehub.io/scanner-egress-proxy=true                                      7m21s
-securehub   scanner-egress-proxy-ingress     app.kubernetes.io/name=scanner-egress-proxy                                 7m21s
-securehub   scanner-worker-egress            securehub.io/scanner-worker=true                                            7m21s
-securehub   web-ingress                      app.kubernetes.io/name=web,app.kubernetes.io/part-of=securehub              7m21s
+securehub   allow-dns-and-namespace-egress   !securehub.io/scanner-egress-proxy,!securehub.io/scanner-worker             30m
+securehub   allow-public-internet-egress     securehub.io/internet-egress=true                                           30m
+securehub   default-deny                     <none>                                                                      30m
+securehub   external-database-egress         securehub.io/postgres-client=true                                           24m
+securehub   otel-collector-ingress           app.kubernetes.io/name=otel-collector,app.kubernetes.io/part-of=securehub   22m
+securehub   otel-collector-probe-egress      app.kubernetes.io/name=otel-collector,app.kubernetes.io/part-of=securehub   22m
+securehub   platform-api-ingress             app.kubernetes.io/name=platform-api,app.kubernetes.io/part-of=securehub     22m
+securehub   rabbitmq-ingress                 app.kubernetes.io/name=rabbitmq,app.kubernetes.io/part-of=securehub         24m
+securehub   scanner-egress-proxy-egress      securehub.io/scanner-egress-proxy=true                                      22m
+securehub   scanner-egress-proxy-ingress     app.kubernetes.io/name=scanner-egress-proxy                                 22m
+securehub   scanner-worker-egress            securehub.io/scanner-worker=true                                            22m
+securehub   web-ingress                      app.kubernetes.io/name=web,app.kubernetes.io/part-of=securehub              22m
 
 Pod security context per container (securehub, securehub data):
-duckdns-updater-29959575-bmbg7/update: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
-findings-consumer-7b5d65d677-tfqvn/findings-consumer: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
-otel-collector-6c86d77987-79wpj/otel-collector: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
-outbox-relay-79d787f974-zrnph/outbox-relay: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
-platform-api-8587686574-872dq/platform-api: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
+duckdns-updater-29960205-9qqcg/update: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
+findings-consumer-958df86d5-t4mjh/findings-consumer: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
+otel-collector-6c86d77987-p86b8/otel-collector: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
+outbox-relay-5bcf968cd-4szwp/outbox-relay: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
+platform-api-5cfd856994-pjmfg/platform-api: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
 rabbitmq-0/rabbitmq: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
-recovery-68db8fbbc6-jvsdn/recovery: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
-scanner-egress-proxy-7868d4496b-68fqq/scanner-egress-proxy: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
-scanner-egress-proxy-7868d4496b-chxxl/scanner-egress-proxy: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
-scanner-image-prepull-hgvvk/pause: runAsNonRoot=true readOnlyRootFilesystem=false allowPrivilegeEscalation=false drop=ALL add=
-scans-events-76fdcbc65b-dr7r7/scans-events: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
-web-6d58f4f8bc-5wcfj/web: runAsNonRoot=- readOnlyRootFilesystem=false allowPrivilegeEscalation=false drop=ALL add=CHOWN,SETGID,SETUID,NET_BIND_SERVICE
+recovery-78478bdd48-gmr8g/recovery: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
+scanner-egress-proxy-d56dff6fd-8zk9p/scanner-egress-proxy: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
+scanner-egress-proxy-d56dff6fd-z9j85/scanner-egress-proxy: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
+scanner-image-prepull-kkj2d/pause: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
+scans-events-69c688b864-6cbv5/scans-events: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
+semgrep-worker-d48557f79-2r2hn/semgrep-worker: runAsNonRoot=true readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=
+web-746f97577c-prv84/web: runAsNonRoot=- readOnlyRootFilesystem=true allowPrivilegeEscalation=false drop=ALL add=CHOWN,SETGID,SETUID,NET_BIND_SERVICE
 
 $ kubectl get ingress -A
 NAMESPACE   NAME   CLASS     HOSTS                           ADDRESS   PORTS     AGE
-securehub   web    traefik   securehub-preprod.duckdns.org             80, 443   7m20s
+securehub   web    traefik   securehub-preprod.duckdns.org             80, 443   22m
 
 $ kubectl get scaledobject -n securehub
 NAME             SCALETARGETKIND      SCALETARGETNAME   MIN   MAX   READY   ACTIVE   FALLBACK   PAUSED   TRIGGERS   AUTHENTICATIONS    AGE
-semgrep-worker   apps/v1.Deployment   semgrep-worker    0     2     True    False    False      False    rabbitmq   rabbitmq-monitor   7m20s
-zap-worker       apps/v1.Deployment   zap-worker        0     2     True    False    False      False    rabbitmq   rabbitmq-monitor   7m20s
+semgrep-worker   apps/v1.Deployment   semgrep-worker    0     2     True    True     False      False    rabbitmq   rabbitmq-monitor   22m
+zap-worker       apps/v1.Deployment   zap-worker        0     2     True    False    False      False    rabbitmq   rabbitmq-monitor   22m

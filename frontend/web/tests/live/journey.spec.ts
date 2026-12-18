@@ -98,12 +98,22 @@ const asMember = async (
   return request[method](path, { headers: { "X-CSRF-Token": token }, data });
 };
 
-// The Owner invites the account; the invitation is accepted when it signs in.
+// Before it is invited, the account is signed in but not a member: every
+// project read must be refused. The Owner then invites it, and the invitation
+// is accepted when the account signs in again.
 async function addMember(
   browser: Browser,
   role: "EDITOR" | "VIEWER",
   memberEmail: string,
 ) {
+  const outsider = await (await browser.newContext()).newPage();
+  await signIn(outsider, memberEmail, password);
+  const beforeInvite: Record<string, number> = {};
+  for (const path of ["findings", "scans", "members", "dashboard"])
+    beforeInvite[path] = (
+      await outsider.request.get(`/api/v1/projects/${project}/${path}`)
+    ).status();
+  await outsider.context().close();
   const invited = await post(`/api/v1/projects/${project}/invitations`, {
     email: memberEmail,
     role,
@@ -119,6 +129,7 @@ async function addMember(
   );
   expect(entry?.role).toBe(role);
   members[role] = { page: memberPage, id: entry!.id };
+  return beforeInvite;
 }
 
 async function signIn(target: Page, user: string, secret: string) {
@@ -339,7 +350,12 @@ test("J-10 the results are visible in the web app", async () => {
   await openProjectView("Scans", "j-10-scans");
   await openProjectView("Findings", "j-10-findings");
   // The triaged finding's detail shows the scanner evidence and the stored AI advisory.
-  await page.getByRole("row").filter({ hasText: "To fix" }).first().click();
+  // Each finding in the list is a button named by severity, title, scanner and state.
+  await page
+    .locator("#main-content")
+    .getByRole("button", { name: /To fix$/ })
+    .first()
+    .click();
   await page.waitForTimeout(1500);
   await page.screenshot({
     path: `${out}/j-10-finding-detail.png`,
@@ -393,7 +409,7 @@ test("J-13 an Editor can triage but cannot manage members", async ({
   browser,
 }) => {
   test.skip(!editorEmail || !finding, "Set SECUREHUB_E2E_EDITOR_EMAIL");
-  await addMember(browser, "EDITOR", editorEmail);
+  const beforeInvite = await addMember(browser, "EDITOR", editorEmail);
   const read = await members.EDITOR.page.request.get(
     `/api/v1/projects/${project}/findings`,
   );
@@ -416,11 +432,13 @@ test("J-13 an Editor can triage but cannot manage members", async ({
     { email: "someone@example.com", role: "VIEWER" },
   );
   record("J-13", "Editor role", {
+    notMemberYet: beforeInvite,
     readFindings: read.status(),
     triageFinding: triage.status(),
     comment: comment.status(),
     inviteMember: invite.status(),
   });
+  for (const status of Object.values(beforeInvite)) expect(status).toBe(403);
   expect(read.status()).toBe(200);
   expect(triage.status()).toBe(200);
   expect(comment.status()).toBeLessThan(300);
@@ -432,7 +450,7 @@ test("J-14 a Viewer can read and chat but cannot change anything", async ({
 }) => {
   test.skip(!viewerEmail || !finding, "Set SECUREHUB_E2E_VIEWER_EMAIL");
   test.setTimeout(5 * 60_000);
-  await addMember(browser, "VIEWER", viewerEmail);
+  const beforeInvite = await addMember(browser, "VIEWER", viewerEmail);
   const viewer = members.VIEWER.page;
   const read = await viewer.request.get(`/api/v1/projects/${project}/findings`);
   const chat = await asMember(
@@ -471,13 +489,18 @@ test("J-14 a Viewer can read and chat but cannot change anything", async ({
     .getByRole("button", { name: "Findings", exact: true })
     .click();
   await viewer.waitForLoadState("networkidle");
-  await viewer.getByRole("row").nth(1).click();
+  await viewer
+    .locator("#main-content")
+    .getByRole("button", { name: /Semgrep/ })
+    .first()
+    .click();
   await viewer.waitForTimeout(1500);
   await viewer.screenshot({
     path: `${out}/j-14-viewer-finding.png`,
     fullPage: true,
   });
   record("J-14", "Viewer role", {
+    notMemberYet: beforeInvite,
     readFindings: read.status(),
     aiChat: chat.status(),
     triageFinding: triage.status(),
@@ -485,6 +508,7 @@ test("J-14 a Viewer can read and chat but cannot change anything", async ({
     runScan: scan.status(),
     inviteMember: invite.status(),
   });
+  for (const status of Object.values(beforeInvite)) expect(status).toBe(403);
   expect(read.status()).toBe(200);
   expect(chat.status()).toBeLessThan(300);
   for (const refused of [triage, analysis, scan, invite])
