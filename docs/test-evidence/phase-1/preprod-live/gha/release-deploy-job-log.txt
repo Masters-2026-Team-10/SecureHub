@@ -1,0 +1,601 @@
+Deploy (preprod)	Set up job	﻿2026-12-18T06:09:18.8756647Z Current runner version: '2.338.2'
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8784758Z ##[group]Runner Image Provisioner
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8786310Z Hosted Compute Agent
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8787455Z Version: 20261207.648
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8788748Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8790437Z Build Date: 2026-12-07T12:11:09Z
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8791812Z Worker ID: {b1d91928-e47c-4a95-b352-f17ce012f66f}
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8793135Z Region: westus
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8794309Z Cloud: Azure
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8795445Z ##[endgroup]
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8797530Z ##[group]Operating System
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8798817Z Ubuntu
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8800148Z 26.04.1
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8801281Z LTS
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8802382Z ##[endgroup]
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8803545Z ##[group]Runner Image
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8804762Z Image: ubuntu-26.04
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8805942Z Version: 20261214.36.1
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8807648Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8810359Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8811954Z ##[endgroup]
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8814048Z ##[group]GITHUB_TOKEN Permissions
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8816520Z Actions: read
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8817803Z Contents: write
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8818945Z Metadata: read
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8820530Z ##[endgroup]
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8823216Z Secret source: Actions
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8825077Z Cache mode: write
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.8826354Z Prepare workflow directory
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.9440426Z Prepare all required actions
+Deploy (preprod)	Set up job	2026-12-18T06:09:18.9511228Z Getting action download info
+Deploy (preprod)	Set up job	2026-12-18T06:09:19.4336559Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Deploy (preprod)	Set up job	2026-12-18T06:09:19.5578356Z Download action repository 'actions/download-artifact@v4' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+Deploy (preprod)	Set up job	2026-12-18T06:09:19.8999650Z Download action repository 'azure/setup-helm@v4' (SHA:1a275c3b69536ee54be43f2070a358922e12c8d4)
+Deploy (preprod)	Set up job	2026-12-18T06:09:20.2526610Z Complete job name: Deploy (preprod)
+Deploy (preprod)	Check out SecureHub	﻿2026-12-18T06:09:20.3846317Z ##[group]Run actions/checkout@v7
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3848644Z with:
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3850669Z   ref: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3852828Z   fetch-depth: 0
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3854728Z   repository: Masters-2026-Team-10/SecureHub
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3866014Z   token: ***
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3867761Z   ssh-strict: true
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3869664Z   ssh-*** git
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3871459Z   persist-credentials: true
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3873367Z   clean: true
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3875187Z   sparse-checkout-cone-mode: true
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3877200Z   fetch-tags: false
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3879201Z   show-progress: true
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3881049Z   lfs: false
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3883030Z   submodules: false
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3884833Z   set-safe-directory: true
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3886782Z   allow-unsafe-pr-checkout: false
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3889360Z env:
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3891144Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3893209Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3895295Z   HELM_VERSION: v4.3.2
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3897147Z   NAMESPACE: securehub
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3899179Z   CHARTS: infrastructure/kubernetes/charts
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3901260Z   NAME: preprod
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3903011Z   PREFIX: PREPROD
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3904913Z   SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3907315Z   VALUES: infrastructure/kubernetes/environments/preprod
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3909735Z   DEPLOYED_TAG: deployed/preprod
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3911809Z   HOST: securehub-preprod.duckdns.org
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.3913829Z ##[endgroup]
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5037574Z Syncing repository: Masters-2026-Team-10/SecureHub
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5044930Z ##[group]Getting Git version info
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5048915Z Working directory is '/home/runner/work/SecureHub/SecureHub'
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5055465Z [command]/usr/bin/git version
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5059233Z git version 2.56.1
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5069368Z ##[endgroup]
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5081702Z Temporarily overriding HOME='/home/runner/work/_temp/3ff57293-40c8-4c4a-96ed-8091ee791ee4' before making global git config changes
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5088575Z Adding repository directory to the temporary git global config as a safe directory
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5094592Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SecureHub/SecureHub
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5118254Z Deleting the contents of '/home/runner/work/SecureHub/SecureHub'
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5124670Z ##[group]Determining repository object format
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5130361Z ##[endgroup]
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5136490Z ##[group]Initializing the repository
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5141157Z [command]/usr/bin/git init /home/runner/work/SecureHub/SecureHub
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5242939Z hint: Using 'master' as the name for the initial branch. This default branch name
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5248391Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5253740Z hint: to use in all of your new repositories, which will suppress this warning,
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5258137Z hint: call:
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5261372Z hint:
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5264815Z hint: 	git config --global init.defaultBranch <name>
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5268637Z hint:
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5272888Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5278039Z hint: 'development'. The just-created branch can be renamed via this command:
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5282664Z hint:
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5285698Z hint: 	git branch -m <name>
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5288945Z hint:
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5293140Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5298699Z Initialized empty Git repository in /home/runner/work/SecureHub/SecureHub/.git/
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5308564Z [command]/usr/bin/git remote add origin https://github.com/Masters-2026-Team-10/SecureHub
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5323324Z ##[endgroup]
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5327284Z ##[group]Disabling automatic garbage collection
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5331354Z [command]/usr/bin/git config --local gc.auto 0
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5376188Z ##[endgroup]
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5381527Z ##[group]Setting up auth
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5423543Z Removing SSH command configuration
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5428501Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5441084Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5933345Z Removing HTTP extra header
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5939716Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.5987147Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.6271319Z Removing includeIf entries pointing to credentials config files
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.6284260Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.6317575Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.6594780Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-efbec60b-8463-4703-9040-e3a31e96b654.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.6634264Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path /home/runner/work/_temp/git-credentials-efbec60b-8463-4703-9040-e3a31e96b654.config
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.6667035Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-efbec60b-8463-4703-9040-e3a31e96b654.config
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.6703868Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-efbec60b-8463-4703-9040-e3a31e96b654.config
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.6736909Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-efbec60b-8463-4703-9040-e3a31e96b654.config
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.6769762Z ##[endgroup]
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.6773452Z ##[group]Fetching the repository
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:20.6778024Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0608917Z From https://github.com/Masters-2026-Team-10/SecureHub
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0612066Z  * [new branch]      auth-env-cleanup        -> origin/auth-env-cleanup
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0613701Z  * [new branch]      backend_cleanup         -> origin/backend_cleanup
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0615411Z  * [new branch]      chore/remove-ai-pr-review -> origin/chore/remove-ai-pr-review
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0617185Z  * [new branch]      ci/backend-validation-order -> origin/ci/backend-validation-order
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0618713Z  * [new branch]      ci/destroy-second-owner -> origin/ci/destroy-second-owner
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0620695Z  * [new branch]      ci/infrastructure-after-ci -> origin/ci/infrastructure-after-ci
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0622472Z  * [new branch]      ci/migrate-failure-diagnostics -> origin/ci/migrate-failure-diagnostics
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0624140Z  * [new branch]      ci/parallel-stages      -> origin/ci/parallel-stages
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0625624Z  * [new branch]      ci/preprod-service-map  -> origin/ci/preprod-service-map
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0627075Z  * [new branch]      ci/renumber-workflows   -> origin/ci/renumber-workflows
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0628338Z  * [new branch]      ci/trivy-iac-misconfig  -> origin/ci/trivy-iac-misconfig
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0629806Z  * [new branch]      cleanup/remove-unused-findings-api -> origin/cleanup/remove-unused-findings-api
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0631286Z  * [new branch]      cognito_login           -> origin/cognito_login
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0632423Z  * [new branch]      comatrix-1/Adopt-React-Router-framework -> origin/comatrix-1/Adopt-React-Router-framework
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0633919Z  * [new branch]      deploy/preprod-external-db -> origin/deploy/preprod-external-db
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0634907Z  * [new branch]      deploy/preprod-helm     -> origin/deploy/preprod-helm
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0635999Z  * [new branch]      deploy/preprod-supabase -> origin/deploy/preprod-supabase
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0636956Z  * [new branch]      docs/doks-preprod-design -> origin/docs/doks-preprod-design
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0637932Z  * [new branch]      docs/grafana-sa-alerting-role -> origin/docs/grafana-sa-alerting-role
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0639002Z  * [new branch]      feat/deploy-credential-at-deploy-time -> origin/feat/deploy-credential-at-deploy-time
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0640475Z  * [new branch]      feat/observability-land -> origin/feat/observability-land
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0641465Z  * [new branch]      feat/observability-production -> origin/feat/observability-production
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0642453Z  * [new branch]      feat/remove-knowledge-base -> origin/feat/remove-knowledge-base
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0643378Z  * [new branch]      feat/role-access-matrix -> origin/feat/role-access-matrix
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0644289Z  * [new branch]      feat/tofu-manages-project -> origin/feat/tofu-manages-project
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0645313Z  * [new branch]      feat/tofu-manages-project-on-master -> origin/feat/tofu-manages-project-on-master
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0646338Z  * [new branch]      feature/architecture    -> origin/feature/architecture
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0647367Z  * [new branch]      feature/feat-73_harden-scanner-exec-zone -> origin/feature/feat-73_harden-scanner-exec-zone
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0648746Z  * [new branch]      feature/ui-enhancement-pk -> origin/feature/ui-enhancement-pk
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0650403Z  * [new branch]      fix/ai-analysis-retry   -> origin/fix/ai-analysis-retry
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0651377Z  * [new branch]      fix/attest-public-only  -> origin/fix/attest-public-only
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0652249Z  * [new branch]      fix/cicd                -> origin/fix/cicd
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0653102Z  * [new branch]      fix/delete-scan-config  -> origin/fix/delete-scan-config
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0654100Z  * [new branch]      fix/destroy-deletes-cluster-volumes -> origin/fix/destroy-deletes-cluster-volumes
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0655184Z  * [new branch]      fix/destroy-deletes-csi-volumes -> origin/fix/destroy-deletes-csi-volumes
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0656310Z  * [new branch]      fix/destroy-download-after-checkout -> origin/fix/destroy-download-after-checkout
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0658138Z  * [new branch]      fix/duckdns-before-ingress-and-destroy -> origin/fix/duckdns-before-ingress-and-destroy
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0659474Z  * [new branch]      fix/explain-with-ai     -> origin/fix/explain-with-ai
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0660451Z  * [new branch]      fix/findings-perf-flake -> origin/fix/findings-perf-flake
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0661865Z  * [new branch]      fix/findings-search-responsiveness -> origin/fix/findings-search-responsiveness
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0663092Z  * [new branch]      fix/first-deploy-runs-deploy -> origin/fix/first-deploy-runs-deploy
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0664270Z  * [new branch]      fix/image-security-updates -> origin/fix/image-security-updates
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0665254Z  * [new branch]      fix/image-vulnerabilities -> origin/fix/image-vulnerabilities
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0666264Z  * [new branch]      fix/issue-38-add-project-members -> origin/fix/issue-38-add-project-members
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0667298Z  * [new branch]      fix/issue-50-ai-analysis-cleanup -> origin/fix/issue-50-ai-analysis-cleanup
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0668800Z  * [new branch]      fix/issue-92-misleading-status -> origin/fix/issue-92-misleading-status
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0670325Z  * [new branch]      fix/issue-97-separate-scan-name -> origin/fix/issue-97-separate-scan-name
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0671585Z  * [new branch]      fix/migrate-job-failure -> origin/fix/migrate-job-failure
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0672651Z  * [new branch]      fix/migration-legacy-clone-urls -> origin/fix/migration-legacy-clone-urls
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0673672Z  * [new branch]      fix/prettier-scan-files -> origin/fix/prettier-scan-files
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0674639Z  * [new branch]      fix/probe-through-ingress -> origin/fix/probe-through-ingress
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0675750Z  * [new branch]      fix/project-delete-waits-for-listing -> origin/fix/project-delete-waits-for-listing
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0677099Z  * [new branch]      fix/project-ignore-k8s-volumes -> origin/fix/project-ignore-k8s-volumes
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0678169Z  * [new branch]      fix/publish-images-master-only -> origin/fix/publish-images-master-only
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0679394Z  * [new branch]      fix/rabbitmq-readiness  -> origin/fix/rabbitmq-readiness
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0680486Z  * [new branch]      fix/redeploy-empty-cluster -> origin/fix/redeploy-empty-cluster
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0681582Z  * [new branch]      fix/release-gha-cache-readonly -> origin/fix/release-gha-cache-readonly
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0682596Z  * [new branch]      fix/scan-related-issues -> origin/fix/scan-related-issues
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0683624Z  * [new branch]      fix/secure-cookie-outside-local -> origin/fix/secure-cookie-outside-local
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0684750Z  * [new branch]      fix/semgrep-relative-finding-paths -> origin/fix/semgrep-relative-finding-paths
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0685921Z  * [new branch]      fix/telegram-link-idempotent-start -> origin/fix/telegram-link-idempotent-start
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0687038Z  * [new branch]      fix/toaster-region-label -> origin/fix/toaster-region-label
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0688096Z  * [new branch]      fix/trivy-vulnerable-dependencies -> origin/fix/trivy-vulnerable-dependencies
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0689733Z  * [new branch]      fix/verify-cluster-traefik-node -> origin/fix/verify-cluster-traefik-node
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0690873Z  * [new branch]      fix/vite-cve-2026-140097 -> origin/fix/vite-cve-2026-140097
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0691906Z  * [new branch]      fix/vpc-delete-timeout  -> origin/fix/vpc-delete-timeout
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0692941Z  * [new branch]      fix/vpc-delete-waits-for-members -> origin/fix/vpc-delete-waits-for-members
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0694060Z  * [new branch]      fix/web-vitals-and-uptime-panels -> origin/fix/web-vitals-and-uptime-panels
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0695114Z  * [new branch]      infra/doks-preprod-tofu -> origin/infra/doks-preprod-tofu
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0696077Z  * [new branch]      langfuse_integration    -> origin/langfuse_integration
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0696960Z  * [new branch]      master                  -> origin/master
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0697784Z  * [new branch]      scanner                 -> origin/scanner
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0698742Z  * [new branch]      test/phase1-local-test-evidence -> origin/test/phase1-local-test-evidence
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0700254Z  * [new branch]      test/platform-only-deploy -> origin/test/platform-only-deploy
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0701228Z  * [new branch]      tfstate                 -> origin/tfstate
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0702063Z  * [new tag]         deployed/preprod        -> deployed/preprod
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0704405Z [command]/usr/bin/git rev-parse --verify --quiet f7651e9a69cf32db7af146473e29684e0a0c43a9^{object}
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0705431Z f7651e9a69cf32db7af146473e29684e0a0c43a9
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0707104Z ##[endgroup]
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0708003Z ##[group]Determining the checkout info
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0708888Z ##[endgroup]
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0709896Z [command]/usr/bin/git sparse-checkout disable
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0730240Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0765455Z ##[group]Checking out the ref
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.0769935Z [command]/usr/bin/git checkout --progress --force f7651e9a69cf32db7af146473e29684e0a0c43a9
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2681481Z Note: switching to 'f7651e9a69cf32db7af146473e29684e0a0c43a9'.
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2682427Z 
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2682929Z You are in 'detached HEAD' state. You can look around, make experimental
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2683917Z changes and commit them, and you can discard any commits you make in this
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2684873Z state without impacting any branches by switching back to a branch.
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2685351Z 
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2685818Z If you want to create a new branch to retain commits you create, you may
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2686752Z do so (now or later) by using -c with the switch command. Example:
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2687205Z 
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2687575Z   git switch -c <new-branch-name>
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2687935Z 
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2688286Z Or undo this operation with:
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2688629Z 
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2688940Z   git switch -
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2689548Z 
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2690048Z Turn off this advice by setting config variable advice.detachedHead to false
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2690579Z 
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2691168Z HEAD is now at f7651e9 Merge pull request #161 from Masters-2026-Team-10/fix/release-gha-cache-readonly
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2751826Z ##[endgroup]
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2756285Z [command]/usr/bin/git log -1 --format=%H
+Deploy (preprod)	Check out SecureHub	2026-12-18T06:09:23.2785800Z f7651e9a69cf32db7af146473e29684e0a0c43a9
+Deploy (preprod)	Download the release manifest	﻿2026-12-18T06:09:23.3062901Z ##[group]Run actions/download-artifact@v4
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3063560Z with:
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3064043Z   name: release-manifest
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3064558Z   run-id: 50237007047
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3067735Z   github-token: ***
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3068248Z   path: release
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3068737Z   merge-multiple: false
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3069564Z   repository: Masters-2026-Team-10/SecureHub
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3070140Z env:
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3070621Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3071421Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3071975Z   HELM_VERSION: v4.3.2
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3072480Z   NAMESPACE: securehub
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3073014Z   CHARTS: infrastructure/kubernetes/charts
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3073591Z   NAME: preprod
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3074079Z   PREFIX: PREPROD
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3074616Z   SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3075288Z   VALUES: infrastructure/kubernetes/environments/preprod
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3075968Z   DEPLOYED_TAG: deployed/preprod
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3076527Z   HOST: securehub-preprod.duckdns.org
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.3077080Z ##[endgroup]
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.4593720Z Downloading single artifact
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.4700717Z (node:2327) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.4702586Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.4962129Z (node:2327) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.7385753Z Preparing to download the following artifacts:
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.7387401Z - release-manifest (ID: 17200735195, Size: 295, Expected Digest: sha256:2c57419c313441e2a711941314a15543f64a5c6247adc7e9f30b55dc198a3075)
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:23.7405030Z Downloading artifact '17200735195' from 'Masters-2026-Team-10/SecureHub'
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:24.0016726Z Redirecting to blob download url: https://productionresultssa30.blob.core.windows.net/actions-results/b3e15af3-b3ce-4e51-ac81-d3fc0094b3df/workflow-job-run-9751d615-e030-560e-b72b-a00ec46e7bb0/artifacts/707a400adad19b9fba18e0645815bf9e8516e3b12823789b387b033e211bbe1e.zip
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:24.0021041Z Starting download of artifact to: /home/runner/work/SecureHub/SecureHub/release
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:24.2608443Z (node:2327) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:24.2639203Z SHA256 digest of downloaded artifact is 2c57419c313441e2a711941314a15543f64a5c6247adc7e9f30b55dc198a3075
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:24.2640211Z Artifact download completed successfully.
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:24.2640739Z Total of 1 artifact(s) downloaded
+Deploy (preprod)	Download the release manifest	2026-12-18T06:09:24.2645352Z Download artifact has finished successfully
+Deploy (preprod)	Decide what to release	﻿2026-12-18T06:09:24.2788942Z ##[group]Run if [ -f release/release-manifest.json ]; then
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2790106Z ^[[36;1mif [ -f release/release-manifest.json ]; then^[[0m
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2790818Z ^[[36;1m  jq -e '.pushed == true' release/release-manifest.json >/dev/null || {^[[0m
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2791688Z ^[[36;1m    echo "::error::This run did not push images (${PREFIX}_ENABLED was off). Run the release again."; exit 1; }^[[0m
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2792403Z ^[[36;1m  {^[[0m
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2792938Z ^[[36;1m    echo "release=$(jq -r .release release/release-manifest.json)"^[[0m
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2793650Z ^[[36;1m    echo "images=$(jq -c .images release/release-manifest.json)"^[[0m
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2794229Z ^[[36;1m  } >> "$GITHUB_OUTPUT"^[[0m
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2795272Z ^[[36;1melse^[[0m
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2795822Z ^[[36;1m  { echo "release=true"; echo "images={}"; } >> "$GITHUB_OUTPUT"^[[0m
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2796395Z ^[[36;1mfi^[[0m
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2838468Z shell: /usr/bin/bash -e {0}
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2838944Z env:
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2839648Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2840151Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2840613Z   HELM_VERSION: v4.3.2
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2841027Z   NAMESPACE: securehub
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2841460Z   CHARTS: infrastructure/kubernetes/charts
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2841941Z   NAME: preprod
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2842349Z   PREFIX: PREPROD
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2842781Z   SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2843350Z   VALUES: infrastructure/kubernetes/environments/preprod
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2844111Z   DEPLOYED_TAG: deployed/preprod
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2844592Z   HOST: securehub-preprod.duckdns.org
+Deploy (preprod)	Decide what to release	2026-12-18T06:09:24.2845070Z ##[endgroup]
+Deploy (preprod)	Set up Helm	﻿2026-12-18T06:09:24.3105982Z ##[group]Run azure/setup-helm@v4
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3106470Z with:
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3106853Z   version: v4.3.2
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3109938Z   token: ***
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3110407Z   downloadBaseURL: https://get.helm.sh
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3110884Z env:
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3111280Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3111751Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3112207Z   HELM_VERSION: v4.3.2
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3112619Z   NAMESPACE: securehub
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3113055Z   CHARTS: infrastructure/kubernetes/charts
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3113526Z   NAME: preprod
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3113922Z   PREFIX: PREPROD
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3114362Z   SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3114935Z   VALUES: infrastructure/kubernetes/environments/preprod
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3115488Z   DEPLOYED_TAG: deployed/preprod
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3115967Z   HOST: securehub-preprod.duckdns.org
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3116435Z ##[endgroup]
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3766268Z ##[group]Installing v4.3.2
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.3777039Z Downloading 'v4.3.2' from 'https://get.helm.sh'
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.5349914Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/7abfa6ad-f76e-4e54-9630-1972d66556bd -f /home/runner/work/_temp/780997dc-7c18-4128-b862-9ef4a226f856
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.8385756Z ##[endgroup]
+Deploy (preprod)	Set up Helm	2026-12-18T06:09:24.8388836Z Helm tool version 'v4.3.2' has been cached at /opt/hostedtoolcache/helm/4.3.2/x64/linux-amd64/helm
+Deploy (preprod)	Connect with a deployer credential minted for this run	﻿2026-12-18T06:09:24.8533991Z ##[group]Run ./infrastructure/scripts/deployer-kubeconfig.sh "$NAME" "$RUNNER_TEMP/kubeconfig"
+Deploy (preprod)	Connect with a deployer credential minted for this run	2026-12-18T06:09:24.8534977Z ^[[36;1m./infrastructure/scripts/deployer-kubeconfig.sh "$NAME" "$RUNNER_TEMP/kubeconfig"^[[0m
+Deploy (preprod)	Connect with a deployer credential minted for this run	2026-12-18T06:09:24.8535765Z ^[[36;1mecho "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"^[[0m
+Deploy (preprod)	Connect with a deployer credential minted for this run	2026-12-18T06:09:24.8574011Z shell: /usr/bin/bash -e {0}
+Deploy (preprod)	Connect with a deployer credential minted for this run	2026-12-18T06:09:24.8574461Z env:
+Deploy (preprod)	Connect with a deployer credential minted for this run	2026-12-18T06:09:24.8575144Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Deploy (preprod)	Connect with a deployer credential minted for this run	2026-12-18T06:09:24.8575854Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Deploy (preprod)	Connect with a deployer credential minted for this run	2026-12-18T06:09:24.8576641Z   HELM_VERSION: v4.3.2
+Deploy (preprod)	Connect with a deployer credential minted for this run	2026-12-18T06:09:24.8577322Z   NAMESPACE: securehub
+Deploy (preprod)	Connect with a deployer credential minted for this run	2026-12-18T06:09:24.8594274Z   CHARTS: infrastructure/kubernetes/charts
+Deploy (preprod)	Connect with a deployer credential minted for this run	2026-12-18T06:09:24.8594802Z   NAME: preprod
+Deploy (preprod)	Connect with a deployer credential minted for this run	2026-12-18T06:09:24.8595215Z   PREFIX: PREPROD
+Deploy (preprod)	Connect with a deployer credential minted for this run	2026-12-18T06:09:24.8595666Z   SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Deploy (preprod)	Connect with a deployer credential minted for this run	2026-12-18T06:09:24.8596259Z   VALUES: infrastructure/kubernetes/environments/preprod
+Deploy (preprod)	Connect with a deployer credential minted for this run	2026-12-18T06:09:24.8596808Z   DEPLOYED_TAG: deployed/preprod
+Deploy (preprod)	Connect with a deployer credential minted for this run	2026-12-18T06:09:24.8597321Z   HOST: securehub-preprod.duckdns.org
+Deploy (preprod)	Connect with a deployer credential minted for this run	2026-12-18T06:09:24.8598087Z   DIGITALOCEAN_TOKEN: ***
+Deploy (preprod)	Connect with a deployer credential minted for this run	2026-12-18T06:09:24.8598529Z ##[endgroup]
+Deploy (preprod)	Connect with a deployer credential minted for this run	2026-12-18T06:09:38.6550346Z Deployer credential for securehub-preprod written (namespace securehub only).
+Deploy (preprod)	Apply Secrets and collector config	﻿2026-12-18T06:09:38.6622403Z ##[group]Run set -o pipefail
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6622964Z ^[[36;1mset -o pipefail^[[0m
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6623713Z ^[[36;1mpython3 infrastructure/scripts/render_secrets.py "$NAME" manifest | kubectl apply -n "$NAMESPACE" -f -^[[0m
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6624705Z ^[[36;1mecho "checksum=$(python3 infrastructure/scripts/render_secrets.py "$NAME" checksum)" >> "$GITHUB_OUTPUT"^[[0m
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6625558Z ^[[36;1mkubectl create configmap otel-collector-config -n "$NAMESPACE" \^[[0m
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6626401Z ^[[36;1m  --from-file=observability/otel-collector.yaml --from-file=observability/pipelines-cloud.yaml \^[[0m
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6627174Z ^[[36;1m  --dry-run=client -o yaml | kubectl apply -f -^[[0m
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6628114Z ^[[36;1mecho "collector_checksum=$(cat observability/otel-collector.yaml observability/pipelines-cloud.yaml | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"^[[0m
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6664534Z shell: /usr/bin/bash -e {0}
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6664988Z env:
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6665561Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6666079Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6666542Z   HELM_VERSION: v4.3.2
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6666961Z   NAMESPACE: securehub
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6667413Z   CHARTS: infrastructure/kubernetes/charts
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6667900Z   NAME: preprod
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6668305Z   PREFIX: PREPROD
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6668751Z   SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6669577Z   VALUES: infrastructure/kubernetes/environments/preprod
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6670134Z   DEPLOYED_TAG: deployed/preprod
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6670612Z   HOST: securehub-preprod.duckdns.org
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6671133Z   KUBECONFIG: /home/runner/work/_temp/kubeconfig
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6671888Z   GHCR_PULL_TOKEN: ***
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6672330Z   GHCR_PULL_USERNAME: BHAARATH002
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6672910Z   SESSION_SECRET: ***
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6673444Z   INTERNAL_TOKEN: ***
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6674054Z   SCANNER_SAST_CLAIM_TOKEN: ***
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6674726Z   SCANNER_DAST_CLAIM_TOKEN: ***
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6675352Z   SCANNER_EGRESS_SECRET: ***
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6675984Z   RABBITMQ_SAST_PASSWORD: ***
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6676616Z   RABBITMQ_DAST_PASSWORD: ***
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6677177Z   POSTGRES_PASSWORD: ***
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6678089Z   DATABASE_URL: ***
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6678619Z   RABBITMQ_PASSWORD: ***
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6679389Z   KEDA_RABBITMQ_PASSWORD: ***
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6679893Z   DUCKDNS_TOKEN: ***
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6680329Z   DUCKDNS_SUBDOMAIN: securehub-preprod
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6681635Z   GRAFANA_CLOUD_OTLP_TOKEN: ***
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6682201Z   AI_API_KEY: ***
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6682732Z   TELEGRAM_BOT_TOKEN: ***
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6683210Z   LANGFUSE_PUBLIC_KEY: ***
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6683746Z   LANGFUSE_SECRET_KEY: ***
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:38.6684168Z ##[endgroup]
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:42.0866201Z secret/securehub-app created
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:42.6012561Z secret/grafana-cloud created
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:43.1163814Z secret/duckdns created
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:43.6312677Z secret/keda-rabbitmq created
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:44.1456269Z secret/ghcr-pull created
+Deploy (preprod)	Apply Secrets and collector config	2026-12-18T06:09:47.0515700Z configmap/otel-collector-config created
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	﻿2026-12-18T06:09:47.0651225Z ##[group]Run helm upgrade --install securehub-data "$CHARTS/securehub-data" -n "$NAMESPACE" \
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:09:47.0652140Z ^[[36;1mhelm upgrade --install securehub-data "$CHARTS/securehub-data" -n "$NAMESPACE" \^[[0m
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:09:47.0653004Z ^[[36;1m  -f "$VALUES/values-securehub-data.yaml" --rollback-on-failure --wait --timeout 10m^[[0m
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:09:47.0688840Z shell: /usr/bin/bash -e {0}
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:09:47.0689486Z env:
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:09:47.0689889Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:09:47.0690377Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:09:47.0690840Z   HELM_VERSION: v4.3.2
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:09:47.0691255Z   NAMESPACE: securehub
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:09:47.0691694Z   CHARTS: infrastructure/kubernetes/charts
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:09:47.0692179Z   NAME: preprod
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:09:47.0692600Z   PREFIX: PREPROD
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:09:47.0693036Z   SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:09:47.0693605Z   VALUES: infrastructure/kubernetes/environments/preprod
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:09:47.0694150Z   DEPLOYED_TAG: deployed/preprod
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:09:47.0694662Z   HOST: securehub-preprod.duckdns.org
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:09:47.0695185Z   KUBECONFIG: /home/runner/work/_temp/kubeconfig
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:09:47.0695684Z ##[endgroup]
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:09:47.8338545Z Release "securehub-data" does not exist. Installing it now.
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:10:51.4599372Z NAME: securehub-data
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:10:51.4600369Z LAST DEPLOYED: Fri Dec 18 06:09:48 2026
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:10:51.4624012Z NAMESPACE: securehub
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:10:51.4642008Z STATUS: deployed
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:10:51.4642753Z REVISION: 1
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:10:51.4643389Z DESCRIPTION: Install complete
+Deploy (preprod)	Deploy PostgreSQL and RabbitMQ	2026-12-18T06:10:51.4643897Z TEST SUITE: None
+Deploy (preprod)	Choose image tags	﻿2026-12-18T06:10:51.4684753Z ##[group]Run current=$(helm get values securehub -n "$NAMESPACE" -o json 2>/dev/null || echo '{}')
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4685830Z ^[[36;1mcurrent=$(helm get values securehub -n "$NAMESPACE" -o json 2>/dev/null || echo '{}')^[[0m
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4686478Z ^[[36;1margs=""^[[0m
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4687210Z ^[[36;1mfor pair in platform:platform web:web semgrep-worker:semgrepWorker zap-worker:zapWorker egress-proxy:egressProxy; do^[[0m
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4688016Z ^[[36;1m  image=${pair%%:*}; key=${pair#*:}^[[0m
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4688606Z ^[[36;1m  tag=$(jq -r --arg i "$image" '.[$i] // empty' <<<"$CHANGED")^[[0m
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4689628Z ^[[36;1m  [ -n "$tag" ] || tag=$(jq -r --arg k "$key" '.images[$k].tag // empty' <<<"$current")^[[0m
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4690254Z ^[[36;1m  if [ -z "$tag" ]; then^[[0m
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4691046Z ^[[36;1m    echo "::error::No image tag for $image: it was not built in this run and is not deployed to $NAME yet. Run this workflow with force_all."^[[0m
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4691853Z ^[[36;1m    exit 1^[[0m
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4692290Z ^[[36;1m  fi^[[0m
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4692765Z ^[[36;1m  args="$args --set-string images.$key.tag=$tag"^[[0m
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4693421Z ^[[36;1m  [ "$image" = platform ] && echo "platform_tag=$tag" >> "$GITHUB_OUTPUT"^[[0m
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4694099Z ^[[36;1m  echo "| $image | \`$tag\` |" >> "$RUNNER_TEMP/tags.md"^[[0m
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4694627Z ^[[36;1mdone^[[0m
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4695058Z ^[[36;1mecho "args=$args" >> "$GITHUB_OUTPUT"^[[0m
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4731031Z shell: /usr/bin/bash -e {0}
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4731468Z env:
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4731862Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4732356Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4732807Z   HELM_VERSION: v4.3.2
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4733219Z   NAMESPACE: securehub
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4733662Z   CHARTS: infrastructure/kubernetes/charts
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4734151Z   NAME: preprod
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4734540Z   PREFIX: PREPROD
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4734979Z   SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4735557Z   VALUES: infrastructure/kubernetes/environments/preprod
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4736101Z   DEPLOYED_TAG: deployed/preprod
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4736581Z   HOST: securehub-preprod.duckdns.org
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4737098Z   KUBECONFIG: /home/runner/work/_temp/kubeconfig
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4738467Z   CHANGED: {"egress-proxy":"f7651e9a69cf32db7af146473e29684e0a0c43a9","platform":"f7651e9a69cf32db7af146473e29684e0a0c43a9","semgrep-worker":"f7651e9a69cf32db7af146473e29684e0a0c43a9","web":"f7651e9a69cf32db7af146473e29684e0a0c43a9","zap-worker":"f7651e9a69cf32db7af146473e29684e0a0c43a9"}
+Deploy (preprod)	Choose image tags	2026-12-18T06:10:51.4740024Z ##[endgroup]
+﻿2026-12-18T06:10:52.2306535Z ##[group]Run # shellcheck disable=SC2086 # TAG_ARGS is a list of --set-string flags
+2026-12-18T06:10:52.2307438Z ^[[36;1m# shellcheck disable=SC2086 # TAG_ARGS is a list of --set-string flags^[[0m
+2026-12-18T06:10:52.2308206Z ^[[36;1mhelm upgrade --install securehub "$CHARTS/securehub" -n "$NAMESPACE" \^[[0m
+2026-12-18T06:10:52.2308887Z ^[[36;1m  -f "$VALUES/values-securehub.yaml" $TAG_ARGS \^[[0m
+2026-12-18T06:10:52.2309739Z ^[[36;1m  --set-string host="$HOST" \^[[0m
+2026-12-18T06:10:52.2310273Z ^[[36;1m  --set-string secretsChecksum="$CHECKSUM" \^[[0m
+2026-12-18T06:10:52.2310930Z ^[[36;1m  --set-string otelCollector.configChecksum="$COLLECTOR_CHECKSUM" \^[[0m
+2026-12-18T06:10:52.2311659Z ^[[36;1m  --set-string config.COGNITO_USER_POOL_ID="$COGNITO_USER_POOL_ID" \^[[0m
+2026-12-18T06:10:52.2312428Z ^[[36;1m  --set-string config.COGNITO_USER_POOL_CLIENT_ID="$COGNITO_USER_POOL_CLIENT_ID" \^[[0m
+2026-12-18T06:10:52.2313203Z ^[[36;1m  --set-string config.PLATFORM_ADMIN_EMAILS="$PLATFORM_ADMIN_EMAILS" \^[[0m
+2026-12-18T06:10:52.2313893Z ^[[36;1m  --rollback-on-failure --wait --timeout 15m^[[0m
+2026-12-18T06:10:52.2350139Z shell: /usr/bin/bash -e {0}
+2026-12-18T06:10:52.2350594Z env:
+2026-12-18T06:10:52.2351005Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+2026-12-18T06:10:52.2351498Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+2026-12-18T06:10:52.2351962Z   HELM_VERSION: v4.3.2
+2026-12-18T06:10:52.2352388Z   NAMESPACE: securehub
+2026-12-18T06:10:52.2353012Z   CHARTS: infrastructure/kubernetes/charts
+2026-12-18T06:10:52.2353496Z   NAME: preprod
+2026-12-18T06:10:52.2353894Z   PREFIX: PREPROD
+2026-12-18T06:10:52.2354334Z   SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+2026-12-18T06:10:52.2354907Z   VALUES: infrastructure/kubernetes/environments/preprod
+2026-12-18T06:10:52.2355452Z   DEPLOYED_TAG: deployed/preprod
+2026-12-18T06:10:52.2355936Z   HOST: securehub-preprod.duckdns.org
+2026-12-18T06:10:52.2356452Z   KUBECONFIG: /home/runner/work/_temp/kubeconfig
+2026-12-18T06:10:52.2358192Z   TAG_ARGS:  --set-string images.platform.tag=f7651e9a69cf32db7af146473e29684e0a0c43a9 --set-string images.web.tag=f7651e9a69cf32db7af146473e29684e0a0c43a9 --set-string images.semgrepWorker.tag=f7651e9a69cf32db7af146473e29684e0a0c43a9 --set-string images.zapWorker.tag=f7651e9a69cf32db7af146473e29684e0a0c43a9 --set-string images.egressProxy.tag=f7651e9a69cf32db7af146473e29684e0a0c43a9
+2026-12-18T06:10:52.2360285Z   CHECKSUM: 9cbeba4964fdbb944ad781f1e2ebf9f526085799f6cdb755a4636999fba1104c
+2026-12-18T06:10:52.2361079Z   COLLECTOR_CHECKSUM: 5763374b0a4cb10203e885e798022e39df12d9a76797eb3afc3adbd2201668de
+2026-12-18T06:10:52.2361814Z   COGNITO_USER_POOL_ID: ***
+2026-12-18T06:10:52.2362332Z   COGNITO_USER_POOL_CLIENT_ID: ***
+2026-12-18T06:10:52.2362799Z   PLATFORM_ADMIN_EMAILS: 
+2026-12-18T06:10:52.2363220Z ##[endgroup]
+2026-12-18T06:10:53.0595068Z Release "securehub" does not exist. Installing it now.
+2026-12-18T06:11:42.5263518Z I1218 06:11:42.526052    2496 warnings.go:107] "Warning: would violate PodSecurity \"restricted:latest\": runAsNonRoot != true (pod or containers \"semgrep-worker\", \"zap-worker\" must set securityContext.runAsNonRoot=true)"
+2026-12-18T06:11:42.7035702Z I1218 06:11:42.703147    2496 warnings.go:107] "Warning: would violate PodSecurity \"restricted:latest\": unrestricted capabilities (container \"web\" must not include \"CHOWN\", \"SETGID\", \"SETUID\" in securityContext.capabilities.add), runAsNonRoot != true (pod or container \"web\" must set securityContext.runAsNonRoot=true)"
+2026-12-18T06:11:42.7070152Z I1218 06:11:42.706603    2496 warnings.go:107] "Warning: would violate PodSecurity \"restricted:latest\": runAsNonRoot != true (pod or containers \"wait-for-egress-proxy\", \"semgrep-worker\" must set securityContext.runAsNonRoot=true)"
+2026-12-18T06:11:42.8737046Z I1218 06:11:42.873066    2496 warnings.go:107] "Warning: would violate PodSecurity \"restricted:latest\": runAsNonRoot != true (pod or containers \"wait-for-egress-proxy\", \"zap-worker\" must set securityContext.runAsNonRoot=true)"
+2026-12-18T06:14:28.0289404Z NAME: securehub
+2026-12-18T06:14:28.0354481Z LAST DEPLOYED: Fri Dec 18 06:10:53 2026
+2026-12-18T06:14:28.0355406Z NAMESPACE: securehub
+2026-12-18T06:14:28.0356086Z STATUS: deployed
+2026-12-18T06:14:28.0356701Z REVISION: 1
+2026-12-18T06:14:28.0357350Z DESCRIPTION: Install complete
+2026-12-18T06:14:28.0358113Z TEST SUITE: None
+Deploy (preprod)	Verify the deployment	﻿2026-12-18T06:14:28.0411111Z ##[group]Run set -o pipefail
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0411640Z ^[[36;1mset -o pipefail^[[0m
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0412261Z ^[[36;1mimage="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/securehub-platform:$PLATFORM_TAG"^[[0m
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0413136Z ^[[36;1m./infrastructure/scripts/verify-deploy.sh "$NAME" "$HOST" "$image" | tee "$RUNNER_TEMP/verify.txt"^[[0m
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0449816Z shell: /usr/bin/bash -e {0}
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0450257Z env:
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0450655Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0451136Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0451591Z   HELM_VERSION: v4.3.2
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0452002Z   NAMESPACE: securehub
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0452451Z   CHARTS: infrastructure/kubernetes/charts
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0452929Z   NAME: preprod
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0453320Z   PREFIX: PREPROD
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0453751Z   SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0454328Z   VALUES: infrastructure/kubernetes/environments/preprod
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0454873Z   DEPLOYED_TAG: deployed/preprod
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0455402Z   HOST: securehub-preprod.duckdns.org
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0456107Z   KUBECONFIG: /home/runner/work/_temp/kubeconfig
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0456665Z   PLATFORM_TAG: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:28.0457176Z ##[endgroup]
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:30.6823365Z PASS  findings-consumer rolled out
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:31.7919668Z PASS  otel-collector rolled out
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:32.9494791Z PASS  outbox-relay rolled out
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:34.0600587Z PASS  platform-api rolled out
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:35.2170676Z PASS  recovery rolled out
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:36.3985502Z PASS  scanner-egress-proxy rolled out
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:37.5486654Z PASS  scans-events rolled out
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:38.6547584Z PASS  web rolled out
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:39.7322981Z PASS  postgres not in the cluster (external database)
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:41.7675030Z PASS  rabbitmq ready
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:42.6847619Z PASS  KEDA scaler semgrep-worker ready
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:43.5993506Z PASS  KEDA scaler zap-worker ready
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:44.2090977Z PASS  https://securehub-preprod.duckdns.org has a valid Let's Encrypt certificate
+Deploy (preprod)	Verify the deployment	2026-12-18T06:14:46.5589228Z PASS  smoke test (UI, API proxy, telemetry route)
+Deploy (preprod)	Verify the deployment	2026-12-18T06:15:14.0487434Z PASS  scanner network: platform API reachable
+Deploy (preprod)	Verify the deployment	2026-12-18T06:15:14.0488496Z PASS  scanner network: RabbitMQ AMQP reachable
+Deploy (preprod)	Verify the deployment	2026-12-18T06:15:14.0489615Z PASS  scanner network: telemetry collector reachable
+Deploy (preprod)	Verify the deployment	2026-12-18T06:15:14.0490357Z PASS  scanner network: egress proxy reachable
+Deploy (preprod)	Verify the deployment	2026-12-18T06:15:14.0490930Z PASS  scanner network: direct public internet blocked
+Deploy (preprod)	Verify the deployment	2026-12-18T06:15:14.0491485Z PASS  scanner network: PostgreSQL blocked
+Deploy (preprod)	Verify the deployment	2026-12-18T06:15:14.0492024Z PASS  scanner network: RabbitMQ management blocked
+Deploy (preprod)	Verify the deployment	2026-12-18T06:15:14.0492598Z PASS  scanner network: cloud metadata endpoint blocked
+Deploy (preprod)	Verify the deployment	2026-12-18T06:15:38.3373322Z PASS  proxy network: public HTTPS reachable
+Deploy (preprod)	Verify the deployment	2026-12-18T06:15:38.3374502Z PASS  proxy network: private address blocked
+Deploy (preprod)	Verify the deployment	2026-12-18T06:15:38.3375548Z PASS  proxy network: cloud metadata endpoint blocked
+Deploy (preprod)	Verify the deployment	2026-12-18T06:15:38.3400685Z Deploy verification (preprod): PASS
+Deploy (preprod)	Summarise the verification	﻿2026-12-18T06:15:38.3452671Z ##[group]Run [ -f "$RUNNER_TEMP/verify.txt" ] || exit 0
+Deploy (preprod)	Summarise the verification	2026-12-18T06:15:38.3453321Z ^[[36;1m[ -f "$RUNNER_TEMP/verify.txt" ] || exit 0^[[0m
+Deploy (preprod)	Summarise the verification	2026-12-18T06:15:38.3454114Z ^[[36;1m{ echo "### Deploy verification: $NAME"; echo '```'; cat "$RUNNER_TEMP/verify.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"^[[0m
+Deploy (preprod)	Summarise the verification	2026-12-18T06:15:38.3492568Z shell: /usr/bin/bash -e {0}
+Deploy (preprod)	Summarise the verification	2026-12-18T06:15:38.3493036Z env:
+Deploy (preprod)	Summarise the verification	2026-12-18T06:15:38.3493446Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Deploy (preprod)	Summarise the verification	2026-12-18T06:15:38.3493942Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Deploy (preprod)	Summarise the verification	2026-12-18T06:15:38.3494408Z   HELM_VERSION: v4.3.2
+Deploy (preprod)	Summarise the verification	2026-12-18T06:15:38.3494834Z   NAMESPACE: securehub
+Deploy (preprod)	Summarise the verification	2026-12-18T06:15:38.3495290Z   CHARTS: infrastructure/kubernetes/charts
+Deploy (preprod)	Summarise the verification	2026-12-18T06:15:38.3495781Z   NAME: preprod
+Deploy (preprod)	Summarise the verification	2026-12-18T06:15:38.3496185Z   PREFIX: PREPROD
+Deploy (preprod)	Summarise the verification	2026-12-18T06:15:38.3496636Z   SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Deploy (preprod)	Summarise the verification	2026-12-18T06:15:38.3497214Z   VALUES: infrastructure/kubernetes/environments/preprod
+Deploy (preprod)	Summarise the verification	2026-12-18T06:15:38.3497785Z   DEPLOYED_TAG: deployed/preprod
+Deploy (preprod)	Summarise the verification	2026-12-18T06:15:38.3498324Z   HOST: securehub-preprod.duckdns.org
+Deploy (preprod)	Summarise the verification	2026-12-18T06:15:38.3498864Z   KUBECONFIG: /home/runner/work/_temp/kubeconfig
+Deploy (preprod)	Summarise the verification	2026-12-18T06:15:38.3499625Z ##[endgroup]
+Deploy (preprod)	Mark the deployed commit	﻿2026-12-18T06:15:38.3678642Z ##[group]Run git tag -f "$DEPLOYED_TAG" "$SHA"
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3679522Z ^[[36;1mgit tag -f "$DEPLOYED_TAG" "$SHA"^[[0m
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3680074Z ^[[36;1mgit push -f origin "refs/tags/$DEPLOYED_TAG"^[[0m
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3680594Z ^[[36;1m{^[[0m
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3681051Z ^[[36;1m  echo "### Deployed $NAME to https://$HOST"^[[0m
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3681575Z ^[[36;1m  echo "| Image | Tag |"^[[0m
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3682044Z ^[[36;1m  echo "|---|---|"^[[0m
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3682502Z ^[[36;1m  cat "$RUNNER_TEMP/tags.md"^[[0m
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3683004Z ^[[36;1m} >> "$GITHUB_STEP_SUMMARY"^[[0m
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3720199Z shell: /usr/bin/bash -e {0}
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3720660Z env:
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3721070Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3721777Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3722245Z   HELM_VERSION: v4.3.2
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3722671Z   NAMESPACE: securehub
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3723116Z   CHARTS: infrastructure/kubernetes/charts
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3723619Z   NAME: preprod
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3724067Z   PREFIX: PREPROD
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3724508Z   SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3725080Z   VALUES: infrastructure/kubernetes/environments/preprod
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3725625Z   DEPLOYED_TAG: deployed/preprod
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3726103Z   HOST: securehub-preprod.duckdns.org
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3726620Z   KUBECONFIG: /home/runner/work/_temp/kubeconfig
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3727114Z ##[endgroup]
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:38.3820451Z Updated tag 'deployed/preprod' (was fa1fc54)
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:39.4721769Z To https://github.com/Masters-2026-Team-10/SecureHub
+Deploy (preprod)	Mark the deployed commit	2026-12-18T06:15:39.4723050Z  + fa1fc54...f7651e9 deployed/preprod -> deployed/preprod (forced update)
+Deploy (preprod)	Post Check out SecureHub	﻿2026-12-18T06:15:39.4920039Z Post job cleanup.
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.5869586Z [command]/usr/bin/git version
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.5932147Z git version 2.56.1
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.5971282Z Temporarily overriding HOME='/home/runner/work/_temp/ca0d334c-5a28-4e1e-8aea-025e22b81ddb' before making global git config changes
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.5973039Z Adding repository directory to the temporary git global config as a safe directory
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.5976952Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SecureHub/SecureHub
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.6019571Z Removing SSH command configuration
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.6027304Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.6072273Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.6416877Z Removing HTTP extra header
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.6423552Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.6474928Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.6836740Z Removing includeIf entries pointing to credentials config files
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.6845022Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.6885558Z includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.6886829Z includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.6887915Z includeif.gitdir:/github/workspace/.git.path
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.6888925Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.6896986Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.6925623Z /home/runner/work/_temp/git-credentials-efbec60b-8463-4703-9040-e3a31e96b654.config
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.6936067Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-efbec60b\-8463\-4703\-9040\-e3a31e96b654\.config
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.6983176Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.7024478Z /home/runner/work/_temp/git-credentials-efbec60b-8463-4703-9040-e3a31e96b654.config
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.7034143Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-efbec60b\-8463\-4703\-9040\-e3a31e96b654\.config
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.7075327Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.7101331Z /github/runner_temp/git-credentials-efbec60b-8463-4703-9040-e3a31e96b654.config
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.7111646Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-efbec60b\-8463\-4703\-9040\-e3a31e96b654\.config
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.7149837Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.7175297Z /github/runner_temp/git-credentials-efbec60b-8463-4703-9040-e3a31e96b654.config
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.7185123Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-efbec60b\-8463\-4703\-9040\-e3a31e96b654\.config
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.7226170Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Deploy (preprod)	Post Check out SecureHub	2026-12-18T06:15:39.7535793Z Removing credentials config '/home/runner/work/_temp/git-credentials-efbec60b-8463-4703-9040-e3a31e96b654.config'
+Deploy (preprod)	Complete job	﻿2026-12-18T06:15:39.7706241Z Cleaning up orphan processes
+Deploy (preprod)	Complete job	2026-12-18T06:15:39.8110393Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@v4, azure/setup-helm@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

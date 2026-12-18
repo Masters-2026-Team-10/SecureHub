@@ -1,0 +1,21 @@
+# HTTP headers (curl -sI) - 2026-12-18T06:18:04Z
+$ curl -sI http://securehub-preprod.duckdns.org/
+HTTP/1.1 308 Permanent Redirect
+Location: https://securehub-preprod.duckdns.org/
+Date: Fri, 18 Dec 2026 06:18:04 GMT
+Content-Length: 18
+
+$ curl -sI https://securehub-preprod.duckdns.org/
+HTTP/2 200 
+accept-ranges: bytes
+cache-control: no-cache
+content-type: text/html
+date: Fri, 18 Dec 2026 06:18:05 GMT
+etag: "6b24cd15-289"
+last-modified: Fri, 18 Dec 2026 06:05:09 GMT
+referrer-policy: no-referrer
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: DENY
+content-length: 649
+

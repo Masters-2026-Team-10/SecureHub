@@ -1,0 +1,983 @@
+Apply (preprod)	Set up job	﻿2026-12-18T05:51:01.4527051Z Current runner version: '2.338.2'
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4553865Z ##[group]Runner Image Provisioner
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4555250Z Hosted Compute Agent
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4556375Z Version: 20261207.648
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4557458Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4558684Z Build Date: 2026-12-07T12:11:09Z
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4559831Z Worker ID: {28b55af6-c58a-4bdc-a3d9-0b9266c755ef}
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4561027Z Region: westus
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4562006Z Cloud: Azure
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4563143Z ##[endgroup]
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4565131Z ##[group]Operating System
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4566189Z Ubuntu
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4567117Z 26.04.1
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4568048Z LTS
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4569012Z ##[endgroup]
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4570002Z ##[group]Runner Image
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4571068Z Image: ubuntu-26.04
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4572058Z Version: 20261214.36.1
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4573715Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4575836Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4577426Z ##[endgroup]
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4579259Z ##[group]GITHUB_TOKEN Permissions
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4582023Z Actions: write
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4583356Z Contents: write
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4584415Z Metadata: read
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4585437Z ##[endgroup]
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4588023Z Secret source: Actions
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4589573Z Cache mode: write
+Apply (preprod)	Set up job	2026-12-18T05:51:01.4591088Z Prepare workflow directory
+Apply (preprod)	Set up job	2026-12-18T05:51:01.5168796Z Prepare all required actions
+Apply (preprod)	Set up job	2026-12-18T05:51:01.5238545Z Getting action download info
+Apply (preprod)	Set up job	2026-12-18T05:51:02.0149408Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Apply (preprod)	Set up job	2026-12-18T05:51:02.1215519Z Download action repository 'opentofu/setup-opentofu@v1' (SHA:9d84900f3238fab8cd84ce47d658d25dd008be2f)
+Apply (preprod)	Set up job	2026-12-18T05:51:02.5447637Z Download action repository 'azure/setup-helm@v4' (SHA:1a275c3b69536ee54be43f2070a358922e12c8d4)
+Apply (preprod)	Set up job	2026-12-18T05:51:02.7899296Z Download action repository 'digitalocean/action-doctl@v2' (SHA:3cb3953159719656269e044e0e24ca16dd2a690f)
+Apply (preprod)	Set up job	2026-12-18T05:51:03.1425273Z Complete job name: Apply (preprod)
+Apply (preprod)	Check the environment switch	﻿2026-12-18T05:51:03.2325487Z ##[group]Run if [ "$ENABLED" = "true" ]; then
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2327600Z ^[[36;1mif [ "$ENABLED" = "true" ]; then^[[0m
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2329548Z ^[[36;1m  echo "mode=apply" >> "$GITHUB_OUTPUT"^[[0m
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2331383Z ^[[36;1melse^[[0m
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2333172Z ^[[36;1m  echo "mode=plan" >> "$GITHUB_OUTPUT"^[[0m
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2335550Z ^[[36;1m  echo "::notice::${PREFIX}_ENABLED is not 'true'; $NAME is planned but not applied."^[[0m
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2337784Z ^[[36;1mfi^[[0m
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2365880Z shell: /usr/bin/bash -e {0}
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2367867Z env:
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2369517Z   SOURCE_SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2371427Z   TOFU_VERSION: 1.13.10
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2373418Z   HELM_VERSION: v4.3.2
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2375072Z   CHARTS: infrastructure/kubernetes/charts
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2376988Z   DOKS_DIR: infrastructure/digitalocean/doks
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2378939Z   STACK_DIR: infrastructure/digitalocean/doks/stack
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2380869Z   STATE_DIR: tfstate
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2382809Z   DESTROY_ALLOWED: BHAARATH002:22793886 GrimPerspective:45945593
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2384845Z   DESTROY_PREVIEW_MAX_AGE_HOURS: 24
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2386533Z   NAME: preprod
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2388038Z   PREFIX: PREPROD
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2389582Z   STATE_FILE: preprod.tfstate
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2391248Z   TF_VAR_environment: preprod
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2393660Z   TF_VAR_do_token: ***
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2395632Z   TF_VAR_state_passphrase: ***
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2397322Z   ENABLED: true
+Apply (preprod)	Check the environment switch	2026-12-18T05:51:03.2398832Z ##[endgroup]
+Apply (preprod)	Check out SecureHub	﻿2026-12-18T05:51:03.2965576Z ##[group]Run actions/checkout@v7
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.2967337Z with:
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.2968887Z   ref: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.2970936Z   persist-credentials: false
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.2972819Z   repository: Masters-2026-Team-10/SecureHub
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.2981701Z   token: ***
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.2983319Z   ssh-strict: true
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.2984999Z   ssh-*** git
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.2986491Z   clean: true
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.2988003Z   sparse-checkout-cone-mode: true
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.2989687Z   fetch-depth: 1
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.2991182Z   fetch-tags: false
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.2992790Z   show-progress: true
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.2994310Z   lfs: false
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.2995744Z   submodules: false
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.2997279Z   set-safe-directory: true
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.2998943Z   allow-unsafe-pr-checkout: false
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.3000607Z env:
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.3002203Z   SOURCE_SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.3004114Z   TOFU_VERSION: 1.13.10
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.3005740Z   HELM_VERSION: v4.3.2
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.3007362Z   CHARTS: infrastructure/kubernetes/charts
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.3009226Z   DOKS_DIR: infrastructure/digitalocean/doks
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.3011115Z   STACK_DIR: infrastructure/digitalocean/doks/stack
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.3012991Z   STATE_DIR: tfstate
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.3014807Z   DESTROY_ALLOWED: BHAARATH002:22793886 GrimPerspective:45945593
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.3016818Z   DESTROY_PREVIEW_MAX_AGE_HOURS: 24
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.3018479Z   NAME: preprod
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.3019953Z   PREFIX: PREPROD
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.3021473Z   STATE_FILE: preprod.tfstate
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.3023222Z   TF_VAR_environment: preprod
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.3025439Z   TF_VAR_do_token: ***
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.3027373Z   TF_VAR_state_passphrase: ***
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.3028997Z ##[endgroup]
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4085040Z Syncing repository: Masters-2026-Team-10/SecureHub
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4088876Z ##[group]Getting Git version info
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4091624Z Working directory is '/home/runner/work/SecureHub/SecureHub'
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4095021Z [command]/usr/bin/git version
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4096868Z git version 2.56.1
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4104757Z ##[endgroup]
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4117429Z Temporarily overriding HOME='/home/runner/work/_temp/32c79518-2a2a-46ef-a741-3733b92208e4' before making global git config changes
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4123227Z Adding repository directory to the temporary git global config as a safe directory
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4128205Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SecureHub/SecureHub
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4198656Z Deleting the contents of '/home/runner/work/SecureHub/SecureHub'
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4203400Z ##[group]Determining repository object format
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4206187Z ##[endgroup]
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4209094Z ##[group]Initializing the repository
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4212016Z [command]/usr/bin/git init /home/runner/work/SecureHub/SecureHub
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4340070Z hint: Using 'master' as the name for the initial branch. This default branch name
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4343042Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4346247Z hint: to use in all of your new repositories, which will suppress this warning,
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4350175Z hint: call:
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4352692Z hint:
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4354670Z hint: 	git config --global init.defaultBranch <name>
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4357434Z hint:
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4359582Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4362915Z hint: 'development'. The just-created branch can be renamed via this command:
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4365311Z hint:
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4366892Z hint: 	git branch -m <name>
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4368610Z hint:
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4371070Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4374069Z Initialized empty Git repository in /home/runner/work/SecureHub/SecureHub/.git/
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4380489Z [command]/usr/bin/git remote add origin https://github.com/Masters-2026-Team-10/SecureHub
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4435804Z ##[endgroup]
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4440540Z ##[group]Disabling automatic garbage collection
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4445586Z [command]/usr/bin/git config --local gc.auto 0
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4473418Z ##[endgroup]
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4477483Z ##[group]Setting up auth
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4480467Z Removing SSH command configuration
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4484273Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4518880Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4944892Z Removing HTTP extra header
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4952465Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.4985385Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.5200545Z Removing includeIf entries pointing to credentials config files
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.5214266Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.5244958Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.5472019Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-10ee2d1f-f283-47b3-bcbf-b38626ad5e4b.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.5509981Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path /home/runner/work/_temp/git-credentials-10ee2d1f-f283-47b3-bcbf-b38626ad5e4b.config
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.5539652Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-10ee2d1f-f283-47b3-bcbf-b38626ad5e4b.config
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.5571435Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-10ee2d1f-f283-47b3-bcbf-b38626ad5e4b.config
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.5600658Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-10ee2d1f-f283-47b3-bcbf-b38626ad5e4b.config
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.5628704Z ##[endgroup]
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.5631153Z ##[group]Fetching the repository
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:03.5636453Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.7146593Z From https://github.com/Masters-2026-Team-10/SecureHub
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.7148167Z  * branch            f7651e9a69cf32db7af146473e29684e0a0c43a9 -> FETCH_HEAD
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.7155137Z [command]/usr/bin/git rev-parse --verify --quiet f7651e9a69cf32db7af146473e29684e0a0c43a9^{object}
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.7178841Z f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.7182786Z ##[endgroup]
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.7184244Z ##[group]Determining the checkout info
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.7189991Z ##[endgroup]
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.7196337Z [command]/usr/bin/git sparse-checkout disable
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.7236900Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.7262905Z ##[group]Checking out the ref
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.7266351Z [command]/usr/bin/git checkout --progress --force f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.8985677Z Note: switching to 'f7651e9a69cf32db7af146473e29684e0a0c43a9'.
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.8986525Z 
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.8987178Z You are in 'detached HEAD' state. You can look around, make experimental
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.8988893Z changes and commit them, and you can discard any commits you make in this
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.8990191Z state without impacting any branches by switching back to a branch.
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.8991091Z 
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.8991692Z If you want to create a new branch to retain commits you create, you may
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.8993238Z do so (now or later) by using -c with the switch command. Example:
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.8993932Z 
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.8994296Z   git switch -c <new-branch-name>
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.8994748Z 
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.8995060Z Or undo this operation with:
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.8995354Z 
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.8995580Z   git switch -
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.8995837Z 
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.8996220Z Turn off this advice by setting config variable advice.detachedHead to false
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.8996648Z 
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.8997135Z HEAD is now at f7651e9 Merge pull request #161 from Masters-2026-Team-10/fix/release-gha-cache-readonly
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9054407Z ##[endgroup]
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9100054Z [command]/usr/bin/git log -1 --format=%H
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9125793Z f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9134349Z ##[group]Removing auth
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9134949Z Removing SSH command configuration
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9138873Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9169920Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9384898Z Removing HTTP extra header
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9388780Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9415872Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9629815Z Removing includeIf entries pointing to credentials config files
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9633004Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9653105Z includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9654585Z includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9655668Z includeif.gitdir:/github/workspace/.git.path
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9656680Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9663108Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9684295Z /home/runner/work/_temp/git-credentials-10ee2d1f-f283-47b3-bcbf-b38626ad5e4b.config
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9699313Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-10ee2d1f\-f283\-47b3\-bcbf\-b38626ad5e4b\.config
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9729035Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9747588Z /home/runner/work/_temp/git-credentials-10ee2d1f-f283-47b3-bcbf-b38626ad5e4b.config
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9755316Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-10ee2d1f\-f283\-47b3\-bcbf\-b38626ad5e4b\.config
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9781931Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9799645Z /github/runner_temp/git-credentials-10ee2d1f-f283-47b3-bcbf-b38626ad5e4b.config
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9807530Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-10ee2d1f\-f283\-47b3\-bcbf\-b38626ad5e4b\.config
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9834418Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9852135Z /github/runner_temp/git-credentials-10ee2d1f-f283-47b3-bcbf-b38626ad5e4b.config
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9858999Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-10ee2d1f\-f283\-47b3\-bcbf\-b38626ad5e4b\.config
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:04.9891877Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:05.0101998Z Removing credentials config '/home/runner/work/_temp/git-credentials-10ee2d1f-f283-47b3-bcbf-b38626ad5e4b.config'
+Apply (preprod)	Check out SecureHub	2026-12-18T05:51:05.0110447Z ##[endgroup]
+Apply (preprod)	Check out encrypted state	﻿2026-12-18T05:51:05.0293296Z ##[group]Run actions/checkout@v7
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0293855Z with:
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0294303Z   ref: tfstate
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0294759Z   path: tfstate
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0295260Z   repository: Masters-2026-Team-10/SecureHub
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0298251Z   token: ***
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0298711Z   ssh-strict: true
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0299202Z   ssh-*** git
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0299703Z   persist-credentials: true
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0300199Z   clean: true
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0300671Z   sparse-checkout-cone-mode: true
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0301179Z   fetch-depth: 1
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0301631Z   fetch-tags: false
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0302099Z   show-progress: true
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0302668Z   lfs: false
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0303278Z   submodules: false
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0303755Z   set-safe-directory: true
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0304262Z   allow-unsafe-pr-checkout: false
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0304770Z env:
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0305260Z   SOURCE_SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0305872Z   TOFU_VERSION: 1.13.10
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0306347Z   HELM_VERSION: v4.3.2
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0306851Z   CHARTS: infrastructure/kubernetes/charts
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0307416Z   DOKS_DIR: infrastructure/digitalocean/doks
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0307999Z   STACK_DIR: infrastructure/digitalocean/doks/stack
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0308552Z   STATE_DIR: tfstate
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0309119Z   DESTROY_ALLOWED: BHAARATH002:22793886 GrimPerspective:45945593
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0309738Z   DESTROY_PREVIEW_MAX_AGE_HOURS: 24
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0310248Z   NAME: preprod
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0310705Z   PREFIX: PREPROD
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0311188Z   STATE_FILE: preprod.tfstate
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0311691Z   TF_VAR_environment: preprod
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0312417Z   TF_VAR_do_token: ***
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0313291Z   TF_VAR_state_passphrase: ***
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.0313810Z ##[endgroup]
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.1155139Z Syncing repository: Masters-2026-Team-10/SecureHub
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.1159264Z ##[group]Getting Git version info
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.1160698Z Working directory is '/home/runner/work/SecureHub/SecureHub/tfstate'
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.1217780Z [command]/usr/bin/git version
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.1258055Z git version 2.56.1
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.1278466Z ##[endgroup]
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.1287781Z Temporarily overriding HOME='/home/runner/work/_temp/1ef56822-e3fb-46f7-8fe3-9323eb4d1780' before making global git config changes
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.1290052Z Adding repository directory to the temporary git global config as a safe directory
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.1295724Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SecureHub/SecureHub/tfstate
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.1324187Z ##[group]Determining repository object format
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4093771Z ##[endgroup]
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4095004Z ##[group]Initializing the repository
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4105669Z [command]/usr/bin/git init /home/runner/work/SecureHub/SecureHub/tfstate
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4148945Z hint: Using 'master' as the name for the initial branch. This default branch name
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4150769Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4153202Z hint: to use in all of your new repositories, which will suppress this warning,
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4154752Z hint: call:
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4155749Z hint:
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4156829Z hint: 	git config --global init.defaultBranch <name>
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4158352Z hint:
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4159438Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4160872Z hint: 'development'. The just-created branch can be renamed via this command:
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4162137Z hint:
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4163226Z hint: 	git branch -m <name>
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4164215Z hint:
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4165222Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4166076Z Initialized empty Git repository in /home/runner/work/SecureHub/SecureHub/tfstate/.git/
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4168358Z [command]/usr/bin/git remote add origin https://github.com/Masters-2026-Team-10/SecureHub
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4213488Z ##[endgroup]
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4214943Z ##[group]Disabling automatic garbage collection
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4220411Z [command]/usr/bin/git config --local gc.auto 0
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4276721Z ##[endgroup]
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4278052Z ##[group]Setting up auth
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4279267Z Removing SSH command configuration
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4294073Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4339017Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4628116Z Removing HTTP extra header
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4633812Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4664014Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4878333Z Removing includeIf entries pointing to credentials config files
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4884779Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.4917238Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.5136488Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-d60d7781-42b6-441c-89a0-9cdf059d3f51.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.5177379Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SecureHub/SecureHub/tfstate/.git.path /home/runner/work/_temp/git-credentials-d60d7781-42b6-441c-89a0-9cdf059d3f51.config
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.5206405Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SecureHub/SecureHub/tfstate/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-d60d7781-42b6-441c-89a0-9cdf059d3f51.config
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.5234058Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/tfstate/.git.path /github/runner_temp/git-credentials-d60d7781-42b6-441c-89a0-9cdf059d3f51.config
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.5261474Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/tfstate/.git/worktrees/*.path /github/runner_temp/git-credentials-d60d7781-42b6-441c-89a0-9cdf059d3f51.config
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.5286918Z ##[endgroup]
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.5288187Z ##[group]Fetching the repository
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.5295435Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +refs/heads/tfstate*:refs/remotes/origin/tfstate* +refs/tags/tfstate*:refs/tags/tfstate*
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.8824764Z From https://github.com/Masters-2026-Team-10/SecureHub
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.8826884Z  * [new branch]      tfstate    -> origin/tfstate
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.8831102Z ##[endgroup]
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.8832947Z ##[group]Determining the checkout info
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.8838378Z [command]/usr/bin/git branch --list --remote origin/tfstate
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.8864137Z   origin/tfstate
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.8869773Z ##[endgroup]
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.8873253Z [command]/usr/bin/git sparse-checkout disable
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.8911151Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.8939446Z ##[group]Checking out the ref
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.8943722Z [command]/usr/bin/git checkout --progress --force -B tfstate refs/remotes/origin/tfstate
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.8977714Z Switched to a new branch 'tfstate'
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.8979081Z branch 'tfstate' set up to track 'origin/tfstate'.
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.8982812Z ##[endgroup]
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.9015435Z [command]/usr/bin/git log -1 --format=%H
+Apply (preprod)	Check out encrypted state	2026-12-18T05:51:05.9036988Z 45284c48907576d93b5f6211e87bb3c644ea4b41
+Apply (preprod)	Set up OpenTofu	﻿2026-12-18T05:51:05.9191520Z ##[group]Run opentofu/setup-opentofu@v1
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9192128Z with:
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9192783Z   tofu_version: 1.13.10
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9193273Z   tofu_wrapper: false
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9193805Z   cli_config_credentials_hostname: app.terraform.io
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9194364Z   cache: false
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9194810Z env:
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9195301Z   SOURCE_SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9195865Z   TOFU_VERSION: 1.13.10
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9196334Z   HELM_VERSION: v4.3.2
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9196839Z   CHARTS: infrastructure/kubernetes/charts
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9197413Z   DOKS_DIR: infrastructure/digitalocean/doks
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9198019Z   STACK_DIR: infrastructure/digitalocean/doks/stack
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9198593Z   STATE_DIR: tfstate
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9199211Z   DESTROY_ALLOWED: BHAARATH002:22793886 GrimPerspective:45945593
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9199830Z   DESTROY_PREVIEW_MAX_AGE_HOURS: 24
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9200345Z   NAME: preprod
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9200844Z   PREFIX: PREPROD
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9201319Z   STATE_FILE: preprod.tfstate
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9201829Z   TF_VAR_environment: preprod
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9202870Z   TF_VAR_do_token: ***
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9203508Z   TF_VAR_state_passphrase: ***
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:05.9204013Z ##[endgroup]
+Apply (preprod)	Set up OpenTofu	2026-12-18T05:51:06.5203383Z [command]/usr/bin/unzip -o -q /home/runner/work/_temp/23933f1c-f141-4fd8-9084-bc48c9881f81
+Apply (preprod)	Init	﻿2026-12-18T05:51:07.2361054Z ##[group]Run tofu init -input=false -reconfigure -backend-config="path=$GITHUB_WORKSPACE/$STATE_DIR/$STATE_FILE"
+Apply (preprod)	Init	2026-12-18T05:51:07.2362213Z ^[[36;1mtofu init -input=false -reconfigure -backend-config="path=$GITHUB_WORKSPACE/$STATE_DIR/$STATE_FILE"^[[0m
+Apply (preprod)	Init	2026-12-18T05:51:07.2389728Z shell: /usr/bin/bash -e {0}
+Apply (preprod)	Init	2026-12-18T05:51:07.2390167Z env:
+Apply (preprod)	Init	2026-12-18T05:51:07.2390596Z   SOURCE_SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Init	2026-12-18T05:51:07.2391091Z   TOFU_VERSION: 1.13.10
+Apply (preprod)	Init	2026-12-18T05:51:07.2391493Z   HELM_VERSION: v4.3.2
+Apply (preprod)	Init	2026-12-18T05:51:07.2391912Z   CHARTS: infrastructure/kubernetes/charts
+Apply (preprod)	Init	2026-12-18T05:51:07.2392388Z   DOKS_DIR: infrastructure/digitalocean/doks
+Apply (preprod)	Init	2026-12-18T05:51:07.2393117Z   STACK_DIR: infrastructure/digitalocean/doks/stack
+Apply (preprod)	Init	2026-12-18T05:51:07.2393615Z   STATE_DIR: tfstate
+Apply (preprod)	Init	2026-12-18T05:51:07.2394104Z   DESTROY_ALLOWED: BHAARATH002:22793886 GrimPerspective:45945593
+Apply (preprod)	Init	2026-12-18T05:51:07.2394643Z   DESTROY_PREVIEW_MAX_AGE_HOURS: 24
+Apply (preprod)	Init	2026-12-18T05:51:07.2395067Z   NAME: preprod
+Apply (preprod)	Init	2026-12-18T05:51:07.2395473Z   PREFIX: PREPROD
+Apply (preprod)	Init	2026-12-18T05:51:07.2395853Z   STATE_FILE: preprod.tfstate
+Apply (preprod)	Init	2026-12-18T05:51:07.2396267Z   TF_VAR_environment: preprod
+Apply (preprod)	Init	2026-12-18T05:51:07.2396913Z   TF_VAR_do_token: ***
+Apply (preprod)	Init	2026-12-18T05:51:07.2397438Z   TF_VAR_state_passphrase: ***
+Apply (preprod)	Init	2026-12-18T05:51:07.2397861Z ##[endgroup]
+Apply (preprod)	Init	2026-12-18T05:51:07.9849241Z 
+Apply (preprod)	Init	2026-12-18T05:51:07.9850426Z ^[[0m^[[1mInitializing the backend...^[[0m
+Apply (preprod)	Init	2026-12-18T05:51:07.9892183Z ^[[0m^[[32m
+Apply (preprod)	Init	2026-12-18T05:51:07.9893802Z Successfully configured the backend "local"! OpenTofu will automatically
+Apply (preprod)	Init	2026-12-18T05:51:07.9895358Z use this backend unless the backend configuration changes.^[[0m
+Apply (preprod)	Init	2026-12-18T05:51:08.6980423Z 
+Apply (preprod)	Init	2026-12-18T05:51:08.6981361Z ^[[0m^[[1mInitializing provider plugins...^[[0m
+Apply (preprod)	Init	2026-12-18T05:51:08.6982931Z - terraform.io/builtin/terraform is built in to OpenTofu
+Apply (preprod)	Init	2026-12-18T05:51:08.6984167Z - Reusing previous version of digitalocean/digitalocean from the dependency lock file
+Apply (preprod)	Init	2026-12-18T05:51:09.2883872Z - Installing digitalocean/digitalocean v2.109.0...
+Apply (preprod)	Init	2026-12-18T05:51:09.8736381Z - Installed digitalocean/digitalocean v2.109.0 (signed, key ID ^[[0m^[[1mF82037E524B9C0E8^[[0m^[[0m)
+Apply (preprod)	Init	2026-12-18T05:51:09.8737412Z 
+Apply (preprod)	Init	2026-12-18T05:51:09.8757145Z Providers are signed by their developers.
+Apply (preprod)	Init	2026-12-18T05:51:09.8758295Z If you'd like to know more about provider signing, you can read about it here:
+Apply (preprod)	Init	2026-12-18T05:51:09.8759411Z https://opentofu.org/docs/cli/plugins/signing/
+Apply (preprod)	Init	2026-12-18T05:51:09.8759954Z 
+Apply (preprod)	Init	2026-12-18T05:51:09.8760661Z ^[[0m^[[1m^[[32mOpenTofu has been successfully initialized!^[[0m^[[32m^[[0m
+Apply (preprod)	Init	2026-12-18T05:51:09.8761611Z ^[[0m^[[32m
+Apply (preprod)	Init	2026-12-18T05:51:09.8762415Z You may now begin working with OpenTofu. Try running "tofu plan" to see
+Apply (preprod)	Init	2026-12-18T05:51:09.8763945Z any changes that are required for your infrastructure. All OpenTofu commands
+Apply (preprod)	Init	2026-12-18T05:51:09.8765640Z should now work.
+Apply (preprod)	Init	2026-12-18T05:51:09.8766032Z 
+Apply (preprod)	Init	2026-12-18T05:51:09.8766494Z If you ever set or change modules or backend configuration for OpenTofu,
+Apply (preprod)	Init	2026-12-18T05:51:09.8767675Z rerun this command to reinitialize your working directory. If you forget, other
+Apply (preprod)	Init	2026-12-18T05:51:09.8768881Z commands will detect it and remind you to do so if necessary.^[[0m
+﻿2026-12-18T05:51:09.8837963Z ##[group]Run tofu apply -input=false -auto-approve -no-color -var-file="../environments/$NAME/values.tfvars"
+2026-12-18T05:51:09.8838889Z ^[[36;1mtofu apply -input=false -auto-approve -no-color -var-file="../environments/$NAME/values.tfvars"^[[0m
+2026-12-18T05:51:09.8873043Z shell: /usr/bin/bash -e {0}
+2026-12-18T05:51:09.8873573Z env:
+2026-12-18T05:51:09.8874010Z   SOURCE_SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+2026-12-18T05:51:09.8874508Z   TOFU_VERSION: 1.13.10
+2026-12-18T05:51:09.8874909Z   HELM_VERSION: v4.3.2
+2026-12-18T05:51:09.8875323Z   CHARTS: infrastructure/kubernetes/charts
+2026-12-18T05:51:09.8875795Z   DOKS_DIR: infrastructure/digitalocean/doks
+2026-12-18T05:51:09.8876289Z   STACK_DIR: infrastructure/digitalocean/doks/stack
+2026-12-18T05:51:09.8876769Z   STATE_DIR: tfstate
+2026-12-18T05:51:09.8877241Z   DESTROY_ALLOWED: BHAARATH002:22793886 GrimPerspective:45945593
+2026-12-18T05:51:09.8877766Z   DESTROY_PREVIEW_MAX_AGE_HOURS: 24
+2026-12-18T05:51:09.8878192Z   NAME: preprod
+2026-12-18T05:51:09.8878608Z   PREFIX: PREPROD
+2026-12-18T05:51:09.8878995Z   STATE_FILE: preprod.tfstate
+2026-12-18T05:51:09.8879412Z   TF_VAR_environment: preprod
+2026-12-18T05:51:09.8880076Z   TF_VAR_do_token: ***
+2026-12-18T05:51:09.8880623Z   TF_VAR_state_passphrase: ***
+2026-12-18T05:51:09.8881067Z ##[endgroup]
+2026-12-18T05:51:11.0369611Z Acquiring state lock. This may take a few moments...
+2026-12-18T05:51:12.2780068Z data.digitalocean_kubernetes_versions.current: Reading...
+2026-12-18T05:51:12.9983585Z data.digitalocean_kubernetes_versions.current: Read complete after 1s [id=terraform-20261218055112997500000001]
+2026-12-18T05:51:13.0195805Z 
+2026-12-18T05:51:13.0196875Z OpenTofu used the selected providers to generate the following execution
+2026-12-18T05:51:13.0198175Z plan. Resource actions are indicated with the following symbols:
+2026-12-18T05:51:13.0199160Z   + create
+2026-12-18T05:51:13.0199544Z 
+2026-12-18T05:51:13.0199878Z OpenTofu will perform the following actions:
+2026-12-18T05:51:13.0200430Z 
+2026-12-18T05:51:13.0224012Z   # digitalocean_firewall.public_web will be created
+2026-12-18T05:51:13.0233478Z   + resource "digitalocean_firewall" "public_web" {
+2026-12-18T05:51:13.0234593Z       + created_at      = (known after apply)
+2026-12-18T05:51:13.0235425Z       + id              = (known after apply)
+2026-12-18T05:51:13.0236314Z       + name            = "securehub-preprod-public-web"
+2026-12-18T05:51:13.0237013Z       + pending_changes = (known after apply)
+2026-12-18T05:51:13.0237468Z       + status          = (known after apply)
+2026-12-18T05:51:13.0237904Z       + tags            = [
+2026-12-18T05:51:13.0238455Z           + "securehub-preprod",
+2026-12-18T05:51:13.0238879Z         ]
+2026-12-18T05:51:13.0239073Z 
+2026-12-18T05:51:13.0239555Z       + inbound_rule {
+2026-12-18T05:51:13.0240095Z           + action                    = "allow"
+2026-12-18T05:51:13.0240573Z           + port_range                = "443"
+2026-12-18T05:51:13.0241035Z           + protocol                  = "tcp"
+2026-12-18T05:51:13.0241505Z           + source_addresses          = [
+2026-12-18T05:51:13.0242057Z               + "0.0.0.0/0",
+2026-12-18T05:51:13.0246628Z               + "::/0",
+2026-12-18T05:51:13.0247171Z             ]
+2026-12-18T05:51:13.0247572Z           + source_droplet_ids        = []
+2026-12-18T05:51:13.0248072Z           + source_kubernetes_ids     = []
+2026-12-18T05:51:13.0248631Z           + source_load_balancer_uids = []
+2026-12-18T05:51:13.0249073Z           + source_tags               = []
+2026-12-18T05:51:13.0249483Z         }
+2026-12-18T05:51:13.0249837Z       + inbound_rule {
+2026-12-18T05:51:13.0250364Z           + action                    = "allow"
+2026-12-18T05:51:13.0250830Z           + port_range                = "80"
+2026-12-18T05:51:13.0251304Z           + protocol                  = "tcp"
+2026-12-18T05:51:13.0251856Z           + source_addresses          = [
+2026-12-18T05:51:13.0252298Z               + "0.0.0.0/0",
+2026-12-18T05:51:13.0252894Z               + "::/0",
+2026-12-18T05:51:13.0253391Z             ]
+2026-12-18T05:51:13.0254051Z           + source_droplet_ids        = []
+2026-12-18T05:51:13.0254513Z           + source_kubernetes_ids     = []
+2026-12-18T05:51:13.0255081Z           + source_load_balancer_uids = []
+2026-12-18T05:51:13.0255523Z           + source_tags               = []
+2026-12-18T05:51:13.0255942Z         }
+2026-12-18T05:51:13.0256279Z     }
+2026-12-18T05:51:13.0256501Z 
+2026-12-18T05:51:13.0256816Z   # digitalocean_kubernetes_cluster.this will be created
+2026-12-18T05:51:13.0257362Z   + resource "digitalocean_kubernetes_cluster" "this" {
+2026-12-18T05:51:13.0257870Z       + auto_upgrade                     = true
+2026-12-18T05:51:13.0258477Z       + cluster_subnet                   = (known after apply)
+2026-12-18T05:51:13.0259018Z       + created_at                       = (known after apply)
+2026-12-18T05:51:13.0259514Z       + destroy_all_associated_resources = true
+2026-12-18T05:51:13.0260118Z       + endpoint                         = (known after apply)
+2026-12-18T05:51:13.0260620Z       + gpu_operator_ready               = false
+2026-12-18T05:51:13.0261098Z       + ha                               = false
+2026-12-18T05:51:13.0261704Z       + id                               = (known after apply)
+2026-12-18T05:51:13.0262226Z       + ipv4_address                     = (known after apply)
+2026-12-18T05:51:13.0263101Z       + isolated_workers                 = false
+2026-12-18T05:51:13.0264154Z       + kube_config                      = (sensitive value)
+2026-12-18T05:51:13.0265029Z       + name                             = "securehub-preprod"
+2026-12-18T05:51:13.0265895Z       + region                           = "sgp1"
+2026-12-18T05:51:13.0266747Z       + registry_integration             = false
+2026-12-18T05:51:13.0267681Z       + service_subnet                   = (known after apply)
+2026-12-18T05:51:13.0268630Z       + status                           = (known after apply)
+2026-12-18T05:51:13.0269505Z       + surge_upgrade                    = true
+2026-12-18T05:51:13.0270396Z       + updated_at                       = (known after apply)
+2026-12-18T05:51:13.0271350Z       + urn                              = (known after apply)
+2026-12-18T05:51:13.0272170Z       + version                          = "1.37.2-do.3"
+2026-12-18T05:51:13.0273246Z       + vpc_uuid                         = (known after apply)
+2026-12-18T05:51:13.0274219Z       + worker_subnet_uuid               = (known after apply)
+2026-12-18T05:51:13.0274811Z 
+2026-12-18T05:51:13.0275263Z       + amd_gpu_device_metrics_exporter_plugin (known after apply)
+2026-12-18T05:51:13.0275887Z 
+2026-12-18T05:51:13.0276256Z       + amd_gpu_device_plugin (known after apply)
+2026-12-18T05:51:13.0276810Z 
+2026-12-18T05:51:13.0277204Z       + amd_gpu_dra_driver (known after apply)
+2026-12-18T05:51:13.0277924Z 
+2026-12-18T05:51:13.0278272Z       + control_plane_firewall (known after apply)
+2026-12-18T05:51:13.0278717Z 
+2026-12-18T05:51:13.0278923Z       + coredns_autoscaler (known after apply)
+2026-12-18T05:51:13.0279201Z 
+2026-12-18T05:51:13.0279396Z       + maintenance_policy {
+2026-12-18T05:51:13.0279817Z           + day        = "sunday"
+2026-12-18T05:51:13.0280257Z           + duration   = (known after apply)
+2026-12-18T05:51:13.0280710Z           + start_time = "18:00"
+2026-12-18T05:51:13.0281107Z         }
+2026-12-18T05:51:13.0281292Z 
+2026-12-18T05:51:13.0281483Z       + nfs_csi_plugin (known after apply)
+2026-12-18T05:51:13.0281756Z 
+2026-12-18T05:51:13.0281926Z       + node_pool {
+2026-12-18T05:51:13.0282336Z           + actual_node_count = (known after apply)
+2026-12-18T05:51:13.0282992Z           + auto_scale        = true
+2026-12-18T05:51:13.0283443Z           + id                = (known after apply)
+2026-12-18T05:51:13.0283896Z           + max_nodes         = 2
+2026-12-18T05:51:13.0284324Z           + min_nodes         = 1
+2026-12-18T05:51:13.0284737Z           + name              = "default"
+2026-12-18T05:51:13.0285170Z           + node_count        = 1
+2026-12-18T05:51:13.0285594Z           + nodes             = (known after apply)
+2026-12-18T05:51:13.0286230Z           + size              = "s-4vcpu-8gb"
+2026-12-18T05:51:13.0286674Z           + tags              = [
+2026-12-18T05:51:13.0287095Z               + "securehub-preprod",
+2026-12-18T05:51:13.0287509Z             ]
+2026-12-18T05:51:13.0287854Z         }
+2026-12-18T05:51:13.0288046Z 
+2026-12-18T05:51:13.0288255Z       + nvidia_gpu_device_plugin (known after apply)
+2026-12-18T05:51:13.0288552Z 
+2026-12-18T05:51:13.0288762Z       + nvidia_gpu_dra_driver (known after apply)
+2026-12-18T05:51:13.0289051Z 
+2026-12-18T05:51:13.0289289Z       + p2p_oci_registry_plugin (known after apply)
+2026-12-18T05:51:13.0289574Z 
+2026-12-18T05:51:13.0289792Z       + rdma_shared_device_plugin (known after apply)
+2026-12-18T05:51:13.0290093Z 
+2026-12-18T05:51:13.0290295Z       + routing_agent (known after apply)
+2026-12-18T05:51:13.0290566Z 
+2026-12-18T05:51:13.0290754Z       + sso (known after apply)
+2026-12-18T05:51:13.0291142Z     }
+2026-12-18T05:51:13.0291330Z 
+2026-12-18T05:51:13.0291546Z   # digitalocean_project.this will be created
+2026-12-18T05:51:13.0292026Z   + resource "digitalocean_project" "this" {
+2026-12-18T05:51:13.0292481Z       + created_at  = (known after apply)
+2026-12-18T05:51:13.0293236Z       + description = "SecureHub preprod on DigitalOcean Kubernetes."
+2026-12-18T05:51:13.0293777Z       + id          = (known after apply)
+2026-12-18T05:51:13.0294216Z       + is_default  = false
+2026-12-18T05:51:13.0294631Z       + name        = "securehub-preprod"
+2026-12-18T05:51:13.0295074Z       + owner_id    = (known after apply)
+2026-12-18T05:51:13.0295528Z       + owner_uuid  = (known after apply)
+2026-12-18T05:51:13.0295998Z       + purpose     = "Web Application"
+2026-12-18T05:51:13.0296452Z       + resources   = (known after apply)
+2026-12-18T05:51:13.0296900Z       + updated_at  = (known after apply)
+2026-12-18T05:51:13.0297314Z     }
+2026-12-18T05:51:13.0297511Z 
+2026-12-18T05:51:13.0297747Z   # digitalocean_project_resources.cluster will be created
+2026-12-18T05:51:13.0298316Z   + resource "digitalocean_project_resources" "cluster" {
+2026-12-18T05:51:13.0298816Z       + id        = (known after apply)
+2026-12-18T05:51:13.0299259Z       + project   = (known after apply)
+2026-12-18T05:51:13.0299697Z       + resources = (known after apply)
+2026-12-18T05:51:13.0300106Z     }
+2026-12-18T05:51:13.0300295Z 
+2026-12-18T05:51:13.0300484Z   # digitalocean_vpc.this will be created
+2026-12-18T05:51:13.0300944Z   + resource "digitalocean_vpc" "this" {
+2026-12-18T05:51:13.0301391Z       + created_at = (known after apply)
+2026-12-18T05:51:13.0301834Z       + default    = (known after apply)
+2026-12-18T05:51:13.0302273Z       + id         = (known after apply)
+2026-12-18T05:51:13.0302910Z       + ip_range   = "10.40.0.0/20"
+2026-12-18T05:51:13.0303487Z       + name       = "securehub-preprod"
+2026-12-18T05:51:13.0303930Z       + region     = "sgp1"
+2026-12-18T05:51:13.0304345Z       + urn        = (known after apply)
+2026-12-18T05:51:13.0304762Z     }
+2026-12-18T05:51:13.0304950Z 
+2026-12-18T05:51:13.0305210Z   # terraform_data.project_empty_before_delete will be created
+2026-12-18T05:51:13.0305790Z   + resource "terraform_data" "project_empty_before_delete" {
+2026-12-18T05:51:13.0306416Z       + id     = (known after apply)
+2026-12-18T05:51:13.0306888Z       + input  = (known after apply)
+2026-12-18T05:51:13.0307343Z       + output = (known after apply)
+2026-12-18T05:51:13.0307753Z     }
+2026-12-18T05:51:13.0307932Z 
+2026-12-18T05:51:13.0308192Z   # terraform_data.vpc_empty_before_delete will be created
+2026-12-18T05:51:13.0308742Z   + resource "terraform_data" "vpc_empty_before_delete" {
+2026-12-18T05:51:13.0309229Z       + id     = (known after apply)
+2026-12-18T05:51:13.0309657Z       + input  = (known after apply)
+2026-12-18T05:51:13.0310082Z       + output = (known after apply)
+2026-12-18T05:51:13.0310468Z     }
+2026-12-18T05:51:13.0310646Z 
+2026-12-18T05:51:13.0310840Z Plan: 7 to add, 0 to change, 0 to destroy.
+2026-12-18T05:51:13.0311110Z 
+2026-12-18T05:51:13.0311281Z Changes to Outputs:
+2026-12-18T05:51:13.0311776Z   + cluster_endpoint   = (known after apply)
+2026-12-18T05:51:13.0312258Z   + cluster_id         = (known after apply)
+2026-12-18T05:51:13.0312909Z   + cluster_name       = "securehub-preprod"
+2026-12-18T05:51:13.0313398Z   + kubernetes_version = "1.37.2-do.3"
+2026-12-18T05:51:13.0313862Z   + node_tag           = "securehub-preprod"
+2026-12-18T05:51:13.0314325Z   + project_id         = (known after apply)
+2026-12-18T05:51:13.0314954Z   + region             = "sgp1"
+2026-12-18T05:51:13.0315394Z   + vpc_id             = (known after apply)
+2026-12-18T05:51:13.0813295Z digitalocean_project.this: Creating...
+2026-12-18T05:51:13.0822950Z digitalocean_vpc.this: Creating...
+2026-12-18T05:51:13.8369876Z digitalocean_project.this: Creation complete after 1s [id=a3b945ac-ff63-4513-8e75-a802cd1a18d8]
+2026-12-18T05:51:13.8376272Z terraform_data.project_empty_before_delete: Creating...
+2026-12-18T05:51:13.8380354Z terraform_data.project_empty_before_delete: Creation complete after 0s [id=59c62e1a-8489-e7be-d942-a3e73b0378af]
+2026-12-18T05:51:13.9199013Z digitalocean_vpc.this: Creation complete after 1s [id=b7ed955c-5962-4fed-b7e4-71fc26caf46e]
+2026-12-18T05:51:13.9212917Z terraform_data.vpc_empty_before_delete: Creating...
+2026-12-18T05:51:13.9214545Z terraform_data.vpc_empty_before_delete: Creation complete after 0s [id=5feaa7bd-58b4-517f-04e0-e110d5f68243]
+2026-12-18T05:51:13.9311773Z digitalocean_kubernetes_cluster.this: Creating...
+2026-12-18T05:51:23.9325784Z digitalocean_kubernetes_cluster.this: Still creating... [10s elapsed]
+2026-12-18T05:51:33.9390114Z digitalocean_kubernetes_cluster.this: Still creating... [20s elapsed]
+2026-12-18T05:51:43.9391379Z digitalocean_kubernetes_cluster.this: Still creating... [30s elapsed]
+2026-12-18T05:51:53.9438997Z digitalocean_kubernetes_cluster.this: Still creating... [40s elapsed]
+2026-12-18T05:52:03.9503063Z digitalocean_kubernetes_cluster.this: Still creating... [50s elapsed]
+2026-12-18T05:52:13.9565475Z digitalocean_kubernetes_cluster.this: Still creating... [1m0s elapsed]
+2026-12-18T05:52:23.9632451Z digitalocean_kubernetes_cluster.this: Still creating... [1m10s elapsed]
+2026-12-18T05:52:33.9677116Z digitalocean_kubernetes_cluster.this: Still creating... [1m20s elapsed]
+2026-12-18T05:52:43.9739904Z digitalocean_kubernetes_cluster.this: Still creating... [1m30s elapsed]
+2026-12-18T05:52:53.9803458Z digitalocean_kubernetes_cluster.this: Still creating... [1m40s elapsed]
+2026-12-18T05:53:03.9805746Z digitalocean_kubernetes_cluster.this: Still creating... [1m50s elapsed]
+2026-12-18T05:53:13.9807188Z digitalocean_kubernetes_cluster.this: Still creating... [2m0s elapsed]
+2026-12-18T05:53:23.9875077Z digitalocean_kubernetes_cluster.this: Still creating... [2m10s elapsed]
+2026-12-18T05:53:33.9935604Z digitalocean_kubernetes_cluster.this: Still creating... [2m20s elapsed]
+2026-12-18T05:53:44.0005044Z digitalocean_kubernetes_cluster.this: Still creating... [2m30s elapsed]
+2026-12-18T05:53:54.0070762Z digitalocean_kubernetes_cluster.this: Still creating... [2m40s elapsed]
+2026-12-18T05:54:04.0132481Z digitalocean_kubernetes_cluster.this: Still creating... [2m50s elapsed]
+2026-12-18T05:54:14.0153314Z digitalocean_kubernetes_cluster.this: Still creating... [3m0s elapsed]
+2026-12-18T05:54:24.0221413Z digitalocean_kubernetes_cluster.this: Still creating... [3m10s elapsed]
+2026-12-18T05:54:34.0290523Z digitalocean_kubernetes_cluster.this: Still creating... [3m20s elapsed]
+2026-12-18T05:54:44.0358699Z digitalocean_kubernetes_cluster.this: Still creating... [3m30s elapsed]
+2026-12-18T05:54:54.0422435Z digitalocean_kubernetes_cluster.this: Still creating... [3m40s elapsed]
+2026-12-18T05:55:04.0453994Z digitalocean_kubernetes_cluster.this: Still creating... [3m50s elapsed]
+2026-12-18T05:55:14.0455976Z digitalocean_kubernetes_cluster.this: Still creating... [4m0s elapsed]
+2026-12-18T05:55:24.0519560Z digitalocean_kubernetes_cluster.this: Still creating... [4m10s elapsed]
+2026-12-18T05:55:34.0585108Z digitalocean_kubernetes_cluster.this: Still creating... [4m20s elapsed]
+2026-12-18T05:55:44.0650877Z digitalocean_kubernetes_cluster.this: Still creating... [4m30s elapsed]
+2026-12-18T05:55:54.0716364Z digitalocean_kubernetes_cluster.this: Still creating... [4m40s elapsed]
+2026-12-18T05:56:04.0784314Z digitalocean_kubernetes_cluster.this: Still creating... [4m50s elapsed]
+2026-12-18T05:56:14.0852006Z digitalocean_kubernetes_cluster.this: Still creating... [5m0s elapsed]
+2026-12-18T05:56:24.0916175Z digitalocean_kubernetes_cluster.this: Still creating... [5m10s elapsed]
+2026-12-18T05:56:34.0986677Z digitalocean_kubernetes_cluster.this: Still creating... [5m20s elapsed]
+2026-12-18T05:56:44.1053856Z digitalocean_kubernetes_cluster.this: Still creating... [5m30s elapsed]
+2026-12-18T05:56:54.1114701Z digitalocean_kubernetes_cluster.this: Still creating... [5m40s elapsed]
+2026-12-18T05:57:04.1184231Z digitalocean_kubernetes_cluster.this: Still creating... [5m50s elapsed]
+2026-12-18T05:57:14.1188777Z digitalocean_kubernetes_cluster.this: Still creating... [6m0s elapsed]
+2026-12-18T05:57:24.1236117Z digitalocean_kubernetes_cluster.this: Still creating... [6m10s elapsed]
+2026-12-18T05:57:34.1298703Z digitalocean_kubernetes_cluster.this: Still creating... [6m20s elapsed]
+2026-12-18T05:57:44.1352804Z digitalocean_kubernetes_cluster.this: Still creating... [6m30s elapsed]
+2026-12-18T05:57:54.1418406Z digitalocean_kubernetes_cluster.this: Still creating... [6m40s elapsed]
+2026-12-18T05:58:04.1482702Z digitalocean_kubernetes_cluster.this: Still creating... [6m50s elapsed]
+2026-12-18T05:58:14.1549573Z digitalocean_kubernetes_cluster.this: Still creating... [7m0s elapsed]
+2026-12-18T05:58:24.1618768Z digitalocean_kubernetes_cluster.this: Still creating... [7m10s elapsed]
+2026-12-18T05:58:34.1680279Z digitalocean_kubernetes_cluster.this: Still creating... [7m20s elapsed]
+2026-12-18T05:58:44.1748501Z digitalocean_kubernetes_cluster.this: Still creating... [7m30s elapsed]
+2026-12-18T05:58:54.1817305Z digitalocean_kubernetes_cluster.this: Still creating... [7m40s elapsed]
+2026-12-18T05:59:04.1884436Z digitalocean_kubernetes_cluster.this: Still creating... [7m50s elapsed]
+2026-12-18T05:59:14.1887447Z digitalocean_kubernetes_cluster.this: Still creating... [8m0s elapsed]
+2026-12-18T05:59:24.1890936Z digitalocean_kubernetes_cluster.this: Still creating... [8m10s elapsed]
+2026-12-18T05:59:34.1961704Z digitalocean_kubernetes_cluster.this: Still creating... [8m20s elapsed]
+2026-12-18T05:59:44.2027179Z digitalocean_kubernetes_cluster.this: Still creating... [8m30s elapsed]
+2026-12-18T05:59:54.2097563Z digitalocean_kubernetes_cluster.this: Still creating... [8m40s elapsed]
+2026-12-18T06:00:04.2162979Z digitalocean_kubernetes_cluster.this: Still creating... [8m50s elapsed]
+2026-12-18T06:00:14.2227540Z digitalocean_kubernetes_cluster.this: Still creating... [9m0s elapsed]
+2026-12-18T06:00:24.2299474Z digitalocean_kubernetes_cluster.this: Still creating... [9m10s elapsed]
+2026-12-18T06:00:34.2301422Z digitalocean_kubernetes_cluster.this: Still creating... [9m20s elapsed]
+2026-12-18T06:00:44.2368175Z digitalocean_kubernetes_cluster.this: Still creating... [9m30s elapsed]
+2026-12-18T06:00:54.2431838Z digitalocean_kubernetes_cluster.this: Still creating... [9m40s elapsed]
+2026-12-18T06:01:04.2498920Z digitalocean_kubernetes_cluster.this: Still creating... [9m50s elapsed]
+2026-12-18T06:01:07.8986108Z digitalocean_kubernetes_cluster.this: Creation complete after 9m54s [id=69c7f494-ebe4-43ab-8c02-f7172752aa75]
+2026-12-18T06:01:07.9035676Z digitalocean_project_resources.*** Creating...
+2026-12-18T06:01:07.9059745Z digitalocean_firewall.public_web: Creating...
+2026-12-18T06:01:08.6104018Z digitalocean_firewall.public_web: Creation complete after 1s [id=dafdb2e8-46fd-48a4-b0b5-cc15d4b05069]
+2026-12-18T06:01:11.7429243Z digitalocean_project_resources.*** Creation complete after 4s [id=a3b945ac-ff63-4513-8e75-a802cd1a18d8]
+2026-12-18T06:01:11.7469313Z 
+2026-12-18T06:01:11.7486675Z Apply complete! Resources: 7 added, 0 changed, 0 destroyed.
+2026-12-18T06:01:11.7487252Z 
+2026-12-18T06:01:11.7487428Z Outputs:
+2026-12-18T06:01:11.7487769Z 
+2026-12-18T06:01:11.7490697Z cluster_endpoint = "https://69c7f494-ebe4-43ab-8c02-f7172752aa75.k8s.ondigitalocean.com"
+2026-12-18T06:01:11.7492029Z cluster_id = "69c7f494-ebe4-43ab-8c02-f7172752aa75"
+2026-12-18T06:01:11.7493051Z cluster_name = "securehub-preprod"
+2026-12-18T06:01:11.7493616Z kubernetes_version = "1.37.2-do.3"
+2026-12-18T06:01:11.7494157Z node_tag = "securehub-preprod"
+2026-12-18T06:01:11.7494727Z project_id = "a3b945ac-ff63-4513-8e75-a802cd1a18d8"
+2026-12-18T06:01:11.7495290Z region = "sgp1"
+2026-12-18T06:01:11.7495799Z vpc_id = "b7ed955c-5962-4fed-b7e4-71fc26caf46e"
+Apply (preprod)	Commit encrypted state	﻿2026-12-18T06:01:11.7551222Z ##[group]Run "$GITHUB_WORKSPACE/infrastructure/scripts/commit-state.sh" "$NAME" apply
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7552187Z ^[[36;1m"$GITHUB_WORKSPACE/infrastructure/scripts/commit-state.sh" "$NAME" apply^[[0m
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7575207Z shell: /usr/bin/bash -e {0}
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7575850Z env:
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7576471Z   SOURCE_SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7577393Z   TOFU_VERSION: 1.13.10
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7578053Z   HELM_VERSION: v4.3.2
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7578874Z   CHARTS: infrastructure/kubernetes/charts
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7579690Z   DOKS_DIR: infrastructure/digitalocean/doks
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7580262Z   STACK_DIR: infrastructure/digitalocean/doks/stack
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7580731Z   STATE_DIR: tfstate
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7581207Z   DESTROY_ALLOWED: BHAARATH002:22793886 GrimPerspective:45945593
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7581733Z   DESTROY_PREVIEW_MAX_AGE_HOURS: 24
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7582166Z   NAME: preprod
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7582714Z   PREFIX: PREPROD
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7583247Z   STATE_FILE: preprod.tfstate
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7583677Z   TF_VAR_environment: preprod
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7584356Z   TF_VAR_do_token: ***
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7584884Z   TF_VAR_state_passphrase: ***
+Apply (preprod)	Commit encrypted state	2026-12-18T06:01:11.7585310Z ##[endgroup]
+Apply (preprod)	Summarise outputs	﻿2026-12-18T06:01:12.9546085Z ##[group]Run {
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9546533Z ^[[36;1m{^[[0m
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9546926Z ^[[36;1m  echo "### Cluster: $NAME"^[[0m
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9547354Z ^[[36;1m  echo '```'^[[0m
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9547755Z ^[[36;1m  tofu output -no-color^[[0m
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9548175Z ^[[36;1m  echo '```'^[[0m
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9548567Z ^[[36;1m} >> "$GITHUB_STEP_SUMMARY"^[[0m
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9570142Z shell: /usr/bin/bash -e {0}
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9570577Z env:
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9571002Z   SOURCE_SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9571487Z   TOFU_VERSION: 1.13.10
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9571880Z   HELM_VERSION: v4.3.2
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9572290Z   CHARTS: infrastructure/kubernetes/charts
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9573120Z   DOKS_DIR: infrastructure/digitalocean/doks
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9573665Z   STACK_DIR: infrastructure/digitalocean/doks/stack
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9574389Z   STATE_DIR: tfstate
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9574872Z   DESTROY_ALLOWED: BHAARATH002:22793886 GrimPerspective:45945593
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9575434Z   DESTROY_PREVIEW_MAX_AGE_HOURS: 24
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9575858Z   NAME: preprod
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9576239Z   PREFIX: PREPROD
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9576626Z   STATE_FILE: preprod.tfstate
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9577048Z   TF_VAR_environment: preprod
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9577704Z   TF_VAR_do_token: ***
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9578238Z   TF_VAR_state_passphrase: ***
+Apply (preprod)	Summarise outputs	2026-12-18T06:01:12.9578668Z ##[endgroup]
+Apply (preprod)	Set up Helm	﻿2026-12-18T06:01:14.4058035Z ##[group]Run azure/setup-helm@v4
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4058484Z with:
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4058855Z   version: v4.3.2
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4061533Z   token: ***
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4061943Z   downloadBaseURL: https://get.helm.sh
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4062389Z env:
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4063064Z   SOURCE_SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4063577Z   TOFU_VERSION: 1.13.10
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4064011Z   HELM_VERSION: v4.3.2
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4064429Z   CHARTS: infrastructure/kubernetes/charts
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4064901Z   DOKS_DIR: infrastructure/digitalocean/doks
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4065407Z   STACK_DIR: infrastructure/digitalocean/doks/stack
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4065872Z   STATE_DIR: tfstate
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4066336Z   DESTROY_ALLOWED: BHAARATH002:22793886 GrimPerspective:45945593
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4066858Z   DESTROY_PREVIEW_MAX_AGE_HOURS: 24
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4067289Z   NAME: preprod
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4067660Z   PREFIX: PREPROD
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4068051Z   STATE_FILE: preprod.tfstate
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4068518Z   TF_VAR_environment: preprod
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4069127Z   TF_VAR_do_token: ***
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4069655Z   TF_VAR_state_passphrase: ***
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4070073Z ##[endgroup]
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4744775Z ##[group]Installing v4.3.2
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.4754363Z Downloading 'v4.3.2' from 'https://get.helm.sh'
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.7473071Z 
+Apply (preprod)	Set up Helm	2026-12-18T06:01:14.7474174Z Waiting 20 seconds before trying again
+Apply (preprod)	Set up Helm	2026-12-18T06:01:34.8695751Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/3bde2dc3-8eee-4893-85ea-96c66ba4be41 -f /home/runner/work/_temp/6efc6fe3-4e55-4fad-9d88-1a5f9ec651a2
+Apply (preprod)	Set up Helm	2026-12-18T06:01:35.1707660Z ##[endgroup]
+Apply (preprod)	Set up Helm	2026-12-18T06:01:35.1723443Z Helm tool version 'v4.3.2' has been cached at /opt/hostedtoolcache/helm/4.3.2/x64/linux-amd64/helm
+Apply (preprod)	Install doctl	﻿2026-12-18T06:01:35.1838805Z ##[group]Run digitalocean/action-doctl@v2
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1839273Z with:
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1839838Z   token: ***
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1840212Z   version: latest
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1840596Z   no_auth: false
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1840968Z env:
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1841392Z   SOURCE_SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1841871Z   TOFU_VERSION: 1.13.10
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1842253Z   HELM_VERSION: v4.3.2
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1842892Z   CHARTS: infrastructure/kubernetes/charts
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1843379Z   DOKS_DIR: infrastructure/digitalocean/doks
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1843901Z   STACK_DIR: infrastructure/digitalocean/doks/stack
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1844360Z   STATE_DIR: tfstate
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1844818Z   DESTROY_ALLOWED: BHAARATH002:22793886 GrimPerspective:45945593
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1845341Z   DESTROY_PREVIEW_MAX_AGE_HOURS: 24
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1845763Z   NAME: preprod
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1846144Z   PREFIX: PREPROD
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1846535Z   STATE_FILE: preprod.tfstate
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1846989Z   TF_VAR_environment: preprod
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1847592Z   TF_VAR_do_token: ***
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1848121Z   TF_VAR_state_passphrase: ***
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.1848549Z ##[endgroup]
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.3674957Z (node:2822) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.3684613Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.7422125Z [command]/usr/bin/tar xz --warning=no-unknown-keyword -C /home/runner/work/_temp/ee806f93-f7c6-468f-8d2f-69fff74613ef -f /home/runner/work/_temp/4fced1ff-0856-4c50-9cdf-de241e6a9011
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.9755797Z >>> doctl version v2.19.0 installed to /opt/hostedtoolcache/doctl/2.19.0/x64
+Apply (preprod)	Install doctl	2026-12-18T06:01:35.9759449Z [command]/opt/hostedtoolcache/doctl/2.19.0/x64/doctl auth init -t ***
+Apply (preprod)	Install doctl	2026-12-18T06:01:36.0059359Z Using token for context default
+Apply (preprod)	Install doctl	2026-12-18T06:01:36.0059871Z 
+Apply (preprod)	Install doctl	2026-12-18T06:01:36.4067597Z Validating token... ✓
+Apply (preprod)	Install doctl	2026-12-18T06:01:36.4073132Z 
+Apply (preprod)	Install doctl	2026-12-18T06:01:36.4086008Z >>> Successfully logged into doctl
+Apply (preprod)	Connect with a short-lived admin credential	﻿2026-12-18T06:01:36.4217988Z ##[group]Run umask 077
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4218764Z ^[[36;1mumask 077^[[0m
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4219997Z ^[[36;1mdoctl kubernetes cluster kubeconfig show "securehub-$NAME" --expiry-seconds 1200 > "$RUNNER_TEMP/kubeconfig"^[[0m
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4221355Z ^[[36;1mecho "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"^[[0m
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4257437Z shell: /usr/bin/bash -e {0}
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4258166Z env:
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4258824Z   SOURCE_SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4259631Z   TOFU_VERSION: 1.13.10
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4260249Z   HELM_VERSION: v4.3.2
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4260932Z   CHARTS: infrastructure/kubernetes/charts
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4261737Z   DOKS_DIR: infrastructure/digitalocean/doks
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4262784Z   STACK_DIR: infrastructure/digitalocean/doks/stack
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4263566Z   STATE_DIR: tfstate
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4264252Z   DESTROY_ALLOWED: BHAARATH002:22793886 GrimPerspective:45945593
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4264782Z   DESTROY_PREVIEW_MAX_AGE_HOURS: 24
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4265254Z   NAME: preprod
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4265634Z   PREFIX: PREPROD
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4266024Z   STATE_FILE: preprod.tfstate
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4266445Z   TF_VAR_environment: preprod
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4267335Z   TF_VAR_do_token: ***
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4268197Z   TF_VAR_state_passphrase: ***
+Apply (preprod)	Connect with a short-lived admin credential	2026-12-18T06:01:36.4268716Z ##[endgroup]
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	﻿2026-12-18T06:01:36.9583117Z ##[group]Run helm repo add kedacore https://kedacore.github.io/charts --force-update >/dev/null
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9584212Z ^[[36;1mhelm repo add kedacore https://kedacore.github.io/charts --force-update >/dev/null^[[0m
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9585140Z ^[[36;1mhelm repo add traefik https://traefik.github.io/charts --force-update >/dev/null^[[0m
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9585926Z ^[[36;1mhelm dependency build "$CHARTS/keda" >/dev/null^[[0m
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9586610Z ^[[36;1mhelm dependency build "$CHARTS/traefik" >/dev/null^[[0m
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9587430Z ^[[36;1mhelm upgrade --install cluster-bootstrap "$CHARTS/cluster-bootstrap" -n kube-system \^[[0m
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9588385Z ^[[36;1m  -f "$VALUES/values-cluster-bootstrap.yaml" --rollback-on-failure --wait --timeout 5m^[[0m
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9589282Z ^[[36;1mhelm upgrade --install keda "$CHARTS/keda" -n keda --create-namespace \^[[0m
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9590118Z ^[[36;1m  -f "$VALUES/values-keda.yaml" --rollback-on-failure --wait --timeout 10m^[[0m
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9591041Z ^[[36;1mhelm upgrade --install traefik "$CHARTS/traefik" -n traefik --create-namespace \^[[0m
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9591789Z ^[[36;1m  -f "$VALUES/values-traefik.yaml" \^[[0m
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9592822Z ^[[36;1m  --set-string traefik.certificatesResolvers.letsencrypt.acme.email="$ACME_EMAIL" \^[[0m
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9593640Z ^[[36;1m  --rollback-on-failure --wait --timeout 10m^[[0m
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9594201Z ^[[36;1m{^[[0m
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9594685Z ^[[36;1m  echo "### Cluster add-ons: $NAME"^[[0m
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9595439Z ^[[36;1m  helm list -A -o json | jq -r '.[] | "- \(.name) (\(.namespace)): \(.status), chart \(.chart)"'^[[0m
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9596166Z ^[[36;1m} >> "$GITHUB_STEP_SUMMARY"^[[0m
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9620487Z shell: /usr/bin/bash -e {0}
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9620981Z env:
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9621475Z   SOURCE_SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9622042Z   TOFU_VERSION: 1.13.10
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9622896Z   HELM_VERSION: v4.3.2
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9623397Z   CHARTS: infrastructure/kubernetes/charts
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9623990Z   DOKS_DIR: infrastructure/digitalocean/doks
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9624595Z   STACK_DIR: infrastructure/digitalocean/doks/stack
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9625161Z   STATE_DIR: tfstate
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9625728Z   DESTROY_ALLOWED: BHAARATH002:22793886 GrimPerspective:45945593
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9626354Z   DESTROY_PREVIEW_MAX_AGE_HOURS: 24
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9626874Z   NAME: preprod
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9627326Z   PREFIX: PREPROD
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9627788Z   STATE_FILE: preprod.tfstate
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9628292Z   TF_VAR_environment: preprod
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9629059Z   TF_VAR_do_token: ***
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9629710Z   TF_VAR_state_passphrase: ***
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9630281Z   KUBECONFIG: /home/runner/work/_temp/kubeconfig
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9630925Z   VALUES: infrastructure/kubernetes/environments/preprod
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9631532Z   ACME_EMAIL: bhaarathan23@hotmail.sg
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:36.9632048Z ##[endgroup]
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:38.8683502Z Release "cluster-bootstrap" does not exist. Installing it now.
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:45.1066053Z NAME: cluster-bootstrap
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:45.1066927Z LAST DEPLOYED: Fri Dec 18 06:01:39 2026
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:45.1087223Z NAMESPACE: kube-system
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:45.1088304Z STATUS: deployed
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:45.1089194Z REVISION: 1
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:45.1090121Z DESCRIPTION: Install complete
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:45.1091064Z TEST SUITE: None
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:01:45.9183336Z Release "keda" does not exist. Installing it now.
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:02:59.3858750Z NAME: keda
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:02:59.3859322Z LAST DEPLOYED: Fri Dec 18 06:01:46 2026
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:02:59.3859888Z NAMESPACE: keda
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:02:59.3860389Z STATUS: deployed
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:02:59.3860838Z REVISION: 1
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:02:59.3861291Z DESCRIPTION: Install complete
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:02:59.3861793Z TEST SUITE: None
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:03:00.1865686Z Release "traefik" does not exist. Installing it now.
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:03:49.6351132Z NAME: traefik
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:03:49.6351977Z LAST DEPLOYED: Fri Dec 18 06:03:08 2026
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:03:49.6353536Z NAMESPACE: traefik
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:03:49.6354358Z STATUS: deployed
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:03:49.6355133Z REVISION: 1
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:03:49.6355926Z DESCRIPTION: Install complete
+Apply (preprod)	Install cluster-bootstrap, KEDA and Traefik	2026-12-18T06:03:49.6356763Z TEST SUITE: None
+Apply (preprod)	Verify the cluster	﻿2026-12-18T06:03:50.8628029Z ##[group]Run set -o pipefail
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8628550Z ^[[36;1mset -o pipefail^[[0m
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8629166Z ^[[36;1m./infrastructure/scripts/verify-cluster.sh "$NAME" | tee "$RUNNER_TEMP/verify.txt"^[[0m
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8651315Z shell: /usr/bin/bash -e {0}
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8651768Z env:
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8652204Z   SOURCE_SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8652896Z   TOFU_VERSION: 1.13.10
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8653318Z   HELM_VERSION: v4.3.2
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8653762Z   CHARTS: infrastructure/kubernetes/charts
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8654359Z   DOKS_DIR: infrastructure/digitalocean/doks
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8654908Z   STACK_DIR: infrastructure/digitalocean/doks/stack
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8655405Z   STATE_DIR: tfstate
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8655911Z   DESTROY_ALLOWED: BHAARATH002:22793886 GrimPerspective:45945593
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8656449Z   DESTROY_PREVIEW_MAX_AGE_HOURS: 24
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8656889Z   NAME: preprod
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8657283Z   PREFIX: PREPROD
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8657732Z   STATE_FILE: preprod.tfstate
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8658187Z   TF_VAR_environment: preprod
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8658877Z   TF_VAR_do_token: ***
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8659440Z   TF_VAR_state_passphrase: ***
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8659920Z   KUBECONFIG: /home/runner/work/_temp/kubeconfig
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:50.8660404Z ##[endgroup]
+Apply (preprod)	Verify the cluster	2026-12-18T06:03:57.1607407Z PASS  2 node(s) Ready
+Apply (preprod)	Verify the cluster	2026-12-18T06:04:01.1240545Z PASS  all pods Ready in kube-system
+Apply (preprod)	Verify the cluster	2026-12-18T06:04:02.8847701Z PASS  all pods Ready in keda
+Apply (preprod)	Verify the cluster	2026-12-18T06:04:04.1384425Z PASS  all pods Ready in traefik
+Apply (preprod)	Verify the cluster	2026-12-18T06:04:05.2740361Z PASS  KEDA external metrics API available
+Apply (preprod)	Verify the cluster	2026-12-18T06:04:06.1916434Z PASS  securehub namespace enforces pod security 'baseline'
+Apply (preprod)	Verify the cluster	2026-12-18T06:04:07.1513572Z PASS  default-deny network policy in securehub
+Apply (preprod)	Verify the cluster	2026-12-18T06:04:08.0694041Z PASS  deployer token issued
+Apply (preprod)	Verify the cluster	2026-12-18T06:04:09.0170594Z PASS  Traefik ingress class present
+Apply (preprod)	Verify the cluster	2026-12-18T06:04:11.2788228Z PASS  node 188.166.179.141 answers on port 80 through Traefik (HTTP 301)
+Apply (preprod)	Verify the cluster	2026-12-18T06:04:11.7965133Z PASS  node 188.166.179.141 answers on port 443
+Apply (preprod)	Verify the cluster	2026-12-18T06:04:11.7966099Z Cluster verification (preprod): PASS
+Apply (preprod)	Start the first deploy of a new cluster	﻿2026-12-18T06:04:11.8015864Z ##[group]Run if helm status securehub -n securehub >/dev/null 2>&1; then
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8016707Z ^[[36;1mif helm status securehub -n securehub >/dev/null 2>&1; then^[[0m
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8017474Z ^[[36;1m  echo "The app is already deployed to $NAME; nothing to start."^[[0m
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8018105Z ^[[36;1m  exit 0^[[0m
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8018542Z ^[[36;1mfi^[[0m
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8019215Z ^[[36;1mgh workflow run 04-release.yml --repo "$GITHUB_REPOSITORY" --ref master -f force_all=true^[[0m
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8020290Z ^[[36;1mecho "### $NAME: no app deployed yet; started workflow 04 with force_all; it builds and deploys" >> "$GITHUB_STEP_SUMMARY"^[[0m
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8042149Z shell: /usr/bin/bash -e {0}
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8042766Z env:
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8043244Z   SOURCE_SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8043735Z   TOFU_VERSION: 1.13.10
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8044121Z   HELM_VERSION: v4.3.2
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8044529Z   CHARTS: infrastructure/kubernetes/charts
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8045051Z   DOKS_DIR: infrastructure/digitalocean/doks
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8045565Z   STACK_DIR: infrastructure/digitalocean/doks/stack
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8046040Z   STATE_DIR: tfstate
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8046517Z   DESTROY_ALLOWED: BHAARATH002:22793886 GrimPerspective:45945593
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8047074Z   DESTROY_PREVIEW_MAX_AGE_HOURS: 24
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8047499Z   NAME: preprod
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8047870Z   PREFIX: PREPROD
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8048265Z   STATE_FILE: preprod.tfstate
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8048679Z   TF_VAR_environment: preprod
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8049301Z   TF_VAR_do_token: ***
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8049809Z   TF_VAR_state_passphrase: ***
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8050259Z   KUBECONFIG: /home/runner/work/_temp/kubeconfig
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8053204Z   GH_TOKEN: ***
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:11.8053583Z ##[endgroup]
+Apply (preprod)	Start the first deploy of a new cluster	2026-12-18T06:04:14.1916498Z https://github.com/Masters-2026-Team-10/SecureHub/actions/runs/50237007047
+Apply (preprod)	Summarise the verification	﻿2026-12-18T06:04:14.1992217Z ##[group]Run [ -f "$RUNNER_TEMP/verify.txt" ] || exit 0
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.1993023Z ^[[36;1m[ -f "$RUNNER_TEMP/verify.txt" ] || exit 0^[[0m
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.1993762Z ^[[36;1m{ echo "### Cluster verification: $NAME"; echo '```'; cat "$RUNNER_TEMP/verify.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"^[[0m
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2015774Z shell: /usr/bin/bash -e {0}
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2016210Z env:
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2016639Z   SOURCE_SHA: f7651e9a69cf32db7af146473e29684e0a0c43a9
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2017127Z   TOFU_VERSION: 1.13.10
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2017530Z   HELM_VERSION: v4.3.2
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2017950Z   CHARTS: infrastructure/kubernetes/charts
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2018441Z   DOKS_DIR: infrastructure/digitalocean/doks
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2018946Z   STACK_DIR: infrastructure/digitalocean/doks/stack
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2019412Z   STATE_DIR: tfstate
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2019881Z   DESTROY_ALLOWED: BHAARATH002:22793886 GrimPerspective:45945593
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2020411Z   DESTROY_PREVIEW_MAX_AGE_HOURS: 24
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2020882Z   NAME: preprod
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2021263Z   PREFIX: PREPROD
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2021649Z   STATE_FILE: preprod.tfstate
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2022065Z   TF_VAR_environment: preprod
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2022884Z   TF_VAR_do_token: ***
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2023422Z   TF_VAR_state_passphrase: ***
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2023894Z   KUBECONFIG: /home/runner/work/_temp/kubeconfig
+Apply (preprod)	Summarise the verification	2026-12-18T06:04:14.2024360Z ##[endgroup]
+Apply (preprod)	Post Check out encrypted state	﻿2026-12-18T06:04:14.2202869Z Post job cleanup.
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3087839Z [command]/usr/bin/git version
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3134667Z git version 2.56.1
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3177746Z Temporarily overriding HOME='/home/runner/work/_temp/16da0ed6-88d1-4600-8077-46bd66fdfe31' before making global git config changes
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3179574Z Adding repository directory to the temporary git global config as a safe directory
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3184191Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SecureHub/SecureHub/tfstate
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3214568Z Removing SSH command configuration
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3222495Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3255692Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3484698Z Removing HTTP extra header
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3491765Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3540005Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3784857Z Removing includeIf entries pointing to credentials config files
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3794061Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3817328Z includeif.gitdir:/home/runner/work/SecureHub/SecureHub/tfstate/.git.path
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3818674Z includeif.gitdir:/home/runner/work/SecureHub/SecureHub/tfstate/.git/worktrees/*.path
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3819823Z includeif.gitdir:/github/workspace/tfstate/.git.path
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3820873Z includeif.gitdir:/github/workspace/tfstate/.git/worktrees/*.path
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3827483Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SecureHub/SecureHub/tfstate/.git.path
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3847980Z /home/runner/work/_temp/git-credentials-d60d7781-42b6-441c-89a0-9cdf059d3f51.config
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3859556Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SecureHub/SecureHub/tfstate/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-d60d7781\-42b6\-441c\-89a0\-9cdf059d3f51\.config
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3904560Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SecureHub/SecureHub/tfstate/.git/worktrees/*.path
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3933757Z /home/runner/work/_temp/git-credentials-d60d7781-42b6-441c-89a0-9cdf059d3f51.config
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3944615Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SecureHub/SecureHub/tfstate/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-d60d7781\-42b6\-441c\-89a0\-9cdf059d3f51\.config
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3973662Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/tfstate/.git.path
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.3993678Z /github/runner_temp/git-credentials-d60d7781-42b6-441c-89a0-9cdf059d3f51.config
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.4005732Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/tfstate/.git.path \/github\/runner_temp\/git\-credentials\-d60d7781\-42b6\-441c\-89a0\-9cdf059d3f51\.config
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.4042518Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/tfstate/.git/worktrees/*.path
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.4064650Z /github/runner_temp/git-credentials-d60d7781-42b6-441c-89a0-9cdf059d3f51.config
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.4071591Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/tfstate/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-d60d7781\-42b6\-441c\-89a0\-9cdf059d3f51\.config
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.4104823Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Apply (preprod)	Post Check out encrypted state	2026-12-18T06:04:14.4326765Z Removing credentials config '/home/runner/work/_temp/git-credentials-d60d7781-42b6-441c-89a0-9cdf059d3f51.config'
+Apply (preprod)	Post Check out SecureHub	﻿2026-12-18T06:04:14.4480640Z Post job cleanup.
+Apply (preprod)	Post Check out SecureHub	2026-12-18T06:04:14.5443347Z [command]/usr/bin/git version
+Apply (preprod)	Post Check out SecureHub	2026-12-18T06:04:14.5486593Z git version 2.56.1
+Apply (preprod)	Post Check out SecureHub	2026-12-18T06:04:14.5530566Z Temporarily overriding HOME='/home/runner/work/_temp/178aa4b7-35fe-40f7-a8e8-a3a19268114f' before making global git config changes
+Apply (preprod)	Post Check out SecureHub	2026-12-18T06:04:14.5531489Z Adding repository directory to the temporary git global config as a safe directory
+Apply (preprod)	Post Check out SecureHub	2026-12-18T06:04:14.5537229Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SecureHub/SecureHub
+Apply (preprod)	Post Check out SecureHub	2026-12-18T06:04:14.5568552Z Removing SSH command configuration
+Apply (preprod)	Post Check out SecureHub	2026-12-18T06:04:14.5576169Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Apply (preprod)	Post Check out SecureHub	2026-12-18T06:04:14.5609322Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Apply (preprod)	Post Check out SecureHub	2026-12-18T06:04:14.5852148Z Removing HTTP extra header
+Apply (preprod)	Post Check out SecureHub	2026-12-18T06:04:14.5859328Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Apply (preprod)	Post Check out SecureHub	2026-12-18T06:04:14.5898581Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Apply (preprod)	Post Check out SecureHub	2026-12-18T06:04:14.6150295Z Removing includeIf entries pointing to credentials config files
+Apply (preprod)	Post Check out SecureHub	2026-12-18T06:04:14.6166468Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Apply (preprod)	Post Check out SecureHub	2026-12-18T06:04:14.6215268Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Apply (preprod)	Complete job	﻿2026-12-18T06:04:14.6608558Z Cleaning up orphan processes
+Apply (preprod)	Complete job	2026-12-18T06:04:14.6927730Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: azure/setup-helm@v4, opentofu/setup-opentofu@v1. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
