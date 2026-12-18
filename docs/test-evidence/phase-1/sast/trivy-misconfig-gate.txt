@@ -1,0 +1,14 @@
+# Trivy IaC misconfiguration gate on the current code - 2026-12-12T08:58:06Z - branch ci/trivy-iac-misconfig (345159a)
+$ trivy config --severity HIGH,CRITICAL --ignorefile .trivyignore.yaml --exit-code 1 .
+2026-12-12T08:58:06Z	INFO	[misconfig] Misconfiguration scanning is enabled
+2026-12-12T08:58:06Z	INFO	[misconfig] Need to update the built-in checks
+2026-12-12T08:58:06Z	INFO	[misconfig] Downloading the built-in checks...
+2026-12-12T08:58:19Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/keda" err="found in Chart.yaml, but missing in charts/ directory: keda"
+2026-12-12T08:58:19Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/securehub" err="execution error at (securehub/templates/web.yaml:24:20): images.registry is required"
+2026-12-12T08:58:19Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/traefik" err="found in Chart.yaml, but missing in charts/ directory: traefik"
+2026-12-12T08:58:21Z	INFO	[terraform scanner] Scanning root module	file_path="infrastructure/digitalocean"
+2026-12-12T08:58:21Z	WARN	[terraform parser] Variable values was not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="do_token, domain, image_version, ssh_fingerprint"
+2026-12-12T08:58:21Z	INFO	[terraform scanner] Scanning root module	file_path="infrastructure/digitalocean/doks/stack"
+2026-12-12T08:58:21Z	WARN	[terraform parser] Variable values was not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="do_token, environment, kubernetes_version_prefix, maintenance_day, maintenance_start_time, max_nodes, min_nodes, node_size, region, state_passphrase, vpc_ip_range"
+2026-12-12T08:58:23Z	INFO	Detected config files	num=14
+exit=0

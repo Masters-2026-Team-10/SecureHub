@@ -1,0 +1,242 @@
+# Alembic migrations from an empty PostgreSQL 16.4 - 2026-12-12T08:50:13Z - commit ed26a4d
+$ alembic upgrade head
+INFO  [alembic.runtime.migration] Alembic connecting to localhost:55432/securehub
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, wrap CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE TABLE IF NOT EXISTS users(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text UNIQUE NOT NULL, display_name text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS projects(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS project_members(project_id uuid REFERENCES projects(id), user_id uuid REFERENCES users(id), role text NOT NULL CHECK(role IN ('OWNER','EDITOR','VIEWER')), PRIMARY KEY(project_id,user_id));
+CREATE TABLE IF NOT EXISTS scan_requests(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), project_id uuid NOT NULL REFERENCES projects(id), target_type text NOT NULL, target text NOT NULL, status text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), completed_at timestamptz);
+CREATE TABLE IF NOT EXISTS findings(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), project_id uuid NOT NULL REFERENCES projects(id), scan_id uuid NOT NULL REFERENCES scan_requests(id), scanner text NOT NULL, rule_id text NOT NULL, title text NOT NULL, severity text NOT NULL, location text, evidence jsonb NOT NULL DEFAULT '{}', review_state text NOT NULL DEFAULT 'NEEDS_REVIEW', assignee text, UNIQUE(scan_id,scanner,rule_id,location));
+CREATE TABLE IF NOT EXISTS comments(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), finding_id uuid NOT NULL REFERENCES findings(id), author_id uuid NOT NULL REFERENCES users(id), body text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+INSERT INTO users(email,display_name) VALUES ('owner@demo.local','Demo Owner'),('editor@demo.local','Demo Editor'),('viewer@demo.local','Demo Viewer') ON CONFLICT DO NOTHING;
+INSERT INTO projects(id,name) VALUES ('00000000-0000-0000-0000-000000000001','SecureHub Demo') ON CONFLICT DO NOTHING;
+INSERT INTO project_members(project_id,user_id,role) SELECT '00000000-0000-0000-0000-000000000001',id,CASE WHEN email LIKE 'owner%' THEN 'OWNER' WHEN email LIKE 'editor%' THEN 'EDITOR' ELSE 'VIEWER' END FROM users ON CONFLICT DO NOTHING;
+INFO  [alembic.runtime.migration] Running upgrade 0001 -> 0002, wrap CREATE TABLE IF NOT EXISTS invitations(
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id uuid NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  email text NOT NULL,
+  role text NOT NULL CHECK(role IN ('OWNER','EDITOR','VIEWER')),
+  token_hash text UNIQUE NOT NULL,
+  invited_by uuid NOT NULL REFERENCES users(id),
+  expires_at timestamptz NOT NULL,
+  accepted_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS invitations_project_idx ON invitations(project_id,created_at DESC);
+CREATE TABLE IF NOT EXISTS notification_preferences(
+  project_id uuid NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  in_app boolean NOT NULL DEFAULT true,
+  telegram boolean NOT NULL DEFAULT false,
+  scan_completed boolean NOT NULL DEFAULT true,
+  high_findings boolean NOT NULL DEFAULT true,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY(project_id,user_id)
+);
+CREATE TABLE IF NOT EXISTS notifications(
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id uuid NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind text NOT NULL,
+  title text NOT NULL,
+  body text NOT NULL,
+  link text,
+  read_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS notifications_user_idx ON notifications(user_id,created_at DESC);
+INSERT INTO notification_preferences(project_id,user_id)
+SELECT m.project_id,m.user_id FROM project_members m ON CONFLICT DO NOTHING;
+INSERT INTO notifications(project_id,user_id,kind,title,body,link)
+SELECT m.project_id,m.user_id,'WELCOME','Welcome to SecureHub','Your local notification center is ready. Scanner completion notifications will appear here after orchestration is connected.','/'
+FROM project_members m
+WHERE NOT EXISTS (SELECT 1 FROM notifications n WHERE n.project_id=m.project_id AND n.user_id=m.user_id AND n.kind='WELCOME');
+INFO  [alembic.runtime.migration] Running upgrade 0002 -> 0003, wrap CREATE TABLE IF NOT EXISTS repositories(
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id uuid NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  name text NOT NULL,
+  clone_url text NOT NULL,
+  default_branch text NOT NULL DEFAULT 'main',
+  provider text NOT NULL DEFAULT 'GITHUB_PUBLIC',
+  approved boolean NOT NULL DEFAULT true,
+  created_by uuid NOT NULL REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE(project_id,clone_url)
+);
+CREATE INDEX IF NOT EXISTS repositories_project_idx ON repositories(project_id,created_at DESC);
+INFO  [alembic.runtime.migration] Running upgrade 0003 -> 0004, wrap CREATE TABLE IF NOT EXISTS ai_analyses(
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id uuid NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  scan_id uuid REFERENCES scan_requests(id) ON DELETE CASCADE,
+  finding_id uuid REFERENCES findings(id) ON DELETE CASCADE,
+  requested_by uuid NOT NULL REFERENCES users(id),
+  provider text NOT NULL,
+  model text NOT NULL,
+  status text NOT NULL CHECK(status IN ('COMPLETED','FAILED')),
+  result jsonb NOT NULL DEFAULT '{}', usage jsonb NOT NULL DEFAULT '{}', error text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK(scan_id IS NOT NULL OR finding_id IS NOT NULL)
+);
+CREATE INDEX IF NOT EXISTS ai_analyses_project_scan_idx ON ai_analyses(project_id,scan_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS ai_analyses_project_finding_idx ON ai_analyses(project_id,finding_id,created_at DESC);
+INFO  [alembic.runtime.migration] Running upgrade 0004 -> 0005, wrap ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash text;
+CREATE TABLE IF NOT EXISTS auth_sessions(
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash text UNIQUE NOT NULL,
+  expires_at timestamptz NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  last_seen_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS auth_sessions_user_idx ON auth_sessions(user_id,expires_at DESC);
+INFO  [alembic.runtime.migration] Running upgrade 0005 -> 0006, wrap CREATE TABLE IF NOT EXISTS security_documents(
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id uuid NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  title text NOT NULL,
+  url text NOT NULL,
+  content_type text NOT NULL,
+  content_text text NOT NULL,
+  content_sha256 text NOT NULL,
+  fetched_at timestamptz NOT NULL DEFAULT now(),
+  created_by uuid NOT NULL REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE(project_id,url)
+);
+CREATE INDEX IF NOT EXISTS security_documents_project_idx ON security_documents(project_id,created_at DESC);
+INFO  [alembic.runtime.migration] Running upgrade 0006 -> 0007, wrap CREATE TABLE IF NOT EXISTS telegram_connections(
+  user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  chat_id bigint UNIQUE NOT NULL,
+  telegram_user_id bigint NOT NULL,
+  username text,
+  linked_at timestamptz NOT NULL DEFAULT now()
+);
+INFO  [alembic.runtime.migration] Running upgrade 0007 -> 0008, wrap ALTER TABLE scan_requests ADD COLUMN IF NOT EXISTS failure_reason text;
+INFO  [alembic.runtime.migration] Running upgrade 0008 -> 0009, wrap CREATE TABLE IF NOT EXISTS global_security_documents(
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  title text NOT NULL,
+  url text UNIQUE NOT NULL,
+  content_type text NOT NULL,
+  content_text text NOT NULL,
+  content_sha256 text NOT NULL,
+  fetched_at timestamptz NOT NULL DEFAULT now(),
+  created_by uuid NOT NULL REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS global_security_documents_created_idx
+  ON global_security_documents(created_at DESC);
+INFO  [alembic.runtime.migration] Running upgrade 0009 -> 0010, wrap ALTER TABLE telegram_connections
+  ADD COLUMN IF NOT EXISTS current_project_id uuid REFERENCES projects(id) ON DELETE SET NULL;
+INFO  [alembic.runtime.migration] Running upgrade 0010 -> 0011, wrap CREATE TABLE IF NOT EXISTS project_ai_settings(
+  project_id uuid PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+  provider text NOT NULL CHECK(provider IN ('ollama','cloudflare','groq','demo')),
+  updated_by uuid NOT NULL REFERENCES users(id),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+INFO  [alembic.runtime.migration] Running upgrade 0011 -> 0012, wrap CREATE TABLE IF NOT EXISTS project_ai_guardrails(
+  project_id uuid PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+  allow_hosted_ai boolean NOT NULL DEFAULT true,
+  redact_secrets boolean NOT NULL DEFAULT true,
+  require_human_review boolean NOT NULL DEFAULT true,
+  max_findings integer NOT NULL DEFAULT 50 CHECK(max_findings BETWEEN 1 AND 100),
+  updated_by uuid NOT NULL REFERENCES users(id),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+INFO  [alembic.runtime.migration] Running upgrade 0012 -> 0013, wrap -- A global reference supersedes identical project references.
+DELETE FROM security_documents p
+USING global_security_documents g
+WHERE p.content_sha256 = g.content_sha256
+   OR lower(trim(trailing '/' from p.url)) = lower(trim(trailing '/' from g.url));
+INFO  [alembic.runtime.migration] Running upgrade 0013 -> 0014, wrap CREATE TABLE IF NOT EXISTS scan_profiles(
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id uuid NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  scan_type text NOT NULL CHECK(scan_type IN ('SAST','DAST')),
+  name text NOT NULL,
+  repository_id uuid REFERENCES repositories(id) ON DELETE CASCADE,
+  target_url text,
+  frequency text NOT NULL DEFAULT 'MANUAL' CHECK(frequency IN ('MANUAL','DAILY','WEEKLY','MONTHLY')),
+  schedule_hour integer NOT NULL DEFAULT 2 CHECK(schedule_hour BETWEEN 0 AND 23),
+  schedule_day integer NOT NULL DEFAULT 1 CHECK(schedule_day BETWEEN 1 AND 31),
+  enabled boolean NOT NULL DEFAULT true,
+  authorization_confirmed boolean NOT NULL DEFAULT false,
+  next_run_at timestamptz,
+  created_by uuid NOT NULL REFERENCES users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CHECK((scan_type='SAST' AND repository_id IS NOT NULL AND target_url IS NULL) OR (scan_type='DAST' AND repository_id IS NULL AND target_url IS NOT NULL AND authorization_confirmed=true))
+);
+CREATE INDEX IF NOT EXISTS scan_profiles_due_idx ON scan_profiles(next_run_at) WHERE enabled=true AND frequency<>'MANUAL';
+CREATE UNIQUE INDEX IF NOT EXISTS scan_profiles_repo_unique ON scan_profiles(project_id,repository_id) WHERE repository_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS scan_profiles_url_unique ON scan_profiles(project_id,lower(target_url)) WHERE target_url IS NOT NULL;
+INFO  [alembic.runtime.migration] Running upgrade 0014 -> 0015, wrap ALTER TABLE findings ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE findings ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE findings ADD COLUMN IF NOT EXISTS resolved_at timestamptz;
+CREATE TABLE IF NOT EXISTS finding_events(
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), project_id uuid NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  finding_id uuid NOT NULL REFERENCES findings(id) ON DELETE CASCADE, actor_id uuid REFERENCES users(id),
+  previous_state text, new_state text NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS finding_events_project_idx ON finding_events(project_id,created_at DESC);
+CREATE TABLE IF NOT EXISTS audit_logs(
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), project_id uuid REFERENCES projects(id) ON DELETE CASCADE,
+  actor_id uuid REFERENCES users(id), action text NOT NULL, resource_type text NOT NULL, resource_id text,
+  metadata jsonb NOT NULL DEFAULT '{}', created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS audit_logs_project_idx ON audit_logs(project_id,created_at DESC);
+ALTER TABLE project_ai_guardrails ADD COLUMN IF NOT EXISTS redact_pii boolean NOT NULL DEFAULT true;
+ALTER TABLE project_ai_guardrails ADD COLUMN IF NOT EXISTS max_reference_chars integer NOT NULL DEFAULT 3000 CHECK(max_reference_chars BETWEEN 500 AND 10000);
+ALTER TABLE project_ai_guardrails ADD COLUMN IF NOT EXISTS min_confidence numeric NOT NULL DEFAULT 0.6 CHECK(min_confidence BETWEEN 0 AND 1);
+ALTER TABLE project_ai_guardrails ADD COLUMN IF NOT EXISTS monthly_token_budget integer NOT NULL DEFAULT 100000 CHECK(monthly_token_budget BETWEEN 1000 AND 10000000);
+ALTER TABLE project_ai_guardrails ADD COLUMN IF NOT EXISTS allowed_providers text[] NOT NULL DEFAULT ARRAY['ollama','cloudflare','groq','demo'];
+INFO  [alembic.runtime.migration] Running upgrade 0015 -> 0016, wrap -- Scanner types are registered by the platform and executed by isolated workers.
+-- Profiles retain either an approved repository or an authorized URL target.
+DO $$
+DECLARE constraint_name text;
+BEGIN
+  FOR constraint_name IN
+    SELECT conname FROM pg_constraint
+    WHERE conrelid='scan_profiles'::regclass AND contype='c'
+      AND (
+        conname='scan_profiles_registered_target_check'
+        OR pg_get_constraintdef(oid) ILIKE '%scan_type%'
+      )
+  LOOP
+    EXECUTE format('ALTER TABLE scan_profiles DROP CONSTRAINT %I',constraint_name);
+  END LOOP;
+END $$;
+INFO  [alembic.runtime.migration] Running upgrade 0016 -> 0017, wrap CREATE TABLE IF NOT EXISTS ai_conversations(
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id uuid NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title text NOT NULL DEFAULT 'Security conversation',
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ai_conversations_user_project_idx
+  ON ai_conversations(user_id,project_id,updated_at DESC);
+INFO  [alembic.runtime.migration] Running upgrade 0017 -> 0018, wrap -- Durable scanner orchestration. Keep this migration additive and re-runnable:
+-- the local setup wrapper applies every numbered migration on each startup.
+INFO  [alembic.runtime.migration] Running upgrade 0018 -> 0020, wrap -- Link verified Cognito identities to local users without storing provider tokens.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS cognito_sub text;
+CREATE UNIQUE INDEX IF NOT EXISTS users_cognito_sub_uq
+  ON users(cognito_sub)
+  WHERE cognito_sub IS NOT NULL;
+INFO  [alembic.runtime.migration] Running upgrade 0020 -> 0021, wrap -- Preserve the origin of scans created from saved profiles without coupling
+-- historical scan records to the lifetime of the profile itself.
+ALTER TABLE scan_requests
+  ADD COLUMN IF NOT EXISTS source_profile_id uuid
+    REFERENCES scan_profiles(id) ON DELETE SET NULL;
+INFO  [alembic.runtime.migration] Running upgrade 0021 -> 0022, Drop security-document tables after the Knowledge Base removal (#37).
+INFO  [alembic.runtime.migration] Running upgrade 0022 -> 0023, Store trace propagation headers beside each outbox event (#67).
+INFO  [alembic.runtime.migration] Running upgrade 0023 -> 0024, Derive repository display names from GitHub clone URLs.
+INFO  [alembic.runtime.migration] Running upgrade 0024 -> 0025, Reconcile parallel migrations for profile branches and repository names.
+$ alembic current
+INFO  [alembic.runtime.migration] Alembic connecting to localhost:55432/securehub
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+0025 (head)
+$ alembic heads
+0025 (head)
+$ psql: tables created
+28

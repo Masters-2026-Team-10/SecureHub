@@ -1,0 +1,99 @@
+# SecureHub acceptance run (sh -x trace) - 2026-12-12T08:48:24Z - commit ed26a4d
+ Container sh-evidence-acceptance-run-30b8767e853c Creating 
+ Container sh-evidence-acceptance-run-30b8767e853c Created 
++ set -eu
++ base=http://platform:8000
++ email=owner@demo.local
++ password=[REDACTED]
++ web=http://web
++ curl -fsS -D /tmp/web-index -o /tmp/web-index.html -H 'Accept-Encoding: gzip' http://web/
++ grep -qi '^cache-control: no-cache' /tmp/web-index
++ + grephead -o -n '/assets/index-[^"]*\.js' 1 /tmp/web-index.html
+
++ asset=/assets/index-Dett_V_G.js
++ test -n /assets/index-Dett_V_G.js
++ curl -fsS -D /tmp/web-asset -o /dev/null -H 'Accept-Encoding: gzip' http://web/assets/index-Dett_V_G.js
++ grep -qi '^content-encoding: gzip' /tmp/web-asset
++ grep -qi '^cache-control: public, max-age=31536000, immutable' /tmp/web-asset
++ curl -sS -o /dev/null -w '%{http_code}' http://web/assets/missing.js
++ grep -q 404
++ curl -fsS -D /tmp/web-spa -o /dev/null http://web/projects
++ grep -qi '^cache-control: no-cache' /tmp/web-spa
++ grep -q '"status":"ok"'
++ curl -fsS http://platform:8000/health
++ curl -fsS http://platform:8000/api/v1/auth/config
++ sed -n 's/.*"provider":"\([^"]*\)".*/\1/p'
++ auth_provider=database
++ '[' database '!=' database ]
++ curl -fsS -c /tmp/securehub-cookies -H 'X-SecureHub-CLI: 1' -H 'Content-Type: application/json' -d '{"email":"owner@demo.local","password":"[REDACTED]"}' http://platform:8000/api/v1/auth/login
++ sed -n 's/.*"token":"[REDACTED]"]*\)".*/\1/p' /tmp/login
++ user=[REDACTED]
++ test -n _lBwPpxkZW_pDJMuBN01kQFQdELOBDHJa8tiZGY9oLu6cuYWDO8K967q-K_UbO28
++ curl -fsS -b /tmp/securehub-cookies http://platform:8000/api/v1/auth/csrf-token
++ sed -n 's/.*"csrfToken":"\([^"]*\)".*/\1/p'
++ csrf_token=[REDACTED]
++ curl -fsS -b /tmp/securehub-cookies http://platform:8000/api/v1/auth/me
++ grep -q owner@demo.local
++ curl -fsS -H 'X-Demo-User: [REDACTED]' http://platform:8000/api/v1/auth/me
++ grep -q owner@demo.local
++ curl -fsS -H 'X-Demo-User: [REDACTED]' http://platform:8000/api/v1/projects
++ grep -q 'SecureHub Demo'
++ curl -fsS -H 'X-Demo-User: invalid-session' -H 'Content-Type: application/json' -d '{"target_type":"SAST","target":"demo/source"}' http://platform:8000/api/v1/projects/00000000-0000-0000-0000-000000000001/scans -o /tmp/viewer -w '%{http_code}'
++ grep -q 401
+curl: (22) The requested URL returned error: 401
++ curl -fsS -H 'X-Demo-User: [REDACTED]' -H 'Content-Type: application/json' -d '{"target_type":"DAST","target":"http://127.0.0.1"}' http://platform:8000/api/v1/projects/00000000-0000-0000-0000-000000000001/scans -o /tmp/ssrf -w '%{http_code}'
++ grep -q 400
+curl: (22) The requested URL returned error: 400
++ curl -fsS -H 'X-Demo-User: [REDACTED]' http://platform:8000/api/v1/projects/00000000-0000-0000-0000-000000000001/ai-status
++ ai_status='{"model":"qwen2.5-coder:7b","configured":false,"available":false,"reason":"AI is not configured (set AI_BASE_URL and AI_MODEL)."}'
++ printf '%s' '{"model":"qwen2.5-coder:7b","configured":false,"available":false,"reason":"AI is not configured (set AI_BASE_URL and AI_MODEL)."}'
++ grep -q '"model":'
++ printf '%s' '{"model":"qwen2.5-coder:7b","configured":false,"available":false,"reason":"AI is not configured (set AI_BASE_URL and AI_MODEL)."}'
++ grep -q '"available":true'
++ grep -q '"configured":false'
++ printf '%s' '{"model":"qwen2.5-coder:7b","configured":false,"available":false,"reason":"AI is not configured (set AI_BASE_URL and AI_MODEL)."}'
++ ai_available=0
++ curl -sS -H 'X-Demo-User: [REDACTED]' -H 'Content-Type: application/json' -d '{"question":"What should I prioritize?"}' http://platform:8000/api/v1/projects/00000000-0000-0000-0000-000000000001/ai/chat -o /tmp/ai-chat-unavailable -w '%{http_code}'
++ grep -q 503
++ grep -q 'AI unavailable' /tmp/ai-chat-unavailable
++ curl -fsS -H 'X-Demo-User: [REDACTED]' http://platform:8000/api/v1/projects/00000000-0000-0000-0000-000000000001/findings
++ sed -n 's/.*"id":"\([^"]*\)".*/\1/p'
++ finding=
++ '[' -n  ]
++ + curl -fsS -Hgrep 'X-Demo-User: [REDACTED]' -q http://platform:8000/api/v1/projects/00000000-0000-0000-0000-000000000001/members viewer@demo.local
+
++ curl -fsS -H 'X-SecureHub-CLI: 1' -H 'Content-Type: application/json' -d '{"email":"viewer@demo.local","password":"[REDACTED]"}' http://platform:8000/api/v1/auth/login
++ sed -n 's/.*"token":"[REDACTED]"]*\)".*/\1/p'
++ viewer=[REDACTED]
++ curl -fsS -H 'X-SecureHub-CLI: 1' -H 'Content-Type: application/json' -d '{"email":"editor@demo.local","password":"[REDACTED]"}' http://platform:8000/api/v1/auth/login
++ sed -n 's/.*"token":"[REDACTED]"]*\)".*/\1/p'
++ editor=[REDACTED]
++ test -n bv1r9fZS-8413A81DkgLAfEZFi4BWS-XkIrgTRfJNELiVV4E_vrZUBWtQM10VSrf
++ test -n G_BM1cd2xDfYS6-pHzcGsCT56g2wQRUl7j79wH7uv-fwMGSVXHnrr1rCHzbWdNEj
++ curl -fsS -H 'X-Demo-User: [REDACTED]' http://platform:8000/api/v1/projects/00000000-0000-0000-0000-000000000001/members
++ grep -q editor@demo.local
++ curl -sS -H 'X-Demo-User: [REDACTED]' -H 'Content-Type: application/json' -d '{"target_type":"SAST","target":"demo/source"}' http://platform:8000/api/v1/projects/00000000-0000-0000-0000-000000000001/scans -o /tmp/scan-viewer -w '%{http_code}'
++ grep -q 403
++ curl -sS -H 'X-Demo-User: [REDACTED]' -H 'Content-Type: application/json' -d '{"question":"What should I prioritize?"}' http://platform:8000/api/v1/projects/00000000-0000-0000-0000-000000000001/ai/chat -o /tmp/chat-viewer -w '%{http_code}'
++ viewer_chat=503
++ test 503 '=' 200
++ test 503 '=' 503
++ curl -sS -H 'X-Demo-User: [REDACTED]' -H 'Content-Type: application/json' -d '{"email":"someone@demo.local","role":"VIEWER"}' http://platform:8000/api/v1/projects/00000000-0000-0000-0000-000000000001/invitations -o /tmp/invite-editor -w '%{http_code}'
++ grep -q 403
++ curl -fsS -H 'X-Demo-User: [REDACTED]' http://platform:8000/api/v1/platform/service-health
++ grep -q '"checkedAt"'
++ curl -fsS -H 'X-Demo-User: [REDACTED]' http://platform:8000/api/v1/projects/00000000-0000-0000-0000-000000000001/notifications
++ grep -q 'Welcome to SecureHub'
++ curl -fsS -H 'X-Demo-User: [REDACTED]' http://platform:8000/api/v1/projects/00000000-0000-0000-0000-000000000001/telegram
++ telegram_status='{"configured":false,"connected":false,"username":null,"linkedAt":null}'
++ '[' -n  ]
++ grep -q '"configured":false'
++ printf '%s' '{"configured":false,"connected":false,"username":null,"linkedAt":null}'
++ curl -sS -H 'Content-Type: application/json' -d '{}' http://platform:8000/api/v1/telegram/webhook -o /tmp/telegram-webhook -w '%{http_code}'
++ grep -q 403
++ curl -fsS -X POST -b /tmp/securehub-cookies -H 'X-CSRF-Token: [REDACTED]' -c /tmp/securehub-cookies http://platform:8000/api/v1/auth/logout -o /tmp/logout
++ curl -sS -H 'X-Demo-User: [REDACTED]' http://platform:8000/api/v1/auth/me -o /tmp/expired -w '%{http_code}'
++ grep -q 401
++ echo 'Baseline acceptance: PASS'
+Baseline acceptance: PASS
+exit=0

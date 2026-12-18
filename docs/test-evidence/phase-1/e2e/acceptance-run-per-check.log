@@ -1,0 +1,14 @@
+ Container sh-acc-acceptance-run-81a6fdf21f9f Creating 
+ Container sh-acc-acceptance-run-81a6fdf21f9f Created 
+PASS  E2E-A-01 frontend delivery: shell no-cache, assets gzip and immutable, unknown asset 404, SPA fallback
+PASS  IT-04 platform health: /health ok
+PASS  E2E-A-02 sign-in and session: login, /auth/me by cookie and by header, project list; invalid session refused (401)
+PASS  E2E-A-04 SSRF guard: DAST scan of http://127.0.0.1 refused (400)
+PASS  E2E-A-07 AI: no model configured; chat refused with 503 'AI unavailable'
+SKIP  E2E-A-06 findings triage: the project has no findings
+PASS  E2E-A-05 role matrix: Viewer reads members and reaches chat (503); Viewer starting a scan refused (403); Editor inviting refused (403)
+PASS  E2E-A-08 platform and notifications: service health for the platform admin; welcome notification present
+PASS  E2E-A-09 Telegram: configured state matches the bot token; unsigned webhook refused (403)
+PASS  E2E-A-03 CSRF: cookie-authenticated logout accepted with the session's CSRF token
+PASS  E2E-A-10 logout: the session is refused afterwards (401)
+Baseline acceptance: PASS

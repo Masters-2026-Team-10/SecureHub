@@ -1,0 +1,28 @@
+# Seeded test: a new Dockerfile without a non-root USER must fail the gate - 2026-12-12T08:58:24Z
+$ trivy config --severity HIGH,CRITICAL --ignorefile .trivyignore.yaml --exit-code 1 .
+2026-12-12T08:58:24Z	INFO	[misconfig] Misconfiguration scanning is enabled
+2026-12-12T08:58:24Z	INFO	[misconfig] Need to update the built-in checks
+2026-12-12T08:58:24Z	INFO	[misconfig] Downloading the built-in checks...
+2026-12-12T08:58:26Z	INFO	[terraform scanner] Scanning root module	file_path="infrastructure/digitalocean"
+2026-12-12T08:58:26Z	WARN	[terraform parser] Variable values was not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="do_token, domain, image_version, ssh_fingerprint"
+2026-12-12T08:58:26Z	INFO	[terraform scanner] Scanning root module	file_path="infrastructure/digitalocean/doks/stack"
+2026-12-12T08:58:26Z	WARN	[terraform parser] Variable values was not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="do_token, environment, kubernetes_version_prefix, maintenance_day, maintenance_start_time, max_nodes, min_nodes, node_size, region, state_passphrase, vpc_ip_range"
+2026-12-12T08:58:27Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/keda" err="found in Chart.yaml, but missing in charts/ directory: keda"
+2026-12-12T08:58:27Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/securehub" err="execution error at (securehub/templates/web.yaml:24:20): images.registry is required"
+2026-12-12T08:58:27Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/traefik" err="found in Chart.yaml, but missing in charts/ directory: traefik"
+2026-12-12T08:58:28Z	INFO	Detected config files	num=10
+
+seeded/Dockerfile (dockerfile)
+==============================
+Tests: 21 (SUCCESSES: 20, FAILURES: 1)
+Failures: 1 (HIGH: 1, CRITICAL: 0)
+
+AVD-DS-0002 (HIGH): Specify at least 1 USER command in Dockerfile with non-root user as argument
+════════════════════════════════════════
+Running containers with 'root' user can lead to a container escape situation. It is a best practice to run containers as non-root users, which can be done by adding a 'USER' statement to the Dockerfile.
+
+See https://avd.aquasec.com/misconfig/ds002
+────────────────────────────────────────
+
+
+exit=1

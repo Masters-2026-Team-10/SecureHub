@@ -1,0 +1,625 @@
+Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {daeb20ec-362d-470b-9b0c-104b001b1727}
+Region: southcentralus
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+26.04.1
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-26.04
+Version: 20261129.15.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Complete job name: Stage 5 - Semgrep SAST
+##[group]Checking docker version
+##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+'1.54'
+Docker daemon API version: '1.54'
+##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+'1.54'
+Docker client API version: '1.54'
+##[endgroup]
+##[group]Clean up resources from previous jobs
+##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=5eca76"
+##[command]/usr/bin/docker network prune --force --filter "label=5eca76"
+##[endgroup]
+##[group]Create local container network
+##[command]/usr/bin/docker network create --label 5eca76 github_network_07153cf8f77a43ff848c18f2bc4d8ca0
+406fbfba3acdedb2373455f669f317ef1a316c3b0d17a7de9f1adbd1b55cd214
+##[endgroup]
+##[group]Starting job container
+##[command]/usr/bin/docker pull semgrep/semgrep
+Using default tag: latest
+latest: Pulling from semgrep/semgrep
+74c614fb2c68: Pulling fs layer
+d3a6e1e0de32: Pulling fs layer
+0c5c9cd6a5a2: Pulling fs layer
+b816e0190813: Pulling fs layer
+231eb955f5f9: Pulling fs layer
+fbb4e20a4d48: Pulling fs layer
+6a73ecee7154: Pulling fs layer
+27ed364e03e1: Pulling fs layer
+58b713cb4ace: Pulling fs layer
+bd9ddc54bea9: Pulling fs layer
+565cf0305a29: Pulling fs layer
+5d62f69aaafe: Pulling fs layer
+033e01edd299: Pulling fs layer
+419c809a8a29: Pulling fs layer
+54df054ed0ec: Pulling fs layer
+54df054ed0ec: Download complete
+e2032c24457f: Download complete
+231eb955f5f9: Download complete
+6a73ecee7154: Download complete
+b816e0190813: Download complete
+5d62f69aaafe: Download complete
+419c809a8a29: Download complete
+74c614fb2c68: Download complete
+565cf0305a29: Download complete
+bd9ddc54bea9: Download complete
+033e01edd299: Download complete
+d3a6e1e0de32: Download complete
+27ed364e03e1: Download complete
+74c614fb2c68: Pull complete
+fbb4e20a4d48: Download complete
+033e01edd299: Pull complete
+fbb4e20a4d48: Pull complete
+58b713cb4ace: Download complete
+0c5c9cd6a5a2: Download complete
+54df054ed0ec: Pull complete
+bd9ddc54bea9: Pull complete
+d3a6e1e0de32: Pull complete
+58b713cb4ace: Pull complete
+0c5c9cd6a5a2: Pull complete
+231eb955f5f9: Pull complete
+6a73ecee7154: Pull complete
+b816e0190813: Pull complete
+5d62f69aaafe: Pull complete
+419c809a8a29: Pull complete
+565cf0305a29: Pull complete
+27ed364e03e1: Pull complete
+Digest: sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8
+Status: Downloaded newer image for semgrep/semgrep:latest
+docker.io/semgrep/semgrep:latest
+##[command]/usr/bin/docker create --name 793165c99bea478f9cf97f8b0ec6356e_semgrepsemgrep_a141d7 --label 5eca76 --workdir /__w/SecureHub/SecureHub --network github_network_07153cf8f77a43ff848c18f2bc4d8ca0  -e "HOME=/github/home" -e GITHUB_ACTIONS=true -e CI=true -v "/var/run/docker.sock":"/var/run/docker.sock" -v "/home/runner/work":"/__w" -v "/home/runner/actions-runner/cached/2.338.2/externals":"/__e":ro -v "/home/runner/work/_temp":"/__w/_temp" -v "/home/runner/work/_actions":"/__w/_actions" -v "/opt/hostedtoolcache":"/__t" -v "/home/runner/work/_temp/_github_home":"/github/home" -v "/home/runner/work/_temp/_github_workflow":"/github/workflow" --entrypoint "tail" semgrep/semgrep "-f" "/dev/null"
+13445703e0928318b4d6261d3e9fcc0dbdaca0d6483e148c27a24cfd912ee0b9
+##[command]/usr/bin/docker start 13445703e0928318b4d6261d3e9fcc0dbdaca0d6483e148c27a24cfd912ee0b9
+13445703e0928318b4d6261d3e9fcc0dbdaca0d6483e148c27a24cfd912ee0b9
+##[command]/usr/bin/docker ps --all --filter id=13445703e0928318b4d6261d3e9fcc0dbdaca0d6483e148c27a24cfd912ee0b9 --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+13445703e0928318b4d6261d3e9fcc0dbdaca0d6483e148c27a24cfd912ee0b9 Up Less than a second
+##[command]/usr/bin/docker inspect --format "{{range .Config.Env}}{{println .}}{{end}}" 13445703e0928318b4d6261d3e9fcc0dbdaca0d6483e148c27a24cfd912ee0b9
+GITHUB_ACTIONS=true
+CI=true
+HOME=/github/home
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+SEMGREP_IN_DOCKER=1
+SEMGREP_USER_AGENT_APPEND=Docker
+PYTHONIOENCODING=utf8
+PYTHONUNBUFFERED=1
+DOCKER_OTEL_RESOURCE_ATTRIBUTES=vcs.ref.head.name=release-1.188.0,vcs.ref.head.revision=21a62b9114c32ccbba485a2857fa160ae7ad8716,vcs.repository.url.full=github.com/semgrep/semgrep-proprietary,docker.base_image=alpine:3.23
+DD_SERVICE=semgrep-core
+TSAN_OPTIONS=exitcode=0 report_signal_unsafe=0
+##[endgroup]
+##[group]Waiting for all services to be ready
+##[endgroup]
+##[group]Run actions/checkout@v7
+with:
+  persist-credentials: false
+  repository: Masters-2026-Team-10/SecureHub
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  SEMGREP_APP_TOKEN: ***
+##[endgroup]
+##[command]/usr/bin/docker exec  13445703e0928318b4d6261d3e9fcc0dbdaca0d6483e148c27a24cfd912ee0b9 sh -c "cat /etc/*release | grep ^ID"
+Syncing repository: Masters-2026-Team-10/SecureHub
+##[group]Getting Git version info
+Working directory is '/__w/SecureHub/SecureHub'
+[command]/usr/bin/git version
+git version 2.52.1
+##[endgroup]
+Temporarily overriding HOME='/__w/_temp/6497e852-df1a-42eb-b4ab-8491155a0910' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /__w/SecureHub/SecureHub
+Deleting the contents of '/__w/SecureHub/SecureHub'
+##[group]Determining repository object format
+##[endgroup]
+##[group]Initializing the repository
+[command]/usr/bin/git init /__w/SecureHub/SecureHub
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /__w/SecureHub/SecureHub/.git/
+[command]/usr/bin/git remote add origin https://github.com/Masters-2026-Team-10/SecureHub
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --file /__w/_temp/git-credentials-1f6d7258-5f88-45fb-be0b-570f5e03dbbd.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+[command]/usr/bin/git config --local includeIf.gitdir:/__w/SecureHub/SecureHub/.git.path /__w/_temp/git-credentials-1f6d7258-5f88-45fb-be0b-570f5e03dbbd.config
+[command]/usr/bin/git config --local includeIf.gitdir:/__w/SecureHub/SecureHub/.git/worktrees/*.path /__w/_temp/git-credentials-1f6d7258-5f88-45fb-be0b-570f5e03dbbd.config
+[command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-1f6d7258-5f88-45fb-be0b-570f5e03dbbd.config
+[command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-1f6d7258-5f88-45fb-be0b-570f5e03dbbd.config
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +f68dcd724c3c982a0767d3085ae0cd81109d5461:refs/remotes/origin/master
+From https://github.com/Masters-2026-Team-10/SecureHub
+ * [new ref]         f68dcd724c3c982a0767d3085ae0cd81109d5461 -> origin/master
+[command]/usr/bin/git branch --list --remote origin/master
+  origin/master
+[command]/usr/bin/git rev-parse refs/remotes/origin/master
+f68dcd724c3c982a0767d3085ae0cd81109d5461
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force -B master refs/remotes/origin/master
+branch 'master' set up to track 'origin/master'.
+Reset branch 'master'
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+f68dcd724c3c982a0767d3085ae0cd81109d5461
+##[group]Removing auth
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+includeif.gitdir:/__w/SecureHub/SecureHub/.git.path
+includeif.gitdir:/__w/SecureHub/SecureHub/.git/worktrees/*.path
+includeif.gitdir:/github/workspace/.git.path
+includeif.gitdir:/github/workspace/.git/worktrees/*.path
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/__w/SecureHub/SecureHub/.git.path
+/__w/_temp/git-credentials-1f6d7258-5f88-45fb-be0b-570f5e03dbbd.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/__w/SecureHub/SecureHub/.git.path \/__w\/_temp\/git\-credentials\-1f6d7258\-5f88\-45fb\-be0b\-570f5e03dbbd\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/__w/SecureHub/SecureHub/.git/worktrees/*.path
+/__w/_temp/git-credentials-1f6d7258-5f88-45fb-be0b-570f5e03dbbd.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/__w/SecureHub/SecureHub/.git/worktrees/*.path \/__w\/_temp\/git\-credentials\-1f6d7258\-5f88\-45fb\-be0b\-570f5e03dbbd\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+/github/runner_temp/git-credentials-1f6d7258-5f88-45fb-be0b-570f5e03dbbd.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-1f6d7258\-5f88\-45fb\-be0b\-570f5e03dbbd\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+/github/runner_temp/git-credentials-1f6d7258-5f88-45fb-be0b-570f5e03dbbd.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-1f6d7258\-5f88\-45fb\-be0b\-570f5e03dbbd\.config
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Removing credentials config '/__w/_temp/git-credentials-1f6d7258-5f88-45fb-be0b-570f5e03dbbd.config'
+##[endgroup]
+##[group]Run semgrep ci
+semgrep ci
+shell: sh -e {0}
+env:
+  SEMGREP_APP_TOKEN: ***
+##[endgroup]
+                  
+                  
+┌────────────────┐
+│ Debugging Info │
+└────────────────┘
+                  
+  SCAN ENVIRONMENT
+  versions    - semgrep 1.188.0 on python 3.12.16                              
+  environment - running in environment github-actions, triggering event is push
+            
+  CONNECTION
+  Initializing scan (deployment=securehub, scan_id=292964830)  
+  Enabled products: Supply Chain, Code                                 
+        
+  ENGINE
+  Using Semgrep Pro Version: 1.188.0
+  Installed at /usr/lib/python3.12/site-packages/semgrep/bin/semgrep-core-proprietary
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 505 files tracked by git with 2983 Code rules, 19398 Supply Chain rules:
+            
+            
+  CODE RULES
+                                                                                                                        
+  Language      Rules   Files          Origin      Rules                                                                
+ ─────────────────────────────        ───────────────────                                                               
+  <multilang>      74     337          Pro rules    1908                                                                
+  yaml             39     234          Community    1075                                                                
+  python         1156     101                                                                                           
+  ts              340      83                                                                                           
+  json              5      20                                                                                           
+  bash              4      14                                                                                           
+  terraform       101      11                                                                                           
+  dockerfile       16       5                                                                                           
+  js              323       2                                                                                           
+  php              65       2                                                                                           
+  html              2       1                                                                                           
+                                                                                                                        
+                    
+  SUPPLY CHAIN RULES
+                                                                                                                        
+  Dependency Sources                                       Resolution Method   Ecosystem   Dependencies   Rules         
+ ───────────────────────────────────────────────────────────────────────────────────────────────────────────────        
+  backend/requirements-dev.txt, backend/requirements.txt   Lockfile            Pypi        14             19398         
+                                                                                                                        
+                                                                                                                        
+  Analysis       Rules                                                                                                  
+ ──────────────────────                                                                                                 
+  Malicious      12188                                                                                                  
+  Basic           4855                                                                                                  
+  Reachability    2355                                                                                                  
+                                                                                                                        
+  Uploading scan results  
+  Finalizing scan                                               
+                                      
+┌────────────────────────────────────┐
+│ 1 Unreachable Supply Chain Finding │
+└────────────────────────────────────┘
+                                
+    backend/requirements-dev.txt
+    ❯❱ pytest - CVE-2025-71176
+          Severity: MODERATE                                                                                 
+          Affected versions of pytest are vulnerable to Creation of Temporary File in Directory with Insecure
+          Permissions. pytest's temporary-directory fixtures (`tmp_path`, `tmp_path_factory`, `tmpdir`,      
+          `tmpdir_factory`, `pytester`, `testdir`) create their base directory under the predictable shared  
+          path `/tmp/pytest-of-{user}`. The ownership check on that directory follows symbolic links, so a   
+          local user can pre-create it as a symlink to a directory they control, gaining access to or        
+          tampering with test files (possible privilege escalation), or pre-create it to make the victim's   
+          test runs fail (denial of service).                                                                
+                                                                                                             
+           ▶▶┆ Fixed for pytest at version: 9.0.3
+            2┆ pytest==8.3.3
+                                 
+                                 
+┌───────────────────────────────┐
+│ 65 Non-blocking Code Findings │
+└───────────────────────────────┘
+                               
+    .github/workflows/01-ci.yml
+    ❯❱ yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
+          GitHub Actions step uses a mutable tag or branch reference. Tags and branch names can be silently   
+          repointed by the action owner, enabling supply-chain attacks — as seen in the trivy-action and kics-
+          github-action compromises. Pin the reference to a full 40-character commit SHA instead, e.g. `uses: 
+          actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608`.                                         
+          Details: https://sg.run/2LgAL                                                                       
+                                                                                                              
+           34┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+           40┆ uses: raven-actions/actionlint@v2
+            ⋮┆----------------------------------------
+           48┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+           50┆ uses: actions/setup-python@v7
+            ⋮┆----------------------------------------
+           83┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+           85┆ uses: actions/setup-python@v7
+            ⋮┆----------------------------------------
+          119┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          121┆ uses: aquasecurity/trivy-action@v0.36.0
+            ⋮┆----------------------------------------
+          133┆ uses: aquasecurity/trivy-action@v0.36.0
+            ⋮┆----------------------------------------
+          153┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          165┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          168┆ uses: actions/setup-node@v7
+            ⋮┆----------------------------------------
+          215┆ uses: actions/upload-artifact@v4
+            ⋮┆----------------------------------------
+          228┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          246┆ uses: actions/setup-node@v7
+            ⋮┆----------------------------------------
+          263┆ uses: actions/upload-artifact@v4
+                                              
+    .github/workflows/02-grafana-provision.yml
+    ❯❱ yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
+          GitHub Actions step uses a mutable tag or branch reference. Tags and branch names can be silently   
+          repointed by the action owner, enabling supply-chain attacks — as seen in the trivy-action and kics-
+          github-action compromises. Pin the reference to a full 40-character commit SHA instead, e.g. `uses: 
+          actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608`.                                         
+          Details: https://sg.run/2LgAL                                                                       
+                                                                                                              
+           33┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+           35┆ uses: actions/setup-python@v7
+            ⋮┆----------------------------------------
+           49┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+           51┆ uses: actions/setup-python@v7
+                                           
+    .github/workflows/03-infrastructure.yml
+    ❯❱ yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
+          GitHub Actions step uses a mutable tag or branch reference. Tags and branch names can be silently   
+          repointed by the action owner, enabling supply-chain attacks — as seen in the trivy-action and kics-
+          github-action compromises. Pin the reference to a full 40-character commit SHA instead, e.g. `uses: 
+          actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608`.                                         
+          Details: https://sg.run/2LgAL                                                                       
+                                                                                                              
+          128┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          190┆ uses: actions/upload-artifact@v4
+            ⋮┆----------------------------------------
+          204┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          209┆ uses: opentofu/setup-opentofu@v1
+            ⋮┆----------------------------------------
+          216┆ uses: azure/setup-helm@v4
+            ⋮┆----------------------------------------
+          250┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          303┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          308┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          314┆ uses: opentofu/setup-opentofu@v1
+            ⋮┆----------------------------------------
+          390┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          395┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          400┆ uses: opentofu/setup-opentofu@v1
+            ⋮┆----------------------------------------
+          445┆ uses: azure/setup-helm@v4
+            ⋮┆----------------------------------------
+          450┆ uses: digitalocean/action-doctl@v2
+            ⋮┆----------------------------------------
+          553┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          558┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          564┆ uses: opentofu/setup-opentofu@v1
+            ⋮┆----------------------------------------
+          599┆ uses: actions/upload-artifact@v4
+            ⋮┆----------------------------------------
+          698┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          703┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          708┆ uses: opentofu/setup-opentofu@v1
+            ⋮┆----------------------------------------
+          721┆ uses: actions/download-artifact@v4
+                                    
+    .github/workflows/04-release.yml
+    ❯❱ yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag
+          GitHub Actions step uses a mutable tag or branch reference. Tags and branch names can be silently   
+          repointed by the action owner, enabling supply-chain attacks — as seen in the trivy-action and kics-
+          github-action compromises. Pin the reference to a full 40-character commit SHA instead, e.g. `uses: 
+          actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608`.                                         
+          Details: https://sg.run/2LgAL                                                                       
+                                                                                                              
+          112┆ uses: actions/download-artifact@v4
+            ⋮┆----------------------------------------
+          132┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          195┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          227┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          258┆ uses: docker/setup-buildx-action@v3
+            ⋮┆----------------------------------------
+          260┆ uses: docker/build-push-action@v6
+            ⋮┆----------------------------------------
+          282┆ uses: docker/login-action@v3
+            ⋮┆----------------------------------------
+          300┆ uses: actions/attest-build-provenance@v2
+            ⋮┆----------------------------------------
+          331┆ uses: actions/upload-artifact@v4
+            ⋮┆----------------------------------------
+          360┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          399┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          404┆ uses: azure/setup-helm@v4
+            ⋮┆----------------------------------------
+          451┆ uses: actions/checkout@v7
+            ⋮┆----------------------------------------
+          457┆ uses: actions/download-artifact@v4
+            ⋮┆----------------------------------------
+          481┆ uses: azure/setup-helm@v4
+                             
+    backend/app/middleware.py
+    ❯❱ python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
+          Detected a python logger call with a potential hardcoded secret "Rate-limit credential lookup  
+          failed: %s" being logged. This may lead to secret credentials being exposed. Make sure that the
+          logger is not logging  sensitive information.                                                  
+          Details: https://sg.run/ydNx                                                                   
+                                                                                                         
+          167┆ logger.warning(
+          168┆     "Rate-limit credential lookup failed: %s",
+          169┆     exc,
+          170┆ )
+                                             
+    backend/domains/ai_analysis/ai_service.py
+   ❯❯❱ python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
+          Avoiding SQL string concatenation: untrusted input concatenated with raw SQL query can result in SQL
+          Injection. In order to execute raw query safely, prepared statement should be used. SQLAlchemy      
+          provides TextualSQL to easily used prepared statement with named parameters. For complex SQL        
+          composition, use SQL Expression Language or Schema Definition Language. In most cases, SQLAlchemy   
+          ORM will be a better option.                                                                        
+          Details: https://sg.run/2b1L                                                                        
+                                                                                                              
+          880┆ finding_rows = connection.execute(
+          881┆     "select id,scanner,rule_id,title,severity,location,evidence from findings where
+               project_id=%s "                                                                    
+          882┆     + ("and id=%s " if payload.finding_id else "")
+          883┆     + "order by created_at desc limit 10",
+          884┆     ([project, payload.finding_id] if payload.finding_id else [project]),
+          885┆ ).fetchall()
+            ⋮┆----------------------------------------
+          886┆ latest = connection.execute(
+          887┆     "select result from ai_analyses where project_id=%s and status='COMPLETED' "
+          888┆     + ("and finding_id=%s " if payload.finding_id else "")
+          889┆     + "order by created_at desc limit 1",
+          890┆     ([project, payload.finding_id] if payload.finding_id else [project]),
+          891┆ ).fetchone()
+                                   
+    backend/domains/scans/routes.py
+     ❱ python.fastapi.os.tainted-environ-variable-fastapi.tainted-environ-variable-fastapi
+          The application is using variables or data stores that are defined or modified by untrusted input.
+          To prevent this vulnerability perform strict input validation of the data against an allowlist of 
+          approved options.                                                                                 
+          Details: https://sg.run/104Gk                                                                     
+                                                                                                            
+           50┆ expected = os.getenv(f"SCANNER_{scan_type}_CLAIM_TOKEN")
+    
+    
+          Taint comes from:
+    
+          203┆ def internal_claim(job_id:str,payload:dict[str,str],authorization:str|None=Header(None)):
+    
+    
+          Taint flows through these intermediate variables:
+    
+          203┆ def internal_claim(job_id:str,payload:dict[str,str],authorization:str|None=Header(None)):
+    
+          206┆ scan_type=str(payload["scanType"]).upper()
+    
+    
+                This is how taint reaches the sink:
+    
+          211┆ _require_scanner_claim_token(authorization, scan_type)
+    
+          Taint flows through these intermediate variables:
+    
+           47┆ def _require_scanner_claim_token(authorization: str | None, scan_type: str) -> None:
+    
+          then reaches:
+    
+           50┆ expected = os.getenv(f"SCANNER_{scan_type}_CLAIM_TOKEN")
+    
+                           
+    frontend/web/nginx.conf
+    ❯❱ generic.nginx.security.missing-internal.missing-internal
+          This location block contains a 'proxy_pass' directive but does not contain the 'internal' directive.
+          The 'internal' directive restricts access to this location to internal requests. Without 'internal',
+          an attacker could use your server for server-side request forgeries (SSRF). Include the 'internal'  
+          directive in this block to limit exposure.                                                          
+          Details: https://sg.run/Q5px                                                                        
+                                                                                                              
+           32┆ proxy_pass $otel_collector/v1/traces;
+                                
+    scripts/grafana_provision.py
+    ❯❱ python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
+          Detected a dynamic value being used with urllib. urllib supports 'file://' schemes, so a dynamic    
+          value controlled by a malicious actor may allow them to read arbitrary files. Audit uses of urllib  
+          calls to ensure user data cannot control the URLs, or consider using the 'requests' library instead.
+          Details: https://sg.run/dKZZ                                                                        
+                                                                                                              
+          124┆ with urllib.request.urlopen(request, timeout=30) as response:
+                                
+    services/scanners/runtime.py
+    ❯❱ python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
+          Detected a dynamic value being used with urllib. urllib supports 'file://' schemes, so a dynamic    
+          value controlled by a malicious actor may allow them to read arbitrary files. Audit uses of urllib  
+          calls to ensure user data cannot control the URLs, or consider using the 'requests' library instead.
+          Details: https://sg.run/dKZZ                                                                        
+                                                                                                              
+          102┆ with urllib.request.urlopen(request, timeout=timeout) as response:
+                                        
+    services/scanners/semgrep/Dockerfile
+   ❯❯❱ dockerfile.security.missing-user-entrypoint.missing-user-entrypoint
+          By not specifying a USER, a program in the container may run as 'root'. This is a security hazard.
+          If an attacker can control a process running as root, they may have control over the container.   
+          Ensure that the last USER in a Dockerfile is a USER other than 'root'.                            
+          Details: https://sg.run/k281                                                                      
+                                                                                                            
+           ▶▶┆ Autofix ▶ USER non-root ENTRYPOINT ["python3","/app/worker.py"]
+           19┆ USER non-rootENTRYPOINT ["python3","/app/worker.py"]
+
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ CI scan completed successfully.
+ • Findings: 66 (0 blocking)
+ • Rules run: 147978
+ • Targets scanned: 505
+ • Parsed lines: ~99.9%
+ • Scan skipped: 
+   ◦ Matching --exclude patterns: 152
+   ◦ Files matching .semgrepignore patterns: 1255
+ • Scan was limited to files tracked by git
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+CI scan completed successfully.
+  View results in Semgrep Cloud Platform:
+    https://semgrep.dev/orgs/securehub/findings?repo=Masters-2026-Team-10/SecureHub&ref=refs/heads/master
+    https://semgrep.dev/orgs/securehub/supply-chain/vulnerabilities?repo=Masters-2026-Team-10/SecureHub&ref=refs/heads/master
+  No blocking findings so exiting with code 0
+Post job cleanup.
+##[command]/usr/bin/docker exec  13445703e0928318b4d6261d3e9fcc0dbdaca0d6483e148c27a24cfd912ee0b9 sh -c "cat /etc/*release | grep ^ID"
+[command]/usr/bin/git version
+git version 2.52.1
+Copying '/github/home/.gitconfig' to '/__w/_temp/ed7e91ae-dc1e-4bc7-a1bc-6362df81cace/.gitconfig'
+Temporarily overriding HOME='/__w/_temp/ed7e91ae-dc1e-4bc7-a1bc-6362df81cace' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /__w/SecureHub/SecureHub
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Stop and remove container: 793165c99bea478f9cf97f8b0ec6356e_semgrepsemgrep_a141d7
+##[command]/usr/bin/docker rm --force 13445703e0928318b4d6261d3e9fcc0dbdaca0d6483e148c27a24cfd912ee0b9
+13445703e0928318b4d6261d3e9fcc0dbdaca0d6483e148c27a24cfd912ee0b9
+Remove container network: github_network_07153cf8f77a43ff848c18f2bc4d8ca0
+##[command]/usr/bin/docker network rm github_network_07153cf8f77a43ff848c18f2bc4d8ca0
+github_network_07153cf8f77a43ff848c18f2bc4d8ca0
+Cleaning up orphan processes

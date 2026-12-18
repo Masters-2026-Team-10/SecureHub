@@ -1,0 +1,12 @@
+sh-evidence-platform-1 3.44% 65.64MiB / 384MiB
+sh-evidence-zap-worker-1 0.03% 49.83MiB / 1GiB
+sh-evidence-semgrep-worker-1 0.04% 54.3MiB / 1GiB
+sh-evidence-web-1 0.00% 18.8MiB / 128MiB
+sh-evidence-scans-outbox-relay-1 0.32% 41.39MiB / 384MiB
+sh-evidence-scans-events-1 0.01% 52.03MiB / 384MiB
+sh-evidence-scans-recovery-1 0.01% 58.55MiB / 384MiB
+sh-evidence-findings-consumer-1 0.01% 40.34MiB / 384MiB
+sh-evidence-otel-collector-1 0.33% 241.1MiB / 256MiB
+sh-evidence-rabbitmq-1 45.02% 174.5MiB / 7.748GiB
+sh-evidence-vulnerable-web-1 0.00% 90.64MiB / 7.748GiB
+sh-evidence-postgres-1 2.84% 86.99MiB / 512MiB
