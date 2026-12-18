@@ -1,0 +1,45 @@
+18:30:28 == 1. platform-api pod replaced after deletion
+replicas=1
+18:30:29 deleting pod platform-api-84654b7c6b-w67c4
+pod "platform-api-84654b7c6b-w67c4" deleted from securehub namespace
+18:30:38 API checks: 7, failed: 6; new pod ready and API answering after 8 s
+NAME                            READY   STATUS    RESTARTS   AGE   IP            NODE             NOMINATED NODE   READINESS GATES
+platform-api-84654b7c6b-4snzm   1/1     Running   0          8s    10.105.0.85   default-3l3rm7   <none>           <none>
+18:30:38 == 2. scan workers scale to 0 when their queues are empty (KEDA)
+NAME             SCALETARGETKIND      SCALETARGETNAME   MIN   MAX   READY   ACTIVE   FALLBACK   PAUSED   TRIGGERS   AUTHENTICATIONS    AGE
+semgrep-worker   apps/v1.Deployment   semgrep-worker    0     2     True    False    False      False    rabbitmq   rabbitmq-monitor   127m
+zap-worker       apps/v1.Deployment   zap-worker        0     2     True    False    False      False    rabbitmq   rabbitmq-monitor   127m
+semgrep-worker: min=0 max=2 cooldown=300s
+zap-worker: min=0 max=2 cooldown=300s
+18:30:39 replicas: semgrep-worker=0 zap-worker=0 
+18:30:39 workers at 0 after 0 s
+22m         Normal    ScalingReplicaSet            deployment/scanner-egress-proxy              Scaled down replica set scanner-egress-proxy-d56dff6fd from 1 to 0
+17m         Normal    ScalingReplicaSet            deployment/findings-consumer                 Scaled up replica set findings-consumer-958df86d5 from 0 to 1
+17m         Normal    ScalingReplicaSet            deployment/outbox-relay                      Scaled up replica set outbox-relay-5bcf968cd from 0 to 1
+17m         Normal    ScalingReplicaSet            deployment/platform-api                      Scaled up replica set platform-api-84654b7c6b from 0 to 1
+17m         Normal    SuccessfulCreate             replicaset/platform-api-84654b7c6b           Created pod: platform-api-84654b7c6b-w67c4
+17m         Normal    ScalingReplicaSet            deployment/outbox-relay                      Scaled down replica set outbox-relay-79d787f974 from 1 to 0
+17m         Normal    ScalingReplicaSet            deployment/findings-consumer                 Scaled down replica set findings-consumer-7b5d65d677 from 1 to 0
+17m         Normal    ScalingReplicaSet            deployment/scans-events                      Scaled up replica set scans-events-69c688b864 from 0 to 1
+17m         Normal    ScalingReplicaSet            deployment/recovery                          Scaled up replica set recovery-78478bdd48 from 0 to 1
+17m         Normal    Pulled                       pod/platform-api-84654b7c6b-w67c4            Container image "ghcr.io/masters-2026-team-10/securehub-platform:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0" already present on machine and can be accessed by the pod
+17m         Normal    Created                      pod/platform-api-84654b7c6b-w67c4            Container created
+17m         Normal    Started                      pod/platform-api-84654b7c6b-w67c4            Container started
+17m         Normal    ScalingReplicaSet            deployment/scanner-egress-proxy              Scaled up replica set scanner-egress-proxy-d56dff6fd from 0 to 1
+17m         Normal    ScalingReplicaSet            deployment/recovery                          Scaled down replica set recovery-68db8fbbc6 from 1 to 0
+17m         Normal    ScalingReplicaSet            deployment/scans-events                      Scaled down replica set scans-events-76fdcbc65b from 1 to 0
+17m         Normal    ScalingReplicaSet            deployment/web                               Scaled up replica set web-746f97577c from 0 to 1
+17m         Normal    ScalingReplicaSet            deployment/web                               Scaled down replica set web-6cf4b66565 from 1 to 0
+17m         Normal    ScalingReplicaSet            deployment/platform-api                      Scaled down replica set platform-api-5dc65cfbf4 from 1 to 0
+17m         Normal    Killing                      pod/platform-api-5dc65cfbf4-6pvkb            Stopping container platform-api
+17m         Normal    SuccessfulDelete             replicaset/platform-api-5dc65cfbf4           Deleted pod: platform-api-5dc65cfbf4-6pvkb
+17m         Normal    ScalingReplicaSet            deployment/scanner-egress-proxy              Scaled down replica set scanner-egress-proxy-7868d4496b from 2 to 1
+17m         Normal    ScalingReplicaSet            deployment/scanner-egress-proxy              Scaled up replica set scanner-egress-proxy-d56dff6fd from 1 to 2
+17m         Normal    ScalingReplicaSet            deployment/scanner-egress-proxy              Scaled down replica set scanner-egress-proxy-7868d4496b from 1 to 0
+10s         Normal    SuccessfulCreate             replicaset/platform-api-84654b7c6b           Created pod: platform-api-84654b7c6b-4snzm
+10s         Normal    Killing                      pod/platform-api-84654b7c6b-w67c4            Stopping container platform-api
+10s         Warning   Unhealthy                    pod/platform-api-84654b7c6b-w67c4            Readiness probe failed: Get "http://10.105.0.52:8000/health": dial tcp 10.105.0.52:8000: connect: connection refused
+9s          Normal    Started                      pod/platform-api-84654b7c6b-4snzm            Container started
+9s          Normal    Created                      pod/platform-api-84654b7c6b-4snzm            Container created
+9s          Normal    Pulled                       pod/platform-api-84654b7c6b-4snzm            Container image "ghcr.io/masters-2026-team-10/securehub-platform:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0" already present on machine and can be accessed by the pod
+8s          Warning   Unhealthy                    pod/platform-api-84654b7c6b-4snzm            Readiness probe failed: Get "http://10.105.0.85:8000/health": dial tcp 10.105.0.85:8000: connect: connection refused

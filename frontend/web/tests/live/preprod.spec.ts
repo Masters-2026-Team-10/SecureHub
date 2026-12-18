@@ -85,6 +85,21 @@ test("LIVE-05 sign in through the Cognito sign-in form", async ({
   await page.screenshot({ path: `${shots}/live-05-signed-in.png` });
 });
 
+test("LIVE-14 the session cookie is Secure, HttpOnly and SameSite", async () => {
+  test.skip(!page, "not signed in");
+  const session = (await page.context().cookies()).find(
+    (c) => c.name === "securehub_session",
+  );
+  expect(session).toBeDefined();
+  expect(session!.secure).toBe(true);
+  expect(session!.httpOnly).toBe(true);
+  expect(["Lax", "Strict"]).toContain(session!.sameSite);
+  test.info().annotations.push({
+    type: "observation",
+    description: `securehub_session: Secure=${session!.secure} HttpOnly=${session!.httpOnly} SameSite=${session!.sameSite}`,
+  });
+});
+
 const views: [string, string][] = [
   ["LIVE-06", "Overview"],
   ["LIVE-07", "Projects"],

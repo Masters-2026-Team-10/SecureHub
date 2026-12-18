@@ -1,0 +1,3471 @@
+{
+	"@programName": "ZAP",
+	"@version": "2.17.1",
+	"@generated": "Fri, 18 Dec 2026 23:33:30",
+	"created": "2026-12-18T23:33:30.620998172Z",
+	"insights":[
+		{
+			"level": "Medium",
+			"reason": "Exceeded High",
+			"site": "",
+			"key": "insight.network.failure",
+			"description": "Percentage of network failures",
+			"statistic": "50"
+		},
+		{
+			"level": "Low",
+			"reason": "Warning",
+			"site": "",
+			"key": "insight.log.warn",
+			"description": "ZAP warnings logged - see the zap.log file for details",
+			"statistic": "593"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://securehub-preprod.duckdns.org",
+			"key": "insight.code.2xx",
+			"description": "Percentage of responses with status code 2xx",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://securehub-preprod.duckdns.org",
+			"key": "insight.code.4xx",
+			"description": "Percentage of responses with status code 4xx",
+			"statistic": "98"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://securehub-preprod.duckdns.org",
+			"key": "insight.code.5xx",
+			"description": "Percentage of responses with status code 5xx",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://securehub-preprod.duckdns.org",
+			"key": "insight.endpoint.ctype.application/json",
+			"description": "Percentage of endpoints with content type application/json",
+			"statistic": "97"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://securehub-preprod.duckdns.org",
+			"key": "insight.endpoint.ctype.text/html",
+			"description": "Percentage of endpoints with content type text/html",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://securehub-preprod.duckdns.org",
+			"key": "insight.endpoint.ctype.text/plain",
+			"description": "Percentage of endpoints with content type text/plain",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://securehub-preprod.duckdns.org",
+			"key": "insight.endpoint.method.DELETE",
+			"description": "Percentage of endpoints with method DELETE",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://securehub-preprod.duckdns.org",
+			"key": "insight.endpoint.method.GET",
+			"description": "Percentage of endpoints with method GET",
+			"statistic": "41"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://securehub-preprod.duckdns.org",
+			"key": "insight.endpoint.method.PATCH",
+			"description": "Percentage of endpoints with method PATCH",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://securehub-preprod.duckdns.org",
+			"key": "insight.endpoint.method.POST",
+			"description": "Percentage of endpoints with method POST",
+			"statistic": "55"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://securehub-preprod.duckdns.org",
+			"key": "insight.endpoint.method.PUT",
+			"description": "Percentage of endpoints with method PUT",
+			"statistic": "1"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://securehub-preprod.duckdns.org",
+			"key": "insight.endpoint.total",
+			"description": "Count of total endpoints",
+			"statistic": "265"
+		},
+		{
+			"level": "Info",
+			"reason": "Informational",
+			"site": "https://securehub-preprod.duckdns.org",
+			"key": "insight.response.slow",
+			"description": "Percentage of slow responses",
+			"statistic": "10"
+		}
+	],
+	"site":[ 
+		{
+			"@name": "https://securehub-preprod.duckdns.org",
+			"@host": "securehub-preprod.duckdns.org",
+			"@port": "443",
+			"@ssl": "true",
+			"alerts": [ 
+				{
+					"pluginid": "10038",
+					"alertRef": "10038-1",
+					"alert": "Content Security Policy (CSP) Header Not Set",
+					"name": "Content Security Policy (CSP) Header Not Set",
+					"riskcode": "2",
+					"confidence": "3",
+					"riskdesc": "Medium (High)",
+					"desc": "<p>Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) and data injection attacks. These attacks are used for everything from data theft to site defacement or distribution of malware. CSP provides a set of standard HTTP headers that allow website owners to declare approved sources of content that browsers should be allowed to load on that page \u2014 covered types are JavaScript, CSS, HTML frames, fonts, images and embeddable objects such as Java applets, ActiveX, audio and video files.</p>",
+					"instances":[ 
+						{
+							"id": "21",
+							"uri": "https://securehub-preprod.duckdns.org/health",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "22",
+							"uri": "https://securehub-preprod.duckdns.org/ready",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/ready",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "2",
+					"systemic": false,
+					"solution": "<p>Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP</p><p>https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html</p><p>https://www.w3.org/TR/CSP/</p><p>https://w3c.github.io/webappsec-csp/</p><p>https://web.dev/articles/csp</p><p>https://caniuse.com/#feat=contentsecuritypolicy</p><p>https://content-security-policy.com/</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "100000",
+					"alertRef": "100000-2",
+					"alert": "A Server Error response code was returned by the server",
+					"name": "A Server Error response code was returned by the server",
+					"riskcode": "1",
+					"confidence": "3",
+					"riskdesc": "Low (High)",
+					"desc": "<p>A response code of 500 was returned by the server.</p><p>This may indicate that the application is failing to handle unexpected input correctly.</p><p>Raised by the 'Alert on HTTP Response Code Error' script</p>",
+					"instances":[ 
+						{
+							"id": "4",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/csrf",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/csrf",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "388",
+					"wascid": "20",
+					"sourceid": "12"
+				},
+				{
+					"pluginid": "90022",
+					"alertRef": "90022",
+					"alert": "Application Error Disclosure",
+					"name": "Application Error Disclosure",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>This page contains an error/warning message that may disclose sensitive information like the location of the file that produced the unhandled exception. This information can be used to launch further attacks against the web application. The alert could be a false positive if the error message is found inside a documentation page.</p>",
+					"instances":[ 
+						{
+							"id": "14",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/csrf",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/csrf",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "HTTP/1.1 500 Internal Server Error",
+							"otherinfo": ""
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Review the source code of this page. Implement custom error pages. Consider implementing a mechanism to provide a unique error reference/identifier to the client (browser) while logging the details on the server side and not exposing them to the user.</p>",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "550",
+					"wascid": "13",
+					"sourceid": "12"
+				},
+				{
+					"pluginid": "90004",
+					"alertRef": "90004-2",
+					"alert": "Cross-Origin-Embedder-Policy Header Missing or Invalid",
+					"name": "Cross-Origin-Embedder-Policy Header Missing or Invalid",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>Cross-Origin-Embedder-Policy header is a response header that prevents a document from loading any cross-origin resources that don't explicitly grant the document permission (using CORP or CORS).</p>",
+					"instances":[ 
+						{
+							"id": "31",
+							"uri": "https://securehub-preprod.duckdns.org/health",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/health",
+							"method": "GET",
+							"param": "Cross-Origin-Embedder-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "39",
+							"uri": "https://securehub-preprod.duckdns.org/ready",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/ready",
+							"method": "GET",
+							"param": "Cross-Origin-Embedder-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "2",
+					"systemic": false,
+					"solution": "<p>Ensure that the application/web server sets the Cross-Origin-Embedder-Policy header appropriately, and that it sets the Cross-Origin-Embedder-Policy header to 'require-corp' for documents.</p><p>If possible, ensure that the end user uses a standards-compliant and modern web browser that supports the Cross-Origin-Embedder-Policy header (https://caniuse.com/mdn-http_headers_cross-origin-embedder-policy).</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy</p>",
+					"cweid": "693",
+					"wascid": "14",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "90004",
+					"alertRef": "90004-3",
+					"alert": "Cross-Origin-Opener-Policy Header Missing or Invalid",
+					"name": "Cross-Origin-Opener-Policy Header Missing or Invalid",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>Cross-Origin-Opener-Policy header is a response header that allows a site to control if others included documents share the same browsing context. Sharing the same browsing context with untrusted documents might lead to data leak.</p>",
+					"instances":[ 
+						{
+							"id": "33",
+							"uri": "https://securehub-preprod.duckdns.org/health",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/health",
+							"method": "GET",
+							"param": "Cross-Origin-Opener-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "40",
+							"uri": "https://securehub-preprod.duckdns.org/ready",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/ready",
+							"method": "GET",
+							"param": "Cross-Origin-Opener-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "2",
+					"systemic": false,
+					"solution": "<p>Ensure that the application/web server sets the Cross-Origin-Opener-Policy header appropriately, and that it sets the Cross-Origin-Opener-Policy header to 'same-origin' for documents.</p><p>'same-origin-allow-popups' is considered as less secured and should be avoided.</p><p>If possible, ensure that the end user uses a standards-compliant and modern web browser that supports the Cross-Origin-Opener-Policy header (https://caniuse.com/mdn-http_headers_cross-origin-opener-policy).</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Opener-Policy</p>",
+					"cweid": "693",
+					"wascid": "14",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "90004",
+					"alertRef": "90004-1",
+					"alert": "Cross-Origin-Resource-Policy Header Missing or Invalid",
+					"name": "Cross-Origin-Resource-Policy Header Missing or Invalid",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>Cross-Origin-Resource-Policy header is an opt-in header designed to counter side-channels attacks like Spectre. Resource should be specifically set as shareable amongst different origins.</p>",
+					"instances":[ 
+						{
+							"id": "42",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/config",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/config",
+							"method": "GET",
+							"param": "Cross-Origin-Resource-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "48",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/openapi-status",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/openapi-status",
+							"method": "GET",
+							"param": "Cross-Origin-Resource-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "30",
+							"uri": "https://securehub-preprod.duckdns.org/health",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/health",
+							"method": "GET",
+							"param": "Cross-Origin-Resource-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "38",
+							"uri": "https://securehub-preprod.duckdns.org/ready",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/ready",
+							"method": "GET",
+							"param": "Cross-Origin-Resource-Policy",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "4",
+					"systemic": false,
+					"solution": "<p>Ensure that the application/web server sets the Cross-Origin-Resource-Policy header appropriately, and that it sets the Cross-Origin-Resource-Policy header to 'same-origin' for all web pages.</p><p>'same-site' is considered as less secured and should be avoided.</p><p>If resources must be shared, set the header to 'cross-origin'.</p><p>If possible, ensure that the end user uses a standards-compliant and modern web browser that supports the Cross-Origin-Resource-Policy header (https://caniuse.com/mdn-http_headers_cross-origin-resource-policy).</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy</p>",
+					"cweid": "693",
+					"wascid": "14",
+					"sourceid": "7"
+				},
+				{
+					"pluginid": "10023",
+					"alertRef": "10023",
+					"alert": "Information Disclosure - Debug Error Messages",
+					"name": "Information Disclosure - Debug Error Messages",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>The response appeared to contain common error messages returned by platforms such as ASP.NET, and Web-servers such as IIS and Apache. You can configure the list of common debug messages.</p>",
+					"instances":[ 
+						{
+							"id": "16",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/csrf",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/csrf",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "Internal Server Error",
+							"otherinfo": ""
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>Disable debugging messages before pushing to production.</p>",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "1295",
+					"wascid": "13",
+					"sourceid": "12"
+				},
+				{
+					"pluginid": "10063",
+					"alertRef": "10063-1",
+					"alert": "Permissions Policy Header Not Set",
+					"name": "Permissions Policy Header Not Set",
+					"riskcode": "1",
+					"confidence": "2",
+					"riskdesc": "Low (Medium)",
+					"desc": "<p>Permissions Policy Header is an added layer of security that helps to restrict from unauthorized access or usage of browser/client features by web resources. This policy ensures the user privacy by limiting or specifying the features of the browsers can be used by the web resources. Permissions Policy provides a set of standard HTTP headers that allow website owners to limit which features of browsers can be used by the page such as camera, microphone, location, full screen etc.</p>",
+					"instances":[ 
+						{
+							"id": "29",
+							"uri": "https://securehub-preprod.duckdns.org/health",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "37",
+							"uri": "https://securehub-preprod.duckdns.org/ready",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/ready",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						}
+					],
+					"count": "2",
+					"systemic": false,
+					"solution": "<p>Ensure that your web server, application server, load balancer, etc. is configured to set the Permissions-Policy header.</p>",
+					"otherinfo": "",
+					"reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy</p><p>https://developer.chrome.com/blog/feature-policy/</p><p>https://scotthelme.co.uk/a-new-security-header-feature-policy/</p><p>https://w3c.github.io/webappsec-feature-policy/</p><p>https://www.smashingmagazine.com/2018/12/feature-policy/</p>",
+					"cweid": "693",
+					"wascid": "15",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "100001",
+					"alertRef": "100001",
+					"alert": "Unexpected Content-Type was returned",
+					"name": "Unexpected Content-Type was returned",
+					"riskcode": "1",
+					"confidence": "3",
+					"riskdesc": "Low (High)",
+					"desc": "<p>A Content-Type of text/html was returned by the server.</p><p>This is not one of the types expected to be returned by an API.</p><p>Raised by the 'Alert on Unexpected Content Types' script</p>",
+					"instances":[ 
+						{
+							"id": "614",
+							"uri": "https://securehub-preprod.duckdns.org",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "101",
+							"uri": "https://securehub-preprod.duckdns.org/1282226366866286619",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/1282226366866286619",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "100",
+							"uri": "https://securehub-preprod.duckdns.org/6784968573689056603",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/6784968573689056603",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "619",
+							"uri": "https://securehub-preprod.duckdns.org/api",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "0",
+							"uri": "https://securehub-preprod.duckdns.org/health",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						},
+						{
+							"id": "1",
+							"uri": "https://securehub-preprod.duckdns.org/ready",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/ready",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "text/html",
+							"otherinfo": ""
+						}
+					],
+					"count": "6",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "669"
+				},
+				{
+					"pluginid": "100000",
+					"alertRef": "100000-1",
+					"alert": "A Client Error response code was returned by the server",
+					"name": "A Client Error response code was returned by the server",
+					"riskcode": "0",
+					"confidence": "3",
+					"riskdesc": "Informational (High)",
+					"desc": "<p>A response code of 403 was returned by the server.</p><p>This may indicate that the application is failing to handle unexpected input correctly.</p><p>Raised by the 'Alert on HTTP Response Code Error' script</p>",
+					"instances":[ 
+						{
+							"id": "13",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/members/11111111-1111-4111-8111-111111111111",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/members\/11111111-1111-4111-8111-111111111111",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "57",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scan-profiles/11111111-1111-4111-8111-111111111111",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scan-profiles\/11111111-1111-4111-8111-111111111111",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "97",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/telegram",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/telegram",
+							"method": "DELETE",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "102",
+							"uri": "https://securehub-preprod.duckdns.org/api/9021751680508890350",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/9021751680508890350",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "620",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "103",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/5474489353640314253",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/5474489353640314253",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "621",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "104",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/2142605739264119116",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/2142605739264119116",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "622",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "105",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/3803607576859609219",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/3803607576859609219",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "623",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "624",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "107",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/8637266032033072414",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/8637266032033072414",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "625",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "84",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai-guardrails",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai-guardrails",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "108",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai/1441977947212844966",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai\/1441977947212844966",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "88",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai/conversations",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai\/conversations",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "626",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai/conversations/11111111-1111-4111-8111-111111111111",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai\/conversations\/11111111-1111-4111-8111-111111111111",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "110",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai/conversations/11111111-1111-4111-8111-111111111111/3232307554231965579",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai\/conversations\/11111111-1111-4111-8111-111111111111\/3232307554231965579",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "89",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai/conversations/11111111-1111-4111-8111-111111111111/messages",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai\/conversations\/11111111-1111-4111-8111-111111111111\/messages",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "109",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai/conversations/8495942004417567173",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai\/conversations\/8495942004417567173",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "87",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/analyses?scan_id=&finding_id=",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/analyses (finding_id,scan_id)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "627",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/findings",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/findings",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "636",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/findings/11111111-1111-4111-8111-111111111111",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/findings\/11111111-1111-4111-8111-111111111111",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "112",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/findings/11111111-1111-4111-8111-111111111111/3600948533898862055",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/findings\/11111111-1111-4111-8111-111111111111\/3600948533898862055",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "111",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/findings/2894763116722053185",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/findings\/2894763116722053185",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "637",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scans",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scans",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "638",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scans/11111111-1111-4111-8111-111111111111",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scans\/11111111-1111-4111-8111-111111111111",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "114",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scans/11111111-1111-4111-8111-111111111111/7301737147942763293",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scans\/11111111-1111-4111-8111-111111111111\/7301737147942763293",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "113",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scans/8641906505789237232",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scans\/8641906505789237232",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "106",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/6909328142788628937",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/6909328142788628937",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "639",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/projects",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/projects",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "640",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "116",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/503486549458127011",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/503486549458127011",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "74",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/guardrails",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/guardrails",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "73",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/provider",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/provider",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "641",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scans",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scans",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "117",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scans/8887183365848214944",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scans\/8887183365848214944",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "115",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/projects/7339740794251916746",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/projects\/7339740794251916746",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "642",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "118",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/3949167554677246872",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/3949167554677246872",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "643",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "644",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "120",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/6871802309410422782",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/6871802309410422782",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "119",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/3524010746474706444",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/3524010746474706444",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "645",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scans",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scans",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "121",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scans/5001401764340816253",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scans\/5001401764340816253",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "646",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scans/projects",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scans\/projects",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "647",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scans/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scans\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "123",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scans/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/9043220057311138298",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scans\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/9043220057311138298",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "122",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scans/projects/8931545653989355473",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scans\/projects\/8931545653989355473",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "648",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "124",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/8939711397961615195",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/8939711397961615195",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "649",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "125",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/1708552283627488185",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/1708552283627488185",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "650",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/cognito",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/cognito",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "126",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/cognito/8471580263903585236",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/cognito\/8471580263903585236",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "5",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/csrf-token",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/csrf-token",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "6",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/me",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/me",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "651",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/platform",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/platform",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "127",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/platform/4561580517604886042",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/platform\/4561580517604886042",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "51",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/platform/service-health",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/platform\/service-health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "7",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "652",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "129",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/6206952968243188628",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/6206952968243188628",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "653",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "77",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai-guardrails",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai-guardrails",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "76",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai-status",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai-status",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "130",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai/1099488333938199607",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai\/1099488333938199607",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "81",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai/conversations",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai\/conversations",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "654",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai/conversations/11111111-1111-4111-8111-111111111111",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai\/conversations\/11111111-1111-4111-8111-111111111111",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "132",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai/conversations/11111111-1111-4111-8111-111111111111/3808014151409476929",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai\/conversations\/11111111-1111-4111-8111-111111111111\/3808014151409476929",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "82",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai/conversations/11111111-1111-4111-8111-111111111111/messages",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai\/conversations\/11111111-1111-4111-8111-111111111111\/messages",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "131",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai/conversations/1814834180019331469",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai\/conversations\/1814834180019331469",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "80",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/analyses?scan_id=&finding_id=",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/analyses (finding_id,scan_id)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "9",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/dashboard",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/dashboard",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "663",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/findings",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/findings",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "67",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/findings?severity=&limit=50&offset=0",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/findings (limit,offset,severity)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "669",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/findings?severity=&limit=%3C%21--%23EXEC+cmd%3D%22ls+%2F%22--%3E&offset=0",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/findings (limit,offset,severity)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "664",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/findings/11111111-1111-4111-8111-111111111111",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/findings\/11111111-1111-4111-8111-111111111111",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "134",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/findings/11111111-1111-4111-8111-111111111111/3602250601686091804",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/findings\/11111111-1111-4111-8111-111111111111\/3602250601686091804",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "133",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/findings/5355480856830274343",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/findings\/5355480856830274343",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "70",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/governance",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/governance",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "68",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/insights",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/insights",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "10",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/members",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/members",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "135",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/members/7148619077225810448",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/members\/7148619077225810448",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "92",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/notifications",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/notifications",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "136",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/notifications/6136740180009381099",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/notifications\/6136740180009381099",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "17",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/repositories",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/repositories",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "137",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/repositories/4493663957397947040",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/repositories\/4493663957397947040",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "46",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/repositories/default-branch?clone_url=clone_url",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/repositories\/default-branch (clone_url)",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "54",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scan-profiles",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scan-profiles",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "681",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scan-profiles/11111111-1111-4111-8111-111111111111",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scan-profiles\/11111111-1111-4111-8111-111111111111",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "139",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scan-profiles/11111111-1111-4111-8111-111111111111/153979151617871010",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scan-profiles\/11111111-1111-4111-8111-111111111111\/153979151617871010",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "138",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scan-profiles/8540688181997555441",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scan-profiles\/8540688181997555441",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "405",
+							"otherinfo": ""
+						},
+						{
+							"id": "53",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scan-types",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scan-types",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "59",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scans",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scans",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "682",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scans/11111111-1111-4111-8111-111111111111",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scans\/11111111-1111-4111-8111-111111111111",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "141",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scans/11111111-1111-4111-8111-111111111111/3525567409456587404",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scans\/11111111-1111-4111-8111-111111111111\/3525567409456587404",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "62",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scans/11111111-1111-4111-8111-111111111111/attempts",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scans\/11111111-1111-4111-8111-111111111111\/attempts",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "140",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scans/8379178046927629117",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scans\/8379178046927629117",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "96",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/telegram",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/telegram",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "142",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/telegram/4329614199239849928",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/telegram\/4329614199239849928",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "128",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/9186822601787727838",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/9186822601787727838",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "683",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/telegram",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/telegram",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "143",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/telegram/5549301550882821714",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/telegram\/5549301550882821714",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "404",
+							"otherinfo": ""
+						},
+						{
+							"id": "71",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/findings/11111111-1111-4111-8111-111111111111",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/findings\/11111111-1111-4111-8111-111111111111 ()({review_state,assignee})",
+							"method": "PATCH",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "93",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/notifications/11111111-1111-4111-8111-111111111111",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/notifications\/11111111-1111-4111-8111-111111111111",
+							"method": "PATCH",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "50",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/repositories/11111111-1111-4111-8111-111111111111",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/repositories\/11111111-1111-4111-8111-111111111111 ()({default_branch})",
+							"method": "PATCH",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "90",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai/chat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai\/chat ()({question,finding_id,conversation_id})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "86",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/findings/11111111-1111-4111-8111-111111111111/analysis?force=false",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/findings\/11111111-1111-4111-8111-111111111111\/analysis (force)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "85",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/compat/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scans/11111111-1111-4111-8111-111111111111/analysis?force=false",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/compat\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scans\/11111111-1111-4111-8111-111111111111\/analysis (force)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "91",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scans/11111111-1111-4111-8111-111111111111",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scans\/11111111-1111-4111-8111-111111111111",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "75",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/telegram-chat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/telegram-chat ()({user_id,question,context:{John Doe}})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "217",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/ai/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/telegram-chat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/ai\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/telegram-chat ()({user_id,question,context:{John Doe}})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "429",
+							"otherinfo": ""
+						},
+						{
+							"id": "860",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"'\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "866",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"'(\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "864",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\";\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "870",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"John Doe AND 1=1 -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "871",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"John Doe AND 1=2 -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "872",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"John Doe OR 1=1 -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "876",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"John Doe UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "66",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"John Doe\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "873",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"John Doe' AND '1'='1' -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "874",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"John Doe' AND '1'='2' -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "875",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"John Doe' OR '1'='1' -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "877",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"John Doe' UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "861",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"John Doe'\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "867",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"John Doe'(\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "880",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"John Doe') UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "879",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"John Doe) UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "865",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"John Doe;\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "878",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"John Doe\\\" UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "863",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"John Doe\\\"\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "862",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"\\\"\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "226",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"http:\/\/www.google.com\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "224",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"http:\/\/www.google.com\/\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "227",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"http:\/\/www.google.com\/search?q=ZAP\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "225",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"http:\/\/www.google.com:80\/\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "228",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"http:\/\/www.google.com:80\/search?q=ZAP\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "231",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"www.google.com\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "229",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"www.google.com\/\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "232",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"www.google.com\/search?q=ZAP\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "230",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"www.google.com:80\/\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "233",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-egress/authorize",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-egress\/authorize ()(\"www.google.com:80\/search?q=ZAP\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "882",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"'\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "888",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"'(\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "886",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\";\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "892",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"John Doe AND 1=1 -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "893",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"John Doe AND 1=2 -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "894",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"John Doe OR 1=1 -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "898",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"John Doe UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "63",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"John Doe\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "895",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"John Doe' AND '1'='1' -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "896",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"John Doe' AND '1'='2' -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "897",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"John Doe' OR '1'='1' -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "899",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"John Doe' UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "883",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"John Doe'\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "889",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"John Doe'(\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "902",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"John Doe') UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "901",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"John Doe) UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "887",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"John Doe;\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "900",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"John Doe\\\" UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "885",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"John Doe\\\"\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "884",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"\\\"\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "236",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"http:\/\/www.google.com\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "234",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"http:\/\/www.google.com\/\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "237",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"http:\/\/www.google.com\/search?q=ZAP\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "235",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"http:\/\/www.google.com:80\/\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "238",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"http:\/\/www.google.com:80\/search?q=ZAP\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "241",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"www.google.com\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "239",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"www.google.com\/\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "242",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"www.google.com\/search?q=ZAP\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "240",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"www.google.com:80\/\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "243",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/claim",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/claim ()(\"www.google.com:80\/search?q=ZAP\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "904",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"'\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "910",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"'(\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "908",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\";\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "914",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"John Doe AND 1=1 -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "915",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"John Doe AND 1=2 -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "916",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"John Doe OR 1=1 -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "920",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"John Doe UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "64",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"John Doe\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "917",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"John Doe' AND '1'='1' -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "918",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"John Doe' AND '1'='2' -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "919",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"John Doe' OR '1'='1' -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "921",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"John Doe' UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "905",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"John Doe'\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "911",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"John Doe'(\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "924",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"John Doe') UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "923",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"John Doe) UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "909",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"John Doe;\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "922",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"John Doe\\\" UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "907",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"John Doe\\\"\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "906",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"\\\"\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "246",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"http:\/\/www.google.com\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "244",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"http:\/\/www.google.com\/\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "247",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"http:\/\/www.google.com\/search?q=ZAP\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "245",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"http:\/\/www.google.com:80\/\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "248",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"http:\/\/www.google.com:80\/search?q=ZAP\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "251",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"www.google.com\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "249",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"www.google.com\/\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "252",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"www.google.com\/search?q=ZAP\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "250",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"www.google.com:80\/\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "253",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/heartbeat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/heartbeat ()(\"www.google.com:80\/search?q=ZAP\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "926",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"'\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "932",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"'(\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "930",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\";\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "936",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"John Doe AND 1=1 -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "937",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"John Doe AND 1=2 -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "938",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"John Doe OR 1=1 -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "942",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"John Doe UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "65",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"John Doe\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "939",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"John Doe' AND '1'='1' -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "940",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"John Doe' AND '1'='2' -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "941",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"John Doe' OR '1'='1' -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "943",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"John Doe' UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "927",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"John Doe'\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "933",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"John Doe'(\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "946",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"John Doe') UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "945",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"John Doe) UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "931",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"John Doe;\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "944",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"John Doe\\\" UNION ALL select NULL -- \")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "929",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"John Doe\\\"\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "928",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"\\\"\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "256",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"http:\/\/www.google.com\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "254",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"http:\/\/www.google.com\/\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "257",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"http:\/\/www.google.com\/search?q=ZAP\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "255",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"http:\/\/www.google.com:80\/\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "258",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"http:\/\/www.google.com:80\/search?q=ZAP\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "261",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"www.google.com\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "259",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"www.google.com\/\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "262",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"www.google.com\/search?q=ZAP\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "260",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"www.google.com:80\/\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "263",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scanner-jobs/11111111-1111-4111-8111-111111111111/result",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scanner-jobs\/11111111-1111-4111-8111-111111111111\/result ()(\"www.google.com:80\/search?q=ZAP\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "52",
+							"uri": "https://securehub-preprod.duckdns.org/api/internal/scans/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/telegram",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/internal\/scans\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/telegram ()({user_id,repository_url,branch})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "294",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/cognito/session",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/cognito\/session ()({idToken})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "3",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/cognito/session",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/cognito\/session ()({idToken})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "314",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/login",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/login ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "409",
+							"otherinfo": ""
+						},
+						{
+							"id": "2",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/login",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/login ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "8",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects ()({name})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "83",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/ai/chat",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/ai\/chat ()({question,finding_id,conversation_id})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "79",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/findings/11111111-1111-4111-8111-111111111111/analysis?force=false",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/findings\/11111111-1111-4111-8111-111111111111\/analysis (force)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "72",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/findings/11111111-1111-4111-8111-111111111111/comments",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/findings\/11111111-1111-4111-8111-111111111111\/comments ()({body})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "11",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/invitations",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/invitations ()({email,role})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "94",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/notifications/read-all",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/notifications\/read-all",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "27",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/repositories",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/repositories ()({\"name\":ZAP,\"clone_url\":\"John Doe\",\"default_branch\":\"main\"})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "55",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scan-profiles",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scan-profiles ()({scan_type,name,repository_id,branch,target_url,frequency,schedule_hour,schedule_day,enabled,authorization_confirmed})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "58",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scan-profiles/11111111-1111-4111-8111-111111111111/run",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scan-profiles\/11111111-1111-4111-8111-111111111111\/run",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "60",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scans",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scans ()({target_type,target})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "78",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scans/11111111-1111-4111-8111-111111111111/analysis?force=false",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scans\/11111111-1111-4111-8111-111111111111\/analysis (force)",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "61",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scans/11111111-1111-4111-8111-111111111111/cancel",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scans\/11111111-1111-4111-8111-111111111111\/cancel",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "98",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/telegram/link",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/telegram\/link",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "617",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/telegram/webhook",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/telegram\/webhook ()(\"<!--#EXEC cmd=\\\"dir \\\\\\\"-->\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "615",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/telegram/webhook",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/telegram\/webhook ()(\"<!--#EXEC cmd=\\\"ls \/\\\"-->\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "99",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/telegram/webhook",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/telegram\/webhook ()(\"John Doe\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "618",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/telegram/webhook",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/telegram\/webhook ()(\"\\\"><!--#EXEC cmd=\\\"dir \\\\\\\"--><\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "616",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/telegram/webhook",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/telegram\/webhook ()(\"\\\"><!--#EXEC cmd=\\\"ls \/\\\"--><\")",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "12",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/members/11111111-1111-4111-8111-111111111111",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/members\/11111111-1111-4111-8111-111111111111 ()({role})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "95",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/notification-preferences",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/notification-preferences ()({in_app,telegram,scan_completed,high_findings})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						},
+						{
+							"id": "56",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/scan-profiles/11111111-1111-4111-8111-111111111111",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/scan-profiles\/11111111-1111-4111-8111-111111111111 ()({scan_type,name,repository_id,branch,target_url,frequency,schedule_hour,schedule_day,enabled,authorization_confirmed})",
+							"method": "PUT",
+							"param": "",
+							"attack": "",
+							"evidence": "403",
+							"otherinfo": ""
+						}
+					],
+					"count": "261",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "",
+					"cweid": "388",
+					"wascid": "20",
+					"sourceid": "24"
+				},
+				{
+					"pluginid": "10111",
+					"alertRef": "10111",
+					"alert": "Authentication Request Identified",
+					"name": "Authentication Request Identified",
+					"riskcode": "0",
+					"confidence": "3",
+					"riskdesc": "Informational (High)",
+					"desc": "<p>The given request has been identified as an authentication request. The 'Other Info' field contains a set of key=value lines which identify any relevant fields. If the request is in a context which has an Authentication Method set to \"Auto-Detect\" then this rule will change the authentication to match the request identified.</p>",
+					"instances":[ 
+						{
+							"id": "23",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/login",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/login ()({email,password})",
+							"method": "POST",
+							"param": "email",
+							"attack": "",
+							"evidence": "password",
+							"otherinfo": "userParam=email\nuserValue=zaproxy@example.com\npasswordParam=password"
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>This is an informational alert rather than a vulnerability and so there is nothing to fix.</p>",
+					"otherinfo": "<p>userParam=email</p><p>userValue=zaproxy@example.com</p><p>passwordParam=password</p>",
+					"reference": "<p>https://www.zaproxy.org/docs/desktop/addons/authentication-helper/auth-req-id/</p>",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "9"
+				},
+				{
+					"pluginid": "10109",
+					"alertRef": "10109",
+					"alert": "Modern Web Application",
+					"name": "Modern Web Application",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The application appears to be a modern web application. If you need to explore it automatically then the Client Spider may well be more effective than the standard one.</p>",
+					"instances":[ 
+						{
+							"id": "24",
+							"uri": "https://securehub-preprod.duckdns.org/health",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script type=\"module\" crossorigin src=\"/assets/index-YDS2tncx.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						},
+						{
+							"id": "26",
+							"uri": "https://securehub-preprod.duckdns.org/ready",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/ready",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "<script type=\"module\" crossorigin src=\"/assets/index-YDS2tncx.js\"></script>",
+							"otherinfo": "No links have been found while there are scripts, which is an indication that this is a modern web application."
+						}
+					],
+					"count": "2",
+					"systemic": false,
+					"solution": "<p>This is an informational alert and so no changes are required.</p>",
+					"otherinfo": "<p>No links have been found while there are scripts, which is an indication that this is a modern web application.</p>",
+					"reference": "",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "1"
+				},
+				{
+					"pluginid": "10049",
+					"alertRef": "10049-1",
+					"alert": "Non-Storable Content",
+					"name": "Non-Storable Content",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The response contents are not storable by caching components such as proxy servers. If the response does not contain sensitive, personal or user-specific information, it may benefit from being stored and cached, to improve performance.</p>",
+					"instances":[ 
+						{
+							"id": "34",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/csrf",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/csrf",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "500",
+							"otherinfo": ""
+						},
+						{
+							"id": "25",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/csrf-token",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/csrf-token",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "43",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "401",
+							"otherinfo": ""
+						},
+						{
+							"id": "35",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/cognito/session",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/cognito\/session ()({idToken})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						},
+						{
+							"id": "32",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/login",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/login ()({email,password})",
+							"method": "POST",
+							"param": "",
+							"attack": "",
+							"evidence": "422",
+							"otherinfo": ""
+						}
+					],
+					"count": "5",
+					"systemic": true,
+					"solution": "<p>The content may be marked as storable by ensuring that the following conditions are satisfied:</p><p>The request method must be understood by the cache and defined as being cacheable (\"GET\", \"HEAD\", and \"POST\" are currently defined as cacheable)</p><p>The response status code must be understood by the cache (one of the 1XX, 2XX, 3XX, 4XX, or 5XX response classes are generally understood)</p><p>The \"no-store\" cache directive must not appear in the request or response header fields</p><p>For caching by \"shared\" caches such as \"proxy\" caches, the \"private\" response directive must not appear in the response</p><p>For caching by \"shared\" caches such as \"proxy\" caches, the \"Authorization\" header field must not appear in the request, unless the response explicitly allows it (using one of the \"must-revalidate\", \"public\", or \"s-maxage\" Cache-Control response directives)</p><p>In addition to the conditions above, at least one of the following conditions must also be satisfied by the response:</p><p>It must contain an \"Expires\" header field</p><p>It must contain a \"max-age\" response directive</p><p>For \"shared\" caches such as \"proxy\" caches, it must contain a \"s-maxage\" response directive</p><p>It must contain a \"Cache Control Extension\" that allows it to be cached</p><p>It must have a status code that is defined as cacheable by default (200, 203, 204, 206, 300, 301, 404, 405, 410, 414, 501).</p>",
+					"otherinfo": "",
+					"reference": "<p>https://datatracker.ietf.org/doc/html/rfc7234</p><p>https://datatracker.ietf.org/doc/html/rfc7231</p><p>https://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html</p>",
+					"cweid": "524",
+					"wascid": "13",
+					"sourceid": "12"
+				},
+				{
+					"pluginid": "10015",
+					"alertRef": "10015",
+					"alert": "Re-examine Cache-control Directives",
+					"name": "Re-examine Cache-control Directives",
+					"riskcode": "0",
+					"confidence": "1",
+					"riskdesc": "Informational (Low)",
+					"desc": "<p>The cache-control header has not been set properly or is missing, allowing the browser and proxies to cache content. For static assets like css, js, or image files this might be intended, however, the resources should be reviewed to ensure that no sensitive content will be cached.</p>",
+					"instances":[ 
+						{
+							"id": "15",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/config",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/config",
+							"method": "GET",
+							"param": "cache-control",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "18",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/openapi-status",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/openapi-status",
+							"method": "GET",
+							"param": "cache-control",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": ""
+						},
+						{
+							"id": "19",
+							"uri": "https://securehub-preprod.duckdns.org/health",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/health",
+							"method": "GET",
+							"param": "cache-control",
+							"attack": "",
+							"evidence": "no-cache",
+							"otherinfo": ""
+						},
+						{
+							"id": "20",
+							"uri": "https://securehub-preprod.duckdns.org/ready",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/ready",
+							"method": "GET",
+							"param": "cache-control",
+							"attack": "",
+							"evidence": "no-cache",
+							"otherinfo": ""
+						}
+					],
+					"count": "4",
+					"systemic": false,
+					"solution": "<p>For secure content, ensure the cache-control HTTP header is set with \"no-cache, no-store, must-revalidate\". If an asset should be cached consider setting the directives \"public, max-age, immutable\".</p>",
+					"otherinfo": "",
+					"reference": "<p>https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#web-content-caching</p><p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control</p><p>https://grayduck.mn/2021/09/13/cache-control-recommendations/</p>",
+					"cweid": "525",
+					"wascid": "13",
+					"sourceid": "7"
+				},
+				{
+					"pluginid": "10112",
+					"alertRef": "10112",
+					"alert": "Session Management Response Identified",
+					"name": "Session Management Response Identified",
+					"riskcode": "0",
+					"confidence": "3",
+					"riskdesc": "Informational (High)",
+					"desc": "<p>The given response has been identified as containing a session management token. The 'Other Info' field contains a set of header tokens that can be used in the Header Based Session Management Method. If the request is in a context which has a Session Management Method set to \"Auto-Detect\" then this rule will change the session management to use the tokens identified.</p>",
+					"instances":[ 
+						{
+							"id": "69",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/projects/27ee03a7-331f-4aac-9b1a-74bfec7456d8/findings?severity=&limit=50&offset=0",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/projects\/27ee03a7-331f-4aac-9b1a-74bfec7456d8\/findings (limit,offset,severity)",
+							"method": "GET",
+							"param": "severity",
+							"attack": "",
+							"evidence": "severity",
+							"otherinfo": "url:severity"
+						}
+					],
+					"count": "1",
+					"systemic": false,
+					"solution": "<p>This is an informational alert rather than a vulnerability and so there is nothing to fix.</p>",
+					"otherinfo": "<p>url:severity</p>",
+					"reference": "<p>https://www.zaproxy.org/docs/desktop/addons/authentication-helper/session-mgmt-id/</p>",
+					"cweid": "-1",
+					"wascid": "-1",
+					"sourceid": "58"
+				},
+				{
+					"pluginid": "10049",
+					"alertRef": "10049-3",
+					"alert": "Storable and Cacheable Content",
+					"name": "Storable and Cacheable Content",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The response contents are storable by caching components such as proxy servers, and may be retrieved directly from the cache, rather than from the origin server by the caching servers, in response to similar requests from other users. If the response data is sensitive, personal or user-specific, this may result in sensitive information being leaked. In some cases, this may even result in a user gaining complete control of the session of another user, depending on the configuration of the caching components in use in their environment. This is primarily an issue where \"shared\" caching servers such as \"proxy\" caches are configured on the local network. This configuration is typically found in corporate or educational environments, for instance.</p>",
+					"instances":[ 
+						{
+							"id": "41",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/auth/config",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/auth\/config",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "In the absence of an explicitly specified caching lifetime directive in the response, a liberal lifetime heuristic of 1 year was assumed. This is permitted by rfc7234."
+						},
+						{
+							"id": "47",
+							"uri": "https://securehub-preprod.duckdns.org/api/v1/openapi-status",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/api\/v1\/openapi-status",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "",
+							"otherinfo": "In the absence of an explicitly specified caching lifetime directive in the response, a liberal lifetime heuristic of 1 year was assumed. This is permitted by rfc7234."
+						}
+					],
+					"count": "2",
+					"systemic": false,
+					"solution": "<p>Validate that the response does not contain sensitive, personal or user-specific information. If it does, consider the use of the following HTTP response headers, to limit, or prevent the content being stored and retrieved from the cache by another user:</p><p>Cache-Control: no-cache, no-store, must-revalidate, private</p><p>Pragma: no-cache</p><p>Expires: 0</p><p>This configuration directs both HTTP 1.0 and HTTP 1.1 compliant caching servers to not store the response, and to not retrieve the response (without validation) from the cache, in response to a similar request.</p>",
+					"otherinfo": "<p>In the absence of an explicitly specified caching lifetime directive in the response, a liberal lifetime heuristic of 1 year was assumed. This is permitted by rfc7234.</p>",
+					"reference": "<p>https://datatracker.ietf.org/doc/html/rfc7234</p><p>https://datatracker.ietf.org/doc/html/rfc7231</p><p>https://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html</p>",
+					"cweid": "524",
+					"wascid": "13",
+					"sourceid": "7"
+				},
+				{
+					"pluginid": "10049",
+					"alertRef": "10049-2",
+					"alert": "Storable but Non-Cacheable Content",
+					"name": "Storable but Non-Cacheable Content",
+					"riskcode": "0",
+					"confidence": "2",
+					"riskdesc": "Informational (Medium)",
+					"desc": "<p>The response contents are storable by caching components such as proxy servers, but will not be retrieved directly from the cache, without validating the request upstream, in response to similar requests from other users.</p>",
+					"instances":[ 
+						{
+							"id": "28",
+							"uri": "https://securehub-preprod.duckdns.org/health",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/health",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "no-cache",
+							"otherinfo": ""
+						},
+						{
+							"id": "36",
+							"uri": "https://securehub-preprod.duckdns.org/ready",
+							"nodeName": "https:\/\/securehub-preprod.duckdns.org\/ready",
+							"method": "GET",
+							"param": "",
+							"attack": "",
+							"evidence": "no-cache",
+							"otherinfo": ""
+						}
+					],
+					"count": "2",
+					"systemic": false,
+					"solution": "",
+					"otherinfo": "",
+					"reference": "<p>https://datatracker.ietf.org/doc/html/rfc7234</p><p>https://datatracker.ietf.org/doc/html/rfc7231</p><p>https://www.w3.org/Protocols/rfc2616/rfc2616-sec13.html</p>",
+					"cweid": "524",
+					"wascid": "13",
+					"sourceid": "1"
+				}
+			]
+		}
+	],
+	"sequences":[
+	]
+
+}

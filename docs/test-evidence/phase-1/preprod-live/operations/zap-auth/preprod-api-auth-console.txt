@@ -1,0 +1,8 @@
+# Signed-in ZAP API scan of preprod - stopped at 14% (partial) - 2026-12-18T23:33:46Z
+Script: tests/live/zap-auth-scan.sh, ZAP 2.17.1, OpenAPI schema of the platform API (93 imported URLs), one thread with 600 ms between requests to stay under the rate limit.
+Started 18:32 UTC, stopped 23:34 UTC after about 5 h: the paced active scan had sent its requests for 3 of 21 rule groups (progress 14%); finishing would take more than 30 h.
+{"scans":[{"reqCount":"859","alertCount":"0","progress":"14","newAlertCount":"0","id":"0","state":"RUNNING"}]}
+{"numberOfMessages":"1013"}
+{"alertsSummary":{"High":0,"Low":19,"Medium":2,"Informational":281}}
+session after scan: 200
+Result: 0 High; Medium: Content-Security-Policy not set; Low: server error (500) on bad input and error disclosure, missing cross-origin and Permissions-Policy headers - the same issues as the full local API scan (8.7).
