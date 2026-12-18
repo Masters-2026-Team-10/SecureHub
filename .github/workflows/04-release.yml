@@ -270,7 +270,11 @@ jobs:
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ env.SHA }}
           cache-from: type=gha,scope=${{ matrix.image }}
-          cache-to: type=gha,scope=${{ matrix.image }},mode=max
+          # GitHub gives workflow_run runs read-only access to the default-branch cache, so after
+          # a merge the cache save is refused; a manual workflow_dispatch run can still save it.
+          # A refused save must not fail the release: the image is built and later builds still
+          # read the cache.
+          cache-to: type=gha,scope=${{ matrix.image }},mode=max,ignore-error=true
       - name: Scan for HIGH and CRITICAL vulnerabilities
         env:
           IMAGE: ${{ steps.name.outputs.image }}
