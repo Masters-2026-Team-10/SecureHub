@@ -1,23 +1,31 @@
-# Trivy IaC misconfiguration gate on the current code - 2026-12-18T01:02:17Z - master f68dcd7
+# Trivy IaC misconfiguration gate on the current code - 2026-12-18T17:08:36Z - master bf6f170 (application charts rendered by infrastructure/scripts/render-charts-for-scan.sh)
 $ trivy config --severity HIGH,CRITICAL --ignorefile .trivyignore.yaml --exit-code 1 .
-2026-12-18T01:02:17Z	INFO	[misconfig] Misconfiguration scanning is enabled
-2026-12-18T01:02:17Z	INFO	[checks-client] Need to update the checks bundle
-2026-12-18T01:02:17Z	INFO	[checks-client] Downloading the checks bundle...
-234.57 KiB / 234.57 KiB [------------------------------------------------------] 100.00% ? p/s 100ms2026-12-18T01:02:19Z	WARN	[rego] Module will be skipped as current version of Trivy is older than minimum trivy version required - please update Trivy to use this module	file_path="root/.cache/trivy/policy/content/policies/cloud/policies/aws/cloudfront/enable_logging.rego" minimum_trivy_version="0.72.0"
-2026-12-18T01:02:29Z	INFO	[terraform scanner] Scanning root module	file_path="infrastructure/digitalocean"
-2026-12-18T01:02:29Z	WARN	[terraform parser] Variable values were not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="do_token, domain, image_version, ssh_fingerprint"
-2026-12-18T01:02:29Z	INFO	[terraform scanner] Scanning root module	file_path="infrastructure/digitalocean/doks/stack"
-2026-12-18T01:02:29Z	WARN	[terraform parser] Variable values were not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="do_token, environment, kubernetes_version_prefix, maintenance_day, maintenance_start_time, max_nodes, min_nodes, node_size, region, state_passphrase, vpc_ip_range"
-2026-12-18T01:02:29Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-ingress" range="infrastructure/digitalocean/main.tf:26"
-2026-12-18T01:02:29Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-ingress" range="infrastructure/digitalocean/main.tf:32"
-2026-12-18T01:02:29Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-ingress" range="infrastructure/digitalocean/main.tf:38"
-2026-12-18T01:02:29Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-egress" range="infrastructure/digitalocean/main.tf:45"
-2026-12-18T01:02:29Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-egress" range="infrastructure/digitalocean/main.tf:51"
-2026-12-18T01:02:29Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-ingress" range="infrastructure/digitalocean/doks/stack/main.tf:98"
-2026-12-18T01:02:30Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/keda" err="found in Chart.yaml, but missing in charts/ directory: keda"
-2026-12-18T01:02:30Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/securehub" err="execution error at (securehub/templates/web.yaml:24:20): images.registry is required"
-2026-12-18T01:02:31Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/traefik" err="found in Chart.yaml, but missing in charts/ directory: traefik"
-2026-12-18T01:02:32Z	INFO	Detected config files	num=15
+preprod: rendered securehub-data and securehub for the IaC scan
+ConfigMap keys checked: no credential-like keys outside the reviewed list
+2026-12-18T17:08:37Z	INFO	[misconfig] Misconfiguration scanning is enabled
+2026-12-18T17:08:37Z	INFO	[checks-client] Need to update the checks bundle
+2026-12-18T17:08:37Z	INFO	[checks-client] Downloading the checks bundle...
+234.57 KiB / 234.57 KiB [--------------------------------------------------------->] 100.00% ? p/s ?234.57 KiB / 234.57 KiB [--------------------------------------------------------->] 100.00% ? p/s ?234.57 KiB / 234.57 KiB [--------------------------------------------------------->] 100.00% ? p/s ?234.57 KiB / 234.57 KiB [--------------------------------------------------------->] 100.00% ? p/s ?234.57 KiB / 234.57 KiB [--------------------------------------------------------->] 100.00% ? p/s ?234.57 KiB / 234.57 KiB [----------------------------------------------] 100.00% 275.85 KiB p/s 1.1s2026-12-18T17:08:40Z	WARN	[rego] Module will be skipped as current version of Trivy is older than minimum trivy version required - please update Trivy to use this module	file_path="root/.cache/trivy/policy/content/policies/cloud/policies/aws/cloudfront/enable_logging.rego" minimum_trivy_version="0.72.0"
+2026-12-18T17:08:42Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/keda" err="found in Chart.yaml, but missing in charts/ directory: keda"
+2026-12-18T17:08:42Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/securehub" err="execution error at (securehub/templates/web.yaml:24:20): images.registry is required"
+2026-12-18T17:08:42Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/traefik" err="found in Chart.yaml, but missing in charts/ directory: traefik"
+2026-12-18T17:08:44Z	INFO	[terraform scanner] Scanning root module	file_path="infrastructure/digitalocean"
+2026-12-18T17:08:44Z	WARN	[terraform parser] Variable values were not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="do_token, domain, image_version, ssh_fingerprint"
+2026-12-18T17:08:44Z	INFO	[terraform scanner] Scanning root module	file_path="infrastructure/digitalocean/doks/stack"
+2026-12-18T17:08:44Z	WARN	[terraform parser] Variable values were not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="do_token, environment, kubernetes_version_prefix, maintenance_day, maintenance_start_time, max_nodes, min_nodes, node_size, region, state_passphrase, vpc_ip_range"
+2026-12-18T17:08:44Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-egress" range="infrastructure/digitalocean/main.tf:45"
+2026-12-18T17:08:44Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-egress" range="infrastructure/digitalocean/main.tf:51"
+2026-12-18T17:08:44Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-ingress" range="infrastructure/digitalocean/main.tf:26"
+2026-12-18T17:08:44Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-ingress" range="infrastructure/digitalocean/main.tf:32"
+2026-12-18T17:08:44Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-ingress" range="infrastructure/digitalocean/main.tf:38"
+2026-12-18T17:08:44Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-ingress" range="infrastructure/digitalocean/doks/stack/main.tf:98"
+2026-12-18T17:08:44Z	INFO	Detected config files	num=17
+
+📣 [34mNotices:[0m
+  - Version 0.77.0 of Trivy is now available, current version is 0.70.0
+
+To suppress version checks, run Trivy scans with the --skip-version-check flag
+
 
 Report Summary
 
@@ -48,6 +56,10 @@ Report Summary
 ├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
 │ infrastructure/kubernetes/charts/securehub-data/templates/rabbitmq.yaml      │    helm    │         0         │
 ├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ rendered-charts/preprod/securehub-data.yaml                                  │ kubernetes │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ rendered-charts/preprod/securehub.yaml                                       │ kubernetes │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
 │ services/scanners/egress-proxy/Dockerfile                                    │ dockerfile │         0         │
 ├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
 │ services/scanners/semgrep/Dockerfile                                         │ dockerfile │         0         │
@@ -58,10 +70,4 @@ Legend:
 - '-': Not scanned
 - '0': Clean (no security findings detected)
 
-
-📣 [34mNotices:[0m
-  - Version 0.77.0 of Trivy is now available, current version is 0.70.0
-
-To suppress version checks, run Trivy scans with the --skip-version-check flag
-
-exit=0
+exit code: 0

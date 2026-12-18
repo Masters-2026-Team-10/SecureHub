@@ -3,8 +3,8 @@
   "Trivy": {
     "Version": "0.70.0"
   },
-  "ReportID": "01a286ab-d152-714b-bbfd-47c89da0526c",
-  "CreatedAt": "2026-12-18T01:02:16.914091169Z",
+  "ReportID": "01a28a20-81a3-79a7-8847-e2b02463821e",
+  "CreatedAt": "2026-12-18T17:08:35.875638214Z",
   "ArtifactName": ".",
   "ArtifactType": "filesystem",
   "Results": [
@@ -246,6 +246,62 @@
         "Successes": 23,
         "Failures": 0
       }
+    },
+    {
+      "Target": "rendered-charts/preprod/securehub-data.yaml",
+      "Class": "config",
+      "Type": "kubernetes",
+      "MisconfSummary": {
+        "Successes": 24,
+        "Failures": 0
+      }
+    },
+    {
+      "Target": "rendered-charts/preprod/securehub.yaml",
+      "Class": "config",
+      "Type": "kubernetes",
+      "MisconfSummary": {
+        "Successes": 24,
+        "Failures": 1
+      },
+      "Misconfigurations": [
+        {
+          "Type": "Kubernetes Security Check",
+          "ID": "KSV-0109",
+          "Title": "ConfigMap with secrets",
+          "Description": "Storing secrets in configMaps is unsafe",
+          "Message": "ConfigMap 'securehub-config' in 'default' namespace stores secrets in key(s) or value(s) '{\"AI_MAX_OUTPUT_TOKENS\", \"AI_MONTHLY_TOKEN_BUDGET\", \"AI_REDACT_SECRETS\"}'",
+          "Namespace": "builtin.kubernetes.KSV0109",
+          "Query": "data.builtin.kubernetes.KSV0109.deny",
+          "Resolution": "Remove password/secret from configMap data value",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/misconfig/ksv-0109",
+          "References": [
+            "https://avd.aquasec.com/misconfig/ksv-0109"
+          ],
+          "Status": "FAIL",
+          "CauseMetadata": {
+            "Provider": "Kubernetes",
+            "Service": "general",
+            "StartLine": 178,
+            "EndLine": 178,
+            "Code": {
+              "Lines": [
+                {
+                  "Number": 178,
+                  "Content": "    - to:",
+                  "IsCause": true,
+                  "Annotation": "",
+                  "Truncated": false,
+                  "Highlighted": "    - to:",
+                  "FirstCause": true,
+                  "LastCause": true
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "Target": "services/scanners/egress-proxy/Dockerfile",
