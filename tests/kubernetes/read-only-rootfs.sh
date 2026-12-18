@@ -24,11 +24,12 @@ k get ns "$NS" --show-labels
 log "secrets the data chart expects"
 k -n "$NS" create secret generic securehub-app \
   --from-literal=POSTGRES_PASSWORD=local-test-pg --from-literal=RABBITMQ_PASSWORD=local-test-rmq \
+  --from-literal=RABBITMQ_SAST_PASSWORD=local-test-sast --from-literal=RABBITMQ_DAST_PASSWORD=local-test-dast \
   --dry-run=client -o yaml | k apply -f -
 k -n "$NS" create secret generic keda-rabbitmq --from-literal=password=local-test-keda \
   --dry-run=client -o yaml | k apply -f -
 
-log "install securehub-data from the PR branch: preprod values, but PostgreSQL enabled and the cluster default storage class"
+log "install securehub-data: preprod values, but PostgreSQL enabled and the cluster default storage class"
 h upgrade --install securehub-data "$CH/securehub-data" -n "$NS" \
   -f "$ENV/values-securehub-data.yaml" --set postgres.enabled=true --set storageClass="" \
   --wait --timeout 6m

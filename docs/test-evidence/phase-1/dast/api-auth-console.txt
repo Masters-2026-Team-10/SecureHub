@@ -1,5 +1,5 @@
-2026-12-17 14:48:06,963 Using override, new target: http://web
-2026-12-17 14:48:06,964 Number of Imported URLs: 93
+2026-12-18 01:24:50,311 Using override, new target: http://web
+2026-12-18 01:24:50,313 Number of Imported URLs: 93
 Total of 236 URLs
 PASS: Directory Browsing [0]
 PASS: Vulnerable JS Library (Powered by Retire.js) [10003]
@@ -122,38 +122,38 @@ WARN-NEW: A Server Error response code was returned by the server [100000] x 8
 WARN-NEW: Unexpected Content-Type was returned [100001] x 16 
 	http://web/health (200 OK)
 	http://web/ready (200 OK)
-	http://web/3785668644792484221 (200 OK)
-	http://web/3222460057771330334 (200 OK)
+	http://web/4328979973072563218 (200 OK)
+	http://web/4398448108022331018 (200 OK)
 	http://web (200 OK)
 WARN-NEW: Missing Anti-clickjacking Header [10020] x 2 
 	http://web/health (200 OK)
 	http://web/ready (200 OK)
-WARN-NEW: X-Content-Type-Options Header Missing [10021] x 13 
-	http://web/api/v1/auth/config (200 OK)
-	http://web/api/v1/auth/csrf-token (200 OK)
+WARN-NEW: X-Content-Type-Options Header Missing [10021] x 12 
 	http://web/api/v1/openapi-status (200 OK)
 	http://web/ready (200 OK)
+	http://web/api/v1/auth/config (200 OK)
+	http://web/health (200 OK)
 	http://web/api/v1/projects (200 OK)
 WARN-NEW: Information Disclosure - Debug Error Messages [10023] x 1 
 	http://web/api/v1/auth/csrf (500 Internal Server Error)
-WARN-NEW: Server Leaks Version Information via "Server" HTTP Response Header Field [10036] x 12 
-	http://web/api/v1/auth/csrf (500 Internal Server Error)
-	http://web/api/v1/openapi-status (200 OK)
-	http://web/api/v1/auth/me (200 OK)
-	http://web/api/v1/auth/cognito/session (422 Unprocessable Entity)
+WARN-NEW: Server Leaks Version Information via "Server" HTTP Response Header Field [10036] x 14 
 	http://web/api/v1/auth/config (200 OK)
-WARN-NEW: Content Security Policy (CSP) Header Not Set [10038] x 2 
+	http://web/api/v1/auth/login (422 Unprocessable Entity)
+	http://web/api/v1/openapi-status (200 OK)
 	http://web/health (200 OK)
 	http://web/ready (200 OK)
+WARN-NEW: Content Security Policy (CSP) Header Not Set [10038] x 2 
+	http://web/ready (200 OK)
+	http://web/health (200 OK)
 WARN-NEW: Permissions Policy Header Not Set [10063] x 2 
 	http://web/health (200 OK)
 	http://web/ready (200 OK)
-WARN-NEW: Cross-Origin-Resource-Policy Header Missing or Invalid [90004] x 13 
-	http://web/api/v1/auth/me (200 OK)
-	http://web/api/v1/auth/csrf-token (200 OK)
-	http://web/api/v1/auth/config (200 OK)
-	http://web/api/v1/projects (200 OK)
+WARN-NEW: Cross-Origin-Resource-Policy Header Missing or Invalid [90004] x 14 
 	http://web/api/v1/openapi-status (200 OK)
+	http://web/api/v1/auth/config (200 OK)
+	http://web/health (200 OK)
+	http://web/ready (200 OK)
+	http://web/health (200 OK)
 WARN-NEW: Application Error Disclosure [90022] x 1 
 	http://web/api/v1/auth/csrf (500 Internal Server Error)
 FAIL-NEW: 0	FAIL-INPROG: 0	WARN-NEW: 10	WARN-INPROG: 0	INFO: 0	IGNORE: 0	PASS: 112

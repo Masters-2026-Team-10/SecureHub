@@ -1,6 +1,6 @@
-# Alembic migrations from an empty PostgreSQL 16.4 - 2026-12-12T08:50:13Z - commit ed26a4d
+# Alembic migrations from an empty PostgreSQL 16.4 - 2026-12-18T00:58:32Z - master f68dcd7
 $ alembic upgrade head
-INFO  [alembic.runtime.migration] Alembic connecting to localhost:55432/securehub
+INFO  [alembic.runtime.migration] Alembic connecting to mig-pg/securehub
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
 INFO  [alembic.runtime.migration] Running upgrade  -> 0001, wrap CREATE EXTENSION IF NOT EXISTS pgcrypto;
@@ -232,11 +232,11 @@ INFO  [alembic.runtime.migration] Running upgrade 0022 -> 0023, Store trace prop
 INFO  [alembic.runtime.migration] Running upgrade 0023 -> 0024, Derive repository display names from GitHub clone URLs.
 INFO  [alembic.runtime.migration] Running upgrade 0024 -> 0025, Reconcile parallel migrations for profile branches and repository names.
 $ alembic current
-INFO  [alembic.runtime.migration] Alembic connecting to localhost:55432/securehub
+INFO  [alembic.runtime.migration] Alembic connecting to mig-pg/securehub
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
 0025 (head)
 $ alembic heads
 0025 (head)
-$ psql: tables created
+$ tables in public schema
 28

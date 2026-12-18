@@ -1,30 +1,58 @@
-........................................................................ [ 15%]
-........................................................................ [ 31%]
-........................................................................ [ 46%]
-........................................................................ [ 62%]
-........................................................................ [ 77%]
-........................................................................ [ 93%]
-...............................                                          [100%]
+Unable to find image 'python:3.12' locally
+3.12: Pulling from library/python
+29546826dae6: Pulling fs layer
+8292907501df: Pulling fs layer
+873295aab70f: Pulling fs layer
+2dacf7f1531c: Pulling fs layer
+6bf9dd8e528e: Pulling fs layer
+f0d9902d5468: Pulling fs layer
+e7606c624858: Pulling fs layer
+29546826dae6: Download complete
+873295aab70f: Download complete
+2dacf7f1531c: Download complete
+6bf9dd8e528e: Download complete
+f0d9902d5468: Download complete
+8292907501df: Download complete
+e4ecb283b1d2: Download complete
+6bf9dd8e528e: Pull complete
+8c59fdafd621: Download complete
+2dacf7f1531c: Pull complete
+873295aab70f: Pull complete
+e7606c624858: Download complete
+e7606c624858: Pull complete
+f0d9902d5468: Pull complete
+29546826dae6: Pull complete
+8292907501df: Pull complete
+Digest: sha256:b6c8b3cdda79aab46623f5a2c4a2262cc0f01d430dd5aab7f704c6f39d4bb1ba
+Status: Downloaded newer image for python:3.12
+fatal: not a git repository: <home>........................................................................ [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 44%]
+........................................................................ [ 59%]
+........................................................................ [ 74%]
+........................................................................ [ 89%]
+.................................................                        [100%]
 =============================== warnings summary ===============================
-../pyev/lib/python3.12/site-packages/fastapi/testclient.py:1
-  <repo>/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+../usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-- generated xml file: <repo>/unit-backend/junit-backend.xml -
+------------------ generated xml file: /out/junit-backend.xml ------------------
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.12.16-final-0 _______________
 
----------- coverage: platform darwin, python 3.12.9-final-0 ----------
 Name                                                          Stmts   Miss  Cover
 ---------------------------------------------------------------------------------
 backend/__init__.py                                               0      0   100%
-backend/alembic/versions/0024_canonical_repository_names.py      27      1    96%
-backend/alembic/versions/0025_scan_profile_branch.py             30      3    90%
+backend/alembic/versions/0024_canonical_repository_names.py      34      1    97%
+backend/alembic/versions/0025_scan_profile_branch.py             37      2    95%
 backend/app/__init__.py                                           0      0   100%
 backend/app/application.py                                       55      5    91%
-backend/app/middleware.py                                       164     11    93%
+backend/app/middleware.py                                       175     20    89%
 backend/domains/__init__.py                                       0      0   100%
 backend/domains/ai_analysis/__init__.py                           0      0   100%
-backend/domains/ai_analysis/ai_service.py                       383    134    65%
+backend/domains/ai_analysis/ai_service.py                       419    138    67%
 backend/domains/ai_analysis/routes.py                            96     43    55%
 backend/domains/ai_analysis/schemas.py                           13      0   100%
 backend/domains/authentication/__init__.py                        0      0   100%
@@ -46,8 +74,9 @@ backend/domains/projects/routes.py                               97     46    53
 backend/domains/projects/schemas.py                              14      0   100%
 backend/domains/projects/service_health.py                       60      6    90%
 backend/domains/scans/__init__.py                                 0      0   100%
-backend/domains/scans/orchestration.py                          271    231    15%
-backend/domains/scans/routes.py                                 134     85    37%
+backend/domains/scans/credentials.py                             50     35    30%
+backend/domains/scans/orchestration.py                          319    275    14%
+backend/domains/scans/routes.py                                 169    113    33%
 backend/domains/scans/scans_service.py                          180     52    71%
 backend/domains/scans/schemas.py                                 19      0   100%
 backend/domains/scans/workers/__init__.py                         0      0   100%
@@ -65,13 +94,14 @@ backend/shared/securehub/ai_client.py                            68     30    56
 backend/shared/securehub/app_factory.py                          39      7    82%
 backend/shared/securehub/config.py                               57      6    89%
 backend/shared/securehub/database.py                             14      6    57%
+backend/shared/securehub/langfuse_tracing.py                     59     10    83%
 backend/shared/securehub/observability.py                        22      0   100%
 backend/shared/securehub/redaction.py                            20      0   100%
-backend/shared/securehub/routing.py                              46      4    91%
+backend/shared/securehub/routing.py                              48      5    90%
 backend/shared/securehub/scanners.py                             25      5    80%
 backend/shared/securehub/security.py                            142     37    74%
 backend/shared/securehub/service_registry.py                      8      4    50%
-backend/shared/securehub/telemetry.py                           169     42    75%
+backend/shared/securehub/telemetry.py                           172     42    76%
 backend/shared/securehub/validation.py                           45      3    93%
 backend/workers/__init__.py                                       0      0   100%
 backend/workers/findings/__init__.py                              0      0   100%
@@ -80,13 +110,12 @@ backend/workers/scans/__init__.py                                 0      0   100
 backend/workers/scans/events.py                                   5      5     0%
 backend/workers/scans/outbox_relay.py                             5      5     0%
 backend/workers/scans/recovery.py                                 5      5     0%
-services/scanners/runtime.py                                    161     91    43%
+services/scanners/runtime.py                                    203    122    40%
 services/scanners/scanner_telemetry.py                           93     54    42%
 services/scanners/securehub_messaging.py                         22     17    23%
-services/scanners/semgrep/worker.py                              89     29    67%
+services/scanners/semgrep/worker.py                             103     43    58%
 ---------------------------------------------------------------------------------
-TOTAL                                                          3609   1423    61%
-Coverage HTML written to dir <repo>/unit-backend/coverage-html
-Coverage XML written to file <repo>/unit-backend/coverage.xml
-
-463 passed, 1 warning in 10.25s
+TOTAL                                                          3923   1598    59%
+Coverage HTML written to dir /out/coverage-html
+Coverage XML written to file /out/coverage.xml
+481 passed, 1 warning in 5.33s

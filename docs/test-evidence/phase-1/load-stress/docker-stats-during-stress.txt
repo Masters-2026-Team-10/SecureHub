@@ -1,80 +1,150 @@
-16:56:14 sh-evidence-platform-1 21.24% 76.05MiB / 384MiB
-16:56:14 sh-evidence-web-1 0.52% 21.22MiB / 128MiB
-16:56:14 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-16:56:14 sh-evidence-postgres-1 29.41% 89.37MiB / 512MiB
-16:56:31 sh-evidence-platform-1 230.61% 78.04MiB / 384MiB
-16:56:31 sh-evidence-web-1 2.51% 22.27MiB / 128MiB
-16:56:31 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-16:56:31 sh-evidence-postgres-1 135.25% 103.5MiB / 512MiB
-16:56:48 sh-evidence-platform-1 203.65% 79.91MiB / 384MiB
-16:56:48 sh-evidence-web-1 2.61% 22.59MiB / 128MiB
-16:56:48 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-16:56:48 sh-evidence-postgres-1 158.49% 115.1MiB / 512MiB
-16:57:05 sh-evidence-platform-1 176.56% 81.43MiB / 384MiB
-16:57:05 sh-evidence-web-1 2.63% 22.54MiB / 128MiB
-16:57:05 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-16:57:05 sh-evidence-postgres-1 136.92% 146.6MiB / 512MiB
-16:57:23 sh-evidence-platform-1 186.32% 82.75MiB / 384MiB
-16:57:23 sh-evidence-web-1 2.53% 23.16MiB / 128MiB
-16:57:23 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-16:57:23 sh-evidence-postgres-1 163.56% 106.9MiB / 512MiB
-16:57:40 sh-evidence-platform-1 198.57% 83.39MiB / 384MiB
-16:57:40 sh-evidence-web-1 2.47% 23.24MiB / 128MiB
-16:57:40 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-16:57:40 sh-evidence-postgres-1 161.98% 120.3MiB / 512MiB
-16:57:57 sh-evidence-platform-1 213.57% 84.29MiB / 384MiB
-16:57:57 sh-evidence-web-1 2.78% 23.32MiB / 128MiB
-16:57:57 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-16:57:57 sh-evidence-postgres-1 171.41% 120.4MiB / 512MiB
-16:58:14 sh-evidence-platform-1 196.98% 85.66MiB / 384MiB
-16:58:14 sh-evidence-web-1 2.93% 23.89MiB / 128MiB
-16:58:14 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-16:58:14 sh-evidence-postgres-1 162.09% 118.3MiB / 512MiB
-16:58:31 sh-evidence-platform-1 210.49% 84.69MiB / 384MiB
-16:58:31 sh-evidence-web-1 2.85% 24.22MiB / 128MiB
-16:58:31 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-16:58:31 sh-evidence-postgres-1 161.90% 117.1MiB / 512MiB
-16:58:48 sh-evidence-platform-1 188.02% 87.04MiB / 384MiB
-16:58:48 sh-evidence-web-1 2.17% 25.19MiB / 128MiB
-16:58:48 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-16:58:48 sh-evidence-postgres-1 133.95% 112.6MiB / 512MiB
-16:59:05 sh-evidence-platform-1 210.26% 88.47MiB / 384MiB
-16:59:05 sh-evidence-web-1 2.47% 25.36MiB / 128MiB
-16:59:05 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-16:59:05 sh-evidence-postgres-1 160.24% 117MiB / 512MiB
-16:59:23 sh-evidence-platform-1 212.76% 90.4MiB / 384MiB
-16:59:23 sh-evidence-web-1 2.53% 25.98MiB / 128MiB
-16:59:23 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-16:59:23 sh-evidence-postgres-1 146.61% 113.3MiB / 512MiB
-16:59:40 sh-evidence-platform-1 211.86% 94.61MiB / 384MiB
-16:59:40 sh-evidence-web-1 2.53% 26.2MiB / 128MiB
-16:59:40 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-16:59:40 sh-evidence-postgres-1 160.60% 102.9MiB / 512MiB
-16:59:57 sh-evidence-platform-1 176.99% 97.4MiB / 384MiB
-16:59:57 sh-evidence-web-1 2.75% 27.14MiB / 128MiB
-16:59:57 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-16:59:57 sh-evidence-postgres-1 162.49% 117.7MiB / 512MiB
-17:00:14 sh-evidence-platform-1 187.91% 98.88MiB / 384MiB
-17:00:14 sh-evidence-web-1 2.56% 27.24MiB / 128MiB
-17:00:14 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-17:00:14 sh-evidence-postgres-1 154.02% 126.6MiB / 512MiB
-17:00:31 sh-evidence-platform-1 172.74% 97.55MiB / 384MiB
-17:00:31 sh-evidence-web-1 2.70% 27.31MiB / 128MiB
-17:00:31 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-17:00:31 sh-evidence-postgres-1 124.63% 127.4MiB / 512MiB
-17:00:49 sh-evidence-platform-1 193.22% 97.73MiB / 384MiB
-17:00:49 sh-evidence-web-1 2.98% 27.52MiB / 128MiB
-17:00:49 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-17:00:49 sh-evidence-postgres-1 165.18% 118.8MiB / 512MiB
-17:01:06 sh-evidence-platform-1 175.59% 97.27MiB / 384MiB
-17:01:06 sh-evidence-web-1 2.46% 27.06MiB / 128MiB
-17:01:06 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-17:01:06 sh-evidence-postgres-1 135.84% 114.1MiB / 512MiB
-17:01:23 sh-evidence-platform-1 209.75% 97.73MiB / 384MiB
-17:01:23 sh-evidence-web-1 2.79% 26.89MiB / 128MiB
-17:01:23 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-17:01:23 sh-evidence-postgres-1 171.82% 125MiB / 512MiB
-17:01:40 sh-evidence-platform-1 187.49% 95.16MiB / 384MiB
-17:01:40 sh-evidence-web-1 2.12% 22.99MiB / 128MiB
-17:01:40 sh-evidence-vulnerable-web-1 0.00% 92.33MiB / 7.748GiB
-17:01:40 sh-evidence-postgres-1 130.03% 116.8MiB / 512MiB
+--- sample 1 01:18:20
+NAME                           CPU %     MEM USAGE / LIMIT
+sh-ev-web-1                    3.57%     12.87MiB / 128MiB
+sh-ev-zap-worker-1             3.75%     28.91MiB / 1GiB
+sh-ev-semgrep-worker-1         0.02%     30.97MiB / 1GiB
+sh-ev-scanner-egress-proxy-1   0.00%     18.39MiB / 256MiB
+sh-ev-scans-recovery-1         0.01%     48.32MiB / 384MiB
+sh-ev-platform-1               293.74%   91.42MiB / 384MiB
+sh-ev-scans-outbox-relay-1     1.09%     41.1MiB / 384MiB
+sh-ev-scans-events-1           0.01%     50.48MiB / 384MiB
+sh-ev-findings-consumer-1      1.80%     40.7MiB / 384MiB
+sh-ev-otel-collector-1         4.33%     216.5MiB / 256MiB
+sh-ev-postgres-1               230.87%   46.02MiB / 512MiB
+sh-ev-rabbitmq-1               2.21%     122.9MiB / 7.748GiB
+sh-ev-vulnerable-web-1         0.00%     7.895MiB / 7.748GiB
+--- sample 2 01:18:47
+NAME                           CPU %     MEM USAGE / LIMIT
+sh-ev-web-1                    3.17%     13.21MiB / 128MiB
+sh-ev-zap-worker-1             0.03%     28.76MiB / 1GiB
+sh-ev-semgrep-worker-1         3.43%     31.15MiB / 1GiB
+sh-ev-scanner-egress-proxy-1   0.00%     18.39MiB / 256MiB
+sh-ev-scans-recovery-1         0.00%     48.34MiB / 384MiB
+sh-ev-platform-1               258.11%   95.06MiB / 384MiB
+sh-ev-scans-outbox-relay-1     0.62%     41.37MiB / 384MiB
+sh-ev-scans-events-1           0.08%     50.48MiB / 384MiB
+sh-ev-findings-consumer-1      0.04%     40.45MiB / 384MiB
+sh-ev-otel-collector-1         1.05%     217MiB / 256MiB
+sh-ev-postgres-1               206.51%   59.3MiB / 512MiB
+sh-ev-rabbitmq-1               0.25%     122.7MiB / 7.748GiB
+sh-ev-vulnerable-web-1         0.00%     7.895MiB / 7.748GiB
+--- sample 3 01:19:14
+NAME                           CPU %     MEM USAGE / LIMIT
+sh-ev-web-1                    3.14%     14.16MiB / 128MiB
+sh-ev-zap-worker-1             0.03%     28.76MiB / 1GiB
+sh-ev-semgrep-worker-1         0.05%     30.97MiB / 1GiB
+sh-ev-scanner-egress-proxy-1   14.92%    18.39MiB / 256MiB
+sh-ev-scans-recovery-1         0.06%     48.34MiB / 384MiB
+sh-ev-platform-1               282.39%   97.4MiB / 384MiB
+sh-ev-scans-outbox-relay-1     0.61%     41.31MiB / 384MiB
+sh-ev-scans-events-1           0.03%     50.48MiB / 384MiB
+sh-ev-findings-consumer-1      0.01%     40.45MiB / 384MiB
+sh-ev-otel-collector-1         1.63%     217MiB / 256MiB
+sh-ev-postgres-1               219.20%   50.56MiB / 512MiB
+sh-ev-rabbitmq-1               8.23%     142MiB / 7.748GiB
+sh-ev-vulnerable-web-1         0.00%     7.895MiB / 7.748GiB
+--- sample 4 01:19:42
+NAME                           CPU %     MEM USAGE / LIMIT
+sh-ev-web-1                    3.87%     13.97MiB / 128MiB
+sh-ev-zap-worker-1             0.06%     28.76MiB / 1GiB
+sh-ev-semgrep-worker-1         0.10%     30.98MiB / 1GiB
+sh-ev-scanner-egress-proxy-1   0.00%     18.39MiB / 256MiB
+sh-ev-scans-recovery-1         0.09%     48.34MiB / 384MiB
+sh-ev-platform-1               212.38%   96.14MiB / 384MiB
+sh-ev-scans-outbox-relay-1     0.87%     41.06MiB / 384MiB
+sh-ev-scans-events-1           0.01%     50.48MiB / 384MiB
+sh-ev-findings-consumer-1      0.00%     40.45MiB / 384MiB
+sh-ev-otel-collector-1         1.05%     224.7MiB / 256MiB
+sh-ev-postgres-1               244.19%   72.1MiB / 512MiB
+sh-ev-rabbitmq-1               0.14%     123.1MiB / 7.748GiB
+sh-ev-vulnerable-web-1         0.12%     7.895MiB / 7.748GiB
+--- sample 5 01:20:09
+NAME                           CPU %     MEM USAGE / LIMIT
+sh-ev-web-1                    4.59%     14.81MiB / 128MiB
+sh-ev-zap-worker-1             0.11%     28.76MiB / 1GiB
+sh-ev-semgrep-worker-1         0.03%     30.98MiB / 1GiB
+sh-ev-scanner-egress-proxy-1   0.00%     18.39MiB / 256MiB
+sh-ev-scans-recovery-1         1.95%     48.34MiB / 384MiB
+sh-ev-platform-1               227.85%   96.8MiB / 384MiB
+sh-ev-scans-outbox-relay-1     1.52%     41.06MiB / 384MiB
+sh-ev-scans-events-1           0.01%     50.48MiB / 384MiB
+sh-ev-findings-consumer-1      0.01%     40.45MiB / 384MiB
+sh-ev-otel-collector-1         1.98%     227.1MiB / 256MiB
+sh-ev-postgres-1               237.71%   65.47MiB / 512MiB
+sh-ev-rabbitmq-1               1.21%     122.8MiB / 7.748GiB
+sh-ev-vulnerable-web-1         0.00%     7.895MiB / 7.748GiB
+--- sample 6 01:20:37
+NAME                           CPU %     MEM USAGE / LIMIT
+sh-ev-web-1                    4.50%     16.46MiB / 128MiB
+sh-ev-zap-worker-1             3.77%     28.76MiB / 1GiB
+sh-ev-semgrep-worker-1         0.11%     30.98MiB / 1GiB
+sh-ev-scanner-egress-proxy-1   0.00%     18.39MiB / 256MiB
+sh-ev-scans-recovery-1         2.46%     48.34MiB / 384MiB
+sh-ev-platform-1               267.73%   96.66MiB / 384MiB
+sh-ev-scans-outbox-relay-1     0.84%     41.06MiB / 384MiB
+sh-ev-scans-events-1           0.01%     50.48MiB / 384MiB
+sh-ev-findings-consumer-1      0.01%     40.45MiB / 384MiB
+sh-ev-otel-collector-1         4.19%     227.7MiB / 256MiB
+sh-ev-postgres-1               235.28%   58.96MiB / 512MiB
+sh-ev-rabbitmq-1               0.28%     123.1MiB / 7.748GiB
+sh-ev-vulnerable-web-1         0.00%     7.895MiB / 7.748GiB
+--- sample 7 01:21:04
+NAME                           CPU %     MEM USAGE / LIMIT
+sh-ev-web-1                    4.65%     16.3MiB / 128MiB
+sh-ev-zap-worker-1             0.04%     28.76MiB / 1GiB
+sh-ev-semgrep-worker-1         2.76%     30.98MiB / 1GiB
+sh-ev-scanner-egress-proxy-1   0.00%     18.39MiB / 256MiB
+sh-ev-scans-recovery-1         0.04%     48.34MiB / 384MiB
+sh-ev-platform-1               282.23%   99.94MiB / 384MiB
+sh-ev-scans-outbox-relay-1     0.69%     41.32MiB / 384MiB
+sh-ev-scans-events-1           0.01%     50.48MiB / 384MiB
+sh-ev-findings-consumer-1      0.01%     40.45MiB / 384MiB
+sh-ev-otel-collector-1         1.71%     227.4MiB / 256MiB
+sh-ev-postgres-1               239.81%   61.18MiB / 512MiB
+sh-ev-rabbitmq-1               2.05%     123.6MiB / 7.748GiB
+sh-ev-vulnerable-web-1         0.00%     7.895MiB / 7.748GiB
+--- sample 8 01:21:32
+NAME                           CPU %     MEM USAGE / LIMIT
+sh-ev-web-1                    4.37%     17.14MiB / 128MiB
+sh-ev-zap-worker-1             0.25%     28.76MiB / 1GiB
+sh-ev-semgrep-worker-1         1.47%     30.98MiB / 1GiB
+sh-ev-scanner-egress-proxy-1   0.00%     18.39MiB / 256MiB
+sh-ev-scans-recovery-1         0.01%     48.34MiB / 384MiB
+sh-ev-platform-1               198.32%   97.64MiB / 384MiB
+sh-ev-scans-outbox-relay-1     1.39%     41.06MiB / 384MiB
+sh-ev-scans-events-1           0.01%     50.48MiB / 384MiB
+sh-ev-findings-consumer-1      0.02%     40.45MiB / 384MiB
+sh-ev-otel-collector-1         4.88%     227.8MiB / 256MiB
+sh-ev-postgres-1               181.84%   50MiB / 512MiB
+sh-ev-rabbitmq-1               38.79%    123.5MiB / 7.748GiB
+sh-ev-vulnerable-web-1         0.00%     7.898MiB / 7.748GiB
+--- sample 9 01:21:59
+NAME                           CPU %     MEM USAGE / LIMIT
+sh-ev-web-1                    0.57%     17.05MiB / 128MiB
+sh-ev-zap-worker-1             3.03%     28.76MiB / 1GiB
+sh-ev-semgrep-worker-1         0.02%     30.98MiB / 1GiB
+sh-ev-scanner-egress-proxy-1   0.00%     18.39MiB / 256MiB
+sh-ev-scans-recovery-1         0.76%     48.34MiB / 384MiB
+sh-ev-platform-1               246.81%   100.8MiB / 384MiB
+sh-ev-scans-outbox-relay-1     0.54%     41.06MiB / 384MiB
+sh-ev-scans-events-1           0.01%     50.48MiB / 384MiB
+sh-ev-findings-consumer-1      0.00%     40.45MiB / 384MiB
+sh-ev-otel-collector-1         1.27%     228MiB / 256MiB
+sh-ev-postgres-1               226.64%   97.07MiB / 512MiB
+sh-ev-rabbitmq-1               0.66%     123.2MiB / 7.748GiB
+sh-ev-vulnerable-web-1         0.00%     7.898MiB / 7.748GiB
+--- sample 10 01:22:27
+NAME                           CPU %     MEM USAGE / LIMIT
+sh-ev-web-1                    3.51%     17.79MiB / 128MiB
+sh-ev-zap-worker-1             0.03%     28.77MiB / 1GiB
+sh-ev-semgrep-worker-1         0.08%     30.98MiB / 1GiB
+sh-ev-scanner-egress-proxy-1   12.76%    18.71MiB / 256MiB
+sh-ev-scans-recovery-1         0.04%     48.34MiB / 384MiB
+sh-ev-platform-1               256.03%   101.4MiB / 384MiB
+sh-ev-scans-outbox-relay-1     0.45%     41.32MiB / 384MiB
+sh-ev-scans-events-1           0.03%     50.48MiB / 384MiB
+sh-ev-findings-consumer-1      0.06%     40.45MiB / 384MiB
+sh-ev-otel-collector-1         0.86%     227.5MiB / 256MiB
+sh-ev-postgres-1               230.71%   68.04MiB / 512MiB
+sh-ev-rabbitmq-1               46.77%    172.9MiB / 7.748GiB
+sh-ev-vulnerable-web-1         0.00%     7.898MiB / 7.748GiB

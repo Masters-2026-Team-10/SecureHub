@@ -2,12 +2,10 @@
  RUN  v5.1.2 <repo>/frontend/web
       Coverage enabled with v8
 
- ✓ tests/unit/client.test.ts (10 tests) 70ms
- ✓ tests/unit/cognito.test.ts (13 tests) 15ms
- ✓ tests/unit/saveScanConfiguration.test.ts (8 tests) 8ms
- ✓ tests/unit/cognitoOAuth.test.ts (11 tests) 27ms
- ✓ tests/unit/FindingDetail.test.tsx (8 tests) 583ms
-stderr | tests/unit/AppRouting.test.tsx > opens the first project when Overview, Scans, or Findings are clicked without a selection
+ ✓ tests/unit/cognito.test.ts (13 tests) 38ms
+ ✓ tests/unit/client.test.ts (10 tests) 93ms
+ ✓ tests/unit/saveScanConfiguration.test.ts (8 tests) 10ms
+stderr | tests/unit/AppRouting.test.tsx > follows sidebar navigation and browser back and forward history
 Warning: Received NaN for the `children` attribute. If this is expected, cast the value to a string.
     at strong
     at p
@@ -23,22 +21,25 @@ Warning: Received NaN for the `children` attribute. If this is expected, cast th
     at div
     at div
     at AppShell (<repo>/frontend/web/src/layout/AppShell.tsx:4:3)
-    at App (<repo>/frontend/web/src/App.tsx:110:73)
+    at App (<repo>/frontend/web/src/App.tsx:111:73)
     at Router (<repo>/frontend/web/node_modules/react-router/dist/development/chunk-EYW3HBBI.js:10070:13)
     at MemoryRouter (<repo>/frontend/web/node_modules/react-router/dist/development/chunk-EYW3HBBI.js:9980:3)
 
- ✓ tests/unit/AppRouting.test.tsx (12 tests) 655ms
- ✓ tests/unit/ScanHistory.test.tsx (9 tests) 829ms
- ✓ tests/unit/routes.test.ts (5 tests) 5ms
- ✓ tests/unit/projectData.test.ts (10 tests) 3ms
- ✓ tests/unit/peopleDirectory.test.ts (3 tests) 9ms
- ✓ tests/unit/ProjectWorkspace.test.tsx (5 tests) 217ms
- ✓ tests/unit/SettingsPage.test.tsx (13 tests) 1506ms
- ✓ tests/unit/FindingsPage.test.tsx (8 tests) 1510ms
-   ✓ keeps the typed search in the box, filters the list, and mirrors it in the URL 353ms
-   ✓ does not write a search to the URL after Reset filters clears it 487ms
- ✓ tests/unit/authentication.test.ts (2 tests) 13ms
- ✓ tests/unit/ProjectsPage.test.tsx (4 tests) 627ms
+ ✓ tests/unit/FindingDetail.test.tsx (8 tests) 569ms
+ ✓ tests/unit/cognitoOAuth.test.ts (11 tests) 28ms
+ ✓ tests/unit/ScanHistory.test.tsx (9 tests) 975ms
+ ✓ tests/unit/AppRouting.test.tsx (13 tests) 878ms
+   ✓ advances the active scan timer without another scan response 319ms
+ ✓ tests/unit/routes.test.ts (5 tests) 9ms
+ ✓ tests/unit/FindingsPage.test.tsx (8 tests) 1479ms
+   ✓ keeps the typed search in the box, filters the list, and mirrors it in the URL 320ms
+   ✓ does not write a search to the URL after Reset filters clears it 471ms
+ ✓ tests/unit/ProjectWorkspace.test.tsx (5 tests) 258ms
+ ✓ tests/unit/projectData.test.ts (10 tests) 13ms
+ ✓ tests/unit/peopleDirectory.test.ts (3 tests) 17ms
+ ✓ tests/unit/SettingsPage.test.tsx (13 tests) 1883ms
+ ✓ tests/unit/ProjectsPage.test.tsx (4 tests) 765ms
+ ✓ tests/unit/authentication.test.ts (2 tests) 7ms
 Error: Uncaught [TypeError: Failed to fetch dynamically imported module: /assets/SettingsPage-old.js]
     at reportException (<repo>/frontend/web/node_modules/jsdom/lib/jsdom/living/helpers/runtime-script-errors.js:66:24)
     at innerInvokeEventListeners (<repo>/frontend/web/node_modules/jsdom/lib/jsdom/living/events/EventTarget-impl.js:353:9)
@@ -81,49 +82,133 @@ Error: Uncaught [TypeError: Failed to fetch dynamically imported module: /assets
     at collectTests (file://<repo>/frontend/web/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3507:3)
     at startTests (file://<repo>/frontend/web/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:4275:17)
     at file://<repo>/frontend/web/node_modules/vitest/dist/chunks/base.DCg6Jh4N.js:97:6
- ✓ tests/unit/lazyPage.test.tsx (7 tests) 92ms
- ✓ tests/unit/telemetry.test.ts (6 tests) 9ms
- ✓ tests/unit/ScanProfileForm.test.tsx (2 tests) 136ms
- ✓ tests/unit/AuthProvider.test.tsx (2 tests) 41ms
- ✓ tests/unit/Accessibility.test.tsx (3 tests) 279ms
- ✓ tests/unit/findingScope.test.ts (2 tests) 3ms
- ✓ tests/unit/Toaster.test.tsx (4 tests) 78ms
- ✓ tests/unit/TopBar.test.tsx (3 tests) 79ms
- ✓ tests/unit/ChangePasswordDialog.test.tsx (3 tests) 791ms
-   ✓ changes the password and reports that other sessions ended 345ms
- ✓ tests/unit/scanSetup.test.ts (1 test) 14ms
- ✓ tests/unit/Sidebar.test.tsx (1 test) 126ms
- ✓ tests/unit/Tabs.test.tsx (2 tests) 90ms
- ✓ tests/unit/usePolling.test.tsx (1 test) 10ms
- ✓ tests/unit/SecurityIdentifiers.test.tsx (1 test) 17ms
- ✓ tests/unit/Search.test.tsx (1 test) 65ms
+ ✓ tests/unit/telemetry.test.ts (6 tests) 17ms
+ ✓ tests/unit/lazyPage.test.tsx (7 tests) 209ms
+ ✓ tests/unit/ScanProfileForm.test.tsx (2 tests) 123ms
+ ✓ tests/unit/AuthProvider.test.tsx (2 tests) 47ms
+ ✓ tests/unit/Accessibility.test.tsx (3 tests) 336ms
+ ✓ tests/unit/ChangePasswordDialog.test.tsx (3 tests) 1004ms
+   ✓ changes the password and reports that other sessions ended 443ms
+   ✓ shows the server message when the current password is wrong 323ms
+ ✓ tests/unit/Toaster.test.tsx (4 tests) 210ms
+ ✓ tests/unit/findingScope.test.ts (2 tests) 5ms
+ ✓ tests/unit/TopBar.test.tsx (3 tests) 121ms
+ ✓ tests/unit/scanSetup.test.ts (1 test) 16ms
+ ✓ tests/unit/Tabs.test.tsx (2 tests) 119ms
+ ✓ tests/unit/usePolling.test.tsx (1 test) 11ms
+ ✓ tests/unit/Sidebar.test.tsx (1 test) 192ms
+ ✓ tests/unit/Search.test.tsx (1 test) 74ms
+ ✓ tests/unit/SecurityIdentifiers.test.tsx (1 test) 18ms
+ ✓ tests/unit/ProjectScans.test.tsx (19 tests) 3806ms
+   ✓ fills the branch GitHub reports for a public repository 623ms
+   ✓ prevents a second save while the first request is pending 304ms
+   ✓ repoints only the edited configuration to an already connected GitHub URL 997ms
+   ✓ keeps a manually entered branch and reuses a newly registered repository on retry 491ms
  ✓ tests/unit/noGlyphIcons.test.ts (1 test) 3ms
- ✓ tests/unit/LoginPage.test.tsx (20 tests) 3241ms
-   ✓ shows an accessible loader while authentication is pending 501ms
-   ✓ asks for an authenticator code when sign-in returns an MFA challenge 313ms
-   ✓ requires a matching new password on first sign-in 389ms
-   ✓ resets a forgotten password with an emailed code 305ms
-   ✓ registers, confirms with an emailed code, and signs in 320ms
- ✓ tests/unit/ProjectScans.test.tsx (19 tests) 3584ms
-   ✓ fills the branch GitHub reports for a public repository 685ms
-   ✓ repoints only the edited configuration to an already connected GitHub URL 966ms
-   ✓ keeps a manually entered branch and reuses a newly registered repository on retry 450ms
+ ✓ tests/unit/LoginPage.test.tsx (20 tests) 3773ms
+   ✓ shows an accessible loader while authentication is pending 572ms
+   ✓ asks for an authenticator code when sign-in returns an MFA challenge 410ms
+   ✓ requires a matching new password on first sign-in 390ms
+   ✓ resets a forgotten password with an emailed code 417ms
+   ✓ registers, confirms with an emailed code, and signs in 371ms
 
  Test Files  33 passed (33)
-      Tests  200 passed (200)
-   Start at  16:48:53
-   Duration  4.72s (tests 47%, environment 26%, setup 10%, import 8%, transform 7%, worker 2%)
+      Tests  201 passed (201)
+   Start at  08:58:11
+   Duration  5.24s (tests 45%, environment 27%, setup 10%, transform 8%, import 8%, worker 3%)
 
-Environment  jsdom was created 33 times · 8.16s total, 26% of tracked time
+Environment  jsdom was created 33 times · 10.13s total, 27% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 
-JUNIT report written to <repo>/unit-frontend/junit-frontend.xml
+JUNIT report written to docs/test-evidence/phase-1/unit-frontend/junit-frontend.xml
  % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   74.85 |    69.43 |   70.77 |   77.27 |                   
+ src               |    63.7 |     67.7 |   49.54 |   65.68 |                   
+  App.tsx          |   60.17 |    63.13 |   42.26 |   61.92 | ...78-705,710-723 
+  routes.ts        |    90.9 |    88.46 |     100 |   97.22 | 75                
+ src/api           |   75.69 |    74.62 |   76.92 |   77.95 |                   
+  client.ts        |   76.03 |     75.7 |   77.77 |   79.04 | ...03,219,248-250 
+  schemas.ts       |   72.72 |    70.37 |      75 |   71.42 | 9,21,73,88-89,96  
+ src/api/endpoints |   56.47 |    71.79 |   39.02 |   59.21 |                   
+  ...entication.ts |   72.13 |    71.79 |   76.19 |   78.84 | ...00-201,212-213 
+  findings.ts      |      50 |      100 |       0 |      50 | 6                 
+  notifications.ts |   33.33 |      100 |       0 |   33.33 | 4-6               
+  projects.ts      |    9.09 |      100 |       0 |    9.09 | 10-59             
+  scans.ts         |    12.5 |      100 |       0 |    12.5 | 9-36              
+ src/auth          |   83.47 |    75.89 |      83 |   85.26 |                   
+  AuthProvider.tsx |   60.78 |    33.33 |      50 |   66.66 | ...47,73-81,92-94 
+  ...lengeForm.tsx |   66.66 |    70.45 |      50 |   66.66 | 56-103,161-162    
+  ...ordDialog.tsx |   91.17 |    83.33 |     100 |   93.93 | 39-40             
+  LoginFields.tsx  |   85.71 |    55.55 |   83.33 |   85.71 | 43                
+  LoginPage.tsx    |   90.62 |    88.88 |      75 |   90.32 | 71,179-186        
+  ...ionSignIn.tsx |      80 |    83.33 |     100 |      80 | 20-23             
+  ...ResetForm.tsx |   83.87 |     87.5 |      75 |   83.33 | 30,44-45,78-131   
+  SignUpForm.tsx   |      95 |     87.5 |     100 |      95 | 35,57             
+  ...SetupForm.tsx |   84.21 |       75 |     100 |   83.33 | 16,45-46          
+  cognito.ts       |   83.62 |    68.42 |   84.21 |   83.92 | ...68,291,318,328 
+  cognitoOAuth.ts  |    92.3 |    82.92 |    92.3 |   98.24 | 152               
+  useAuth.ts       |      75 |       50 |     100 |     100 | 6                 
+ src/components    |    78.6 |    61.01 |   93.44 |   79.62 |                   
+  ...ityBanner.tsx |      90 |       50 |      75 |     100 | 13                
+  DetailDrawer.tsx |   67.85 |    21.42 |     100 |   65.38 | 25-37             
+  ErrorAlert.tsx   |   66.66 |       50 |     100 |      50 | 3                 
+  ExportMenu.tsx   |      50 |       75 |      50 |      50 | 23                
+  Modal.tsx        |   63.82 |       50 |   88.88 |      60 | 46-47,50-67       
+  ...rBoundary.tsx |      75 |    66.66 |      75 |   71.42 | 17,29             
+  ...rityBadge.tsx |     100 |    85.71 |     100 |     100 | 73-75             
+  StatusBadge.tsx  |   95.23 |    76.92 |     100 |     100 | 31,57-71          
+  Tabs.tsx         |      65 |    41.66 |     100 |      75 | 23-26             
+  Toaster.tsx      |   96.87 |    83.33 |     100 |     100 | 97                
+ ...tures/findings |   73.36 |    56.43 |   70.93 |   75.57 |                   
+  ...ingDetail.tsx |   77.27 |    66.12 |   57.14 |   80.32 | ...69-215,273-279 
+  FindingList.tsx  |     100 |    85.71 |     100 |     100 | 37                
+  FindingsPage.tsx |   73.33 |    62.83 |   76.47 |   75.21 | ...68,314,419-422 
+  ...entifiers.tsx |   89.47 |     62.5 |     100 |   94.44 | 18                
+  ...rtFindings.ts |       0 |        0 |       0 |       0 | 28-88             
+  findingScope.ts  |     100 |    88.88 |     100 |     100 | 18                
+ ...tures/projects |   80.84 |    65.33 |   70.31 |   81.12 |                   
+  ...tOverview.tsx |   67.79 |       50 |   44.44 |    70.9 | ...46-359,419-493 
+  ...Workspace.tsx |   54.54 |    61.11 |   42.85 |   52.38 | 81,86-98,116-157  
+  ProjectsPage.tsx |   87.14 |    79.71 |   76.47 |   87.69 | ...19,159,176,246 
+  projectData.ts   |   95.65 |     86.2 |   94.11 |      95 | 90,134            
+  projectList.ts   |   94.11 |    63.63 |     100 |   93.33 | 29                
+ ...features/scans |   79.77 |    73.88 |   80.62 |   84.84 |                   
+  ScanHistory.tsx  |   81.92 |    78.07 |   72.97 |   83.75 | ...27,246-311,356 
+  ...ofileForm.tsx |     100 |    96.66 |     100 |     100 | 60                
+  ScansPage.tsx    |   76.49 |    69.29 |   81.81 |   82.78 | ...66,514-537,611 
+  ...uleFields.tsx |      50 |    83.33 |      50 |      50 | 52-65,87          
+  ...eScanForm.tsx |   66.66 |    71.42 |   66.66 |   66.66 | 26                
+  ...figuration.ts |      82 |    64.28 |   71.42 |      95 | 62,75             
+  scanSetup.ts     |   86.48 |    74.32 |     100 |    87.3 | ...85,203,214,220 
+  ...aultBranch.ts |   88.88 |     62.5 |   83.33 |   94.11 | 38                
+ ...tures/settings |   82.74 |    75.12 |    81.7 |   84.81 |                   
+  SettingsPage.tsx |    80.9 |    73.96 |   80.26 |   82.75 | ...40-745,818-824 
+  ...eDirectory.ts |   94.28 |    83.33 |     100 |   97.05 | 46                
+ src/hooks         |   72.72 |     62.5 |   81.81 |   78.37 |                   
+  useMediaQuery.ts |      50 |    66.66 |   66.66 |      50 | 14-18             
+  usePolling.ts    |   83.33 |    61.11 |     100 |   88.88 | 24,38-39          
+ src/layout        |   71.08 |    72.56 |   66.66 |   71.05 |                   
+  AppShell.tsx     |     100 |       50 |     100 |     100 | 16-20             
+  ...tionPanel.tsx |       0 |        0 |       0 |       0 | 21-34             
+  Search.tsx       |   77.14 |       85 |      70 |   78.78 | ...,68-69,109-110 
+  Sidebar.tsx      |   67.64 |     62.5 |    87.5 |   64.51 | 60-75             
+  TopBar.tsx       |      80 |    78.78 |      60 |    87.5 | 96                
+ src/lib           |   45.63 |       50 |   40.62 |   44.82 |                   
+  exportReport.ts  |       0 |        0 |       0 |       0 | 4-100             
+  format.ts        |    61.9 |    48.48 |   77.77 |   66.66 | 13-26,64          
+  lazyPage.ts      |   95.45 |     90.9 |   85.71 |   94.44 | 25                
+ src/observability |      50 |    69.56 |   52.94 |      50 |                   
+  ...eTelemetry.ts |   86.66 |    78.57 |    87.5 |   84.61 | 16,31             
+  telemetry.ts     |   33.33 |    55.55 |   22.22 |   35.48 | ...7,48-50,56-109 
+-------------------|---------|----------|---------|---------|-------------------
 
 =============================== Coverage summary ===============================
-Statements   : 74.31% ( 2063/2776 )
-Branches     : 69.23% ( 1591/2298 )
-Functions    : 69.78% ( 545/781 )
-Lines        : 76.74% ( 1914/2494 )
+Statements   : 74.85% ( 2090/2792 )
+Branches     : 69.43% ( 1599/2303 )
+Functions    : 70.77% ( 557/787 )
+Lines        : 77.27% ( 1938/2508 )
 ================================================================================

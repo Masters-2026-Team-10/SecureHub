@@ -1,28 +1,83 @@
-# Seeded test: a new Dockerfile without a non-root USER must fail the gate - 2026-12-12T08:58:24Z
+# Seeded test: a new Dockerfile without a non-root USER must fail the gate - 2026-12-18T01:02:32Z
 $ trivy config --severity HIGH,CRITICAL --ignorefile .trivyignore.yaml --exit-code 1 .
-2026-12-12T08:58:24Z	INFO	[misconfig] Misconfiguration scanning is enabled
-2026-12-12T08:58:24Z	INFO	[misconfig] Need to update the built-in checks
-2026-12-12T08:58:24Z	INFO	[misconfig] Downloading the built-in checks...
-2026-12-12T08:58:26Z	INFO	[terraform scanner] Scanning root module	file_path="infrastructure/digitalocean"
-2026-12-12T08:58:26Z	WARN	[terraform parser] Variable values was not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="do_token, domain, image_version, ssh_fingerprint"
-2026-12-12T08:58:26Z	INFO	[terraform scanner] Scanning root module	file_path="infrastructure/digitalocean/doks/stack"
-2026-12-12T08:58:26Z	WARN	[terraform parser] Variable values was not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="do_token, environment, kubernetes_version_prefix, maintenance_day, maintenance_start_time, max_nodes, min_nodes, node_size, region, state_passphrase, vpc_ip_range"
-2026-12-12T08:58:27Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/keda" err="found in Chart.yaml, but missing in charts/ directory: keda"
-2026-12-12T08:58:27Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/securehub" err="execution error at (securehub/templates/web.yaml:24:20): images.registry is required"
-2026-12-12T08:58:27Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/traefik" err="found in Chart.yaml, but missing in charts/ directory: traefik"
-2026-12-12T08:58:28Z	INFO	Detected config files	num=10
+2026-12-18T01:02:33Z	INFO	[misconfig] Misconfiguration scanning is enabled
+2026-12-18T01:02:33Z	INFO	[checks-client] Need to update the checks bundle
+2026-12-18T01:02:33Z	INFO	[checks-client] Downloading the checks bundle...
+234.57 KiB / 234.57 KiB [------------------------------------------------------] 100.00% ? p/s 100ms2026-12-18T01:02:34Z	WARN	[rego] Module will be skipped as current version of Trivy is older than minimum trivy version required - please update Trivy to use this module	file_path="root/.cache/trivy/policy/content/policies/cloud/policies/aws/cloudfront/enable_logging.rego" minimum_trivy_version="0.72.0"
+2026-12-18T01:02:43Z	INFO	[terraform scanner] Scanning root module	file_path="infrastructure/digitalocean"
+2026-12-18T01:02:43Z	WARN	[terraform parser] Variable values were not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="do_token, domain, image_version, ssh_fingerprint"
+2026-12-18T01:02:43Z	INFO	[terraform scanner] Scanning root module	file_path="infrastructure/digitalocean/doks/stack"
+2026-12-18T01:02:43Z	WARN	[terraform parser] Variable values were not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="do_token, environment, kubernetes_version_prefix, maintenance_day, maintenance_start_time, max_nodes, min_nodes, node_size, region, state_passphrase, vpc_ip_range"
+2026-12-18T01:02:43Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-ingress" range="infrastructure/digitalocean/main.tf:26"
+2026-12-18T01:02:43Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-ingress" range="infrastructure/digitalocean/main.tf:32"
+2026-12-18T01:02:43Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-ingress" range="infrastructure/digitalocean/main.tf:38"
+2026-12-18T01:02:43Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-egress" range="infrastructure/digitalocean/main.tf:45"
+2026-12-18T01:02:43Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-egress" range="infrastructure/digitalocean/main.tf:51"
+2026-12-18T01:02:43Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-ingress" range="infrastructure/digitalocean/doks/stack/main.tf:98"
+2026-12-18T01:02:44Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/keda" err="found in Chart.yaml, but missing in charts/ directory: keda"
+2026-12-18T01:02:44Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/securehub" err="execution error at (securehub/templates/web.yaml:24:20): images.registry is required"
+2026-12-18T01:02:44Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/traefik" err="found in Chart.yaml, but missing in charts/ directory: traefik"
+2026-12-18T01:02:47Z	INFO	Detected config files	num=16
 
-seeded/Dockerfile (dockerfile)
+Report Summary
+
+┌──────────────────────────────────────────────────────────────────────────────┬────────────┬───────────────────┐
+│                                    Target                                    │    Type    │ Misconfigurations │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ Dockerfile.seeded                                                            │ dockerfile │         1         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ backend/Dockerfile                                                           │ dockerfile │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ fixtures/vulnerable-web/Dockerfile                                           │ dockerfile │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ frontend/web/Dockerfile                                                      │ dockerfile │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ infrastructure/digitalocean                                                  │ terraform  │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ infrastructure/digitalocean/doks/stack                                       │ terraform  │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ infrastructure/digitalocean/doks/stack/main.tf                               │ terraform  │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ infrastructure/digitalocean/main.tf                                          │ terraform  │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ infrastructure/kubernetes/charts/cluster-bootstrap/templates/deployer.yaml   │    helm    │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ infrastructure/kubernetes/charts/cluster-bootstrap/templates/namespace.yaml  │    helm    │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ infrastructure/kubernetes/charts/securehub-data/templates/networkpolicy.yaml │    helm    │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ infrastructure/kubernetes/charts/securehub-data/templates/postgres.yaml      │    helm    │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ infrastructure/kubernetes/charts/securehub-data/templates/rabbitmq.yaml      │    helm    │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ services/scanners/egress-proxy/Dockerfile                                    │ dockerfile │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ services/scanners/semgrep/Dockerfile                                         │ dockerfile │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ services/scanners/zap/Dockerfile                                             │ dockerfile │         0         │
+└──────────────────────────────────────────────────────────────────────────────┴────────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+Dockerfile.seeded (dockerfile)
 ==============================
-Tests: 21 (SUCCESSES: 20, FAILURES: 1)
+Tests: 20 (SUCCESSES: 19, FAILURES: 1)
 Failures: 1 (HIGH: 1, CRITICAL: 0)
 
-AVD-DS-0002 (HIGH): Specify at least 1 USER command in Dockerfile with non-root user as argument
+DS-0002 (HIGH): Specify at least 1 USER command in Dockerfile with non-root user as argument
 ════════════════════════════════════════
 Running containers with 'root' user can lead to a container escape situation. It is a best practice to run containers as non-root users, which can be done by adding a 'USER' statement to the Dockerfile.
 
-See https://avd.aquasec.com/misconfig/ds002
+See https://avd.aquasec.com/misconfig/ds-0002
 ────────────────────────────────────────
 
+
+
+📣 [34mNotices:[0m
+  - Version 0.77.0 of Trivy is now available, current version is 0.70.0
+
+To suppress version checks, run Trivy scans with the --skip-version-check flag
 
 exit=1

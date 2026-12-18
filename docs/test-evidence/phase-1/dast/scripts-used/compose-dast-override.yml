@@ -1,5 +1,0 @@
-# DAST test stack: nothing published on the host, so it runs beside the developer stack.
-services:
-  postgres: {ports: !reset []}
-  web: {ports: !reset []}
-  otel-collector: {ports: !reset []}
