@@ -1,0 +1,428 @@
+semgrep/ci	UNKNOWN STEP	﻿2026-12-07T03:49:11.3482848Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {97b31f84-13f0-4795-a2eb-b8d323ba9753}
+Region: centralus
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+26.04.1
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-26.04
+Version: 20261129.15.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v6' (SHA:d23441a48e516b6c34aea4fa41551a30e30af803)
+Complete job name: semgrep/ci
+##[group]Checking docker version
+##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+'1.54'
+Docker daemon API version: '1.54'
+##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+'1.54'
+Docker client API version: '1.54'
+##[endgroup]
+##[group]Clean up resources from previous jobs
+##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=a7a442"
+##[command]/usr/bin/docker network prune --force --filter "label=a7a442"
+##[endgroup]
+##[group]Create local container network
+##[command]/usr/bin/docker network create --label a7a442 github_network_05bb52a71fde4aada24c159626feb9f0
+1855887829bdb39fcac45bc7e1fcb025f2dbaa2529daa825cca64de77cb337f5
+##[endgroup]
+##[group]Starting job container
+##[command]/usr/bin/docker pull semgrep/semgrep
+Using default tag: latest
+latest: Pulling from semgrep/semgrep
+5529fbea8a0e: Pulling fs layer
+74c614fb2c68: Pulling fs layer
+033e01edd299: Pulling fs layer
+5afa99d3c63a: Pulling fs layer
+3efa777ee325: Pulling fs layer
+bd9ddc54bea9: Pulling fs layer
+0b63aa19122c: Pulling fs layer
+4d6a84368bcf: Pulling fs layer
+9ab7503c2055: Pulling fs layer
+ac106a63c063: Pulling fs layer
+89d1a7b50fa3: Pulling fs layer
+ef388a13c44e: Pulling fs layer
+e7b960751b9b: Pulling fs layer
+8ace31b16630: Pulling fs layer
+488f8406f71d: Pulling fs layer
+033e01edd299: Download complete
+3efa777ee325: Download complete
+ef388a13c44e: Download complete
+8ace31b16630: Download complete
+4d6a84368bcf: Download complete
+bd9ddc54bea9: Download complete
+89d1a7b50fa3: Download complete
+e7b960751b9b: Download complete
+488f8406f71d: Download complete
+ffb6436d96e3: Download complete
+74c614fb2c68: Download complete
+0b63aa19122c: Download complete
+ac106a63c063: Download complete
+74c614fb2c68: Pull complete
+033e01edd299: Pull complete
+5afa99d3c63a: Download complete
+5afa99d3c63a: Pull complete
+5529fbea8a0e: Download complete
+9ab7503c2055: Download complete
+3efa777ee325: Pull complete
+bd9ddc54bea9: Pull complete
+0b63aa19122c: Pull complete
+5529fbea8a0e: Pull complete
+9ab7503c2055: Pull complete
+ac106a63c063: Pull complete
+ef388a13c44e: Pull complete
+89d1a7b50fa3: Pull complete
+e7b960751b9b: Pull complete
+8ace31b16630: Pull complete
+4d6a84368bcf: Pull complete
+488f8406f71d: Pull complete
+Digest: sha256:0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062
+Status: Downloaded newer image for semgrep/semgrep:latest
+docker.io/semgrep/semgrep:latest
+##[command]/usr/bin/docker create --name 757d03b312de42999444714ef444a937_semgrepsemgrep_6fd131 --label a7a442 --workdir /__w/SecureHub/SecureHub --network github_network_05bb52a71fde4aada24c159626feb9f0  -e "HOME=/github/home" -e GITHUB_ACTIONS=true -e CI=true -v "/var/run/docker.sock":"/var/run/docker.sock" -v "/home/runner/work":"/__w" -v "/home/runner/actions-runner/cached/2.338.2/externals":"/__e":ro -v "/home/runner/work/_temp":"/__w/_temp" -v "/home/runner/work/_actions":"/__w/_actions" -v "/opt/hostedtoolcache":"/__t" -v "/home/runner/work/_temp/_github_home":"/github/home" -v "/home/runner/work/_temp/_github_workflow":"/github/workflow" --entrypoint "tail" semgrep/semgrep "-f" "/dev/null"
+e5d3d9d502971bd51568d71b55eceb7a0d504c652d2ad1b9784a7ee0593a59d4
+##[command]/usr/bin/docker start e5d3d9d502971bd51568d71b55eceb7a0d504c652d2ad1b9784a7ee0593a59d4
+e5d3d9d502971bd51568d71b55eceb7a0d504c652d2ad1b9784a7ee0593a59d4
+##[command]/usr/bin/docker ps --all --filter id=e5d3d9d502971bd51568d71b55eceb7a0d504c652d2ad1b9784a7ee0593a59d4 --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+e5d3d9d502971bd51568d71b55eceb7a0d504c652d2ad1b9784a7ee0593a59d4 Up Less than a second
+##[command]/usr/bin/docker inspect --format "{{range .Config.Env}}{{println .}}{{end}}" e5d3d9d502971bd51568d71b55eceb7a0d504c652d2ad1b9784a7ee0593a59d4
+HOME=/github/home
+GITHUB_ACTIONS=true
+CI=true
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+SEMGREP_IN_DOCKER=1
+SEMGREP_USER_AGENT_APPEND=Docker
+PYTHONIOENCODING=utf8
+PYTHONUNBUFFERED=1
+DOCKER_OTEL_RESOURCE_ATTRIBUTES=vcs.ref.head.name=release-1.187.0,vcs.ref.head.revision=a5341ae595e56baa9db5bdf25234c110a094505a,vcs.repository.url.full=github.com/semgrep/semgrep-proprietary,docker.base_image=alpine:3.23
+DD_SERVICE=semgrep-core
+TSAN_OPTIONS=exitcode=0 report_signal_unsafe=0
+##[endgroup]
+##[group]Waiting for all services to be ready
+##[endgroup]
+##[group]Run actions/checkout@v6
+with:
+  repository: Masters-2026-Team-10/SecureHub
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  SEMGREP_APP_TOKEN: ***
+##[endgroup]
+##[command]/usr/bin/docker exec  e5d3d9d502971bd51568d71b55eceb7a0d504c652d2ad1b9784a7ee0593a59d4 sh -c "cat /etc/*release | grep ^ID"
+Syncing repository: Masters-2026-Team-10/SecureHub
+##[group]Getting Git version info
+Working directory is '/__w/SecureHub/SecureHub'
+[command]/usr/bin/git version
+git version 2.52.1
+##[endgroup]
+Temporarily overriding HOME='/__w/_temp/73ab15c3-f3af-42ca-ad7c-7e491f21cd61' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /__w/SecureHub/SecureHub
+Deleting the contents of '/__w/SecureHub/SecureHub'
+##[group]Determining repository object format
+##[endgroup]
+##[group]Initializing the repository
+[command]/usr/bin/git init /__w/SecureHub/SecureHub
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /__w/SecureHub/SecureHub/.git/
+[command]/usr/bin/git remote add origin https://github.com/Masters-2026-Team-10/SecureHub
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --file /__w/_temp/git-credentials-0f7406eb-5442-4742-ab41-4009bdf47c02.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+[command]/usr/bin/git config --local includeIf.gitdir:/__w/SecureHub/SecureHub/.git.path /__w/_temp/git-credentials-0f7406eb-5442-4742-ab41-4009bdf47c02.config
+[command]/usr/bin/git config --local includeIf.gitdir:/__w/SecureHub/SecureHub/.git/worktrees/*.path /__w/_temp/git-credentials-0f7406eb-5442-4742-ab41-4009bdf47c02.config
+[command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-0f7406eb-5442-4742-ab41-4009bdf47c02.config
+[command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-0f7406eb-5442-4742-ab41-4009bdf47c02.config
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c5d9de6a604c7b0eab7053fef387a92c72b48e0b:refs/remotes/pull/81/merge
+From https://github.com/Masters-2026-Team-10/SecureHub
+ * [new ref]         c5d9de6a604c7b0eab7053fef387a92c72b48e0b -> pull/81/merge
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force refs/remotes/pull/81/merge
+Note: switching to 'refs/remotes/pull/81/merge'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at c5d9de6 Merge 728764d410b760eee7bf1cdbd04b189d23118eea into b8c31624bd5de59aecb7d62dd1ccdb6485d917e6
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+c5d9de6a604c7b0eab7053fef387a92c72b48e0b
+##[group]Run semgrep ci
+^[[36;1msemgrep ci^[[0m
+shell: sh -e {0}
+env:
+  SEMGREP_APP_TOKEN: ***
+##[endgroup]
+                  
+                  
+┌────────────────┐
+│ Debugging Info │
+└────────────────┘
+                  
+  SCAN ENVIRONMENT
+  versions    - semgrep 1.187.0 on python 3.12.16                                      
+  environment - running in environment github-actions, triggering event is pull_request
+Fixing git state for github action pull request
+Not on head ref: 728764d410b760eee7bf1cdbd04b189d23118eea; checking that out now.
+            
+  CONNECTION
+Using b8c31624bd5de59aecb7d62dd1ccdb6485d917e6 as the merge-base of b8c31624bd5de59aecb7d62dd1ccdb6485d917e6 and 728764d410b760eee7bf1cdbd04b189d23118eea
+  Initializing scan (deployment=securehub, scan_id=286030475)  
+  Enabled products: Code, Supply Chain                                 
+        
+  ENGINE
+  Using Semgrep Pro Version: 1.187.0
+  Installed at /usr/lib/python3.12/site-packages/semgrep/bin/semgrep-core-proprietary
+
+  Using app provided merge base for diff scans: b8c31624bd5de59aecb7d62dd1ccdb6485d917e6
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 22 files tracked by git with 2975 Code rules, 107140 Supply Chain rules:
+            
+            
+  CODE RULES
+                                                                                                                        
+  Language      Rules   Files          Origin      Rules                                                                
+ ─────────────────────────────        ───────────────────                                                               
+  <multilang>      47      22          Pro rules    1900                                                                
+  python         1156       8          Community    1075                                                                
+  ts              340       3                                                                                           
+  yaml             35       3                                                                                           
+                                                                                                                        
+                    
+  SUPPLY CHAIN RULES
+                                                                                                                        
+  Dependency Sources                                       Resolution Method   Ecosystem   Dependencies   Rules         
+ ───────────────────────────────────────────────────────────────────────────────────────────────────────────────        
+  frontend/web/package-lock.json                           Lockfile            Npm         514            91142         
+  backend/requirements-dev.txt, backend/requirements.txt   Lockfile            Pypi        13             15998         
+  package-lock.json                                        Lockfile            Npm         0              91142         
+                                                                                                                        
+                                                                                                                        
+  Analysis       Rules                                                                                                  
+ ──────────────────────                                                                                                 
+  Malicious      99192                                                                                                  
+  Reachability    5146                                                                                                  
+  Basic           2802                                                                                                  
+                                                                                                                        
+  Current version has 4 findings.
+
+Creating git worktree from 'b8c31624bd5de59aecb7d62dd1ccdb6485d917e6' to scan baseline.
+  Will report findings introduced by these commits (may be incomplete for shallow checkouts):
+    * 728764d chore: merged CSRF implementation that was breaking typecheck/test/build
+    * 6a488c9 chore: lint fix
+    * 9594cd4 chore: prettier fix
+    * e0a7f3d cicd: added the missing settings to the preprod chart values:
+    * 7261e57 Merge origin/master into feature/implement-api-rate-limiting-and-csrf
+    * 09ce2a9 cicd: fix failing backend tests related to CSRF
+    * d71686b fix: add csrf route
+    * dc714ed Update rate limit naming and API protection tests
+    *   475138a Merge branch 'feature/implement-api-rate-limiting-and-csrf' of https://github.com/Masters-2026-Team-10/SecureHub into feature/implement-api-rate-limiting-and-csrf
+    |\  
+    | *   a3c5d40 Merge branch 'feature/implement-api-rate-limiting-and-csrf' of https://github.com/Masters-2026-Team-10/SecureHub into feature/implement-api-rate-limiting-and-csrf
+    | |\  
+    | | * 094df14 feat: implement OpenSpec Add API Rate Limiting and CSRF Protection
+    | | *   40caae0 Merge branch 'master' into feature/implement-api-rate-limiting-and-csrf
+    | | |\  
+    | | | * e35dcfc fix(toaster): name the notifications container as a region (#104)
+    | | | * 08b1d26 fix(findings): keep search responsive with 2,000 findings (#102)
+    | | | *   bd450c3 Merge pull request #78 from Masters-2026-Team-10/fix/explain-with-ai
+    | | | |\  
+    | | | | * 238a0b6 Merge branch 'master' into fix/explain-with-ai
+    | | | * 1b4e888 Merge pull request #94 from Masters-2026-Team-10/docs/grafana-sa-alerting-role
+    | * | d871253 Add API rate limiting and CSRF hardening
+    | * | b6c063c Add API rate limiting and CSRF protection
+    | |/  
+    | * 157a052 docs: add rate limiting and CSRF protection
+    | * 6394270 fix: add agents/openai.yaml files to APM openspec skills
+    | * 245ba58 chore: manage OpenSpec with APM and update lockfile
+    | * 7ebc371 chore: manage OpenSpec with APM and update lockfile
+    * e425fd0 feat: implement OpenSpec Add API Rate Limiting and CSRF Protection
+    * 436328e Add API rate limiting and CSRF hardening
+    * 0964233 Add API rate limiting and CSRF protection
+    * 58fc1ae docs: add rate limiting and CSRF protection
+    * c730320 chore: manage OpenSpec with APM and update lockfile
+    * 7a23d51 fix(auth): keep the session cookie HTTPS-only in every hosted environment (#100)
+    * ea1ed24 feat(infra): provision the preprod DOKS cluster with OpenTofu (#98)
+
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 7 files tracked by git with 2 Code rules, 1 Supply Chain rule:
+            
+            
+  CODE RULES
+  Scanning 2 files with 2 python rules.
+                    
+  SUPPLY CHAIN RULES
+                                                                                                                        
+  Dependency Sources                                       Resolution Method   Ecosystem   Dependencies   Rules         
+ ───────────────────────────────────────────────────────────────────────────────────────────────────────────────        
+  frontend/web/package-lock.json                           Lockfile            Npm         514                1         
+  backend/requirements-dev.txt, backend/requirements.txt   Lockfile            Pypi        13                 0         
+  package-lock.json                                        Lockfile            Npm         0                  1         
+                                                                                                                        
+                                                                                                                        
+  Analysis       Rules                                                                                                  
+ ──────────────────────                                                                                                 
+  Reachability       1                                                                                                  
+                                                                                                                        
+  Uploading scan results  
+  Finalizing scan                                        
+                               
+┌─────────────────────────────┐
+│ 1 Non-blocking Code Finding │
+└─────────────────────────────┘
+                             
+    backend/app/middleware.py
+    ❯❱ python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure
+          Detected a python logger call with a potential hardcoded secret "Rate-limit credential lookup  
+          failed: %s" being logged. This may lead to secret credentials being exposed. Make sure that the
+          logger is not logging  sensitive information.                                                  
+          Details: https://sg.run/ydNx                                                                   
+                                                                                                         
+          162┆ logger.warning(
+          163┆     "Rate-limit credential lookup failed: %s",
+          164┆     exc,
+          165┆ )
+
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ CI scan completed successfully.
+ • Findings: 1 (0 blocking)
+ • Rules run: 121817
+ • Targets scanned: 26
+ • Parsed lines: ~100.0%
+ • Scan skipped: 
+   ◦ Matching --exclude patterns: 82
+   ◦ Files matching .semgrepignore patterns: 137
+ • Scan was limited to files changed since baseline commit.
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+CI scan completed successfully.
+  View results in Semgrep Cloud Platform:
+    https://semgrep.dev/orgs/securehub/findings?repo=Masters-2026-Team-10/SecureHub&ref=refs/pull/81/merge
+    https://semgrep.dev/orgs/securehub/supply-chain/vulnerabilities?repo=Masters-2026-Team-10/SecureHub&ref=refs/pull/81/merge
+  No blocking findings so exiting with code 0
+Post job cleanup.
+##[command]/usr/bin/docker exec  e5d3d9d502971bd51568d71b55eceb7a0d504c652d2ad1b9784a7ee0593a59d4 sh -c "cat /etc/*release | grep ^ID"
+[command]/usr/bin/git version
+git version 2.52.1
+Copying '/github/home/.gitconfig' to '/__w/_temp/3b4c6b8b-d5db-4beb-89d7-c2e98301d5ae/.gitconfig'
+Temporarily overriding HOME='/__w/_temp/3b4c6b8b-d5db-4beb-89d7-c2e98301d5ae' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /__w/SecureHub/SecureHub
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+includeif.gitdir:/__w/SecureHub/SecureHub/.git.path
+includeif.gitdir:/__w/SecureHub/SecureHub/.git/worktrees/*.path
+includeif.gitdir:/github/workspace/.git.path
+includeif.gitdir:/github/workspace/.git/worktrees/*.path
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/__w/SecureHub/SecureHub/.git.path
+/__w/_temp/git-credentials-0f7406eb-5442-4742-ab41-4009bdf47c02.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/__w/SecureHub/SecureHub/.git.path /__w/_temp/git-credentials-0f7406eb-5442-4742-ab41-4009bdf47c02.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/__w/SecureHub/SecureHub/.git/worktrees/*.path
+/__w/_temp/git-credentials-0f7406eb-5442-4742-ab41-4009bdf47c02.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/__w/SecureHub/SecureHub/.git/worktrees/*.path /__w/_temp/git-credentials-0f7406eb-5442-4742-ab41-4009bdf47c02.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+/github/runner_temp/git-credentials-0f7406eb-5442-4742-ab41-4009bdf47c02.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-0f7406eb-5442-4742-ab41-4009bdf47c02.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+/github/runner_temp/git-credentials-0f7406eb-5442-4742-ab41-4009bdf47c02.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-0f7406eb-5442-4742-ab41-4009bdf47c02.config
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Removing credentials config '/__w/_temp/git-credentials-0f7406eb-5442-4742-ab41-4009bdf47c02.config'
+Stop and remove container: 757d03b312de42999444714ef444a937_semgrepsemgrep_6fd131
+##[command]/usr/bin/docker rm --force e5d3d9d502971bd51568d71b55eceb7a0d504c652d2ad1b9784a7ee0593a59d4
+e5d3d9d502971bd51568d71b55eceb7a0d504c652d2ad1b9784a7ee0593a59d4
+Remove container network: github_network_05bb52a71fde4aada24c159626feb9f0
+##[command]/usr/bin/docker network rm github_network_05bb52a71fde4aada24c159626feb9f0
+github_network_05bb52a71fde4aada24c159626feb9f0
+Cleaning up orphan processes
