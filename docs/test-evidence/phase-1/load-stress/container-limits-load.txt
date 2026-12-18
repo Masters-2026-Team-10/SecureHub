@@ -1,0 +1,15 @@
+# Container limits during the run (docker inspect): CPU set, CPU weight, memory limit, CPU cap
+/sh-ev-findings-consumer-1 cpuset=0-3 cpu_shares=51 memory=402653184 nano_cpus=0
+/sh-ev-otel-collector-1 cpuset=0-3 cpu_shares=51 memory=268435456 nano_cpus=0
+/sh-ev-platform-1 cpuset=0-3 cpu_shares=102 memory=536870912 nano_cpus=0
+/sh-ev-postgres-1 cpuset=4-5 cpu_shares=0 memory=536870912 nano_cpus=0
+/sh-ev-rabbitmq-1 cpuset=0-3 cpu_shares=102 memory=536870912 nano_cpus=0
+/sh-ev-scanner-egress-proxy-1 cpuset=0-3 cpu_shares=20 memory=268435456 nano_cpus=250000000
+/sh-ev-scans-events-1 cpuset=0-3 cpu_shares=51 memory=402653184 nano_cpus=0
+/sh-ev-scans-outbox-relay-1 cpuset=0-3 cpu_shares=51 memory=402653184 nano_cpus=0
+/sh-ev-scans-recovery-1 cpuset=0-3 cpu_shares=51 memory=402653184 nano_cpus=0
+/sh-ev-semgrep-worker-1 cpuset=0-3 cpu_shares=256 memory=1610612736 nano_cpus=1000000000
+/sh-ev-vulnerable-web-1 cpuset= cpu_shares=0 memory=0 nano_cpus=0
+/sh-ev-web-1 cpuset=0-3 cpu_shares=20 memory=134217728 nano_cpus=0
+/sh-ev-zap-worker-1 cpuset=0-3 cpu_shares=256 memory=1610612736 nano_cpus=1000000000
+k6: cpuset 6-9 (load generator outside the node)

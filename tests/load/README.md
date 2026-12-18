@@ -15,4 +15,11 @@ docker run --rm --network securehub_control -v "$PWD/tests/load:/scripts" \
   grafana/k6 run /scripts/securehub.js
 ```
 
-Results of the Phase 1 runs are in `docs/test-evidence/phase-1/load-stress/`.
+To give the containers the CPU and memory of preprod (one 4 vCPU node, `infrastructure/kubernetes/environments/preprod/values-*.yaml`), add `preprod-resources.yml` when starting the stack. It pins every in-cluster service to CPUs 0-3 with its preprod memory limit and a CPU weight from its request, and PostgreSQL (Supabase in preprod) to CPUs 4-5; then run k6 on other CPUs with `--cpuset-cpus 6-9`:
+
+```sh
+docker compose -f infrastructure/compose.yml -f infrastructure/local/compose.yml \
+  -f tests/load/preprod-resources.yml up -d --build --wait
+```
+
+The Docker host needs at least 8 CPUs. Results of the Phase 1 runs are in `docs/test-evidence/phase-1/load-stress/`; `container-limits-load.txt` records the limits of the load run.

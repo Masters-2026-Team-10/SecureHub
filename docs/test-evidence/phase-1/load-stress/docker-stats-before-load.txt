@@ -1,14 +1,14 @@
 NAME                           CPU %     MEM USAGE / LIMIT
-sh-ev-web-1                    0.00%     9.727MiB / 128MiB
-sh-ev-zap-worker-1             0.06%     28.75MiB / 1GiB
-sh-ev-semgrep-worker-1         0.04%     30.97MiB / 1GiB
-sh-ev-scanner-egress-proxy-1   0.00%     18.39MiB / 256MiB
-sh-ev-scans-recovery-1         0.01%     48.35MiB / 384MiB
-sh-ev-platform-1               3.96%     87.37MiB / 384MiB
-sh-ev-scans-outbox-relay-1     0.34%     41.27MiB / 384MiB
-sh-ev-scans-events-1           0.01%     50.48MiB / 384MiB
-sh-ev-findings-consumer-1      0.03%     40.45MiB / 384MiB
-sh-ev-otel-collector-1         0.19%     191.8MiB / 256MiB
-sh-ev-postgres-1               2.94%     29.38MiB / 512MiB
-sh-ev-rabbitmq-1               30.33%    123.1MiB / 7.748GiB
-sh-ev-vulnerable-web-1         0.00%     7.895MiB / 7.748GiB
+sh-ev-zap-worker-1             0.23%     28.96MiB / 1.5GiB
+sh-ev-semgrep-worker-1         0.12%     30.9MiB / 1.5GiB
+sh-ev-web-1                    0.00%     9MiB / 128MiB
+sh-ev-scanner-egress-proxy-1   0.00%     18.38MiB / 256MiB
+sh-ev-scans-events-1           0.04%     52.51MiB / 384MiB
+sh-ev-scans-recovery-1         0.05%     49.96MiB / 384MiB
+sh-ev-findings-consumer-1      0.11%     42.23MiB / 384MiB
+sh-ev-platform-1               1.84%     55.77MiB / 512MiB
+sh-ev-scans-outbox-relay-1     0.37%     40.79MiB / 384MiB
+sh-ev-otel-collector-1         0.12%     237.6MiB / 256MiB
+sh-ev-postgres-1               0.53%     28.55MiB / 512MiB
+sh-ev-rabbitmq-1               0.66%     124.9MiB / 512MiB
+sh-ev-vulnerable-web-1         0.00%     7.836MiB / 7.748GiB
