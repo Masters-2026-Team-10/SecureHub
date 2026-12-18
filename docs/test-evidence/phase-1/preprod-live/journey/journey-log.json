@@ -2,17 +2,25 @@
   {
     "id": "J-01",
     "step": "sign in",
-    "result": "signed in",
-    "at": "2026-12-18T16:50:59.735Z"
+    "result": {
+      "signedIn": true,
+      "sessionCookie": {
+        "httpOnly": true,
+        "secure": true,
+        "sameSite": "Lax",
+        "expiresInHours": 12
+      }
+    },
+    "at": "2026-12-18T17:37:37.517Z"
   },
   {
     "id": "J-02",
     "step": "create project",
     "result": {
-      "name": "live-journey-202612181650",
+      "name": "live-journey-202612181737",
       "status": 201
     },
-    "at": "2026-12-18T16:51:00.232Z"
+    "at": "2026-12-18T17:37:38.044Z"
   },
   {
     "id": "J-03",
@@ -22,7 +30,7 @@
       "defaultBranch": "main",
       "approved": true
     },
-    "at": "2026-12-18T16:51:01.269Z"
+    "at": "2026-12-18T17:37:39.085Z"
   },
   {
     "id": "J-04",
@@ -32,7 +40,7 @@
       "findings": 3,
       "failure": null
     },
-    "at": "2026-12-18T16:54:37.760Z"
+    "at": "2026-12-18T17:41:15.915Z"
   },
   {
     "id": "J-05",
@@ -45,7 +53,7 @@
       "reviewState": "TO_FIX",
       "comment": 201
     },
-    "at": "2026-12-18T16:54:38.736Z"
+    "at": "2026-12-18T17:41:16.863Z"
   },
   {
     "id": "J-06",
@@ -65,16 +73,27 @@
         "createdAt"
       ]
     },
-    "at": "2026-12-18T16:54:44.460Z"
+    "at": "2026-12-18T17:41:21.274Z"
   },
   {
     "id": "J-07",
     "step": "AI chat",
     "result": {
       "status": 200,
-      "answerLength": 2048
+      "answerLength": 3796
     },
-    "at": "2026-12-18T16:55:01.776Z"
+    "at": "2026-12-18T17:41:28.768Z"
+  },
+  {
+    "id": "J-08a",
+    "step": "Telegram status and notification preferences",
+    "result": {
+      "configured": true,
+      "connected": true,
+      "preferences": 200,
+      "telegramNotifications": true
+    },
+    "at": "2026-12-18T17:41:29.370Z"
   },
   {
     "id": "J-08",
@@ -83,7 +102,7 @@
       "linkForm": "https://t.me/<bot>?start=<one-time token>",
       "expiresInSeconds": 600
     },
-    "at": "2026-12-18T16:55:02.798Z"
+    "at": "2026-12-18T17:41:30.294Z"
   },
   {
     "id": "J-09",
@@ -93,13 +112,13 @@
       "members": 1,
       "readAll": 200
     },
-    "at": "2026-12-18T16:55:04.018Z"
+    "at": "2026-12-18T17:41:31.362Z"
   },
   {
     "id": "J-10",
     "step": "results visible in the web app",
     "result": "screenshots j-10-*.png",
-    "at": "2026-12-18T16:55:11.896Z"
+    "at": "2026-12-18T17:41:39.113Z"
   },
   {
     "id": "J-11",
@@ -107,34 +126,133 @@
     "result": {
       "withoutAuthorization": 400,
       "status": "SUCCEEDED",
-      "findings": 4,
+      "findings": 8,
       "failure": null
     },
-    "at": "2026-12-18T16:56:25.460Z"
+    "at": "2026-12-18T17:42:31.958Z"
   },
   {
     "id": "J-13",
     "step": "Editor role",
     "result": {
+      "notMemberYet": {
+        "findings": 403,
+        "scans": 403,
+        "members": 403,
+        "dashboard": 403
+      },
       "readFindings": 200,
       "triageFinding": 200,
       "comment": 201,
       "inviteMember": 403
     },
-    "at": "2026-12-18T16:56:30.703Z"
+    "at": "2026-12-18T17:42:41.333Z"
   },
   {
     "id": "J-14",
     "step": "Viewer role",
     "result": {
+      "notMemberYet": {
+        "findings": 403,
+        "scans": 403,
+        "members": 403,
+        "dashboard": 403
+      },
       "readFindings": 200,
       "aiChat": 200,
+      "aiChatFirstAttempt": 502,
       "triageFinding": 403,
       "requestAiAnalysis": 403,
       "runScan": 403,
       "inviteMember": 403
     },
-    "at": "2026-12-18T16:56:48.351Z"
+    "at": "2026-12-18T17:43:25.278Z"
+  },
+  {
+    "id": "J-15",
+    "step": "Editor: allowed and owner-only actions",
+    "result": {
+      "runScan": 202,
+      "requestAiAnalysis": 201,
+      "changeRole": 403,
+      "removeMember": 403
+    },
+    "at": "2026-12-18T17:43:26.405Z"
+  },
+  {
+    "id": "J-16",
+    "step": "scan cancelled",
+    "result": {
+      "cancel": 200,
+      "requested": "CANCELLATION_REQUESTED",
+      "finalStatus": "CANCELLED",
+      "attempts": 200
+    },
+    "at": "2026-12-18T17:43:47.731Z"
+  },
+  {
+    "id": "J-17",
+    "step": "role change and removal",
+    "result": {
+      "viewerPromotedToEditor": 200,
+      "triageAfterPromotion": 200,
+      "editorRemoved": 204,
+      "removedEditorReadsFindings": 403,
+      "stillListed": false
+    },
+    "at": "2026-12-18T17:43:49.235Z"
+  },
+  {
+    "id": "J-18",
+    "step": "project isolation and admin-only routes",
+    "result": {
+      "read findings": 403,
+      "read scans": 403,
+      "read members": 403,
+      "read dashboard": 403,
+      "read scan-profiles": 403,
+      "start a scan": 403,
+      "unknown project": 403,
+      "service health (Owner)": 403,
+      "service health (member)": 403,
+      "otherProjectListed": false
+    },
+    "at": "2026-12-18T17:43:51.226Z"
+  },
+  {
+    "id": "J-19",
+    "step": "notifications, AI history, views, repository settings",
+    "result": {
+      "notifications": 2,
+      "markOneRead": 200,
+      "conversations": 200,
+      "conversationMessages": 200,
+      "ai-status": 200,
+      "ai-guardrails": 200,
+      "governance": 200,
+      "insights": 200,
+      "scan-types": 200,
+      "analyses": 200,
+      "scanAnalysis": 201,
+      "repositoryBranch": 200,
+      "invalidBranchRefused": 400
+    },
+    "at": "2026-12-18T17:43:54.750Z"
+  },
+  {
+    "id": "J-20",
+    "step": "findings report exported",
+    "result": {
+      "json": {
+        "file": "securehub-findings-2026-12-18.json",
+        "findings": 11
+      },
+      "csv": {
+        "file": "securehub-findings-2026-12-18.csv",
+        "rows": 11
+      }
+    },
+    "at": "2026-12-18T17:43:55.673Z"
   },
   {
     "id": "J-12",
@@ -146,10 +264,10 @@
       ],
       "remaining": 0,
       "membersRemoved": [
-        204,
+        404,
         204
       ]
     },
-    "at": "2026-12-18T16:56:49.949Z"
+    "at": "2026-12-18T17:43:57.466Z"
   }
 ]

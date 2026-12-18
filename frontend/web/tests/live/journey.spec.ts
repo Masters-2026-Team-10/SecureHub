@@ -3,7 +3,10 @@
 // DAST scan configuration, wait for the real scanners, triage a finding, ask the
 // AI to explain it, chat with the AI, request a Telegram link, read notifications.
 // With two more accounts, the Owner adds one as an Editor and one as a Viewer and
-// the test checks what each role may and may not do.
+// the test checks what each role may and may not do, that a role change and a
+// removal take effect at once, and that no one reaches a project they are not in.
+// It also cancels a scan, uses the AI history, notification and repository
+// settings, and exports the findings report from the web app.
 // Steps use the application's API from the signed-in browser session (cookie +
 // CSRF token, exactly as the web app does) and screenshot the pages that show the
 // result. Each step's outcome is written to journey-log.json; secrets are not.
@@ -157,7 +160,25 @@ test("J-01 sign in through the Cognito sign-in form", async ({ browser }) => {
   await signIn(page, email, password);
   api = page.request;
   expect((await api.get("/api/v1/auth/me")).status()).toBe(200);
-  record("J-01", "sign in", "signed in");
+  // The session cookie must expire after SESSION_HOURS (12 h on preprod).
+  const session = (await page.context().cookies()).find(
+    (c) => c.httpOnly && c.expires > 0,
+  );
+  const hours = session
+    ? Math.round(((session.expires * 1000 - Date.now()) / 3_600_000) * 10) / 10
+    : null;
+  record("J-01", "sign in", {
+    signedIn: true,
+    sessionCookie: session
+      ? {
+          httpOnly: session.httpOnly,
+          secure: session.secure,
+          sameSite: session.sameSite,
+          expiresInHours: hours,
+        }
+      : null,
+  });
+  expect(session?.secure).toBeTruthy();
 });
 
 test("J-02 create a project", async () => {
@@ -310,6 +331,27 @@ test("J-07 AI chat answers a question about the project", async () => {
 });
 
 test("J-08 a Telegram link is issued for the project", async () => {
+  // Telegram is linked per user. When this account is already linked, turning
+  // on Telegram for this project sends the later scan results to that chat.
+  const status = await (
+    await api.get(`/api/v1/projects/${project}/telegram`)
+  ).json();
+  const prefs = await put(
+    `/api/v1/projects/${project}/notification-preferences`,
+    {
+      in_app: true,
+      telegram: Boolean(status.connected),
+      scan_completed: true,
+      high_findings: true,
+    },
+  );
+  expect(prefs.status()).toBe(200);
+  record("J-08a", "Telegram status and notification preferences", {
+    configured: status.configured,
+    connected: status.connected,
+    preferences: prefs.status(),
+    telegramNotifications: Boolean(status.connected),
+  });
   const res = await post(`/api/v1/projects/${project}/telegram/link`);
   expect(res.status()).toBe(200);
   const body = await res.json();
@@ -453,12 +495,14 @@ test("J-14 a Viewer can read and chat but cannot change anything", async ({
   const beforeInvite = await addMember(browser, "VIEWER", viewerEmail);
   const viewer = members.VIEWER.page;
   const read = await viewer.request.get(`/api/v1/projects/${project}/findings`);
-  const chat = await asMember(
-    "VIEWER",
-    "post",
-    `/api/v1/projects/${project}/ai/chat`,
-    { question: "What should I prioritize?" },
-  );
+  // The AI provider can fail a single call (the API answers 502); ask once more,
+  // as a user would, and record both answers.
+  const ask = () =>
+    asMember("VIEWER", "post", `/api/v1/projects/${project}/ai/chat`, {
+      question: "What should I prioritize?",
+    });
+  const firstChat = await ask();
+  const chat = firstChat.status() === 502 ? await ask() : firstChat;
   const triage = await asMember(
     "VIEWER",
     "patch",
@@ -503,6 +547,7 @@ test("J-14 a Viewer can read and chat but cannot change anything", async ({
     notMemberYet: beforeInvite,
     readFindings: read.status(),
     aiChat: chat.status(),
+    aiChatFirstAttempt: firstChat.status(),
     triageFinding: triage.status(),
     requestAiAnalysis: analysis.status(),
     runScan: scan.status(),
@@ -513,6 +558,251 @@ test("J-14 a Viewer can read and chat but cannot change anything", async ({
   expect(chat.status()).toBeLessThan(300);
   for (const refused of [triage, analysis, scan, invite])
     expect(refused.status()).toBe(403);
+});
+
+test("J-15 an Editor can run a scan and ask the AI but cannot change members", async () => {
+  test.skip(!members.EDITOR || !members.VIEWER, "Needs J-13 and J-14");
+  const run = await asMember(
+    "EDITOR",
+    "post",
+    `/api/v1/projects/${project}/scan-profiles/${profiles.SAST}/run`,
+  );
+  scans.EDITOR = run.status() === 202 ? (await run.json()).requestId : "";
+  const analysis = await asMember(
+    "EDITOR",
+    "post",
+    `/api/v1/projects/${project}/findings/${finding}/analysis`,
+  );
+  const request = members.EDITOR.page.request;
+  const token = (await (await request.get("/api/v1/auth/csrf-token")).json())
+    .csrfToken as string;
+  const roleChange = await request.put(
+    `/api/v1/projects/${project}/members/${members.VIEWER.id}`,
+    { headers: { "X-CSRF-Token": token }, data: { role: "OWNER" } },
+  );
+  const removal = await request.delete(
+    `/api/v1/projects/${project}/members/${members.VIEWER.id}`,
+    { headers: { "X-CSRF-Token": token } },
+  );
+  record("J-15", "Editor: allowed and owner-only actions", {
+    runScan: run.status(),
+    requestAiAnalysis: analysis.status(),
+    changeRole: roleChange.status(),
+    removeMember: removal.status(),
+  });
+  expect(run.status()).toBe(202);
+  expect(analysis.status()).toBeLessThan(300);
+  expect(roleChange.status()).toBe(403);
+  expect(removal.status()).toBe(403);
+});
+
+test("J-16 the Owner cancels the running scan", async () => {
+  test.skip(!scans.EDITOR, "Needs the scan from J-15");
+  test.setTimeout(5 * 60_000);
+  const cancel = await post(
+    `/api/v1/projects/${project}/scans/${scans.EDITOR}/cancel`,
+  );
+  const scan = await waitForScan(scans.EDITOR, 4);
+  const attempts = await api.get(
+    `/api/v1/projects/${project}/scans/${scans.EDITOR}/attempts`,
+  );
+  record("J-16", "scan cancelled", {
+    cancel: cancel.status(),
+    requested: cancel.ok() ? (await cancel.json()).status : null,
+    finalStatus: scan?.status,
+    attempts: attempts.status(),
+  });
+  expect(cancel.status()).toBe(200);
+  expect(scan?.status).toBe("CANCELLED");
+  expect(attempts.status()).toBe(200);
+});
+
+test("J-17 a role change and a removal take effect at once", async () => {
+  test.skip(!members.EDITOR || !members.VIEWER, "Needs J-13 and J-14");
+  const promoted = await put(
+    `/api/v1/projects/${project}/members/${members.VIEWER.id}`,
+    { role: "EDITOR" },
+  );
+  const triage = await asMember(
+    "VIEWER",
+    "patch",
+    `/api/v1/projects/${project}/findings/${finding}`,
+    { review_state: "NEEDS_REVIEW" },
+  );
+  const removed = await del(
+    `/api/v1/projects/${project}/members/${members.EDITOR.id}`,
+  );
+  const afterRemoval = await members.EDITOR.page.request.get(
+    `/api/v1/projects/${project}/findings`,
+  );
+  const listed = (
+    await (await api.get(`/api/v1/projects/${project}/members`)).json()
+  ).members as { id: string }[];
+  record("J-17", "role change and removal", {
+    viewerPromotedToEditor: promoted.status(),
+    triageAfterPromotion: triage.status(),
+    editorRemoved: removed.status(),
+    removedEditorReadsFindings: afterRemoval.status(),
+    stillListed: listed.some((m) => m.id === members.EDITOR.id),
+  });
+  expect(promoted.status()).toBe(200);
+  expect(triage.status()).toBe(200);
+  expect(removed.status()).toBe(204);
+  expect(afterRemoval.status()).toBe(403);
+});
+
+test("J-18 no one reaches a project they are not a member of", async () => {
+  test.skip(!members.VIEWER, "Needs J-14");
+  // A second project of the Owner that the other accounts were never invited to.
+  const other = await post("/api/v1/projects", {
+    name: `live-isolation-${stamp}`,
+  });
+  expect(other.status()).toBe(201);
+  const otherId = (await other.json()).id as string;
+  const outsider = members.VIEWER.page.request;
+  const token = (await (await outsider.get("/api/v1/auth/csrf-token")).json())
+    .csrfToken as string;
+  const probes: Record<string, number> = {};
+  for (const path of [
+    "findings",
+    "scans",
+    "members",
+    "dashboard",
+    "scan-profiles",
+  ])
+    probes[`read ${path}`] = (
+      await outsider.get(`/api/v1/projects/${otherId}/${path}`)
+    ).status();
+  probes["start a scan"] = (
+    await outsider.post(`/api/v1/projects/${otherId}/scans`, {
+      headers: { "X-CSRF-Token": token },
+      data: { target_type: "SAST", target: repository },
+    })
+  ).status();
+  probes["unknown project"] = (
+    await outsider.get(`/api/v1/projects/${crypto.randomUUID()}/findings`)
+  ).status();
+  const listed = (await (await outsider.get("/api/v1/projects")).json()) as {
+    id: string;
+  }[];
+  // Platform service health is for platform administrators only.
+  probes["service health (Owner)"] = (
+    await api.get("/api/v1/platform/service-health")
+  ).status();
+  probes["service health (member)"] = (
+    await outsider.get("/api/v1/platform/service-health")
+  ).status();
+  record("J-18", "project isolation and admin-only routes", {
+    ...probes,
+    otherProjectListed: listed.some((p) => p.id === otherId),
+  });
+  for (const [name, code] of Object.entries(probes))
+    expect(code, name).toBe(403);
+  expect(listed.some((p) => p.id === otherId)).toBeFalsy();
+});
+
+test("J-19 notifications, AI history, project views and repository settings", async () => {
+  test.setTimeout(4 * 60_000);
+  const notes = await (
+    await api.get(`/api/v1/projects/${project}/notifications`)
+  ).json();
+  const list = Array.isArray(notes)
+    ? notes
+    : (notes.items ?? notes.notifications ?? []);
+  const one = list[0]?.id
+    ? await patch(`/api/v1/projects/${project}/notifications/${list[0].id}`, {})
+    : undefined;
+  const conversations = await api.get(
+    `/api/v1/projects/${project}/ai/conversations`,
+  );
+  const convList = await conversations.json();
+  const conv = (
+    Array.isArray(convList)
+      ? convList
+      : (convList.items ?? convList.conversations ?? [])
+  )[0];
+  const messages = conv?.id
+    ? await api.get(
+        `/api/v1/projects/${project}/ai/conversations/${conv.id}/messages`,
+      )
+    : undefined;
+  const views: Record<string, number> = {};
+  for (const path of [
+    "ai-status",
+    "ai-guardrails",
+    "governance",
+    "insights",
+    "scan-types",
+    "analyses",
+  ])
+    views[path] = (
+      await api.get(`/api/v1/projects/${project}/${path}`)
+    ).status();
+  const scanAnalysis = await post(
+    `/api/v1/projects/${project}/scans/${scans.SAST}/analysis`,
+  );
+  const branch = await patch(
+    `/api/v1/projects/${project}/repositories/${repository}`,
+    { default_branch: "main" },
+  );
+  const badBranch = await patch(
+    `/api/v1/projects/${project}/repositories/${repository}`,
+    { default_branch: "main;rm -rf /" },
+  );
+  record("J-19", "notifications, AI history, views, repository settings", {
+    notifications: list.length,
+    markOneRead: one?.status() ?? null,
+    conversations: conversations.status(),
+    conversationMessages: messages?.status() ?? null,
+    ...views,
+    scanAnalysis: scanAnalysis.status(),
+    repositoryBranch: branch.status(),
+    invalidBranchRefused: badBranch.status(),
+  });
+  expect(one?.status()).toBe(200);
+  expect(conversations.status()).toBe(200);
+  expect(messages?.status()).toBe(200);
+  for (const [name, code] of Object.entries(views))
+    expect(code, name).toBe(200);
+  expect(scanAnalysis.status()).toBeLessThan(300);
+  expect(branch.status()).toBe(200);
+  expect(badBranch.status()).toBeGreaterThanOrEqual(400);
+});
+
+test("J-20 the findings report is exported from the web app", async () => {
+  // The page is still inside the project from J-10; open Findings from the menu.
+  const exportFormat = page.getByLabel("Export format");
+  for (let i = 0; i < 3 && !(await exportFormat.isVisible()); i++) {
+    await openProjectView("Findings", "j-20-findings");
+    await exportFormat.waitFor({ timeout: 10_000 }).catch(() => undefined);
+  }
+  const results: Record<string, unknown> = {};
+  for (const format of ["json", "csv"]) {
+    await exportFormat.selectOption(format);
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page
+        .locator("#main-content")
+        .getByRole("button", { name: "Export" })
+        .click(),
+    ]);
+    const file = `${out}/j-20-export.${format}`;
+    await download.saveAs(file);
+    const text = fs.readFileSync(file, "utf8");
+    results[format] =
+      format === "json"
+        ? {
+            file: download.suggestedFilename(),
+            findings: (JSON.parse(text).rows ?? []).length,
+          }
+        : {
+            file: download.suggestedFilename(),
+            rows: text.trim().split("\n").length - 1,
+          };
+  }
+  record("J-20", "findings report exported", results);
+  expect((results.json as { findings: number }).findings).toBeGreaterThan(0);
+  expect((results.csv as { rows: number }).rows).toBeGreaterThan(0);
 });
 
 // Clean-up runs even when a step failed, so no scan configuration is left behind.
@@ -527,6 +817,7 @@ test.afterAll(async () => {
     await (await api.get(`/api/v1/projects/${project}/scan-profiles`)).json()
   ).length;
   const membersRemoved: number[] = [];
+  // A member already removed in J-17 answers 404.
   for (const { id } of Object.values(members))
     membersRemoved.push(
       (await del(`/api/v1/projects/${project}/members/${id}`)).status(),

@@ -1,0 +1,37 @@
+# Rollback tests on preprod - 18 Dec 2026 (UTC)
+
+## 1. Manual rollback through workflow 04 (publish_run_id = an earlier release manifest)
+Before: every SecureHub service on images bf6f170 (release run 50336311172).
+
+Attempt 1 - run 50355271301 - FAILED (17:58)
+  upgrade failed: conflict occurred while applying object securehub/securehub-config ConfigMap:
+  conflict with "kubectl-patch" using v1: .data.API_RATE_LIMIT_REQUESTS
+  Rollback "securehub" failed: the same conflict (Helm release revisions 2 superseded, 3 failed)
+  Cause: the ConfigMap had been changed by hand for the k6 runs (kubectl patch). Helm 4 applies
+  server-side, so the upgrade stopped on the field it does not own, and --rollback-on-failure
+  stopped on the same field. The running pods were not changed: bf6f170 kept serving.
+  Fix: ConfigMap value set back to the chart value (120) at 18:04; rollback run again.
+
+Attempt 2 - run 50356503565 - SUCCESS (18:05-18:07)
+  publish_run_id=50237007047 -> every service on images f7651e9; verify-deploy 25/25 PASS
+  (Deploy verification (preprod): PASS); Helm revision 4 "Upgrade complete".
+
+Roll forward - run 50357371553 - SUCCESS (18:10-18:12)
+  publish_run_id=50336311172 -> every service back on bf6f170; Helm revision 5.
+  A second dispatch at the same second (50357371965) was cancelled by the release concurrency group.
+
+## 2. Automatic rollback (--rollback-on-failure, the flag workflow 04 uses)
+$ helm upgrade securehub infrastructure/kubernetes/charts/securehub -n securehub --reuse-values \
+    --set-string images.platform.tag=does-not-exist --rollback-on-failure --wait --timeout 3m
+level=WARN msg="upgrade failed" error="pre-upgrade hooks failed: resource Job/securehub/migrate not ready ... context deadline exceeded"
+Error: UPGRADE FAILED: release securehub failed, and has been rolled back due to rollback-on-failure being set
+exit after 205 s
+Helm history: 6 failed (Upgrade failed: pre-upgrade hooks failed) -> 7 deployed (Rollback to 5)
+platform-api image afterwards: securehub-platform:bf6f170; https://securehub-preprod.duckdns.org/api/v1/auth/config -> 200
+Leftover: the failed hook Job 'migrate' (image does-not-exist) survives the rollback, as noted in
+04-release.yml; deleted by hand after the test. Workflow 04 deletes it before its next deploy.
+
+Result: PASS - a manual rollback and roll forward through the release workflow, and an automatic
+rollback of a broken upgrade, each left the earlier version serving.
+Finding: a value changed by hand on the cluster blocks both the next deploy and Helm's automatic
+rollback (server-side apply conflict); changes must go through the chart and workflow 04.

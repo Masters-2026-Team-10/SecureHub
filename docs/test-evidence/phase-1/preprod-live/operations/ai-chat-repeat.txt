@@ -1,0 +1,9 @@
+# AI chat repeated against preprod as the Owner, project live-journey-202612181738 - 2026-12-18T17:50Z
+# POST /api/v1/projects/<project>/ai/chat with the session cookie and CSRF token (curl); answer length only, not the answer
+200 10s q='What should I prioritize?' {"detail":null,"len":1259}
+200 10s q='What should I prioritize?' {"detail":null,"len":5229}
+200 9s q='What should I prioritize?' {"detail":null,"len":5317}
+502 11s q='Which finding should I fix first and why?' {"detail":"AI unavailable: The AI provider returned an invalid response.","len":0}
+502 10s q='What should I prioritize?' {"detail":"AI unavailable: The AI provider returned an invalid response.","len":0}
+200 1s q='Summarize the risk in one sentence.' {"detail":null,"len":304}
+Result: 2 of 6 calls failed with 502; recorded as issue #168.

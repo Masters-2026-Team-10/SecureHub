@@ -1,0 +1,24 @@
+# Why the preprod load test failed - 2026-12-18T17:52:34Z
+## nginx (web) status codes during the run (last 8 min of the web log)
+5709 502
+ 929 200
+   5 500
+## platform-api restarts
+POD                             RESTARTS
+platform-api-55445bf8dc-lp9w2   5
+## probes
+liveness: {"failureThreshold":3,"httpGet":{"path":"/health","port":"http","scheme":"HTTP"},"initialDelaySeconds":20,"periodSeconds":20,"successThreshold":1,"timeoutSeconds":1}
+readiness: {"failureThreshold":3,"httpGet":{"path":"/health","port":"http","scheme":"HTTP"},"periodSeconds":5,"successThreshold":1,"timeoutSeconds":1}
+resources: {"limits":{"memory":"512Mi"},"requests":{"cpu":"100m","memory":"384Mi"}}
+replicas: 1
+## errors in the previous platform-api container
+ 149 Exception in ASGI application OperationalError
+## kubelet events
+51m         Normal    SuccessfulDelete             replicaset/platform-api-5cfd856994    Deleted pod: platform-api-5cfd856994-bdh2g
+49m         Warning   Unhealthy                    pod/platform-api-55445bf8dc-lp9w2     Readiness probe failed: Get "http://10.105.0.30:8000/health": dial tcp 10.105.0.30:8000: connect: connection refused
+3m38s       Warning   Unhealthy                    pod/platform-api-55445bf8dc-lp9w2     Readiness probe failed: Get "http://10.105.0.30:8000/health": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+108s        Warning   Unhealthy                    pod/platform-api-55445bf8dc-lp9w2     Liveness probe failed: Get "http://10.105.0.30:8000/health": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+88s         Normal    Killing                      pod/platform-api-55445bf8dc-lp9w2     Container platform-api failed liveness probe, will be restarted
+77s         Normal    Pulled                       pod/platform-api-55445bf8dc-lp9w2     Container image "ghcr.io/masters-2026-team-10/securehub-platform:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0" already present on machine and can be accessed by the pod
+77s         Normal    Created                      pod/platform-api-55445bf8dc-lp9w2     Container created
+76s         Normal    Started                      pod/platform-api-55445bf8dc-lp9w2     Container started

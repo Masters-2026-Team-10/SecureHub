@@ -1,12 +1,15 @@
 // k6 load and stress test for the SecureHub API, through the nginx web
 // container (same path a browser takes: web → /api proxy → platform API).
 // Profile is chosen with -e PROFILE=load|stress.
+// Local stack: signs in with E2E_EMAIL/E2E_PASSWORD and reads the demo project.
+// Deployed environment (Cognito): pass -e SESSION_COOKIE (a signed-in browser
+// session) and -e PROJECT (a project the account belongs to).
 import http from "k6/http";
 import { check, group } from "k6";
 import { Trend } from "k6/metrics";
 
 const BASE = __ENV.BASE_URL || "http://web";
-const PROJECT = "00000000-0000-0000-0000-000000000001";
+const PROJECT = __ENV.PROJECT || "00000000-0000-0000-0000-000000000001";
 const PROFILE = __ENV.PROFILE || "load";
 
 const readLatency = new Trend("securehub_read_ms", true);
@@ -59,11 +62,12 @@ const profiles = {
 export const options = { ...profiles[PROFILE], summaryTrendStats: ["avg", "min", "med", "p(90)", "p(95)", "p(99)", "max"] };
 
 export function setup() {
+  if (__ENV.SESSION_COOKIE) return { headers: { Cookie: __ENV.SESSION_COOKIE } };
   const res = http.post(`${BASE}/api/v1/auth/login`,
     JSON.stringify({ email: __ENV.E2E_EMAIL, password: __ENV.E2E_PASSWORD }),
     { headers: { "Content-Type": "application/json", "X-SecureHub-CLI": "1" } });
   check(res, { "login 200": (r) => r.status === 200 });
-  return { token: res.json("token") };
+  return { headers: { "X-Demo-User": res.json("token") } };
 }
 
 // Weighted mix of what the console reads most: findings, dashboard, scans.
@@ -79,7 +83,7 @@ const reads = [
 const total = reads.reduce((s, [w]) => s + w, 0);
 
 export default function (data) {
-  const headers = { "X-Demo-User": data.token };
+  const headers = data.headers;
   let pick = Math.random() * total;
   for (const [weight, call] of reads) {
     pick -= weight;

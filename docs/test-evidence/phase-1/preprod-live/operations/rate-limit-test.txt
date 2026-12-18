@@ -1,0 +1,5 @@
+# API rate limit on preprod, one signed-in session - 2026-12-18T18:04:57Z
+API_RATE_LIMIT_REQUESTS=120 API_RATE_LIMIT_WINDOW_SECONDS=60 (chart value, restored after the k6 runs)
+150 x GET /api/v1/auth/me in 39 s:  112 200   38 429 
+first 429 at request 113
+next request: HTTP/2 429  retry-after: 21 
