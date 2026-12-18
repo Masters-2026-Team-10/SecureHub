@@ -24,7 +24,11 @@ spec:
           resources:
             requests: {cpu: 5m, memory: 8Mi}
             limits: {memory: 32Mi}
-          securityContext: {{- include "securehub.containerSecurity" $ | nindent 12 }}
+          securityContext:
+            {{- include "securehub.containerSecurity" $ | nindent 12 }}
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: {{ $spec.runAsUser }}
         {{- end }}
       containers:
         - name: pause
@@ -34,5 +38,6 @@ spec:
             limits: {memory: 16Mi}
           securityContext:
             {{- include "securehub.containerSecurity" . | nindent 12 }}
+            readOnlyRootFilesystem: true
             runAsNonRoot: true
             runAsUser: 65535

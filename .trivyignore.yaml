@@ -17,5 +17,14 @@ misconfigurations:
       - "frontend/web/Dockerfile"
       - "services/scanners/semgrep/Dockerfile"
     statement: >-
-      The images declare no non-root USER. In Kubernetes the pods run as
-      non-root through the chart's securityContext; set USER in the images.
+      The images declare no non-root USER. In Kubernetes the Semgrep worker
+      runs as user 65532 through the chart's securityContext; nginx in the web
+      container starts as root to bind port 80 and runs its workers as nginx.
+      Set USER in both images.
+  - id: AVD-KSV-0109
+    paths:
+      - "rendered-charts/*/securehub.yaml"
+    statement: >-
+      False positive: the securehub-config ConfigMap holds AI_MAX_OUTPUT_TOKENS
+      and AI_MONTHLY_TOKEN_BUDGET, which are limits, not credentials. Secrets
+      are Kubernetes Secrets rendered at deploy time.

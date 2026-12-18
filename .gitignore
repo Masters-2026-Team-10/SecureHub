@@ -23,6 +23,8 @@ graphify-out/
 playwright-report/
 test-results/
 lighthouse-report/
+# Application charts rendered for the IaC scan (CI Stage 4)
+rendered-charts/
 # Vitest coverage output (npm run test:coverage)
 frontend/web/coverage/
 .lighthouseci/
