@@ -21,8 +21,14 @@ spec:
       automountServiceAccountToken: false
       imagePullSecrets: [{name: {{ $.Values.imagePullSecret }}}]
       terminationGracePeriodSeconds: {{ $.Values.scannerScaling.terminationGracePeriodSeconds }}
+      # Without this, Kubernetes sets SCANNER_EGRESS_PROXY_PORT=tcp://<ip>:3128 from
+      # the scanner-egress-proxy Service, which the ZAP worker reads as its port.
+      enableServiceLinks: false
       securityContext:
         seccompProfile: {type: RuntimeDefault}
+        runAsNonRoot: true
+        runAsUser: {{ $spec.runAsUser }}
+        runAsGroup: {{ $spec.runAsUser }}
       initContainers:
         - name: wait-for-egress-proxy
           image: {{ include "securehub.image" (dict "root" $ "key" $spec.image) }}
@@ -39,7 +45,9 @@ spec:
                       time.sleep(2)
               else:
                   raise SystemExit("scanner egress proxy did not become ready")
-          securityContext: {{- include "securehub.containerSecurity" $ | nindent 12 }}
+          securityContext:
+            {{- include "securehub.containerSecurity" $ | nindent 12 }}
+            readOnlyRootFilesystem: true
           resources:
             requests: {cpu: 10m, memory: 16Mi}
             limits: {memory: 64Mi}
@@ -48,6 +56,9 @@ spec:
           image: {{ include "securehub.image" (dict "root" $ "key" $spec.image) }}
           env:
             - {name: SCANNER_TYPE, value: {{ $spec.scannerType }}}
+            {{- with $spec.home }}
+            - {name: HOME, value: {{ . }}}
+            {{- end }}
             - {name: SCAN_SERVICE_URL, value: "http://platform:8000"}
             - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector:4318"}
             - {name: OTEL_DEPLOYMENT_ENVIRONMENT, value: preprod}
@@ -67,5 +78,16 @@ spec:
             initialDelaySeconds: 30
             periodSeconds: 30
           resources: {{- toYaml $.Values.scannerResources | nindent 12 }}
-          securityContext: {{- include "securehub.containerSecurity" $ | nindent 12 }}
+          securityContext:
+            {{- include "securehub.containerSecurity" $ | nindent 12 }}
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            {{- range $i, $path := $spec.writablePaths }}
+            - {name: {{ printf "writable-%d" $i }}, mountPath: {{ $path }}}
+            {{- end }}
+      volumes:
+        {{- range $i, $path := $spec.writablePaths }}
+        - name: {{ printf "writable-%d" $i }}
+          emptyDir: {}
+        {{- end }}
 {{- end }}
