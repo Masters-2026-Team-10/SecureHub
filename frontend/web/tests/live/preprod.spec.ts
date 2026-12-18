@@ -57,12 +57,10 @@ test("LIVE-04 internal scanner and service routes refuse callers without the ser
     "/api/internal/scanner-jobs/00000000-0000-0000-0000-000000000000/claim",
     { data: {} },
   );
-  test
-    .info()
-    .annotations.push({
-      type: "observation",
-      description: `malformed internal request answered ${malformed.status()}`,
-    });
+  test.info().annotations.push({
+    type: "observation",
+    description: `malformed internal request answered ${malformed.status()}`,
+  });
 });
 
 let page: Page;

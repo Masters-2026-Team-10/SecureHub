@@ -629,3 +629,90 @@ jobs:
             echo "|---|---|"
             cat "$RUNNER_TEMP/tags.md"
           } >> "$GITHUB_STEP_SUMMARY"
+  # Live test of the deployed environment, as a user and from the internet:
+  # frontend/web/tests/live/ signs in through the real Cognito form, checks the
+  # security controls, then runs a user journey - project, repository, SAST and
+  # DAST scan configurations run by the real scanners, finding triage, AI
+  # explanation and chat, Telegram link. The DAST target is the repository's
+  # fixture site, served from this runner through a Cloudflare quick tunnel.
+  # Needs the <ENV>_E2E_EMAIL and <ENV>_E2E_PASSWORD secrets (an account
+  # without MFA); without them the job is skipped with a notice.
+  live-test:
+    name: Live test (${{ needs.target.outputs.name }})
+    needs: [target, deploy]
+    if: ${{ always() && needs.deploy.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      SHA: ${{ needs.target.outputs.sha }}
+      SECUREHUB_LIVE_URL: ${{ format('https://{0}.duckdns.org', vars[format('{0}_DUCKDNS_SUBDOMAIN', needs.target.outputs.prefix)]) }}
+      SECUREHUB_E2E_EMAIL: ${{ secrets[format('{0}_E2E_EMAIL', needs.target.outputs.prefix)] }}
+      SECUREHUB_E2E_PASSWORD: ${{ secrets[format('{0}_E2E_PASSWORD', needs.target.outputs.prefix)] }}
+    steps:
+      - name: Check the test account
+        id: account
+        run: |
+          if [ -n "$SECUREHUB_E2E_EMAIL" ] && [ -n "$SECUREHUB_E2E_PASSWORD" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Live test skipped: set the E2E_EMAIL and E2E_PASSWORD secrets for this environment."
+          fi
+      - name: Check out SecureHub
+        if: ${{ steps.account.outputs.ready == 'true' }}
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+      - name: Set up Node.js
+        if: ${{ steps.account.outputs.ready == 'true' }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22.13.0"
+          cache: npm
+          cache-dependency-path: frontend/web/package-lock.json
+      - name: Install Playwright
+        if: ${{ steps.account.outputs.ready == 'true' }}
+        working-directory: frontend/web
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Serve the DAST fixture site over HTTPS
+        if: ${{ steps.account.outputs.ready == 'true' }}
+        run: |
+          docker build -q -t dast-fixture fixtures/vulnerable-web
+          docker run -d --name dast-fixture -p 127.0.0.1:3999:3000 dast-fixture
+          docker run -d --name tunnel --network host cloudflare/cloudflared:2026.11.2 \
+            tunnel --no-autoupdate --url http://127.0.0.1:3999
+          for _ in $(seq 1 30); do
+            url=$(docker logs tunnel 2>&1 | grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' | head -1)
+            [ -n "$url" ] && break; sleep 2
+          done
+          [ -n "$url" ] || { echo "::error::Tunnel did not start"; exit 1; }
+          for _ in $(seq 1 30); do curl -fsS -o /dev/null "$url" && break; sleep 5; done
+          echo "LIVE_DAST_TARGET=$url" >> "$GITHUB_ENV"
+      - name: Run the live tests
+        if: ${{ steps.account.outputs.ready == 'true' }}
+        working-directory: frontend/web
+        env:
+          LIVE_SHOTS_DIR: ${{ runner.temp }}/live-shots
+          LIVE_REPORT_DIR: ${{ runner.temp }}/live-report
+        run: |
+          mkdir -p "$LIVE_SHOTS_DIR"
+          npx playwright test --config playwright.live.config.ts
+      - name: Summarise the live test
+        if: ${{ always() && steps.account.outputs.ready == 'true' }}
+        run: |
+          log="$RUNNER_TEMP/live-shots/journey-log.json"
+          [ -f "$log" ] || exit 0
+          { echo "### Live test: $SECUREHUB_LIVE_URL"; echo '```'; jq -r '.[] | "\(.id) \(.step): \(.result | tostring)"' "$log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the live test report
+        if: ${{ always() && steps.account.outputs.ready == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-test-report
+          path: |
+            ${{ runner.temp }}/live-report
+            ${{ runner.temp }}/live-shots/journey-log.json
+          retention-days: 30
