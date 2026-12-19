@@ -23,8 +23,10 @@ config:
   # Broad /api/ fixed-window limit. Both values must be positive integers.
   API_RATE_LIMIT_REQUESTS: "120"
   API_RATE_LIMIT_WINDOW_SECONDS: "60"
-  # Room for a full retry of a SAST scan (two Semgrep runs of up to 420 s).
-  SCAN_HARD_DEADLINE_SECONDS: "900"
+  # Counted from when the scan is queued. Room for one full retry of a SAST scan:
+  # two runs of git clone (up to 120 s) plus Semgrep (up to 420 s), the 30-45 s
+  # retry backoff and the scanner start-up.
+  SCAN_HARD_DEADLINE_SECONDS: "1200"
   # The API sees the web proxy as its immediate peer, so forwarded addresses
   # are ignored until that proxy's address is listed here.
   TRUSTED_PROXY_IPS: ""
@@ -74,8 +76,9 @@ scannerScaling:
   maxReplicas: 2
   pollingInterval: 15
   cooldownPeriod: 300
-  # Above the Semgrep timeout below.
-  terminationGracePeriodSeconds: 450
+  # The worker ignores SIGTERM, so a running job has only this long before SIGKILL:
+  # above the git clone timeout (120 s) plus the Semgrep timeout below (420 s).
+  terminationGracePeriodSeconds: 570
 scannerResources:
   # Keep a scanner bounded while leaving room for larger Git checkouts.
   # Raise ephemeral-storage if the largest authorized repository needs more.
