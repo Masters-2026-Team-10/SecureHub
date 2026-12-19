@@ -72,11 +72,24 @@ scannerScaling:
   maxReplicas: 2
   pollingInterval: 15
   cooldownPeriod: 300
+  # The worker ignores SIGTERM, so a running job has only this long before SIGKILL:
+  # the git clone timeout (120 s) plus the Semgrep timeout below (420 s) plus the
+  # result POST timeout (90 s, services/scanners/runtime.py).
+  terminationGracePeriodSeconds: 630
 scannerResources:
   # Keep a scanner bounded while leaving room for larger Git checkouts.
   # Raise ephemeral-storage if the largest authorized repository needs more.
   requests: {cpu: 250m, memory: 1Gi, ephemeral-storage: 2Gi}
   limits: {cpu: "1", memory: 1536Mi, ephemeral-storage: 30Gi}
+scanners:
+  semgrep-worker:
+    # A scan of the test repository takes 204-217 s on preprod; 420 s leaves room
+    # when the node is busy. The full CPU request keeps it from being starved.
+    env:
+      SEMGREP_TIMEOUT_SECONDS: "420"
+    resources:
+      requests: {cpu: "1", memory: 1Gi, ephemeral-storage: 2Gi}
+      limits: {cpu: "1", memory: 1536Mi, ephemeral-storage: 30Gi}
 
 otelCollector:
   tracePercent: "100"
