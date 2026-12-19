@@ -644,8 +644,7 @@ jobs:
     needs: [target, deploy]
     if: ${{ always() && needs.deploy.result == 'success' }}
     runs-on: ubuntu-latest
-    # Room for the SAST and DAST journey steps to each wait out the 20-minute scan deadline.
-    timeout-minutes: 60
+    timeout-minutes: 45
     permissions:
       contents: read
     env:

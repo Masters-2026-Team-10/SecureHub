@@ -23,10 +23,6 @@ config:
   # Broad /api/ fixed-window limit. Both values must be positive integers.
   API_RATE_LIMIT_REQUESTS: "120"
   API_RATE_LIMIT_WINDOW_SECONDS: "60"
-  # Counted from when the scan is queued. Room for one full retry of a SAST scan:
-  # two runs of git clone (up to 120 s) plus Semgrep (up to 420 s), the 30-45 s
-  # retry backoff and the scanner start-up.
-  SCAN_HARD_DEADLINE_SECONDS: "1200"
   # The API sees the web proxy as its immediate peer, so forwarded addresses
   # are ignored until that proxy's address is listed here.
   TRUSTED_PROXY_IPS: ""
