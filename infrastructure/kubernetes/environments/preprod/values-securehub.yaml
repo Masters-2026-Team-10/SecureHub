@@ -73,8 +73,9 @@ scannerScaling:
   pollingInterval: 15
   cooldownPeriod: 300
   # The worker ignores SIGTERM, so a running job has only this long before SIGKILL:
-  # above the git clone timeout (120 s) plus the Semgrep timeout below (420 s).
-  terminationGracePeriodSeconds: 570
+  # the git clone timeout (120 s) plus the Semgrep timeout below (420 s) plus the
+  # result POST timeout (90 s, services/scanners/runtime.py).
+  terminationGracePeriodSeconds: 630
 scannerResources:
   # Keep a scanner bounded while leaving room for larger Git checkouts.
   # Raise ephemeral-storage if the largest authorized repository needs more.
