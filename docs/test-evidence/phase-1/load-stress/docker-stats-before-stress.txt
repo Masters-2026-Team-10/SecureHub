@@ -1,0 +1,14 @@
+NAME                           CPU %     MEM USAGE / LIMIT
+sh-ev-web-1                    0.00%     10.65MiB / 128MiB
+sh-ev-zap-worker-1             0.17%     28.75MiB / 1GiB
+sh-ev-semgrep-worker-1         0.09%     31.01MiB / 1GiB
+sh-ev-scanner-egress-proxy-1   0.00%     18.39MiB / 256MiB
+sh-ev-scans-recovery-1         0.42%     48.31MiB / 384MiB
+sh-ev-platform-1               2.10%     87.95MiB / 384MiB
+sh-ev-scans-outbox-relay-1     0.76%     41.1MiB / 384MiB
+sh-ev-scans-events-1           0.03%     50.48MiB / 384MiB
+sh-ev-findings-consumer-1      0.09%     40.45MiB / 384MiB
+sh-ev-otel-collector-1         0.34%     216.4MiB / 256MiB
+sh-ev-postgres-1               1.45%     29.51MiB / 512MiB
+sh-ev-rabbitmq-1               12.93%    123.9MiB / 7.748GiB
+sh-ev-vulnerable-web-1         0.00%     7.895MiB / 7.748GiB

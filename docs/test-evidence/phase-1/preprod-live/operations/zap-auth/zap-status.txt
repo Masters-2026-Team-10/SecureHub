@@ -1,0 +1,3 @@
+{"scans":[{"reqCount":"859","alertCount":"0","progress":"14","newAlertCount":"0","id":"0","state":"RUNNING"}]}
+{"numberOfMessages":"1013"}
+{"alertsSummary":{"High":0,"Low":19,"Medium":2,"Informational":281}}

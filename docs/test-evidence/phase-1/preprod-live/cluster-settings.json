@@ -1,0 +1,27 @@
+# DOKS cluster settings (doctl kubernetes cluster get) - 2026-12-18T16:45:11Z
+{
+  "name": "securehub-preprod",
+  "region": "sgp1",
+  "version": "1.37.2-do.3",
+  "ha": null,
+  "auto_upgrade": true,
+  "surge_upgrade": true,
+  "vpc_uuid": "1f930c3e-1111-4f60-bde3-730e1a3bee4e",
+  "cluster_subnet": "10.105.0.0/16",
+  "service_subnet": "10.104.32.0/19",
+  "maintenance_policy": {
+    "start_time": "18:00",
+    "duration": "4h0m0s",
+    "day": "sunday"
+  },
+  "node_pools": [
+    {
+      "name": "default",
+      "size": "s-4vcpu-8gb",
+      "auto_scale": true,
+      "min_nodes": 1,
+      "max_nodes": 2,
+      "count": 1
+    }
+  ]
+}

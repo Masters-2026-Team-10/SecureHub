@@ -1,0 +1,18 @@
+# Rate limit, session lifetime and alerting on preprod - 2026-12-18T17:59:08Z
+
+## Rate limit
+For the k6 capacity runs the limit was raised on preprod by hand (kubectl patch of securehub-config,
+API_RATE_LIMIT_REQUESTS=1000000, at 17:00 UTC) so that k6 measured the application, not the limiter;
+nothing was limited in those runs (web log: 502, 200 and 500 only, no 429). The chart value (120 per 60 s)
+was restored at 18:04 UTC and the limiter tested on its own: see rate-limit-test.txt.
+Result: PASS - 429 with Retry-After once a session passes 120 requests in 60 s.
+
+## Session lifetime
+SESSION_HOURS=12
+journey J-01 session cookie: {"httpOnly":true,"secure":true,"sameSite":"Lax","expiresInHours":12}
+Result: PASS - HttpOnly, Secure, SameSite=Lax cookie that expires after 12 hours.
+
+## Alerting
+observability/grafana/alerts/securehub-alerts.json: 7 rules, every query filtered on deployment_environment="production".
+otel-collector log since start: no export failure or rejected-credential line (one info line about the health-check extension only).
+Result: NOT TESTABLE on preprod by design - the rules evaluate production only, so no alert can fire here; telemetry export from preprod works (no export errors). Firing is tested when production exists (Phase 3).

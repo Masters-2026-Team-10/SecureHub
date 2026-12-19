@@ -1,0 +1,12 @@
+# TCP ports on each node's public address from the internet (nc -z, 3 s timeout) - 2026-12-18T16:45:13Z
+node 168.144.247.114
+  22 closed or filtered
+  80 open
+  443 open
+  2379 closed or filtered
+  6443 closed or filtered
+  10250 closed or filtered
+  10255 closed or filtered
+  30000 closed or filtered
+  31000 closed or filtered
+  32767 closed or filtered

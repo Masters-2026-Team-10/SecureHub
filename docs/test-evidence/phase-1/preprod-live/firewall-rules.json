@@ -1,0 +1,176 @@
+# DigitalOcean firewalls (doctl compute firewall list) - 2026-12-18T16:45:10Z
+[
+  {
+    "name": "securehub-preprod-public-web",
+    "status": "succeeded",
+    "tags": [
+      "securehub-preprod"
+    ],
+    "droplet_count": 0,
+    "inbound_rules": [
+      {
+        "protocol": "tcp",
+        "ports": "80",
+        "sources": {
+          "addresses": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "tags": null,
+          "droplet_ids": 0,
+          "load_balancer_uids": null,
+          "kubernetes_ids": null
+        }
+      },
+      {
+        "protocol": "tcp",
+        "ports": "443",
+        "sources": {
+          "addresses": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "tags": null,
+          "droplet_ids": 0,
+          "load_balancer_uids": null,
+          "kubernetes_ids": null
+        }
+      }
+    ],
+    "outbound_rules": []
+  },
+  {
+    "name": "k8s-71bc329f-3f22-4711-ac10-2bbd6acf21f5-worker",
+    "status": "succeeded",
+    "tags": [
+      "k8s:71bc329f-3f22-4711-ac10-2bbd6acf21f5"
+    ],
+    "droplet_count": 0,
+    "inbound_rules": [
+      {
+        "protocol": "icmp",
+        "ports": "0",
+        "sources": {
+          "addresses": [
+            "10.0.0.0/8",
+            "172.16.0.0/12",
+            "192.168.0.0/16"
+          ],
+          "tags": null,
+          "droplet_ids": 0,
+          "load_balancer_uids": null,
+          "kubernetes_ids": null
+        }
+      },
+      {
+        "protocol": "tcp",
+        "ports": "0",
+        "sources": {
+          "addresses": [
+            "10.0.0.0/8",
+            "172.16.0.0/12",
+            "192.168.0.0/16"
+          ],
+          "tags": null,
+          "droplet_ids": 0,
+          "load_balancer_uids": null,
+          "kubernetes_ids": null
+        }
+      },
+      {
+        "protocol": "udp",
+        "ports": "0",
+        "sources": {
+          "addresses": [
+            "10.0.0.0/8",
+            "172.16.0.0/12",
+            "192.168.0.0/16"
+          ],
+          "tags": null,
+          "droplet_ids": 0,
+          "load_balancer_uids": null,
+          "kubernetes_ids": null
+        }
+      }
+    ],
+    "outbound_rules": [
+      {
+        "protocol": "icmp",
+        "ports": "0",
+        "destinations": {
+          "addresses": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "tags": null
+        }
+      },
+      {
+        "protocol": "tcp",
+        "ports": "0",
+        "destinations": {
+          "addresses": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "tags": null
+        }
+      },
+      {
+        "protocol": "udp",
+        "ports": "0",
+        "destinations": {
+          "addresses": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "tags": null
+        }
+      }
+    ]
+  },
+  {
+    "name": "k8s-public-access-71bc329f-3f22-4711-ac10-2bbd6acf21f5",
+    "status": "succeeded",
+    "tags": [
+      "k8s:71bc329f-3f22-4711-ac10-2bbd6acf21f5"
+    ],
+    "droplet_count": 0,
+    "inbound_rules": [],
+    "outbound_rules": [
+      {
+        "protocol": "icmp",
+        "ports": "0",
+        "destinations": {
+          "addresses": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "tags": null
+        }
+      },
+      {
+        "protocol": "tcp",
+        "ports": "0",
+        "destinations": {
+          "addresses": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "tags": null
+        }
+      },
+      {
+        "protocol": "udp",
+        "ports": "0",
+        "destinations": {
+          "addresses": [
+            "0.0.0.0/0",
+            "::/0"
+          ],
+          "tags": null
+        }
+      }
+    ]
+  }
+]

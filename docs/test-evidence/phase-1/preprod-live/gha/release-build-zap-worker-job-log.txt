@@ -1,0 +1,1505 @@
+Build zap-worker	Set up job	﻿2026-12-18T16:18:41.2996909Z Current runner version: '2.338.2'
+Build zap-worker	Set up job	2026-12-18T16:18:41.3017953Z ##[group]Runner Image Provisioner
+Build zap-worker	Set up job	2026-12-18T16:18:41.3018571Z Hosted Compute Agent
+Build zap-worker	Set up job	2026-12-18T16:18:41.3019022Z Version: 20261207.648
+Build zap-worker	Set up job	2026-12-18T16:18:41.3019397Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Build zap-worker	Set up job	2026-12-18T16:18:41.3019881Z Build Date: 2026-12-07T12:11:09Z
+Build zap-worker	Set up job	2026-12-18T16:18:41.3020364Z Worker ID: {f7c37487-ad42-403b-ae68-698a258f8f5f}
+Build zap-worker	Set up job	2026-12-18T16:18:41.3020791Z Region: northcentralus
+Build zap-worker	Set up job	2026-12-18T16:18:41.3021160Z Cloud: Azure
+Build zap-worker	Set up job	2026-12-18T16:18:41.3021495Z ##[endgroup]
+Build zap-worker	Set up job	2026-12-18T16:18:41.3022276Z ##[group]Operating System
+Build zap-worker	Set up job	2026-12-18T16:18:41.3022679Z Ubuntu
+Build zap-worker	Set up job	2026-12-18T16:18:41.3023030Z 26.04.1
+Build zap-worker	Set up job	2026-12-18T16:18:41.3023394Z LTS
+Build zap-worker	Set up job	2026-12-18T16:18:41.3023719Z ##[endgroup]
+Build zap-worker	Set up job	2026-12-18T16:18:41.3024051Z ##[group]Runner Image
+Build zap-worker	Set up job	2026-12-18T16:18:41.3024467Z Image: ubuntu-26.04
+Build zap-worker	Set up job	2026-12-18T16:18:41.3024816Z Version: 20261214.36.1
+Build zap-worker	Set up job	2026-12-18T16:18:41.3025403Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+Build zap-worker	Set up job	2026-12-18T16:18:41.3026436Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+Build zap-worker	Set up job	2026-12-18T16:18:41.3027165Z ##[endgroup]
+Build zap-worker	Set up job	2026-12-18T16:18:41.3027937Z ##[group]GITHUB_TOKEN Permissions
+Build zap-worker	Set up job	2026-12-18T16:18:41.3029265Z Attestations: write
+Build zap-worker	Set up job	2026-12-18T16:18:41.3029622Z Contents: read
+Build zap-worker	Set up job	2026-12-18T16:18:41.3029952Z Metadata: read
+Build zap-worker	Set up job	2026-12-18T16:18:41.3030370Z Packages: write
+Build zap-worker	Set up job	2026-12-18T16:18:41.3030710Z ##[endgroup]
+Build zap-worker	Set up job	2026-12-18T16:18:41.3032116Z Secret source: Actions
+Build zap-worker	Set up job	2026-12-18T16:18:41.3032647Z Cache mode: write
+Build zap-worker	Set up job	2026-12-18T16:18:41.3033123Z Prepare workflow directory
+Build zap-worker	Set up job	2026-12-18T16:18:41.3367852Z Prepare all required actions
+Build zap-worker	Set up job	2026-12-18T16:18:41.3415629Z Getting action download info
+Build zap-worker	Set up job	2026-12-18T16:18:41.6778944Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Build zap-worker	Set up job	2026-12-18T16:18:41.7909448Z Download action repository 'docker/setup-buildx-action@v3' (SHA:8d2750c68a42422c14e847fe6c8ac0403b4cbd6f)
+Build zap-worker	Set up job	2026-12-18T16:18:42.2315895Z Download action repository 'docker/build-push-action@v6' (SHA:10e90e3645eae34f1e60eeb005ba3a3d33f178e8)
+Build zap-worker	Set up job	2026-12-18T16:18:42.6418590Z Download action repository 'docker/login-action@v3' (SHA:c94ce9fb468520275223c153574b00df6fe4bcc9)
+Build zap-worker	Set up job	2026-12-18T16:18:43.0636679Z Download action repository 'actions/attest-build-provenance@v2' (SHA:e8998f949152b193b063cb0ec769d69d929409be)
+Build zap-worker	Set up job	2026-12-18T16:18:43.4456829Z Getting action download info
+Build zap-worker	Set up job	2026-12-18T16:18:43.6379101Z Download action repository 'actions/attest-build-provenance@1176ef556905f349f669722abf30bce1a6e16e01' (SHA:1176ef556905f349f669722abf30bce1a6e16e01)
+Build zap-worker	Set up job	2026-12-18T16:18:43.9369971Z Download action repository 'actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc' (SHA:ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc)
+Build zap-worker	Set up job	2026-12-18T16:18:44.2107272Z Complete job name: Build zap-worker
+Build zap-worker	Check out SecureHub	﻿2026-12-18T16:18:44.2700610Z ##[group]Run actions/checkout@v7
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2700996Z with:
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2701191Z   ref: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2701432Z   persist-credentials: false
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2701628Z   repository: Masters-2026-Team-10/SecureHub
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2703235Z   token: ***
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2703393Z   ssh-strict: true
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2703549Z   ssh-user: git
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2703715Z   clean: true
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2703897Z   sparse-checkout-cone-mode: true
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2704085Z   fetch-depth: 1
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2704239Z   fetch-tags: false
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2704393Z   show-progress: true
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2704556Z   lfs: false
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2704699Z   submodules: false
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2704864Z   set-safe-directory: true
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2705053Z   allow-unsafe-pr-checkout: false
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2705307Z env:
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2705469Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2705663Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2705884Z   HELM_VERSION: v4.3.2
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2706051Z   NAMESPACE: securehub
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2706437Z   CHARTS: infrastructure/kubernetes/charts
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2706688Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2706886Z   PUSH: true
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.2707169Z ##[endgroup]
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3500371Z Syncing repository: Masters-2026-Team-10/SecureHub
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3501800Z ##[group]Getting Git version info
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3502201Z Working directory is '/home/runner/work/SecureHub/SecureHub'
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3502773Z [command]/usr/bin/git version
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3533464Z git version 2.56.1
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3554654Z ##[endgroup]
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3569835Z Temporarily overriding HOME='/home/runner/work/_temp/620cb53c-4560-467e-b65f-1e4fde429815' before making global git config changes
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3576607Z Adding repository directory to the temporary git global config as a safe directory
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3577860Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SecureHub/SecureHub
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3642241Z Deleting the contents of '/home/runner/work/SecureHub/SecureHub'
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3644759Z ##[group]Determining repository object format
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3646290Z ##[endgroup]
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3646569Z ##[group]Initializing the repository
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3650157Z [command]/usr/bin/git init /home/runner/work/SecureHub/SecureHub
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3748939Z hint: Using 'master' as the name for the initial branch. This default branch name
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3749678Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3750210Z hint: to use in all of your new repositories, which will suppress this warning,
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3750599Z hint: call:
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3750838Z hint:
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3751300Z hint: 	git config --global init.defaultBranch <name>
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3751742Z hint:
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3752132Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3752641Z hint: 'development'. The just-created branch can be renamed via this command:
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3753042Z hint:
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3753287Z hint: 	git branch -m <name>
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3753555Z hint:
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3753958Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3761799Z Initialized empty Git repository in /home/runner/work/SecureHub/SecureHub/.git/
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3778095Z [command]/usr/bin/git remote add origin https://github.com/Masters-2026-Team-10/SecureHub
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3831342Z ##[endgroup]
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3831897Z ##[group]Disabling automatic garbage collection
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3834588Z [command]/usr/bin/git config --local gc.auto 0
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3872793Z ##[endgroup]
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3873711Z ##[group]Setting up auth
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3874062Z Removing SSH command configuration
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3877835Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.3910767Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.4292562Z Removing HTTP extra header
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.4300256Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.4340751Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.4567532Z Removing includeIf entries pointing to credentials config files
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.4572372Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.4601619Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.4836548Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-8dc76860-9c03-4948-b2f4-fa7b8d09fd05.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.4870459Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path /home/runner/work/_temp/git-credentials-8dc76860-9c03-4948-b2f4-fa7b8d09fd05.config
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.4897526Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-8dc76860-9c03-4948-b2f4-fa7b8d09fd05.config
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.4954188Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8dc76860-9c03-4948-b2f4-fa7b8d09fd05.config
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.4985388Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8dc76860-9c03-4948-b2f4-fa7b8d09fd05.config
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.5011893Z ##[endgroup]
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.5012321Z ##[group]Fetching the repository
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:44.5016758Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.6622907Z From https://github.com/Masters-2026-Team-10/SecureHub
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.6623531Z  * branch            bf6f17036cea6ddb548fb47d4fda3779f6ebfea0 -> FETCH_HEAD
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.6630837Z [command]/usr/bin/git rev-parse --verify --quiet bf6f17036cea6ddb548fb47d4fda3779f6ebfea0^{object}
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.6657738Z bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.6661627Z ##[endgroup]
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.6662032Z ##[group]Determining the checkout info
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.6667446Z ##[endgroup]
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.6670747Z [command]/usr/bin/git sparse-checkout disable
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.6784870Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.6877443Z ##[group]Checking out the ref
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.6880831Z [command]/usr/bin/git checkout --progress --force bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8566668Z Note: switching to 'bf6f17036cea6ddb548fb47d4fda3779f6ebfea0'.
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8567451Z 
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8567864Z You are in 'detached HEAD' state. You can look around, make experimental
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8568923Z changes and commit them, and you can discard any commits you make in this
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8569524Z state without impacting any branches by switching back to a branch.
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8569742Z 
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8569906Z If you want to create a new branch to retain commits you create, you may
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8570373Z do so (now or later) by using -c with the switch command. Example:
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8570619Z 
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8570714Z   git switch -c <new-branch-name>
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8571315Z 
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8571641Z Or undo this operation with:
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8571785Z 
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8571862Z   git switch -
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8571986Z 
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8572165Z Turn off this advice by setting config variable advice.detachedHead to false
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8572412Z 
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8572786Z HEAD is now at bf6f170 Merge pull request #166 from Masters-2026-Team-10/fix/configmap-credential-keys
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8579575Z ##[endgroup]
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8624870Z [command]/usr/bin/git log -1 --format=%H
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8650484Z bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8658525Z ##[group]Removing auth
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8659018Z Removing SSH command configuration
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8661711Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8697420Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8926901Z Removing HTTP extra header
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8930410Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.8971130Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9196400Z Removing includeIf entries pointing to credentials config files
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9199250Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9221556Z includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9221994Z includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9222301Z includeif.gitdir:/github/workspace/.git.path
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9222510Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9235264Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9258706Z /home/runner/work/_temp/git-credentials-8dc76860-9c03-4948-b2f4-fa7b8d09fd05.config
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9266583Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-8dc76860\-9c03\-4948\-b2f4\-fa7b8d09fd05\.config
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9362018Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9386295Z /home/runner/work/_temp/git-credentials-8dc76860-9c03-4948-b2f4-fa7b8d09fd05.config
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9393468Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-8dc76860\-9c03\-4948\-b2f4\-fa7b8d09fd05\.config
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9474005Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9495528Z /github/runner_temp/git-credentials-8dc76860-9c03-4948-b2f4-fa7b8d09fd05.config
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9500952Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8dc76860\-9c03\-4948\-b2f4\-fa7b8d09fd05\.config
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9572036Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9593623Z /github/runner_temp/git-credentials-8dc76860-9c03-4948-b2f4-fa7b8d09fd05.config
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9598666Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8dc76860\-9c03\-4948\-b2f4\-fa7b8d09fd05\.config
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9669821Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:45.9914744Z Removing credentials config '/home/runner/work/_temp/git-credentials-8dc76860-9c03-4948-b2f4-fa7b8d09fd05.config'
+Build zap-worker	Check out SecureHub	2026-12-18T16:18:46.0068584Z ##[endgroup]
+Build zap-worker	Name the image	﻿2026-12-18T16:18:46.0289157Z ##[group]Run echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/securehub-zap-worker" >> "$GITHUB_OUTPUT"
+Build zap-worker	Name the image	2026-12-18T16:18:46.0289604Z ^[[36;1mecho "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/securehub-zap-worker" >> "$GITHUB_OUTPUT"^[[0m
+Build zap-worker	Name the image	2026-12-18T16:18:46.0322461Z shell: /usr/bin/bash -e {0}
+Build zap-worker	Name the image	2026-12-18T16:18:46.0322621Z env:
+Build zap-worker	Name the image	2026-12-18T16:18:46.0322751Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build zap-worker	Name the image	2026-12-18T16:18:46.0322916Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build zap-worker	Name the image	2026-12-18T16:18:46.0323066Z   HELM_VERSION: v4.3.2
+Build zap-worker	Name the image	2026-12-18T16:18:46.0323195Z   NAMESPACE: securehub
+Build zap-worker	Name the image	2026-12-18T16:18:46.0323335Z   CHARTS: infrastructure/kubernetes/charts
+Build zap-worker	Name the image	2026-12-18T16:18:46.0323512Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build zap-worker	Name the image	2026-12-18T16:18:46.0323676Z   PUSH: true
+Build zap-worker	Name the image	2026-12-18T16:18:46.0323797Z ##[endgroup]
+Build zap-worker	Build arguments	﻿2026-12-18T16:18:46.0555191Z ##[group]Run {
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0555373Z ^[[36;1m{^[[0m
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0555497Z ^[[36;1m  echo "args<<EOF"^[[0m
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0555796Z ^[[36;1m  echo "OS_UPDATES_DATE=$(date -u +%F)"^[[0m
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0555975Z ^[[36;1m  if [ "$IMAGE" = web ]; then^[[0m
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0556140Z ^[[36;1m    echo "AUTH_PROVIDER=cognito"^[[0m
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0556405Z ^[[36;1m    echo "COGNITO_USER_POOL_ID=$COGNITO_USER_POOL_ID"^[[0m
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0556666Z ^[[36;1m    echo "COGNITO_USER_POOL_CLIENT_ID=$COGNITO_USER_POOL_CLIENT_ID"^[[0m
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0556883Z ^[[36;1m    echo "VITE_OTEL_ENABLED=true"^[[0m
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0557230Z ^[[36;1m    echo "VITE_OTEL_SAMPLE_RATE=1"^[[0m
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0557388Z ^[[36;1m  fi^[[0m
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0557506Z ^[[36;1m  echo "EOF"^[[0m
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0557648Z ^[[36;1m} >> "$GITHUB_OUTPUT"^[[0m
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0587481Z shell: /usr/bin/bash -e {0}
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0587631Z env:
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0587765Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0587970Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0588115Z   HELM_VERSION: v4.3.2
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0588256Z   NAMESPACE: securehub
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0588396Z   CHARTS: infrastructure/kubernetes/charts
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0588576Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0588744Z   PUSH: true
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0588864Z   IMAGE: zap-worker
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0589010Z   COGNITO_USER_POOL_ID: ap-southeast-2_9VfPyC4Wx
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0589211Z   COGNITO_USER_POOL_CLIENT_ID: 27bp4q04760p5vrv9igstt352p
+Build zap-worker	Build arguments	2026-12-18T16:18:46.0589388Z ##[endgroup]
+Build zap-worker	Set up Docker Buildx	﻿2026-12-18T16:18:46.0776497Z ##[group]Run docker/setup-buildx-action@v3
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.0776804Z with:
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.0777293Z   driver: docker-container
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.0777509Z   use: true
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.0777692Z   keep-state: false
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.0777932Z   cache-binary: true
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.0778188Z   cleanup: true
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.0778406Z   install: false
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.0778601Z env:
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.0778792Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.0779059Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.0779323Z   HELM_VERSION: v4.3.2
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.0779508Z   NAMESPACE: securehub
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.0779763Z   CHARTS: infrastructure/kubernetes/charts
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.0780012Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.0780338Z   PUSH: true
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.0780553Z ##[endgroup]
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.2504322Z (node:2217) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.2505303Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.2551752Z ##[group]Docker info
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.2581579Z [command]/usr/bin/docker version
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3681346Z Client: Docker Engine - Community
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3683038Z  Version:           29.4.2
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3683492Z  API version:       1.54
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3683832Z  Go version:        go1.26.2
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3684174Z  Git commit:        055a478
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3684567Z  Built:             Fri May  1 10:24:04 2026
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3685011Z  OS/Arch:           linux/amd64
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3685340Z  Context:           default
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3685583Z 
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3685810Z Server: Docker Engine - Community
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3686149Z  Engine:
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3686462Z   Version:          29.4.2
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3686805Z   API version:      1.54 (minimum version 1.40)
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3687292Z   Go version:       go1.26.2
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3687639Z   Git commit:       d329809
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3687972Z   Built:            Fri May  1 10:24:04 2026
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3688330Z   OS/Arch:          linux/amd64
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3688665Z   Experimental:     false
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3688988Z  containerd:
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3689281Z   Version:          v2.4.3
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3689644Z   GitCommit:        4c315d1b6e22360ebab31214e9e4302f503988df
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3690027Z  runc:
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3690347Z   Version:          1.5.3
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3691120Z   GitCommit:        v1.5.3-0-g46365c62
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3691465Z  docker-init:
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3691786Z   Version:          0.19.0
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3692110Z   GitCommit:        de40ad0
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.3732867Z [command]/usr/bin/docker info
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6041611Z Client: Docker Engine - Community
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6042262Z  Version:    29.4.2
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6042633Z  Context:    default
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6042867Z  Debug Mode: false
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6043094Z  Plugins:
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6043276Z   buildx: Docker Buildx (Docker Inc.)
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6043506Z     Version:  v0.39.1
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6043742Z     Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6044030Z   compose: Docker Compose (Docker Inc.)
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6044265Z     Version:  v5.1.3
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6044496Z     Path:     /usr/libexec/docker/cli-plugins/docker-compose
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6044681Z 
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6044757Z Server:
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6044930Z  Containers: 0
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6045099Z   Running: 0
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6045261Z   Paused: 0
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6045421Z   Stopped: 0
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6045581Z  Images: 6
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6045742Z  Server Version: 29.4.2
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6045932Z  Storage Driver: overlayfs
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6046150Z   driver-type: io.containerd.snapshotter.v1
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6046403Z  Logging Driver: json-file
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6046598Z  Cgroup Driver: systemd
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6047446Z  Cgroup Version: 2
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6047614Z  Plugins:
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6047771Z   Volume: local
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6047967Z   Network: bridge host ipvlan macvlan null overlay
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6048296Z   Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6048603Z  CDI spec directories:
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6048779Z   /etc/cdi
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6048933Z   /var/run/cdi
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6049108Z  Swarm: inactive
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6049302Z  Runtimes: io.containerd.runc.v2 runc
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6049526Z  Default Runtime: runc
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6049715Z  Init Binary: docker-init
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6049964Z  containerd version: 4c315d1b6e22360ebab31214e9e4302f503988df
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6050244Z  runc version: v1.5.3-0-g46365c62
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6050452Z  init version: de40ad0
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6050631Z  Security Options:
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6050803Z   apparmor
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6050961Z   seccomp
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6051119Z    Profile: builtin
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6051289Z   cgroupns
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6051462Z  Kernel Version: 7.0.0-1024-azure
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6051683Z  Operating System: Ubuntu 26.04.1 LTS
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6051899Z  OSType: linux
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6052076Z  Architecture: x86_64
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6052253Z  CPUs: 4
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6052409Z  Total Memory: 15.61GiB
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6052587Z  Name: runnervmee2he
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6052782Z  ID: 3d8763d9-c6e9-43a7-a15e-f93fc45e1dc5
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6053020Z  Docker Root Dir: /var/lib/docker
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6053224Z  Debug Mode: false
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6053401Z  Username: githubactions
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6053596Z  Experimental: false
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6053776Z  Insecure Registries:
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6060097Z   ::1/128
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6060283Z   127.0.0.0/8
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6060467Z  Live Restore Enabled: false
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6060690Z  Firewall Backend: iptables
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6060822Z 
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.6067611Z ##[endgroup]
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.7393008Z ##[group]Buildx version
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.7409837Z [command]/usr/bin/docker buildx version
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8075959Z github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8123899Z ##[endgroup]
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8280564Z ##[group]Inspecting default docker context
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8449436Z [
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8449736Z   {
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8449935Z     "Name": "default",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8450202Z     "Metadata": {},
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8450915Z     "Endpoints": {
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8451091Z       "docker": {
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8451321Z         "Host": "unix:///var/run/docker.sock",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8451595Z         "SkipTLSVerify": false
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8451807Z       }
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8451978Z     },
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8452178Z     "TLSMaterial": {},
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8452369Z     "Storage": {
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8452556Z       "MetadataPath": "<IN MEMORY>",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8452786Z       "TLSPath": "<IN MEMORY>"
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8453001Z     }
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8453181Z   }
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8453338Z ]
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8453863Z ##[endgroup]
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.8454224Z ##[group]Creating a new builder instance
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:46.9696487Z [command]/usr/bin/docker buildx create --name builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd --driver docker-container --buildkitd-flags --allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host --use
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:47.0792637Z builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:47.0843839Z ##[endgroup]
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:47.0844502Z ##[group]Booting builder
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:47.0870944Z [command]/usr/bin/docker buildx inspect --bootstrap --builder builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:47.1391703Z #1 [internal] booting buildkit
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:47.2899347Z #1 pulling image moby/buildkit:buildx-stable-1
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:49.1139878Z #1 pulling image moby/buildkit:buildx-stable-1 2.0s done
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:50.0673963Z #1 creating container buildx_buildkit_builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd0
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.5578508Z #1 creating container buildx_buildkit_builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd0 4.5s done
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.5965497Z #1 DONE 7.4s
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6349965Z Name:          builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6350388Z Driver:        docker-container
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6350593Z Last Activity: 2026-12-18 16:18:47 +0000 UTC
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6350736Z 
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6350790Z Nodes:
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6350943Z Name:                  builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd0
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6352086Z Endpoint:              unix:///var/run/docker.sock
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6352343Z Status:                running
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6352799Z BuildKit daemon flags: --allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6353232Z BuildKit version:      v0.35.2
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6353547Z Platforms:             linux/amd64, linux/amd64/v2, linux/amd64/v3, linux/amd64/v4, linux/386
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6353882Z Labels:
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6354093Z  org.mobyproject.buildkit.worker.executor:         oci
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6354449Z  org.mobyproject.buildkit.worker.hostname:         a8a4ca5e91f0
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6354787Z  org.mobyproject.buildkit.worker.network:          host
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6355122Z  org.mobyproject.buildkit.worker.oci.process-mode: sandbox
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6355467Z  org.mobyproject.buildkit.worker.selinux.enabled:  false
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6355807Z  org.mobyproject.buildkit.worker.snapshotter:      overlayfs
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6356091Z GC Policy rule#0:
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6356270Z  All:            false
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6356557Z  Filters:        type==source.local type==exec.cachemount type==source.git.checkout
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6356880Z  Keep Duration:  48h0m0s
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6357197Z  Max Used Space: 488.3MiB
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6357390Z GC Policy rule#1:
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6357567Z  All:            false
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6357751Z  Keep Duration:  1440h0m0s
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6357951Z  Reserved Space: 9.313GiB
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6358150Z  Max Used Space: 93.13GiB
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6358338Z  Min Free Space: 27.01GiB
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6358520Z GC Policy rule#2:
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6358692Z  All:            false
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6358875Z  Reserved Space: 9.313GiB
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6359060Z  Max Used Space: 93.13GiB
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6372993Z  Min Free Space: 27.01GiB
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6373160Z GC Policy rule#3:
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6373281Z  All:            true
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6373409Z  Reserved Space: 9.313GiB
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6373537Z  Max Used Space: 93.13GiB
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6373664Z  Min Free Space: 27.01GiB
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.6406175Z ##[endgroup]
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7222049Z ##[group]Inspect builder
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7238312Z {
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7238564Z   "nodes": [
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7238754Z     {
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7239030Z       "name": "builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd0",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7239348Z       "endpoint": "unix:///var/run/docker.sock",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7239540Z       "status": "running",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7239859Z       "buildkitd-flags": "--allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7240153Z       "buildkit": "v0.35.2",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7240363Z       "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/amd64/v4,linux/386",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7240592Z       "features": {
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7240768Z         "Automatically load images to the Docker Engine image store": true,
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7240972Z         "Cache export": true,
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7241111Z         "Direct push": true,
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7241249Z         "Docker exporter": true,
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7241395Z         "Multi-platform build": true,
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7241544Z         "OCI exporter": true
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7241666Z       },
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7242042Z       "labels": {
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7242196Z         "org.mobyproject.buildkit.worker.executor": "oci",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7242425Z         "org.mobyproject.buildkit.worker.hostname": "a8a4ca5e91f0",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7242653Z         "org.mobyproject.buildkit.worker.network": "host",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7242884Z         "org.mobyproject.buildkit.worker.oci.process-mode": "sandbox",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7243129Z         "org.mobyproject.buildkit.worker.selinux.enabled": "false",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7243484Z         "org.mobyproject.buildkit.worker.snapshotter": "overlayfs"
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7243709Z       },
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7243816Z       "gcPolicy": [
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7243927Z         {
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7244041Z           "all": false,
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7244165Z           "filter": [
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7244344Z             "type==source.local type==exec.cachemount type==source.git.checkout"
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7244542Z           ],
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7244658Z           "keepDuration": "48h0m0s",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7244813Z           "maxUsedSpace": "488.3MiB"
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7244946Z         },
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7245049Z         {
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7245155Z           "all": false,
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7245285Z           "keepDuration": "1440h0m0s",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7245434Z           "reservedSpace": "9.313GiB",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7245603Z           "maxUsedSpace": "93.13GiB",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7245747Z           "minFreeSpace": "27.01GiB"
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7245888Z         },
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7245987Z         {
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7246091Z           "all": false,
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7246220Z           "reservedSpace": "9.313GiB",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7246365Z           "maxUsedSpace": "93.13GiB",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7246509Z           "minFreeSpace": "27.01GiB"
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7246644Z         },
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7246745Z         {
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7246850Z           "all": true,
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7247183Z           "reservedSpace": "9.313GiB",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7247334Z           "maxUsedSpace": "93.13GiB",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7247476Z           "minFreeSpace": "27.01GiB"
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7247606Z         }
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7247711Z       ]
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7247809Z     }
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7247906Z   ],
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7248045Z   "name": "builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7248228Z   "driver": "docker-container",
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7248380Z   "lastActivity": "2026-12-18T16:18:47.000Z"
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7248690Z }
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7248972Z ##[endgroup]
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7249184Z ##[group]BuildKit version
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7249350Z builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd0: v0.35.2
+Build zap-worker	Set up Docker Buildx	2026-12-18T16:18:54.7249600Z ##[endgroup]
+Build zap-worker	Build	﻿2026-12-18T16:18:54.7389965Z ##[group]Run docker/build-push-action@v6
+Build zap-worker	Build	2026-12-18T16:18:54.7390150Z with:
+Build zap-worker	Build	2026-12-18T16:18:54.7390274Z   context: services/scanners
+Build zap-worker	Build	2026-12-18T16:18:54.7390423Z   file: services/scanners/zap/Dockerfile
+Build zap-worker	Build	2026-12-18T16:18:54.7390580Z   platforms: linux/amd64
+Build zap-worker	Build	2026-12-18T16:18:54.7390707Z   load: true
+Build zap-worker	Build	2026-12-18T16:18:54.7390818Z   push: false
+Build zap-worker	Build	2026-12-18T16:18:54.7391051Z   tags: ghcr.io/masters-2026-team-10/securehub-zap-worker:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build zap-worker	Build	2026-12-18T16:18:54.7391322Z   build-args: OS_UPDATES_DATE=2026-12-18
+Build zap-worker	Build	2026-12-18T16:18:54.7391720Z   labels: org.opencontainers.image.source=https://github.com/Masters-2026-Team-10/SecureHub
+Build zap-worker	Build	org.opencontainers.image.revision=bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build zap-worker	Build	
+Build zap-worker	Build	2026-12-18T16:18:54.7392128Z   cache-from: type=gha,scope=zap-worker
+Build zap-worker	Build	2026-12-18T16:18:54.7392330Z   cache-to: type=gha,scope=zap-worker,mode=max,ignore-error=true
+Build zap-worker	Build	2026-12-18T16:18:54.7392525Z   no-cache: false
+Build zap-worker	Build	2026-12-18T16:18:54.7392642Z   pull: false
+Build zap-worker	Build	2026-12-18T16:18:54.7394060Z   github-token: ***
+Build zap-worker	Build	2026-12-18T16:18:54.7394209Z env:
+Build zap-worker	Build	2026-12-18T16:18:54.7394328Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build zap-worker	Build	2026-12-18T16:18:54.7394483Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build zap-worker	Build	2026-12-18T16:18:54.7394629Z   HELM_VERSION: v4.3.2
+Build zap-worker	Build	2026-12-18T16:18:54.7394754Z   NAMESPACE: securehub
+Build zap-worker	Build	2026-12-18T16:18:54.7394889Z   CHARTS: infrastructure/kubernetes/charts
+Build zap-worker	Build	2026-12-18T16:18:54.7395060Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build zap-worker	Build	2026-12-18T16:18:54.7395223Z   PUSH: true
+Build zap-worker	Build	2026-12-18T16:18:54.7395337Z ##[endgroup]
+Build zap-worker	Build	2026-12-18T16:18:54.8937364Z (node:2726) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build zap-worker	Build	2026-12-18T16:18:54.8938013Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build zap-worker	Build	2026-12-18T16:18:54.8950187Z ##[group]GitHub Actions runtime token ACs
+Build zap-worker	Build	2026-12-18T16:18:54.8955822Z refs/heads/master: read/write
+Build zap-worker	Build	2026-12-18T16:18:54.8956316Z ##[endgroup]
+Build zap-worker	Build	2026-12-18T16:18:54.8956533Z ##[group]Docker info
+Build zap-worker	Build	2026-12-18T16:18:54.8980787Z [command]/usr/bin/docker version
+Build zap-worker	Build	2026-12-18T16:18:54.9177721Z Client: Docker Engine - Community
+Build zap-worker	Build	2026-12-18T16:18:54.9178076Z  Version:           29.4.2
+Build zap-worker	Build	2026-12-18T16:18:54.9178280Z  API version:       1.54
+Build zap-worker	Build	2026-12-18T16:18:54.9178479Z  Go version:        go1.26.2
+Build zap-worker	Build	2026-12-18T16:18:54.9178678Z  Git commit:        055a478
+Build zap-worker	Build	2026-12-18T16:18:54.9178885Z  Built:             Fri May  1 10:24:04 2026
+Build zap-worker	Build	2026-12-18T16:18:54.9179121Z  OS/Arch:           linux/amd64
+Build zap-worker	Build	2026-12-18T16:18:54.9179324Z  Context:           default
+Build zap-worker	Build	2026-12-18T16:18:54.9179449Z 
+Build zap-worker	Build	2026-12-18T16:18:54.9179543Z Server: Docker Engine - Community
+Build zap-worker	Build	2026-12-18T16:18:54.9179747Z  Engine:
+Build zap-worker	Build	2026-12-18T16:18:54.9179911Z   Version:          29.4.2
+Build zap-worker	Build	2026-12-18T16:18:54.9180124Z   API version:      1.54 (minimum version 1.40)
+Build zap-worker	Build	2026-12-18T16:18:54.9180402Z   Go version:       go1.26.2
+Build zap-worker	Build	2026-12-18T16:18:54.9180594Z   Git commit:       d329809
+Build zap-worker	Build	2026-12-18T16:18:54.9180792Z   Built:            Fri May  1 10:24:04 2026
+Build zap-worker	Build	2026-12-18T16:18:54.9181017Z   OS/Arch:          linux/amd64
+Build zap-worker	Build	2026-12-18T16:18:54.9181232Z   Experimental:     false
+Build zap-worker	Build	2026-12-18T16:18:54.9181418Z  containerd:
+Build zap-worker	Build	2026-12-18T16:18:54.9181590Z   Version:          v2.4.3
+Build zap-worker	Build	2026-12-18T16:18:54.9181825Z   GitCommit:        4c315d1b6e22360ebab31214e9e4302f503988df
+Build zap-worker	Build	2026-12-18T16:18:54.9182074Z  runc:
+Build zap-worker	Build	2026-12-18T16:18:54.9182232Z   Version:          1.5.3
+Build zap-worker	Build	2026-12-18T16:18:54.9182426Z   GitCommit:        v1.5.3-0-g46365c62
+Build zap-worker	Build	2026-12-18T16:18:54.9182639Z  docker-init:
+Build zap-worker	Build	2026-12-18T16:18:54.9182805Z   Version:          0.19.0
+Build zap-worker	Build	2026-12-18T16:18:54.9182990Z   GitCommit:        de40ad0
+Build zap-worker	Build	2026-12-18T16:18:54.9220045Z [command]/usr/bin/docker info
+Build zap-worker	Build	2026-12-18T16:18:54.9874173Z Client: Docker Engine - Community
+Build zap-worker	Build	2026-12-18T16:18:54.9887103Z  Version:    29.4.2
+Build zap-worker	Build	2026-12-18T16:18:54.9887787Z  Context:    default
+Build zap-worker	Build	2026-12-18T16:18:54.9887999Z  Debug Mode: false
+Build zap-worker	Build	2026-12-18T16:18:54.9888340Z  Plugins:
+Build zap-worker	Build	2026-12-18T16:18:54.9888520Z   buildx: Docker Buildx (Docker Inc.)
+Build zap-worker	Build	2026-12-18T16:18:54.9888752Z     Version:  v0.39.1
+Build zap-worker	Build	2026-12-18T16:18:54.9888999Z     Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+Build zap-worker	Build	2026-12-18T16:18:54.9889560Z   compose: Docker Compose (Docker Inc.)
+Build zap-worker	Build	2026-12-18T16:18:54.9889853Z     Version:  v5.1.3
+Build zap-worker	Build	2026-12-18T16:18:54.9890084Z     Path:     /usr/libexec/docker/cli-plugins/docker-compose
+Build zap-worker	Build	2026-12-18T16:18:54.9890275Z 
+Build zap-worker	Build	2026-12-18T16:18:54.9890348Z Server:
+Build zap-worker	Build	2026-12-18T16:18:54.9890509Z  Containers: 1
+Build zap-worker	Build	2026-12-18T16:18:54.9890683Z   Running: 1
+Build zap-worker	Build	2026-12-18T16:18:54.9890877Z   Paused: 0
+Build zap-worker	Build	2026-12-18T16:18:54.9891038Z   Stopped: 0
+Build zap-worker	Build	2026-12-18T16:18:54.9891199Z  Images: 7
+Build zap-worker	Build	2026-12-18T16:18:54.9891365Z  Server Version: 29.4.2
+Build zap-worker	Build	2026-12-18T16:18:54.9891558Z  Storage Driver: overlayfs
+Build zap-worker	Build	2026-12-18T16:18:54.9891782Z   driver-type: io.containerd.snapshotter.v1
+Build zap-worker	Build	2026-12-18T16:18:54.9892031Z  Logging Driver: json-file
+Build zap-worker	Build	2026-12-18T16:18:54.9892245Z  Cgroup Driver: systemd
+Build zap-worker	Build	2026-12-18T16:18:54.9892442Z  Cgroup Version: 2
+Build zap-worker	Build	2026-12-18T16:18:54.9892640Z  Plugins:
+Build zap-worker	Build	2026-12-18T16:18:54.9892804Z   Volume: local
+Build zap-worker	Build	2026-12-18T16:18:54.9893013Z   Network: bridge host ipvlan macvlan null overlay
+Build zap-worker	Build	2026-12-18T16:18:54.9893370Z   Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+Build zap-worker	Build	2026-12-18T16:18:54.9893696Z  CDI spec directories:
+Build zap-worker	Build	2026-12-18T16:18:54.9893901Z   /etc/cdi
+Build zap-worker	Build	2026-12-18T16:18:54.9894062Z   /var/run/cdi
+Build zap-worker	Build	2026-12-18T16:18:54.9894236Z  Swarm: inactive
+Build zap-worker	Build	2026-12-18T16:18:54.9894438Z  Runtimes: io.containerd.runc.v2 runc
+Build zap-worker	Build	2026-12-18T16:18:54.9894696Z  Default Runtime: runc
+Build zap-worker	Build	2026-12-18T16:18:54.9894916Z  Init Binary: docker-init
+Build zap-worker	Build	2026-12-18T16:18:54.9895187Z  containerd version: 4c315d1b6e22360ebab31214e9e4302f503988df
+Build zap-worker	Build	2026-12-18T16:18:54.9895472Z  runc version: v1.5.3-0-g46365c62
+Build zap-worker	Build	2026-12-18T16:18:54.9895689Z  init version: de40ad0
+Build zap-worker	Build	2026-12-18T16:18:54.9895874Z  Security Options:
+Build zap-worker	Build	2026-12-18T16:18:54.9896058Z   apparmor
+Build zap-worker	Build	2026-12-18T16:18:54.9896225Z   seccomp
+Build zap-worker	Build	2026-12-18T16:18:54.9896395Z    Profile: builtin
+Build zap-worker	Build	2026-12-18T16:18:54.9896566Z   cgroupns
+Build zap-worker	Build	2026-12-18T16:18:54.9896732Z  Kernel Version: 7.0.0-1024-azure
+Build zap-worker	Build	2026-12-18T16:18:54.9897411Z  Operating System: Ubuntu 26.04.1 LTS
+Build zap-worker	Build	2026-12-18T16:18:54.9897654Z  OSType: linux
+Build zap-worker	Build	2026-12-18T16:18:54.9897834Z  Architecture: x86_64
+Build zap-worker	Build	2026-12-18T16:18:54.9898032Z  CPUs: 4
+Build zap-worker	Build	2026-12-18T16:18:54.9898203Z  Total Memory: 15.61GiB
+Build zap-worker	Build	2026-12-18T16:18:54.9898398Z  Name: runnervmee2he
+Build zap-worker	Build	2026-12-18T16:18:54.9898600Z  ID: 3d8763d9-c6e9-43a7-a15e-f93fc45e1dc5
+Build zap-worker	Build	2026-12-18T16:18:54.9898874Z  Docker Root Dir: /var/lib/docker
+Build zap-worker	Build	2026-12-18T16:18:54.9899093Z  Debug Mode: false
+Build zap-worker	Build	2026-12-18T16:18:54.9899291Z  Username: githubactions
+Build zap-worker	Build	2026-12-18T16:18:54.9899487Z  Experimental: false
+Build zap-worker	Build	2026-12-18T16:18:54.9899675Z  Insecure Registries:
+Build zap-worker	Build	2026-12-18T16:18:54.9899888Z   ::1/128
+Build zap-worker	Build	2026-12-18T16:18:54.9900044Z   127.0.0.0/8
+Build zap-worker	Build	2026-12-18T16:18:54.9900224Z  Live Restore Enabled: false
+Build zap-worker	Build	2026-12-18T16:18:54.9900444Z  Firewall Backend: iptables
+Build zap-worker	Build	2026-12-18T16:18:54.9900573Z 
+Build zap-worker	Build	2026-12-18T16:18:54.9900893Z ##[endgroup]
+Build zap-worker	Build	2026-12-18T16:18:54.9901233Z ##[group]Proxy configuration
+Build zap-worker	Build	2026-12-18T16:18:54.9901457Z No proxy configuration found
+Build zap-worker	Build	2026-12-18T16:18:54.9901786Z ##[endgroup]
+Build zap-worker	Build	2026-12-18T16:18:55.0478755Z ##[group]Buildx version
+Build zap-worker	Build	2026-12-18T16:18:55.0493650Z [command]/usr/bin/docker buildx version
+Build zap-worker	Build	2026-12-18T16:18:55.0987312Z github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+Build zap-worker	Build	2026-12-18T16:18:55.1029501Z ##[endgroup]
+Build zap-worker	Build	2026-12-18T16:18:55.1029905Z ##[group]Builder info
+Build zap-worker	Build	2026-12-18T16:18:55.1960517Z {
+Build zap-worker	Build	2026-12-18T16:18:55.1960828Z   "nodes": [
+Build zap-worker	Build	2026-12-18T16:18:55.1961000Z     {
+Build zap-worker	Build	2026-12-18T16:18:55.1961183Z       "name": "builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd0",
+Build zap-worker	Build	2026-12-18T16:18:55.1961417Z       "endpoint": "unix:///var/run/docker.sock",
+Build zap-worker	Build	2026-12-18T16:18:55.1961592Z       "status": "running",
+Build zap-worker	Build	2026-12-18T16:18:55.1961902Z       "buildkitd-flags": "--allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host",
+Build zap-worker	Build	2026-12-18T16:18:55.1962510Z       "buildkit": "v0.35.2",
+Build zap-worker	Build	2026-12-18T16:18:55.1962734Z       "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/amd64/v4,linux/386",
+Build zap-worker	Build	2026-12-18T16:18:55.1962964Z       "features": {
+Build zap-worker	Build	2026-12-18T16:18:55.1963265Z         "Automatically load images to the Docker Engine image store": true,
+Build zap-worker	Build	2026-12-18T16:18:55.1963473Z         "Cache export": true,
+Build zap-worker	Build	2026-12-18T16:18:55.1963923Z         "Direct push": true,
+Build zap-worker	Build	2026-12-18T16:18:55.1964214Z         "Docker exporter": true,
+Build zap-worker	Build	2026-12-18T16:18:55.1964462Z         "Multi-platform build": true,
+Build zap-worker	Build	2026-12-18T16:18:55.1964696Z         "OCI exporter": true
+Build zap-worker	Build	2026-12-18T16:18:55.1964911Z       },
+Build zap-worker	Build	2026-12-18T16:18:55.1965122Z       "labels": {
+Build zap-worker	Build	2026-12-18T16:18:55.1965381Z         "org.mobyproject.buildkit.worker.executor": "oci",
+Build zap-worker	Build	2026-12-18T16:18:55.1965674Z         "org.mobyproject.buildkit.worker.hostname": "a8a4ca5e91f0",
+Build zap-worker	Build	2026-12-18T16:18:55.1966045Z         "org.mobyproject.buildkit.worker.network": "host",
+Build zap-worker	Build	2026-12-18T16:18:55.1966355Z         "org.mobyproject.buildkit.worker.oci.process-mode": "sandbox",
+Build zap-worker	Build	2026-12-18T16:18:55.1966720Z         "org.mobyproject.buildkit.worker.selinux.enabled": "false",
+Build zap-worker	Build	2026-12-18T16:18:55.1967252Z         "org.mobyproject.buildkit.worker.snapshotter": "overlayfs"
+Build zap-worker	Build	2026-12-18T16:18:55.1967518Z       },
+Build zap-worker	Build	2026-12-18T16:18:55.1967744Z       "gcPolicy": [
+Build zap-worker	Build	2026-12-18T16:18:55.1967930Z         {
+Build zap-worker	Build	2026-12-18T16:18:55.1968131Z           "all": false,
+Build zap-worker	Build	2026-12-18T16:18:55.1982000Z           "filter": [
+Build zap-worker	Build	2026-12-18T16:18:55.1982230Z             "type==source.local type==exec.cachemount type==source.git.checkout"
+Build zap-worker	Build	2026-12-18T16:18:55.1982482Z           ],
+Build zap-worker	Build	2026-12-18T16:18:55.1982635Z           "keepDuration": "48h0m0s",
+Build zap-worker	Build	2026-12-18T16:18:55.1982804Z           "maxUsedSpace": "488.3MiB"
+Build zap-worker	Build	2026-12-18T16:18:55.1982948Z         },
+Build zap-worker	Build	2026-12-18T16:18:55.1983054Z         {
+Build zap-worker	Build	2026-12-18T16:18:55.1983178Z           "all": false,
+Build zap-worker	Build	2026-12-18T16:18:55.1983322Z           "keepDuration": "1440h0m0s",
+Build zap-worker	Build	2026-12-18T16:18:55.1983497Z           "reservedSpace": "9.313GiB",
+Build zap-worker	Build	2026-12-18T16:18:55.1983651Z           "maxUsedSpace": "93.13GiB",
+Build zap-worker	Build	2026-12-18T16:18:55.1983800Z           "minFreeSpace": "27.01GiB"
+Build zap-worker	Build	2026-12-18T16:18:55.1983947Z         },
+Build zap-worker	Build	2026-12-18T16:18:55.1984053Z         {
+Build zap-worker	Build	2026-12-18T16:18:55.1984176Z           "all": false,
+Build zap-worker	Build	2026-12-18T16:18:55.1984309Z           "reservedSpace": "9.313GiB",
+Build zap-worker	Build	2026-12-18T16:18:55.1984457Z           "maxUsedSpace": "93.13GiB",
+Build zap-worker	Build	2026-12-18T16:18:55.1984642Z           "minFreeSpace": "27.01GiB"
+Build zap-worker	Build	2026-12-18T16:18:55.1984858Z         },
+Build zap-worker	Build	2026-12-18T16:18:55.1985050Z         {
+Build zap-worker	Build	2026-12-18T16:18:55.1985226Z           "all": true,
+Build zap-worker	Build	2026-12-18T16:18:55.1985427Z           "reservedSpace": "9.313GiB",
+Build zap-worker	Build	2026-12-18T16:18:55.1985621Z           "maxUsedSpace": "93.13GiB",
+Build zap-worker	Build	2026-12-18T16:18:55.1985766Z           "minFreeSpace": "27.01GiB"
+Build zap-worker	Build	2026-12-18T16:18:55.1985905Z         }
+Build zap-worker	Build	2026-12-18T16:18:55.1986019Z       ]
+Build zap-worker	Build	2026-12-18T16:18:55.1986125Z     }
+Build zap-worker	Build	2026-12-18T16:18:55.1986226Z   ],
+Build zap-worker	Build	2026-12-18T16:18:55.1986380Z   "name": "builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd",
+Build zap-worker	Build	2026-12-18T16:18:55.1986572Z   "driver": "docker-container",
+Build zap-worker	Build	2026-12-18T16:18:55.1986729Z   "lastActivity": "2026-12-18T16:18:47.000Z"
+Build zap-worker	Build	2026-12-18T16:18:55.1986879Z }
+Build zap-worker	Build	2026-12-18T16:18:55.1987389Z ##[endgroup]
+Build zap-worker	Build	2026-12-18T16:18:55.3396061Z [command]/usr/bin/docker buildx build --build-arg OS_UPDATES_DATE=2026-12-18 --cache-from type=gha,scope=zap-worker --cache-to type=gha,scope=zap-worker,mode=max,ignore-error=true --file services/scanners/zap/Dockerfile --iidfile /home/runner/work/_temp/docker-actions-toolkit-vVpE2h/build-iidfile-2c0d7f0f31.txt --label org.opencontainers.image.source=https://github.com/Masters-2026-Team-10/SecureHub --label org.opencontainers.image.revision=bf6f17036cea6ddb548fb47d4fda3779f6ebfea0 --platform linux/amd64 --tag ghcr.io/masters-2026-team-10/securehub-zap-worker:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0 --load --metadata-file /home/runner/work/_temp/docker-actions-toolkit-vVpE2h/build-metadata-1049b65e77.json services/scanners
+Build zap-worker	Build	2026-12-18T16:18:55.6645170Z #0 building with "builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd" instance using docker-container driver
+Build zap-worker	Build	2026-12-18T16:18:55.6645490Z 
+Build zap-worker	Build	2026-12-18T16:18:55.6645571Z #1 [internal] load build definition from Dockerfile
+Build zap-worker	Build	2026-12-18T16:18:55.6645777Z #1 transferring dockerfile: 1.69kB 0.0s done
+Build zap-worker	Build	2026-12-18T16:18:55.6646216Z #1 DONE 0.0s
+Build zap-worker	Build	2026-12-18T16:18:55.6646286Z 
+Build zap-worker	Build	2026-12-18T16:18:55.6646388Z #2 [internal] load metadata for ghcr.io/zaproxy/zaproxy:stable
+Build zap-worker	Build	2026-12-18T16:18:56.2520092Z #2 DONE 0.7s
+Build zap-worker	Build	2026-12-18T16:18:56.4149284Z 
+Build zap-worker	Build	2026-12-18T16:18:56.4149885Z #3 [internal] load .dockerignore
+Build zap-worker	Build	2026-12-18T16:18:56.4150249Z #3 transferring context: 2B done
+Build zap-worker	Build	2026-12-18T16:18:56.4150430Z #3 DONE 0.0s
+Build zap-worker	Build	2026-12-18T16:18:56.4150505Z 
+Build zap-worker	Build	2026-12-18T16:18:56.4150566Z #4 [internal] load build context
+Build zap-worker	Build	2026-12-18T16:18:56.4150704Z #4 DONE 0.0s
+Build zap-worker	Build	2026-12-18T16:18:56.4150769Z 
+Build zap-worker	Build	2026-12-18T16:18:56.4151003Z #5 [stage-0 1/8] FROM ghcr.io/zaproxy/zaproxy:stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+Build zap-worker	Build	2026-12-18T16:18:56.4151498Z #5 resolve ghcr.io/zaproxy/zaproxy:stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c done
+Build zap-worker	Build	2026-12-18T16:18:56.4151786Z #5 DONE 0.0s
+Build zap-worker	Build	2026-12-18T16:18:56.4151854Z 
+Build zap-worker	Build	2026-12-18T16:18:56.4151939Z #6 importing cache manifest from gha:10888267865314962398
+Build zap-worker	Build	2026-12-18T16:18:56.4831267Z #6 DONE 0.2s
+Build zap-worker	Build	2026-12-18T16:18:56.6568033Z 
+Build zap-worker	Build	2026-12-18T16:18:56.6568649Z #4 [internal] load build context
+Build zap-worker	Build	2026-12-18T16:18:56.6568993Z #4 transferring context: 32.17kB done
+Build zap-worker	Build	2026-12-18T16:18:56.6569234Z #4 DONE 0.0s
+Build zap-worker	Build	2026-12-18T16:18:56.6569348Z 
+Build zap-worker	Build	2026-12-18T16:18:56.6569576Z #7 [stage-0 2/8] RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+Build zap-worker	Build	2026-12-18T16:18:56.6569836Z #7 CACHED
+Build zap-worker	Build	2026-12-18T16:18:56.6569903Z 
+Build zap-worker	Build	2026-12-18T16:18:56.6570436Z #8 [stage-0 3/8] RUN python3 -m pip install --no-cache-dir --target=/opt/securehub-python pika==1.4.4     opentelemetry-sdk==1.45.2 opentelemetry-exporter-otlp-proto-http==1.45.2     && mkdir -p /zap/wrk && chown -R zap:zap /zap/wrk     && python3 -m pip uninstall -y --break-system-packages pip
+Build zap-worker	Build	2026-12-18T16:18:56.6571073Z #8 CACHED
+Build zap-worker	Build	2026-12-18T16:18:56.6571134Z 
+Build zap-worker	Build	2026-12-18T16:18:56.6571401Z #9 [stage-0 4/8] RUN --mount=type=bind,source=zap/build/patch_database_jackson.py,target=/tmp/patch_database_jackson.py     python3 /tmp/patch_database_jackson.py
+Build zap-worker	Build	2026-12-18T16:18:56.6571764Z #9 CACHED
+Build zap-worker	Build	2026-12-18T16:18:56.6571823Z 
+Build zap-worker	Build	2026-12-18T16:18:56.6571945Z #10 [stage-0 5/8] RUN /zap/zap.sh -cmd -addonupdate -addoninstall pscanrulesBeta
+Build zap-worker	Build	2026-12-18T16:18:56.6572157Z #10 CACHED
+Build zap-worker	Build	2026-12-18T16:18:56.6572222Z 
+Build zap-worker	Build	2026-12-18T16:18:56.6572279Z #11 [stage-0 6/8] WORKDIR /app
+Build zap-worker	Build	2026-12-18T16:18:56.6572416Z #11 CACHED
+Build zap-worker	Build	2026-12-18T16:18:56.6572480Z 
+Build zap-worker	Build	2026-12-18T16:18:56.6572596Z #12 [stage-0 7/8] COPY runtime.py securehub_messaging.py scanner_telemetry.py ./
+Build zap-worker	Build	2026-12-18T16:18:56.6572809Z #12 CACHED
+Build zap-worker	Build	2026-12-18T16:18:56.6572867Z 
+Build zap-worker	Build	2026-12-18T16:18:56.6572965Z #13 [stage-0 8/8] COPY zap/worker.py ./worker.py
+Build zap-worker	Build	2026-12-18T16:18:56.7642607Z #13 CACHED
+Build zap-worker	Build	2026-12-18T16:18:56.8840244Z 
+Build zap-worker	Build	2026-12-18T16:18:56.8840832Z #14 exporting to oci image format
+Build zap-worker	Build	2026-12-18T16:18:56.8841128Z #14 exporting layers done
+Build zap-worker	Build	2026-12-18T16:18:56.8841404Z #14 exporting manifest sha256:ea5203a46275855631c2589463ef4480983c72d2c83888aaaeee8c4fcccf0813 0.0s done
+Build zap-worker	Build	2026-12-18T16:18:56.8842018Z #14 exporting config sha256:8dbb407fd48be0ac5e11b5b40c37bc0de749a684820637ac1898883768625b19 done
+Build zap-worker	Build	2026-12-18T16:19:02.0557396Z #14 ...
+Build zap-worker	Build	2026-12-18T16:19:02.0557578Z 
+Build zap-worker	Build	2026-12-18T16:19:02.0557689Z #13 [stage-0 8/8] COPY zap/worker.py ./worker.py
+Build zap-worker	Build	2026-12-18T16:19:02.0558107Z #13 sha256:cc245033826d65ae88a7fa614d2b037f70bd0d5092e3039df316134e49767888 186B / 186B 0.1s done
+Build zap-worker	Build	2026-12-18T16:19:02.0558484Z #13 sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1 32B / 32B 0.1s done
+Build zap-worker	Build	2026-12-18T16:19:02.0558934Z #13 sha256:d62dc27e0abde1f99d6e9d251dad054e4d0e6bd5e409b7cb4c38dd85e2585f20 96B / 96B 0.1s done
+Build zap-worker	Build	2026-12-18T16:19:02.0559292Z #13 sha256:30fc3c614b48586de84c206e00f03138f7ef7c365f8d33ee80ec60b40322cbb5 395B / 395B 0.1s done
+Build zap-worker	Build	2026-12-18T16:19:02.0560088Z #13 sha256:585a37dd2ff34404233dfed5857724a616fdf86089ac3536b03e339b12664dd9 862B / 862B 0.1s done
+Build zap-worker	Build	2026-12-18T16:19:02.0560520Z #13 sha256:de1ac0a4958390f2bda2f81c3738586d935c27fa8f27bb142e89505a51c3e833 194B / 194B 0.1s done
+Build zap-worker	Build	2026-12-18T16:19:02.0561013Z #13 sha256:4a9e93cf9d76a6777f8b403ef5923f61766e63d6f8fb636de2c6b5f3567353d3 130.41MB / 130.41MB 2.7s done
+Build zap-worker	Build	2026-12-18T16:19:02.0561471Z #13 sha256:bdfa679b8853c8086edccb5d6d7a04f8b1352cd5fea0296ba211310a274ffd41 138B / 138B 0.2s done
+Build zap-worker	Build	2026-12-18T16:19:02.0561821Z #13 sha256:425333ba0ad4260836ed2a828f62a43753751a6580f7f11dca2171fde7f983fa 980B / 980B 0.1s done
+Build zap-worker	Build	2026-12-18T16:19:02.0562261Z #13 sha256:225d49f06b316ec2466fa563e9ae2d5da7d5371cc1f7cb5b3cffd42e6f241e9a 361.26MB / 361.26MB 5.0s
+Build zap-worker	Build	2026-12-18T16:19:02.0562620Z #13 sha256:a146975d243392e5bbcaee88903c60c4bed58060d27cdffbee98c9805439979e 960B / 960B 0.1s done
+Build zap-worker	Build	2026-12-18T16:19:02.0563084Z #13 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 28.25MB / 28.25MB 0.9s done
+Build zap-worker	Build	2026-12-18T16:19:02.0563471Z #13 sha256:f78f2bbe26169b88c0444dda52f0a18da6af6271412f27164a072bd2d71b115e 3.37MB / 3.37MB 0.3s done
+Build zap-worker	Build	2026-12-18T16:19:02.0563936Z #13 sha256:866dd595acba90a27b1535d57c8befa03cf1de35354436bdd8f9ba1756c1aa0f 160.43MB / 625.82MB 4.5s
+Build zap-worker	Build	2026-12-18T16:19:02.0564358Z #13 sha256:03b4a5a081218e0c1fa685d945b2ec5451d47b844fc57d95cab923aca4cf0f6a 2.22kB / 2.22kB 0.0s done
+Build zap-worker	Build	2026-12-18T16:19:02.0564764Z #13 sha256:49e30b9de785f551a5d3a3dfce218326efd179ac5e542a21f3b6dab364636e8f 26.73MB / 26.73MB 1.2s done
+Build zap-worker	Build	2026-12-18T16:19:02.0565181Z #13 sha256:5d1201b5958738496ed7d192e88c7539440a02d44a3c75b335882a8e916480be 357B / 357B 0.1s done
+Build zap-worker	Build	2026-12-18T16:19:02.0565549Z #13 sha256:94673a336890232ff97122f8c38347fd1a3b457dbe477fac229c155ded2eda0f 3.48kB / 3.48kB 0.1s done
+Build zap-worker	Build	2026-12-18T16:19:02.0565970Z #13 sha256:885fbf6326caae39ee3d49f7018f4b97f3e9d0fd40c1bc185e11b10553b45fc8 250B / 250B 0.0s done
+Build zap-worker	Build	2026-12-18T16:19:02.0566359Z #13 sha256:0de7844d7a9494440ba7fc5d48f0264b3f5d32c0291832637036f2a483efe888 23.30MB / 23.30MB 2.1s done
+Build zap-worker	Build	2026-12-18T16:19:02.0567471Z #13 sha256:313bf7c2be6a233251298baa3bf84da81eb6dc95202970f0185553bdf096c96f 40.86MB / 40.86MB 1.5s done
+Build zap-worker	Build	2026-12-18T16:19:02.9398408Z #13 sha256:225d49f06b316ec2466fa563e9ae2d5da7d5371cc1f7cb5b3cffd42e6f241e9a 361.26MB / 361.26MB 5.8s done
+Build zap-worker	Build	2026-12-18T16:19:02.9398944Z #13 sha256:b9c515a22848a5361e0f0923c4460b5a0c2339fb1264e8b5ca947f76acfb26bf 3.11kB / 3.11kB 0.1s done
+Build zap-worker	Build	2026-12-18T16:19:02.9399331Z #13 sha256:053dfbc2d8d0e01d98586f0cdbf7a30527432f38aa0ca4a2c0cab9c677ae0bff 2.85kB / 2.85kB 0.0s done
+Build zap-worker	Build	2026-12-18T16:19:02.9399804Z #13 sha256:b5a0496185b096be746c7931113be48689de3be51705dc0eb7608dae6ccdd59c 6.82kB / 6.82kB 0.1s done
+Build zap-worker	Build	2026-12-18T16:19:03.1055065Z #13 sha256:866dd595acba90a27b1535d57c8befa03cf1de35354436bdd8f9ba1756c1aa0f 193.99MB / 625.82MB 5.6s
+Build zap-worker	Build	2026-12-18T16:19:03.1055592Z #13 sha256:684984460939226bee1288a3cfc80ab768ac439c54704660e2dddbeda820ac56 93B / 93B 0.1s done
+Build zap-worker	Build	2026-12-18T16:19:03.1055969Z #13 sha256:4daaf3f331485cf96eaba24aa807c3040ee8b5d50755ec5d86e7ceb32a1d877f 22.72kB / 22.72kB 0.0s done
+Build zap-worker	Build	2026-12-18T16:19:03.1056375Z #13 sha256:befbce3862e176dfc548d555bb9235743a00e8a72b90ed241ea133feef934576 0B / 150.76MB 0.2s
+Build zap-worker	Build	2026-12-18T16:19:03.5557115Z #13 sha256:befbce3862e176dfc548d555bb9235743a00e8a72b90ed241ea133feef934576 15.73MB / 150.76MB 0.6s
+Build zap-worker	Build	2026-12-18T16:19:03.7063176Z #13 sha256:befbce3862e176dfc548d555bb9235743a00e8a72b90ed241ea133feef934576 26.21MB / 150.76MB 0.8s
+Build zap-worker	Build	2026-12-18T16:19:03.8558283Z #13 sha256:befbce3862e176dfc548d555bb9235743a00e8a72b90ed241ea133feef934576 38.80MB / 150.76MB 0.9s
+Build zap-worker	Build	2026-12-18T16:19:04.0060915Z #13 sha256:866dd595acba90a27b1535d57c8befa03cf1de35354436bdd8f9ba1756c1aa0f 226.49MB / 625.82MB 6.5s
+Build zap-worker	Build	2026-12-18T16:19:04.0061632Z #13 sha256:befbce3862e176dfc548d555bb9235743a00e8a72b90ed241ea133feef934576 51.38MB / 150.76MB 1.1s
+Build zap-worker	Build	2026-12-18T16:19:04.1564914Z #13 sha256:befbce3862e176dfc548d555bb9235743a00e8a72b90ed241ea133feef934576 68.16MB / 150.76MB 1.2s
+Build zap-worker	Build	2026-12-18T16:19:04.3062239Z #13 sha256:befbce3862e176dfc548d555bb9235743a00e8a72b90ed241ea133feef934576 80.74MB / 150.76MB 1.4s
+Build zap-worker	Build	2026-12-18T16:19:04.4557929Z #13 sha256:befbce3862e176dfc548d555bb9235743a00e8a72b90ed241ea133feef934576 93.32MB / 150.76MB 1.5s
+Build zap-worker	Build	2026-12-18T16:19:04.6064712Z #13 sha256:befbce3862e176dfc548d555bb9235743a00e8a72b90ed241ea133feef934576 110.10MB / 150.76MB 1.7s
+Build zap-worker	Build	2026-12-18T16:19:04.7555753Z #13 sha256:befbce3862e176dfc548d555bb9235743a00e8a72b90ed241ea133feef934576 122.68MB / 150.76MB 1.8s
+Build zap-worker	Build	2026-12-18T16:19:04.9111224Z #13 sha256:866dd595acba90a27b1535d57c8befa03cf1de35354436bdd8f9ba1756c1aa0f 257.95MB / 625.82MB 7.4s
+Build zap-worker	Build	2026-12-18T16:19:04.9115263Z #13 sha256:befbce3862e176dfc548d555bb9235743a00e8a72b90ed241ea133feef934576 139.46MB / 150.76MB 2.0s
+Build zap-worker	Build	2026-12-18T16:19:05.0562777Z #13 sha256:befbce3862e176dfc548d555bb9235743a00e8a72b90ed241ea133feef934576 150.76MB / 150.76MB 2.1s
+Build zap-worker	Build	2026-12-18T16:19:05.8061641Z #13 sha256:866dd595acba90a27b1535d57c8befa03cf1de35354436bdd8f9ba1756c1aa0f 291.50MB / 625.82MB 8.3s
+Build zap-worker	Build	2026-12-18T16:19:05.8062470Z #13 sha256:befbce3862e176dfc548d555bb9235743a00e8a72b90ed241ea133feef934576 150.76MB / 150.76MB 2.9s done
+Build zap-worker	Build	2026-12-18T16:19:06.7066008Z #13 sha256:866dd595acba90a27b1535d57c8befa03cf1de35354436bdd8f9ba1756c1aa0f 327.16MB / 625.82MB 9.2s
+Build zap-worker	Build	2026-12-18T16:19:07.6060596Z #13 sha256:866dd595acba90a27b1535d57c8befa03cf1de35354436bdd8f9ba1756c1aa0f 361.76MB / 625.82MB 10.1s
+Build zap-worker	Build	2026-12-18T16:19:08.6556017Z #13 sha256:866dd595acba90a27b1535d57c8befa03cf1de35354436bdd8f9ba1756c1aa0f 396.36MB / 625.82MB 11.1s
+Build zap-worker	Build	2026-12-18T16:19:09.7053956Z #13 sha256:866dd595acba90a27b1535d57c8befa03cf1de35354436bdd8f9ba1756c1aa0f 429.92MB / 625.82MB 12.2s
+Build zap-worker	Build	2026-12-18T16:19:10.7559422Z #13 sha256:866dd595acba90a27b1535d57c8befa03cf1de35354436bdd8f9ba1756c1aa0f 465.57MB / 625.82MB 13.2s
+Build zap-worker	Build	2026-12-18T16:19:11.6561340Z #13 sha256:866dd595acba90a27b1535d57c8befa03cf1de35354436bdd8f9ba1756c1aa0f 497.03MB / 625.82MB 14.1s
+Build zap-worker	Build	2026-12-18T16:19:12.5559984Z #13 sha256:866dd595acba90a27b1535d57c8befa03cf1de35354436bdd8f9ba1756c1aa0f 530.58MB / 625.82MB 15.0s
+Build zap-worker	Build	2026-12-18T16:19:13.4559500Z #13 sha256:866dd595acba90a27b1535d57c8befa03cf1de35354436bdd8f9ba1756c1aa0f 564.13MB / 625.82MB 15.9s
+Build zap-worker	Build	2026-12-18T16:19:14.3562698Z #13 sha256:866dd595acba90a27b1535d57c8befa03cf1de35354436bdd8f9ba1756c1aa0f 597.69MB / 625.82MB 16.8s
+Build zap-worker	Build	2026-12-18T16:19:18.3313852Z #13 sha256:866dd595acba90a27b1535d57c8befa03cf1de35354436bdd8f9ba1756c1aa0f 625.82MB / 625.82MB 20.6s done
+Build zap-worker	Build	2026-12-18T16:19:18.3314358Z #13 DONE 21.6s
+Build zap-worker	Build	2026-12-18T16:19:18.3314505Z 
+Build zap-worker	Build	2026-12-18T16:19:18.3314708Z #14 exporting to oci image format
+Build zap-worker	Build	2026-12-18T16:19:18.3314944Z #14 sending tarball
+Build zap-worker	Build	2026-12-18T16:19:43.9493717Z #14 ...
+Build zap-worker	Build	2026-12-18T16:19:43.9494006Z 
+Build zap-worker	Build	2026-12-18T16:19:43.9494078Z #15 importing to docker
+Build zap-worker	Build	2026-12-18T16:19:44.1038396Z #15 DONE 0.0s
+Build zap-worker	Build	2026-12-18T16:19:44.1038630Z 
+Build zap-worker	Build	2026-12-18T16:19:44.1038725Z #14 exporting to oci image format
+Build zap-worker	Build	2026-12-18T16:19:44.1038976Z #14 sending tarball 25.8s done
+Build zap-worker	Build	2026-12-18T16:19:44.1039184Z #14 DONE 47.2s
+Build zap-worker	Build	2026-12-18T16:19:44.1039292Z 
+Build zap-worker	Build	2026-12-18T16:19:44.1039384Z #16 exporting to GitHub Actions Cache
+Build zap-worker	Build	2026-12-18T16:19:44.1039595Z #16 preparing build cache for export
+Build zap-worker	Build	2026-12-18T16:19:44.7707621Z #16 preparing build cache for export 0.8s done
+Build zap-worker	Build	2026-12-18T16:19:44.7708290Z #16 sending cache export
+Build zap-worker	Build	2026-12-18T16:19:46.2145708Z #16 sending cache export 1.4s done
+Build zap-worker	Build	2026-12-18T16:19:46.2146209Z #16 DONE 2.3s
+Build zap-worker	Build	2026-12-18T16:19:48.5218646Z 
+Build zap-worker	Build	2026-12-18T16:19:48.5219251Z #17 resolving provenance for metadata file
+Build zap-worker	Build	2026-12-18T16:19:48.5269841Z #17 DONE 0.0s
+Build zap-worker	Build	2026-12-18T16:19:48.7121526Z ##[group]ImageID
+Build zap-worker	Build	2026-12-18T16:19:48.7121962Z sha256:ea5203a46275855631c2589463ef4480983c72d2c83888aaaeee8c4fcccf0813
+Build zap-worker	Build	2026-12-18T16:19:48.7122476Z ##[endgroup]
+Build zap-worker	Build	2026-12-18T16:19:48.7122883Z ##[group]Digest
+Build zap-worker	Build	2026-12-18T16:19:48.7123173Z sha256:ea5203a46275855631c2589463ef4480983c72d2c83888aaaeee8c4fcccf0813
+Build zap-worker	Build	2026-12-18T16:19:48.7123792Z ##[endgroup]
+Build zap-worker	Build	2026-12-18T16:19:48.7124868Z ##[group]Metadata
+Build zap-worker	Build	2026-12-18T16:19:48.7125080Z {
+Build zap-worker	Build	2026-12-18T16:19:48.7125264Z   "buildx.build.provenance": {
+Build zap-worker	Build	2026-12-18T16:19:48.7125552Z     "builder": {
+Build zap-worker	Build	2026-12-18T16:19:48.7126080Z       "id": ""
+Build zap-worker	Build	2026-12-18T16:19:48.7126254Z     },
+Build zap-worker	Build	2026-12-18T16:19:48.7126500Z     "buildType": "https://mobyproject.org/buildkit@v1",
+Build zap-worker	Build	2026-12-18T16:19:48.7126782Z     "materials": [
+Build zap-worker	Build	2026-12-18T16:19:48.7127091Z       {
+Build zap-worker	Build	2026-12-18T16:19:48.7127675Z         "uri": "pkg:docker/ghcr.io/zaproxy/zaproxy@stable?platform=linux%2Famd64",
+Build zap-worker	Build	2026-12-18T16:19:48.7128046Z         "digest": {
+Build zap-worker	Build	2026-12-18T16:19:48.7128370Z           "sha256": "d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c"
+Build zap-worker	Build	2026-12-18T16:19:48.7128759Z         }
+Build zap-worker	Build	2026-12-18T16:19:48.7128914Z       }
+Build zap-worker	Build	2026-12-18T16:19:48.7129081Z     ],
+Build zap-worker	Build	2026-12-18T16:19:48.7129247Z     "invocation": {
+Build zap-worker	Build	2026-12-18T16:19:48.7129438Z       "configSource": {
+Build zap-worker	Build	2026-12-18T16:19:48.7129663Z         "entryPoint": "Dockerfile"
+Build zap-worker	Build	2026-12-18T16:19:48.7129891Z       },
+Build zap-worker	Build	2026-12-18T16:19:48.7130055Z       "parameters": {
+Build zap-worker	Build	2026-12-18T16:19:48.7130257Z         "frontend": "dockerfile.v0",
+Build zap-worker	Build	2026-12-18T16:19:48.7130461Z         "args": {
+Build zap-worker	Build	2026-12-18T16:19:48.7130658Z           "build-arg:OS_UPDATES_DATE": "2026-12-18",
+Build zap-worker	Build	2026-12-18T16:19:48.7131076Z           "label:org.opencontainers.image.revision": "bf6f17036cea6ddb548fb47d4fda3779f6ebfea0",
+Build zap-worker	Build	2026-12-18T16:19:48.7131635Z           "label:org.opencontainers.image.source": "https://github.com/Masters-2026-Team-10/SecureHub"
+Build zap-worker	Build	2026-12-18T16:19:48.7132046Z         },
+Build zap-worker	Build	2026-12-18T16:19:48.7132212Z         "locals": [
+Build zap-worker	Build	2026-12-18T16:19:48.7132386Z           {
+Build zap-worker	Build	2026-12-18T16:19:48.7132577Z             "name": "context"
+Build zap-worker	Build	2026-12-18T16:19:48.7132778Z           },
+Build zap-worker	Build	2026-12-18T16:19:48.7132943Z           {
+Build zap-worker	Build	2026-12-18T16:19:48.7133117Z             "name": "dockerfile"
+Build zap-worker	Build	2026-12-18T16:19:48.7133321Z           }
+Build zap-worker	Build	2026-12-18T16:19:48.7133477Z         ],
+Build zap-worker	Build	2026-12-18T16:19:48.7133639Z         "root": {
+Build zap-worker	Build	2026-12-18T16:19:48.7133830Z           "configSource": {
+Build zap-worker	Build	2026-12-18T16:19:48.7134043Z             "path": "Dockerfile"
+Build zap-worker	Build	2026-12-18T16:19:48.7134259Z           },
+Build zap-worker	Build	2026-12-18T16:19:48.7134428Z           "request": {
+Build zap-worker	Build	2026-12-18T16:19:48.7134616Z             "args": {
+Build zap-worker	Build	2026-12-18T16:19:48.7134830Z               "build-arg:OS_UPDATES_DATE": "2026-12-18",
+Build zap-worker	Build	2026-12-18T16:19:48.7135231Z               "label:org.opencontainers.image.revision": "bf6f17036cea6ddb548fb47d4fda3779f6ebfea0",
+Build zap-worker	Build	2026-12-18T16:19:48.7135775Z               "label:org.opencontainers.image.source": "https://github.com/Masters-2026-Team-10/SecureHub",
+Build zap-worker	Build	2026-12-18T16:19:48.7136206Z               "vcs:localdir:context": "services/scanners",
+Build zap-worker	Build	2026-12-18T16:19:48.7136509Z               "vcs:localdir:dockerfile": "services/scanners/zap",
+Build zap-worker	Build	2026-12-18T16:19:48.7136851Z               "vcs:revision": "bf6f17036cea6ddb548fb47d4fda3779f6ebfea0",
+Build zap-worker	Build	2026-12-18T16:19:48.7137352Z               "vcs:source": "https://github.com/Masters-2026-Team-10/SecureHub"
+Build zap-worker	Build	2026-12-18T16:19:48.7137640Z             }
+Build zap-worker	Build	2026-12-18T16:19:48.7137816Z           }
+Build zap-worker	Build	2026-12-18T16:19:48.7137969Z         },
+Build zap-worker	Build	2026-12-18T16:19:48.7138142Z         "compatibilityVersion": 30
+Build zap-worker	Build	2026-12-18T16:19:48.7138380Z       },
+Build zap-worker	Build	2026-12-18T16:19:48.7138543Z       "environment": {
+Build zap-worker	Build	2026-12-18T16:19:48.7138736Z         "dockerfileVersion": "1.29.0",
+Build zap-worker	Build	2026-12-18T16:19:48.7138974Z         "github_actor": "github-actions[bot]",
+Build zap-worker	Build	2026-12-18T16:19:48.7139249Z         "github_actor_id": "41898282",
+Build zap-worker	Build	2026-12-18T16:19:48.7139491Z         "github_event_name": "workflow_dispatch",
+Build zap-worker	Build	2026-12-18T16:19:48.7139749Z         "github_event_payload": {
+Build zap-worker	Build	2026-12-18T16:19:48.7139981Z           "inputs": {
+Build zap-worker	Build	2026-12-18T16:19:48.7140174Z             "environment": "preprod",
+Build zap-worker	Build	2026-12-18T16:19:48.7140397Z             "force_all": "true",
+Build zap-worker	Build	2026-12-18T16:19:48.7140610Z             "redeploy": "false"
+Build zap-worker	Build	2026-12-18T16:19:48.7140812Z           },
+Build zap-worker	Build	2026-12-18T16:19:48.7140983Z           "organization": {
+Build zap-worker	Build	2026-12-18T16:19:48.7141305Z             "avatar_url": "https://avatars.githubusercontent.com/u/332900676?v=4",
+Build zap-worker	Build	2026-12-18T16:19:48.7141669Z             "description": null,
+Build zap-worker	Build	2026-12-18T16:19:48.7141999Z             "events_url": "https://api.github.com/orgs/Masters-2026-Team-10/events",
+Build zap-worker	Build	2026-12-18T16:19:48.7142396Z             "hooks_url": "https://api.github.com/orgs/Masters-2026-Team-10/hooks",
+Build zap-worker	Build	2026-12-18T16:19:48.7142600Z             "id": 332900676,
+Build zap-worker	Build	2026-12-18T16:19:48.7142792Z             "issues_url": "https://api.github.com/orgs/Masters-2026-Team-10/issues",
+Build zap-worker	Build	2026-12-18T16:19:48.7143087Z             "login": "Masters-2026-Team-10",
+Build zap-worker	Build	2026-12-18T16:19:48.7143327Z             "members_url": "https://api.github.com/orgs/Masters-2026-Team-10/members{/member}",
+Build zap-worker	Build	2026-12-18T16:19:48.7143577Z             "node_id": "O_kgDOE9epRA",
+Build zap-worker	Build	2026-12-18T16:19:48.7143829Z             "public_members_url": "https://api.github.com/orgs/Masters-2026-Team-10/public_members{/member}",
+Build zap-worker	Build	2026-12-18T16:19:48.7144175Z             "repos_url": "https://api.github.com/orgs/Masters-2026-Team-10/repos",
+Build zap-worker	Build	2026-12-18T16:19:48.7144435Z             "url": "https://api.github.com/orgs/Masters-2026-Team-10"
+Build zap-worker	Build	2026-12-18T16:19:48.7144633Z           },
+Build zap-worker	Build	2026-12-18T16:19:48.7144757Z           "ref": "refs/heads/master",
+Build zap-worker	Build	2026-12-18T16:19:48.7144929Z           "repository": {
+Build zap-worker	Build	2026-12-18T16:19:48.7145081Z             "allow_forking": true,
+Build zap-worker	Build	2026-12-18T16:19:48.7145359Z             "archive_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/{archive_format}{/ref}",
+Build zap-worker	Build	2026-12-18T16:19:48.7145643Z             "archived": false,
+Build zap-worker	Build	2026-12-18T16:19:48.7145902Z             "assignees_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/assignees{/user}",
+Build zap-worker	Build	2026-12-18T16:19:48.7146267Z             "blobs_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/blobs{/sha}",
+Build zap-worker	Build	2026-12-18T16:19:48.7146640Z             "branches_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/branches{/branch}",
+Build zap-worker	Build	2026-12-18T16:19:48.7147490Z             "clone_url": "https://github.com/Masters-2026-Team-10/SecureHub.git",
+Build zap-worker	Build	2026-12-18T16:19:48.7148029Z             "collaborators_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/collaborators{/collaborator}",
+Build zap-worker	Build	2026-12-18T16:19:48.7148641Z             "comments_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/comments{/number}",
+Build zap-worker	Build	2026-12-18T16:19:48.7149163Z             "commits_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/commits{/sha}",
+Build zap-worker	Build	2026-12-18T16:19:48.7149694Z             "compare_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/compare/{base}...{head}",
+Build zap-worker	Build	2026-12-18T16:19:48.7150226Z             "contents_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/contents/{+path}",
+Build zap-worker	Build	2026-12-18T16:19:48.7150735Z             "contributors_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/contributors",
+Build zap-worker	Build	2026-12-18T16:19:48.7151162Z             "created_at": "2026-08-15T06:49:45Z",
+Build zap-worker	Build	2026-12-18T16:19:48.7151412Z             "custom_properties": {},
+Build zap-worker	Build	2026-12-18T16:19:48.7151637Z             "default_branch": "master",
+Build zap-worker	Build	2026-12-18T16:19:48.7152007Z             "deployments_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/deployments",
+Build zap-worker	Build	2026-12-18T16:19:48.7152384Z             "description": null,
+Build zap-worker	Build	2026-12-18T16:19:48.7152596Z             "disabled": false,
+Build zap-worker	Build	2026-12-18T16:19:48.7152919Z             "downloads_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/downloads",
+Build zap-worker	Build	2026-12-18T16:19:48.7153431Z             "events_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/events",
+Build zap-worker	Build	2026-12-18T16:19:48.7153715Z             "fork": false,
+Build zap-worker	Build	2026-12-18T16:19:48.7153877Z             "forks": 0,
+Build zap-worker	Build	2026-12-18T16:19:48.7154025Z             "forks_count": 0,
+Build zap-worker	Build	2026-12-18T16:19:48.7154284Z             "forks_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/forks",
+Build zap-worker	Build	2026-12-18T16:19:48.7154567Z             "full_name": "Masters-2026-Team-10/SecureHub",
+Build zap-worker	Build	2026-12-18T16:19:48.7154885Z             "git_commits_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/commits{/sha}",
+Build zap-worker	Build	2026-12-18T16:19:48.7155266Z             "git_refs_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/refs{/sha}",
+Build zap-worker	Build	2026-12-18T16:19:48.7155788Z             "git_tags_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/tags{/sha}",
+Build zap-worker	Build	2026-12-18T16:19:48.7156101Z             "git_url": "git://github.com/Masters-2026-Team-10/SecureHub.git",
+Build zap-worker	Build	2026-12-18T16:19:48.7156336Z             "has_discussions": false,
+Build zap-worker	Build	2026-12-18T16:19:48.7156588Z             "has_downloads": false,
+Build zap-worker	Build	2026-12-18T16:19:48.7156752Z             "has_issues": true,
+Build zap-worker	Build	2026-12-18T16:19:48.7156895Z             "has_pages": false,
+Build zap-worker	Build	2026-12-18T16:19:48.7157245Z             "has_projects": true,
+Build zap-worker	Build	2026-12-18T16:19:48.7157419Z             "has_pull_requests": true,
+Build zap-worker	Build	2026-12-18T16:19:48.7157568Z             "has_wiki": false,
+Build zap-worker	Build	2026-12-18T16:19:48.7157723Z             "homepage": null,
+Build zap-worker	Build	2026-12-18T16:19:48.7157955Z             "hooks_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/hooks",
+Build zap-worker	Build	2026-12-18T16:19:48.7158244Z             "html_url": "https://github.com/Masters-2026-Team-10/SecureHub",
+Build zap-worker	Build	2026-12-18T16:19:48.7158472Z             "id": 1334862201,
+Build zap-worker	Build	2026-12-18T16:19:48.7158635Z             "is_template": false,
+Build zap-worker	Build	2026-12-18T16:19:48.7158984Z             "issue_comment_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues/comments{/number}",
+Build zap-worker	Build	2026-12-18T16:19:48.7159426Z             "issue_events_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues/events{/number}",
+Build zap-worker	Build	2026-12-18T16:19:48.7159810Z             "issues_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues{/number}",
+Build zap-worker	Build	2026-12-18T16:19:48.7160167Z             "keys_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/keys{/key_id}",
+Build zap-worker	Build	2026-12-18T16:19:48.7160507Z             "labels_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/labels{/name}",
+Build zap-worker	Build	2026-12-18T16:19:48.7160773Z             "language": "Python",
+Build zap-worker	Build	2026-12-18T16:19:48.7161019Z             "languages_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/languages",
+Build zap-worker	Build	2026-12-18T16:19:48.7161284Z             "license": null,
+Build zap-worker	Build	2026-12-18T16:19:48.7161515Z             "merges_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/merges",
+Build zap-worker	Build	2026-12-18T16:19:48.7161871Z             "milestones_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/milestones{/number}",
+Build zap-worker	Build	2026-12-18T16:19:48.7162160Z             "mirror_url": null,
+Build zap-worker	Build	2026-12-18T16:19:48.7162319Z             "name": "SecureHub",
+Build zap-worker	Build	2026-12-18T16:19:48.7162464Z             "node_id": "R_kgDOT5BheQ",
+Build zap-worker	Build	2026-12-18T16:19:48.7162800Z             "notifications_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/notifications{?since,all,participating}",
+Build zap-worker	Build	2026-12-18T16:19:48.7163144Z             "open_issues": 19,
+Build zap-worker	Build	2026-12-18T16:19:48.7163290Z             "open_issues_count": 19,
+Build zap-worker	Build	2026-12-18T16:19:48.7163449Z             "owner": {
+Build zap-worker	Build	2026-12-18T16:19:48.7163658Z               "avatar_url": "https://avatars.githubusercontent.com/u/332900676?v=4",
+Build zap-worker	Build	2026-12-18T16:19:48.7163973Z               "events_url": "https://api.github.com/users/Masters-2026-Team-10/events{/privacy}",
+Build zap-worker	Build	2026-12-18T16:19:48.7164314Z               "followers_url": "https://api.github.com/users/Masters-2026-Team-10/followers",
+Build zap-worker	Build	2026-12-18T16:19:48.7164648Z               "following_url": "https://api.github.com/users/Masters-2026-Team-10/following{/other_user}",
+Build zap-worker	Build	2026-12-18T16:19:48.7164997Z               "gists_url": "https://api.github.com/users/Masters-2026-Team-10/gists{/gist_id}",
+Build zap-worker	Build	2026-12-18T16:19:48.7165252Z               "gravatar_id": "",
+Build zap-worker	Build	2026-12-18T16:19:48.7165442Z               "html_url": "https://github.com/Masters-2026-Team-10",
+Build zap-worker	Build	2026-12-18T16:19:48.7165643Z               "id": 332900676,
+Build zap-worker	Build	2026-12-18T16:19:48.7165795Z               "login": "Masters-2026-Team-10",
+Build zap-worker	Build	2026-12-18T16:19:48.7165981Z               "node_id": "O_kgDOE9epRA",
+Build zap-worker	Build	2026-12-18T16:19:48.7166224Z               "organizations_url": "https://api.github.com/users/Masters-2026-Team-10/orgs",
+Build zap-worker	Build	2026-12-18T16:19:48.7166575Z               "received_events_url": "https://api.github.com/users/Masters-2026-Team-10/received_events",
+Build zap-worker	Build	2026-12-18T16:19:48.7166890Z               "repos_url": "https://api.github.com/users/Masters-2026-Team-10/repos",
+Build zap-worker	Build	2026-12-18T16:19:48.7167481Z               "site_admin": false,
+Build zap-worker	Build	2026-12-18T16:19:48.7167780Z               "starred_url": "https://api.github.com/users/Masters-2026-Team-10/starred{/owner}{/repo}",
+Build zap-worker	Build	2026-12-18T16:19:48.7168226Z               "subscriptions_url": "https://api.github.com/users/Masters-2026-Team-10/subscriptions",
+Build zap-worker	Build	2026-12-18T16:19:48.7168486Z               "type": "Organization",
+Build zap-worker	Build	2026-12-18T16:19:48.7168689Z               "url": "https://api.github.com/users/Masters-2026-Team-10",
+Build zap-worker	Build	2026-12-18T16:19:48.7168903Z               "user_view_type": "public"
+Build zap-worker	Build	2026-12-18T16:19:48.7169067Z             },
+Build zap-worker	Build	2026-12-18T16:19:48.7169204Z             "private": false,
+Build zap-worker	Build	2026-12-18T16:19:48.7169373Z             "pull_request_creation_policy": "all",
+Build zap-worker	Build	2026-12-18T16:19:48.7169652Z             "pulls_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/pulls{/number}",
+Build zap-worker	Build	2026-12-18T16:19:48.7169919Z             "pushed_at": "2026-12-18T16:15:24Z",
+Build zap-worker	Build	2026-12-18T16:19:48.7170190Z             "releases_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/releases{/id}",
+Build zap-worker	Build	2026-12-18T16:19:48.7170464Z             "size": 40392,
+Build zap-worker	Build	2026-12-18T16:19:48.7170659Z             "ssh_url": "git@github.com:Masters-2026-Team-10/SecureHub.git",
+Build zap-worker	Build	2026-12-18T16:19:48.7170879Z             "stargazers_count": 0,
+Build zap-worker	Build	2026-12-18T16:19:48.7171134Z             "stargazers_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/stargazers",
+Build zap-worker	Build	2026-12-18T16:19:48.7171500Z             "statuses_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/statuses/{sha}",
+Build zap-worker	Build	2026-12-18T16:19:48.7171855Z             "subscribers_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/subscribers",
+Build zap-worker	Build	2026-12-18T16:19:48.7172237Z             "subscription_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/subscription",
+Build zap-worker	Build	2026-12-18T16:19:48.7172546Z             "svn_url": "https://github.com/Masters-2026-Team-10/SecureHub",
+Build zap-worker	Build	2026-12-18T16:19:48.7172842Z             "tags_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/tags",
+Build zap-worker	Build	2026-12-18T16:19:48.7173150Z             "teams_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/teams",
+Build zap-worker	Build	2026-12-18T16:19:48.7173394Z             "topics": [],
+Build zap-worker	Build	2026-12-18T16:19:48.7173638Z             "trees_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/trees{/sha}",
+Build zap-worker	Build	2026-12-18T16:19:48.7173905Z             "updated_at": "2026-12-10T12:52:42Z",
+Build zap-worker	Build	2026-12-18T16:19:48.7174136Z             "url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub",
+Build zap-worker	Build	2026-12-18T16:19:48.7174376Z             "visibility": "public",
+Build zap-worker	Build	2026-12-18T16:19:48.7174525Z             "watchers": 0,
+Build zap-worker	Build	2026-12-18T16:19:48.7174678Z             "watchers_count": 0,
+Build zap-worker	Build	2026-12-18T16:19:48.7174850Z             "web_commit_signoff_required": false
+Build zap-worker	Build	2026-12-18T16:19:48.7175019Z           },
+Build zap-worker	Build	2026-12-18T16:19:48.7175136Z           "sender": {
+Build zap-worker	Build	2026-12-18T16:19:48.7175352Z             "avatar_url": "https://avatars.githubusercontent.com/in/15368?v=4",
+Build zap-worker	Build	2026-12-18T16:19:48.7175681Z             "events_url": "https://api.github.com/users/github-actions%5Bbot%5D/events{/privacy}",
+Build zap-worker	Build	2026-12-18T16:19:48.7176012Z             "followers_url": "https://api.github.com/users/github-actions%5Bbot%5D/followers",
+Build zap-worker	Build	2026-12-18T16:19:48.7176427Z             "following_url": "https://api.github.com/users/github-actions%5Bbot%5D/following{/other_user}",
+Build zap-worker	Build	2026-12-18T16:19:48.7176754Z             "gists_url": "https://api.github.com/users/github-actions%5Bbot%5D/gists{/gist_id}",
+Build zap-worker	Build	2026-12-18T16:19:48.7177114Z             "gravatar_id": "",
+Build zap-worker	Build	2026-12-18T16:19:48.7177290Z             "html_url": "https://github.com/apps/github-actions",
+Build zap-worker	Build	2026-12-18T16:19:48.7177469Z             "id": 41898282,
+Build zap-worker	Build	2026-12-18T16:19:48.7177611Z             "login": "github-actions[bot]",
+Build zap-worker	Build	2026-12-18T16:19:48.7177778Z             "node_id": "MDM6Qm90NDE4OTgyODI=",
+Build zap-worker	Build	2026-12-18T16:19:48.7178012Z             "organizations_url": "https://api.github.com/users/github-actions%5Bbot%5D/orgs",
+Build zap-worker	Build	2026-12-18T16:19:48.7178527Z             "received_events_url": "https://api.github.com/users/github-actions%5Bbot%5D/received_events",
+Build zap-worker	Build	2026-12-18T16:19:48.7178851Z             "repos_url": "https://api.github.com/users/github-actions%5Bbot%5D/repos",
+Build zap-worker	Build	2026-12-18T16:19:48.7179146Z             "site_admin": false,
+Build zap-worker	Build	2026-12-18T16:19:48.7179401Z             "starred_url": "https://api.github.com/users/github-actions%5Bbot%5D/starred{/owner}{/repo}",
+Build zap-worker	Build	2026-12-18T16:19:48.7179738Z             "subscriptions_url": "https://api.github.com/users/github-actions%5Bbot%5D/subscriptions",
+Build zap-worker	Build	2026-12-18T16:19:48.7180038Z             "type": "Bot",
+Build zap-worker	Build	2026-12-18T16:19:48.7180262Z             "url": "https://api.github.com/users/github-actions%5Bbot%5D",
+Build zap-worker	Build	2026-12-18T16:19:48.7180534Z             "user_view_type": "public"
+Build zap-worker	Build	2026-12-18T16:19:48.7180767Z           },
+Build zap-worker	Build	2026-12-18T16:19:48.7180932Z           "workflow": ".github/workflows/04-release.yml"
+Build zap-worker	Build	2026-12-18T16:19:48.7181123Z         },
+Build zap-worker	Build	2026-12-18T16:19:48.7181241Z         "github_job": "build",
+Build zap-worker	Build	2026-12-18T16:19:48.7181384Z         "github_ref": "refs/heads/master",
+Build zap-worker	Build	2026-12-18T16:19:48.7181538Z         "github_ref_name": "master",
+Build zap-worker	Build	2026-12-18T16:19:48.7181721Z         "github_ref_protected": "false",
+Build zap-worker	Build	2026-12-18T16:19:48.7181892Z         "github_ref_type": "branch",
+Build zap-worker	Build	2026-12-18T16:19:48.7182109Z         "github_repository": "Masters-2026-Team-10/SecureHub",
+Build zap-worker	Build	2026-12-18T16:19:48.7182403Z         "github_repository_id": "1334862201",
+Build zap-worker	Build	2026-12-18T16:19:48.7182589Z         "github_repository_owner": "Masters-2026-Team-10",
+Build zap-worker	Build	2026-12-18T16:19:48.7182783Z         "github_repository_owner_id": "332900676",
+Build zap-worker	Build	2026-12-18T16:19:48.7182948Z         "github_run_attempt": "1",
+Build zap-worker	Build	2026-12-18T16:19:48.7183098Z         "github_run_id": "50336311172",
+Build zap-worker	Build	2026-12-18T16:19:48.7183247Z         "github_run_number": "40",
+Build zap-worker	Build	2026-12-18T16:19:48.7183393Z         "github_runner_arch": "X64",
+Build zap-worker	Build	2026-12-18T16:19:48.7183559Z         "github_runner_environment": "github-hosted",
+Build zap-worker	Build	2026-12-18T16:19:48.7183743Z         "github_runner_image_os": "ubuntu26",
+Build zap-worker	Build	2026-12-18T16:19:48.7183918Z         "github_runner_image_version": "20261214.36.1",
+Build zap-worker	Build	2026-12-18T16:19:48.7184108Z         "github_runner_name": "GitHub Actions 1000003645",
+Build zap-worker	Build	2026-12-18T16:19:48.7184279Z         "github_runner_os": "Linux",
+Build zap-worker	Build	2026-12-18T16:19:48.7184497Z         "github_runner_tracking_id": "github_13673b8e-3045-4eae-b923-025d124428d0",
+Build zap-worker	Build	2026-12-18T16:19:48.7184733Z         "github_server_url": "https://github.com",
+Build zap-worker	Build	2026-12-18T16:19:48.7184922Z         "github_triggering_actor": "github-actions[bot]",
+Build zap-worker	Build	2026-12-18T16:19:48.7185112Z         "github_workflow": "SecureHub 4 - Release",
+Build zap-worker	Build	2026-12-18T16:19:48.7185393Z         "github_workflow_ref": "Masters-2026-Team-10/SecureHub/.github/workflows/04-release.yml@refs/heads/master",
+Build zap-worker	Build	2026-12-18T16:19:48.7185716Z         "github_workflow_sha": "bf6f17036cea6ddb548fb47d4fda3779f6ebfea0",
+Build zap-worker	Build	2026-12-18T16:19:48.7185926Z         "platform": "linux/amd64"
+Build zap-worker	Build	2026-12-18T16:19:48.7186066Z       }
+Build zap-worker	Build	2026-12-18T16:19:48.7186173Z     }
+Build zap-worker	Build	2026-12-18T16:19:48.7186285Z   },
+Build zap-worker	Build	2026-12-18T16:19:48.7186596Z   "buildx.build.ref": "builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd/builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd0/b8zn9vlzfmdkphvrayc8ic4fu",
+Build zap-worker	Build	2026-12-18T16:19:48.7187074Z   "containerimage.descriptor": {
+Build zap-worker	Build	2026-12-18T16:19:48.7187274Z     "mediaType": "application/vnd.oci.image.manifest.v1+json",
+Build zap-worker	Build	2026-12-18T16:19:48.7187539Z     "digest": "sha256:ea5203a46275855631c2589463ef4480983c72d2c83888aaaeee8c4fcccf0813",
+Build zap-worker	Build	2026-12-18T16:19:48.7187764Z     "size": 5418,
+Build zap-worker	Build	2026-12-18T16:19:48.7187882Z     "annotations": {
+Build zap-worker	Build	2026-12-18T16:19:48.7188053Z       "org.opencontainers.image.created": "2026-12-18T16:18:56Z"
+Build zap-worker	Build	2026-12-18T16:19:48.7188239Z     },
+Build zap-worker	Build	2026-12-18T16:19:48.7188349Z     "platform": {
+Build zap-worker	Build	2026-12-18T16:19:48.7188481Z       "architecture": "amd64",
+Build zap-worker	Build	2026-12-18T16:19:48.7188617Z       "os": "linux"
+Build zap-worker	Build	2026-12-18T16:19:48.7188730Z     }
+Build zap-worker	Build	2026-12-18T16:19:48.7188829Z   },
+Build zap-worker	Build	2026-12-18T16:19:48.7189045Z   "containerimage.digest": "sha256:ea5203a46275855631c2589463ef4480983c72d2c83888aaaeee8c4fcccf0813",
+Build zap-worker	Build	2026-12-18T16:19:48.7189588Z   "image.name": "ghcr.io/masters-2026-team-10/securehub-zap-worker:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0"
+Build zap-worker	Build	2026-12-18T16:19:48.7189852Z }
+Build zap-worker	Build	2026-12-18T16:19:48.7190085Z ##[endgroup]
+Build zap-worker	Build	2026-12-18T16:19:48.7190363Z ##[group]Reference
+Build zap-worker	Build	2026-12-18T16:19:48.7190651Z builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd/builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd0/b8zn9vlzfmdkphvrayc8ic4fu
+Build zap-worker	Build	2026-12-18T16:19:48.7191029Z ##[endgroup]
+Build zap-worker	Build	2026-12-18T16:19:48.7191239Z ##[group]Check build summary support
+Build zap-worker	Build	2026-12-18T16:19:48.7191507Z Build summary supported!
+Build zap-worker	Build	2026-12-18T16:19:48.7191706Z ##[endgroup]
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	﻿2026-12-18T16:19:48.8410008Z ##[group]Run docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:48.8410409Z ^[[36;1mdocker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \^[[0m
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:48.8410745Z ^[[36;1m  --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$IMAGE:$SHA"^[[0m
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:48.8441426Z shell: /usr/bin/bash -e {0}
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:48.8441572Z env:
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:48.8441699Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:48.8441855Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:48.8442002Z   HELM_VERSION: v4.3.2
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:48.8442128Z   NAMESPACE: securehub
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:48.8442270Z   CHARTS: infrastructure/kubernetes/charts
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:48.8442448Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:48.8442610Z   PUSH: true
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:48.8442770Z   IMAGE: ghcr.io/masters-2026-team-10/securehub-zap-worker
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:48.8442956Z ##[endgroup]
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:48.9733932Z Unable to find image 'aquasec/trivy:0.58.1' locally
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:49.6867389Z 0.58.1: Pulling from aquasec/trivy
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:49.8413695Z ed5bb6f43eff: Pulling fs layer
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:49.8414019Z 98e9e9ec7735: Pulling fs layer
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:49.8414242Z 6fef56ae8313: Pulling fs layer
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:49.8414465Z da9db072f522: Pulling fs layer
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:50.0730648Z 98e9e9ec7735: Download complete
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:50.0731049Z da9db072f522: Download complete
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:50.0731752Z ed5bb6f43eff: Download complete
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:50.2730226Z 6fef56ae8313: Download complete
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:50.2751769Z da9db072f522: Pull complete
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:50.3758233Z 98e9e9ec7735: Pull complete
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:50.6971999Z ed5bb6f43eff: Pull complete
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:50.6983363Z 6fef56ae8313: Pull complete
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:50.6983700Z Digest: sha256:ab70a02200597efa04748f210f793936eb647cbcdb0ea69cc30b226d6f5a22c7
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:50.6983976Z Status: Downloaded newer image for aquasec/trivy:0.58.1
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:54.0614597Z 2026-12-18T16:19:54Z	INFO	[vulndb] Need to update DB
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:54.0615109Z 2026-12-18T16:19:54Z	INFO	[vulndb] Downloading vulnerability DB...
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:54.0615581Z 2026-12-18T16:19:54Z	INFO	[vulndb] Downloading artifact...	repo="mirror.gcr.io/aquasec/trivy-db:2"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:58.4857846Z 2026-12-18T16:19:58Z	INFO	[vulndb] Artifact successfully downloaded	repo="mirror.gcr.io/aquasec/trivy-db:2"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:58.5113736Z 2026-12-18T16:19:58Z	INFO	[vuln] Vulnerability scanning is enabled
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:58.5114129Z 2026-12-18T16:19:58Z	INFO	[secret] Secret scanning is enabled
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:58.5114698Z 2026-12-18T16:19:58Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:58.5115469Z 2026-12-18T16:19:58Z	INFO	[secret] Please see also https://aquasecurity.github.io/trivy/v0.58/docs/scanner/secret#recommendation for faster secret detection
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:13.4461014Z 2026-12-18T16:20:13Z	INFO	[javadb] Downloading Java DB...
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:13.4461802Z 2026-12-18T16:20:13Z	INFO	[javadb] Downloading artifact...	repo="mirror.gcr.io/aquasec/trivy-java-db:1"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:14.2718199Z 2026-12-18T16:20:14Z	WARN	Third-party SBOM may lead to inaccurate vulnerability detection
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:14.2747755Z 2026-12-18T16:20:14Z	WARN	Recommend using Trivy to generate SBOMs
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:14.8221909Z 2026-12-18T16:20:14Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="awscli" version="1.46.3"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:14.8223422Z 2026-12-18T16:20:14Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="certifi" version="2026.11.20"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:14.8224342Z 2026-12-18T16:20:14Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="docutils" version="0.19"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:14.8225275Z 2026-12-18T16:20:14Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="jmespath" version="1.1.0"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:14.8231739Z 2026-12-18T16:20:14Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="python-dateutil" version="2.9.0.post0"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:14.8233116Z 2026-12-18T16:20:14Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="PyYAML" version="6.0.4"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:14.8234173Z 2026-12-18T16:20:14Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="requests" version="2.34.2"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:14.8235153Z 2026-12-18T16:20:14Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="rsa" version="4.7.2"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:14.8236075Z 2026-12-18T16:20:14Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="six" version="1.17.0"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:14.8237095Z 2026-12-18T16:20:14Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="zaproxy" version="0.6.0"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:19.0385704Z 2026-12-18T16:20:19Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="certifi" version="2026.11.20"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:19.0400327Z 2026-12-18T16:20:19Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="pika" version="1.4.4"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:19.0407286Z 2026-12-18T16:20:19Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="requests" version="2.34.2"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:28.2263919Z 2026-12-18T16:20:28Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="pip" version="23.0.1"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:28.2290969Z 2026-12-18T16:20:28Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="wheel" version="0.38.4"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:34.0178206Z 2026-12-18T16:20:34Z	INFO	[javadb] Artifact successfully downloaded	repo="mirror.gcr.io/aquasec/trivy-java-db:1"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:34.1072033Z 2026-12-18T16:20:34Z	INFO	[javadb] Java DB is cached for 3 days. If you want to update the database more frequently, "trivy clean --java-db" command clears the DB cache.
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:34.7222853Z 2026-12-18T16:20:34Z	INFO	Detected OS	family="debian" version="12.15"
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:34.7223300Z 2026-12-18T16:20:34Z	INFO	[debian] Detecting vulnerabilities...	os_version="12" pkg_num=522
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:34.8238034Z 2026-12-18T16:20:34Z	INFO	Number of language-specific files	num=3
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:34.8238598Z 2026-12-18T16:20:34Z	INFO	[python-pkg] Detecting vulnerabilities...
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:34.8253101Z 2026-12-18T16:20:34Z	INFO	[node-pkg] Detecting vulnerabilities...
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:34.8254250Z 2026-12-18T16:20:34Z	INFO	[jar] Detecting vulnerabilities...
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:34.8289375Z 2026-12-18T16:20:34Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://aquasecurity.github.io/trivy/v0.58/docs/scanner/vulnerability#severity-selection for details.
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:35.0296707Z 
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:35.0297166Z ghcr.io/masters-2026-team-10/securehub-zap-worker:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0 (debian 12.15)
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:35.0297513Z =========================================================================================================
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:35.0298018Z Total: 0 (HIGH: 0, CRITICAL: 0)
+Build zap-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:20:35.0298119Z 
+Build zap-worker	Log in to GHCR	﻿2026-12-18T16:20:40.6251751Z ##[group]Run docker/login-action@v3
+Build zap-worker	Log in to GHCR	2026-12-18T16:20:40.6251936Z with:
+Build zap-worker	Log in to GHCR	2026-12-18T16:20:40.6252067Z   registry: ghcr.io
+Build zap-worker	Log in to GHCR	2026-12-18T16:20:40.6252200Z   username: github-actions[bot]
+Build zap-worker	Log in to GHCR	2026-12-18T16:20:40.6253932Z   password: ***
+Build zap-worker	Log in to GHCR	2026-12-18T16:20:40.6254061Z   logout: true
+Build zap-worker	Log in to GHCR	2026-12-18T16:20:40.6254178Z env:
+Build zap-worker	Log in to GHCR	2026-12-18T16:20:40.6254305Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build zap-worker	Log in to GHCR	2026-12-18T16:20:40.6254467Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build zap-worker	Log in to GHCR	2026-12-18T16:20:40.6254622Z   HELM_VERSION: v4.3.2
+Build zap-worker	Log in to GHCR	2026-12-18T16:20:40.6254756Z   NAMESPACE: securehub
+Build zap-worker	Log in to GHCR	2026-12-18T16:20:40.6254900Z   CHARTS: infrastructure/kubernetes/charts
+Build zap-worker	Log in to GHCR	2026-12-18T16:20:40.6255083Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build zap-worker	Log in to GHCR	2026-12-18T16:20:40.6255251Z   PUSH: true
+Build zap-worker	Log in to GHCR	2026-12-18T16:20:40.6255369Z ##[endgroup]
+Build zap-worker	Log in to GHCR	2026-12-18T16:20:40.8153895Z Logging into ghcr.io...
+Build zap-worker	Log in to GHCR	2026-12-18T16:20:40.8167163Z (node:3306) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build zap-worker	Log in to GHCR	2026-12-18T16:20:40.8167783Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build zap-worker	Log in to GHCR	2026-12-18T16:20:41.2597954Z Login Succeeded!
+Build zap-worker	Push	﻿2026-12-18T16:20:41.2739489Z ##[group]Run docker push "$IMAGE:$SHA"
+Build zap-worker	Push	2026-12-18T16:20:41.2739812Z ^[[36;1mdocker push "$IMAGE:$SHA"^[[0m
+Build zap-worker	Push	2026-12-18T16:20:41.2740211Z ^[[36;1mdigest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$SHA" | cut -d@ -f2)^[[0m
+Build zap-worker	Push	2026-12-18T16:20:41.2740628Z ^[[36;1mecho "digest=$digest" >> "$GITHUB_OUTPUT"^[[0m
+Build zap-worker	Push	2026-12-18T16:20:41.2790558Z shell: /usr/bin/bash -e {0}
+Build zap-worker	Push	2026-12-18T16:20:41.2790714Z env:
+Build zap-worker	Push	2026-12-18T16:20:41.2790838Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build zap-worker	Push	2026-12-18T16:20:41.2790995Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build zap-worker	Push	2026-12-18T16:20:41.2791141Z   HELM_VERSION: v4.3.2
+Build zap-worker	Push	2026-12-18T16:20:41.2791267Z   NAMESPACE: securehub
+Build zap-worker	Push	2026-12-18T16:20:41.2791405Z   CHARTS: infrastructure/kubernetes/charts
+Build zap-worker	Push	2026-12-18T16:20:41.2791580Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build zap-worker	Push	2026-12-18T16:20:41.2791751Z   PUSH: true
+Build zap-worker	Push	2026-12-18T16:20:41.2791913Z   IMAGE: ghcr.io/masters-2026-team-10/securehub-zap-worker
+Build zap-worker	Push	2026-12-18T16:20:41.2792097Z ##[endgroup]
+Build zap-worker	Push	2026-12-18T16:20:41.2935108Z The push refers to repository [ghcr.io/masters-2026-team-10/securehub-zap-worker]
+Build zap-worker	Push	2026-12-18T16:20:41.3954867Z 4a9e93cf9d76: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3955162Z 313bf7c2be6a: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3955468Z 4daaf3f33148: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3956003Z d62dc27e0abd: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3956340Z bdfa679b8853: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3956667Z 225d49f06b31: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3957110Z 425333ba0ad4: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3957555Z 885fbf6326ca: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3957784Z b9c515a22848: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3957995Z f78f2bbe2616: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3958191Z 0de7844d7a94: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3958379Z befbce3862e1: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3958517Z 585a37dd2ff3: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3958634Z cc245033826d: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3958868Z b1dd3d113aab: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3959064Z 053dfbc2d8d0: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3959243Z 866dd595acba: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3959416Z de1ac0a49583: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3959598Z 49e30b9de785: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3959810Z 4f4fb700ef54: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3959988Z 684984460939: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3960165Z b5a0496185b0: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3960348Z a146975d2433: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3960534Z 03b4a5a08121: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3960710Z 30fc3c614b48: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3960887Z 94673a336890: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.3961060Z 5d1201b59587: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4954480Z b5a0496185b0: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4954868Z a146975d2433: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4955076Z 03b4a5a08121: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4955254Z 30fc3c614b48: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4955445Z 94673a336890: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4955619Z 5d1201b59587: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4955799Z 4a9e93cf9d76: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4956464Z 313bf7c2be6a: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4956650Z 4daaf3f33148: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4956833Z d62dc27e0abd: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4957155Z bdfa679b8853: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4957341Z 225d49f06b31: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4957472Z 425333ba0ad4: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4957675Z 885fbf6326ca: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4957875Z b9c515a22848: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4958011Z f78f2bbe2616: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4958189Z 0de7844d7a94: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4958375Z befbce3862e1: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4958559Z 585a37dd2ff3: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4958769Z cc245033826d: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4958949Z b1dd3d113aab: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4959103Z 053dfbc2d8d0: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4959296Z 866dd595acba: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4959491Z de1ac0a49583: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4959685Z 49e30b9de785: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4959815Z 4f4fb700ef54: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.4959931Z 684984460939: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5950654Z 585a37dd2ff3: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5950961Z cc245033826d: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5951337Z b1dd3d113aab: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5951529Z 053dfbc2d8d0: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5951706Z 866dd595acba: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5953241Z de1ac0a49583: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5953431Z 49e30b9de785: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5953614Z 4f4fb700ef54: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5953791Z 684984460939: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5953992Z b5a0496185b0: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5954177Z a146975d2433: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5954393Z 03b4a5a08121: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5954568Z 30fc3c614b48: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5954712Z 94673a336890: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5954900Z 5d1201b59587: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5955075Z 4a9e93cf9d76: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5955266Z 313bf7c2be6a: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5955428Z 4daaf3f33148: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5955594Z d62dc27e0abd: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5955762Z bdfa679b8853: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5955968Z 225d49f06b31: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5956214Z 425333ba0ad4: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5956398Z 885fbf6326ca: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5956516Z b9c515a22848: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5956681Z f78f2bbe2616: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5956870Z 0de7844d7a94: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.5957171Z befbce3862e1: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6949288Z 684984460939: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6949660Z b5a0496185b0: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6949844Z a146975d2433: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6950044Z 03b4a5a08121: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6950231Z 30fc3c614b48: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6950492Z 94673a336890: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6950680Z 5d1201b59587: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6950874Z 4a9e93cf9d76: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6951067Z 313bf7c2be6a: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6951264Z 4daaf3f33148: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6951626Z d62dc27e0abd: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6951827Z bdfa679b8853: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6952024Z 225d49f06b31: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6952227Z 425333ba0ad4: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6952418Z 885fbf6326ca: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6952845Z b9c515a22848: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6953029Z f78f2bbe2616: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6953212Z 0de7844d7a94: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6953396Z befbce3862e1: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6953594Z 585a37dd2ff3: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6953770Z cc245033826d: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6953957Z b1dd3d113aab: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6954143Z 053dfbc2d8d0: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6954333Z 866dd595acba: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6954489Z de1ac0a49583: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6954681Z 49e30b9de785: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.6954881Z 4f4fb700ef54: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7952723Z 425333ba0ad4: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7953191Z 885fbf6326ca: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7953376Z b9c515a22848: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7953724Z f78f2bbe2616: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7953845Z 0de7844d7a94: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7954035Z befbce3862e1: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7954841Z 585a37dd2ff3: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7955027Z cc245033826d: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7955176Z b1dd3d113aab: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7955454Z 053dfbc2d8d0: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7955657Z 866dd595acba: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7955855Z de1ac0a49583: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7956036Z 49e30b9de785: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7956229Z 4f4fb700ef54: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7956405Z 684984460939: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7956582Z b5a0496185b0: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7956763Z a146975d2433: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7957077Z 03b4a5a08121: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7957251Z 30fc3c614b48: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7957424Z 94673a336890: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7957608Z 5d1201b59587: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7957794Z 4a9e93cf9d76: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7957989Z 313bf7c2be6a: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7958173Z 4daaf3f33148: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7958359Z d62dc27e0abd: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7958537Z bdfa679b8853: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.7958728Z 225d49f06b31: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8960597Z 425333ba0ad4: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8960916Z 885fbf6326ca: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8961097Z b9c515a22848: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8961272Z f78f2bbe2616: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8961452Z 0de7844d7a94: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8962031Z befbce3862e1: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8962146Z 585a37dd2ff3: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8962265Z cc245033826d: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8962383Z b1dd3d113aab: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8962519Z 053dfbc2d8d0: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.8962764Z 866dd595acba: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8962942Z de1ac0a49583: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8963144Z 49e30b9de785: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.8963358Z 4f4fb700ef54: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.8963501Z 684984460939: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.8963640Z b5a0496185b0: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8963765Z a146975d2433: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.8963913Z 03b4a5a08121: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.8964063Z 30fc3c614b48: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8964181Z 94673a336890: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8964307Z 5d1201b59587: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.8964450Z 4a9e93cf9d76: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.8964587Z 313bf7c2be6a: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8964718Z 4daaf3f33148: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8964839Z d62dc27e0abd: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8964959Z bdfa679b8853: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.8965075Z 225d49f06b31: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.9953971Z 425333ba0ad4: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.9954286Z 885fbf6326ca: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.9954512Z b9c515a22848: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.9954744Z f78f2bbe2616: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.9954969Z 0de7844d7a94: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.9955185Z befbce3862e1: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.9955398Z 585a37dd2ff3: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.9955609Z cc245033826d: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.9955822Z b1dd3d113aab: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.9955989Z 866dd595acba: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.9956139Z de1ac0a49583: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.9956283Z b5a0496185b0: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.9956426Z 30fc3c614b48: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.9956580Z 94673a336890: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.9956720Z 313bf7c2be6a: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.9956858Z 4daaf3f33148: Waiting
+Build zap-worker	Push	2026-12-18T16:20:41.9958465Z d62dc27e0abd: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.9958655Z bdfa679b8853: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:41.9958800Z 225d49f06b31: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:42.0955234Z 4daaf3f33148: Waiting
+Build zap-worker	Push	2026-12-18T16:20:42.1957126Z 4daaf3f33148: Layer already exists
+Build zap-worker	Push	2026-12-18T16:20:44.0578115Z bf6f17036cea6ddb548fb47d4fda3779f6ebfea0: digest: sha256:ea5203a46275855631c2589463ef4480983c72d2c83888aaaeee8c4fcccf0813 size: 5418
+Build zap-worker	Attest build provenance	﻿2026-12-18T16:20:44.0964232Z ##[group]Run actions/attest-build-provenance@v2
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.0964570Z with:
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.0964750Z   subject-name: ghcr.io/masters-2026-team-10/securehub-zap-worker
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.0965041Z   subject-digest: sha256:ea5203a46275855631c2589463ef4480983c72d2c83888aaaeee8c4fcccf0813
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.0965285Z   push-to-registry: true
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.0965422Z   show-summary: true
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.0966848Z   github-token: ***
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.0967158Z env:
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.0967312Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.0967469Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.0967615Z   HELM_VERSION: v4.3.2
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.0967741Z   NAMESPACE: securehub
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.0967877Z   CHARTS: infrastructure/kubernetes/charts
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.0968053Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.0968213Z   PUSH: true
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.0968328Z ##[endgroup]
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.1006438Z ##[start-action display=Run actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01;id=__actions_attest-build-provenance.generate-build-provenance-predicate]
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.1027077Z ##[group]Run actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.1027373Z env:
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.1027497Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.1027653Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.1027798Z   HELM_VERSION: v4.3.2
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.1027924Z   NAMESPACE: securehub
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.1028059Z   CHARTS: infrastructure/kubernetes/charts
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.1028231Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.1028388Z   PUSH: true
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.1028502Z ##[endgroup]
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7711477Z ##[end-action id=__actions_attest-build-provenance.generate-build-provenance-predicate;outcome=success;conclusion=success;duration_ms=670]
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7713734Z ##[start-action display=Run actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc;id=__actions_attest-build-provenance.attest]
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7738748Z ##[group]Run actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7738958Z with:
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7739163Z   subject-digest: sha256:ea5203a46275855631c2589463ef4480983c72d2c83888aaaeee8c4fcccf0813
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7739455Z   subject-name: ghcr.io/masters-2026-team-10/securehub-zap-worker
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7739686Z   predicate-type: https://slsa.dev/provenance/v1
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7741207Z   predicate: {"buildDefinition":{"buildType":"https://actions.github.io/buildtypes/workflow/v1","externalParameters":{"workflow":{"ref":"refs/heads/master","repository":"https://github.com/Masters-2026-Team-10/SecureHub","path":".github/workflows/04-release.yml"}},"internalParameters":{"github":{"event_name":"workflow_dispatch","repository_id":"1334862201","repository_owner_id":"332900676","runner_environment":"github-hosted"}},"resolvedDependencies":[{"uri":"git+https://github.com/Masters-2026-Team-10/SecureHub@refs/heads/master","digest":{"gitCommit":"bf6f17036cea6ddb548fb47d4fda3779f6ebfea0"}}]},"runDetails":{"builder":{"id":"https://github.com/Masters-2026-Team-10/SecureHub/.github/workflows/04-release.yml@refs/heads/master"},"metadata":{"invocationId":"https://github.com/Masters-2026-Team-10/SecureHub/actions/runs/50336311172/attempts/1"}}}
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7742701Z   push-to-registry: true
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7742836Z   show-summary: true
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7744350Z   github-token: ***
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7744469Z env:
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7744591Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7744746Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7744887Z   HELM_VERSION: v4.3.2
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7745010Z   NAMESPACE: securehub
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7745149Z   CHARTS: infrastructure/kubernetes/charts
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7745325Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7745485Z   PUSH: true
+Build zap-worker	Attest build provenance	2026-12-18T16:20:44.7745598Z ##[endgroup]
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1430392Z Attestation created for ghcr.io/masters-2026-team-10/securehub-zap-worker@sha256:ea5203a46275855631c2589463ef4480983c72d2c83888aaaeee8c4fcccf0813
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1434649Z ##[group]^[[36mAttestation signed using certificate from Public Good Sigstore instance^[[39m
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1435079Z -----BEGIN CERTIFICATE-----
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1435400Z MIIHezCCBwKgAwIBAgIUb5IMgRf3VmduEHeuwhanRy8amPUwCgYIKoZIzj0EAwMw
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1435860Z NzEVMBMGA1UEChMMc2lnc3RvcmUuZGV2MR4wHAYDVQQDExVzaWdzdG9yZS1pbnRl
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1436298Z cm1lZGlhdGUwHhcNMjYxMjE4MTYyMDQ1WhcNMjYxMjE4MTYzMDQ1WjAAMFkwEwYH
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1436735Z KoZIzj0CAQYIKoZIzj0DAQcDQgAE6TAM+oe0lA17l1VsfQt6vR61ik6eMaOWZLpQ
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1437250Z elJT/2yvlIGXQxCFuXmv7cJ+Eev4O8dld5HiXJwVjw3/nGFH8KOCBiEwggYdMA4G
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1437673Z A1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDAzAfBgNVHSMEGDAWgBTf
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1438105Z 0+nPViQRlvmo2OkoVaLGLhhkPzByBgNVHREBAf8EaDBmhmRodHRwczovL2dpdGh1
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1438537Z Yi5jb20vTWFzdGVycy0yMDI2LVRlYW0tMTAvU2VjdXJlSHViLy5naXRodWIvd29y
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1438996Z a2Zsb3dzLzA0LXJlbGVhc2UueW1sQHJlZnMvaGVhZHMvbWFzdGVyMDkGCisGAQQB
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1439415Z g78wAQEEK2h0dHBzOi8vdG9rZW4uYWN0aW9ucy5naXRodWJ1c2VyY29udGVudC5j
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1439840Z b20wHwYKKwYBBAGDvzABAgQRd29ya2Zsb3dfZGlzcGF0Y2gwNgYKKwYBBAGDvzAB
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1440267Z AwQoYmY2ZjE3MDM2Y2VhNmRkYjU0OGZiNDdkNGZkYTM3NzlmNmViZmVhMDAjBgor
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1440692Z BgEEAYO/MAEEBBVTZWN1cmVIdWIgNCAtIFJlbGVhc2UwLAYKKwYBBAGDvzABBQQe
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1441145Z TWFzdGVycy0yMDI2LVRlYW0tMTAvU2VjdXJlSHViMB8GCisGAQQBg78wAQYEEXJl
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1441560Z ZnMvaGVhZHMvbWFzdGVyMDsGCisGAQQBg78wAQgELQwraHR0cHM6Ly90b2tlbi5h
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1441973Z Y3Rpb25zLmdpdGh1YnVzZXJjb250ZW50LmNvbTB0BgorBgEEAYO/MAEJBGYMZGh0
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1442397Z dHBzOi8vZ2l0aHViLmNvbS9NYXN0ZXJzLTIwMjYtVGVhbS0xMC9TZWN1cmVIdWIv
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1442816Z LmdpdGh1Yi93b3JrZmxvd3MvMDQtcmVsZWFzZS55bWxAcmVmcy9oZWFkcy9tYXN0
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1443248Z ZXIwOAYKKwYBBAGDvzABCgQqDChiZjZmMTcwMzZjZWE2ZGRiNTQ4ZmI0N2Q0ZmRh
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1443682Z Mzc3OWY2ZWJmZWEwMB0GCisGAQQBg78wAQsEDwwNZ2l0aHViLWhvc3RlZDBBBgor
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1444121Z BgEEAYO/MAEMBDMMMWh0dHBzOi8vZ2l0aHViLmNvbS9NYXN0ZXJzLTIwMjYtVGVh
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1444547Z bS0xMC9TZWN1cmVIdWIwOAYKKwYBBAGDvzABDQQqDChiZjZmMTcwMzZjZWE2ZGRi
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1444972Z NTQ4ZmI0N2Q0ZmRhMzc3OWY2ZWJmZWEwMCEGCisGAQQBg78wAQ4EEwwRcmVmcy9o
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1445469Z ZWFkcy9tYXN0ZXIwGgYKKwYBBAGDvzABDwQMDAoxMzM0ODYyMjAxMDcGCisGAQQB
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1445897Z g78wARAEKQwnaHR0cHM6Ly9naXRodWIuY29tL01hc3RlcnMtMjAyNi1UZWFtLTEw
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1446320Z MBkGCisGAQQBg78wAREECwwJMzMyOTAwNjc2MHQGCisGAQQBg78wARIEZgxkaHR0
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1446752Z cHM6Ly9naXRodWIuY29tL01hc3RlcnMtMjAyNi1UZWFtLTEwL1NlY3VyZUh1Yi8u
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1447272Z Z2l0aHViL3dvcmtmbG93cy8wNC1yZWxlYXNlLnltbEByZWZzL2hlYWRzL21hc3Rl
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1447668Z cjA4BgorBgEEAYO/MAETBCoMKGJmNmYxNzAzNmNlYTZkZGI1NDhmYjQ3ZDRmZGEz
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1448071Z Nzc5ZjZlYmZlYTAwIQYKKwYBBAGDvzABFAQTDBF3b3JrZmxvd19kaXNwYXRjaDBl
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1448494Z BgorBgEEAYO/MAEVBFcMVWh0dHBzOi8vZ2l0aHViLmNvbS9NYXN0ZXJzLTIwMjYt
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1448903Z VGVhbS0xMC9TZWN1cmVIdWIvYWN0aW9ucy9ydW5zLzUwMzM2MzExMTcyL2F0dGVt
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1449329Z cHRzLzEwFgYKKwYBBAGDvzABFgQIDAZwdWJsaWMwXgYKKwYBBAGDvzABGARQDE5y
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1449785Z ZXBvOk1hc3RlcnMtMjAyNi1UZWFtLTEwQDMzMjkwMDY3Ni9TZWN1cmVIdWJAMTMz
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1450201Z NDg2MjIwMTpyZWY6cmVmcy9oZWFkcy9tYXN0ZXIwgYoGCisGAQQB1nkCBAIEfAR6
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1450507Z AHgAdgDdPTBqxscRMmMZHhyZZzcCokpeuN48rf+HinKALynujgAAAaKJ9LPyAAAE
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1450799Z AwBHMEUCIA7dLjiTrHcgZ+5MKHwJqvpIkRFCcAllOLRb8tT3yNJFAiEApRMq1PK7
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1451073Z tkd8BZGA+BZt8Ri0Fbsf8MOrvS57K4NycnUwCgYIKoZIzj0EAwMDZwAwZAIwf83/
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1451350Z jqsyApY+yR2f90LasUzTDfhN9ogDRUEDvsXIxwDGkBG51Mr7N3EMfAghQlx2AjAn
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1451626Z 7OICeHVjfJmh5pT9jjgehEi8b4ykSyOT3FCRQZ+hNulJHvh3W9YuP+mp3964cQM=
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1452053Z -----END CERTIFICATE-----
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1452248Z 
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1452409Z ##[endgroup]
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1452647Z ^[[36mAttestation signature uploaded to Rekor transparency log^[[39m
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1452940Z https://search.sigstore.dev?logIndex=4468114755
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1453175Z ^[[36mAttestation uploaded to repository^[[39m
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1453406Z https://github.com/Masters-2026-Team-10/SecureHub/attestations/83555569
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1453676Z ^[[36mAttestation uploaded to registry^[[39m
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1454004Z ghcr.io/masters-2026-team-10/securehub-zap-worker@sha256:7ebf7b665d96f201523e6ddeb0b042ab7dc17dc06e4129ab445062e1be88c26a
+Build zap-worker	Attest build provenance	2026-12-18T16:20:50.1553903Z ##[end-action id=__actions_attest-build-provenance.attest;outcome=success;conclusion=success;duration_ms=5383]
+Build zap-worker	Post Log in to GHCR	﻿2026-12-18T16:20:50.1615757Z Post job cleanup.
+Build zap-worker	Post Log in to GHCR	2026-12-18T16:20:50.3513098Z ##[group]Logout from ghcr.io
+Build zap-worker	Post Log in to GHCR	2026-12-18T16:20:50.3526760Z (node:3372) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build zap-worker	Post Log in to GHCR	2026-12-18T16:20:50.3527437Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build zap-worker	Post Log in to GHCR	2026-12-18T16:20:50.3553285Z [command]/usr/bin/docker logout ghcr.io
+Build zap-worker	Post Log in to GHCR	2026-12-18T16:20:50.3689302Z Removing login credentials for ghcr.io
+Build zap-worker	Post Log in to GHCR	2026-12-18T16:20:50.3725046Z ##[endgroup]
+Build zap-worker	Post Log in to GHCR	2026-12-18T16:20:50.3725433Z ##[group]Post cache
+Build zap-worker	Post Log in to GHCR	2026-12-18T16:20:50.3725881Z State not set
+Build zap-worker	Post Log in to GHCR	2026-12-18T16:20:50.3726262Z ##[endgroup]
+Build zap-worker	Post Build	﻿2026-12-18T16:20:50.3925189Z Post job cleanup.
+Build zap-worker	Post Build	2026-12-18T16:20:50.5413671Z ##[group]Generating build summary
+Build zap-worker	Post Build	2026-12-18T16:20:50.5416297Z exporting build record to /home/runner/work/_temp/docker-actions-toolkit-9bCaaS/export
+Build zap-worker	Post Build	2026-12-18T16:20:50.5424778Z (node:3393) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build zap-worker	Post Build	2026-12-18T16:20:50.5425341Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build zap-worker	Post Build	2026-12-18T16:20:50.7276575Z [command]/usr/bin/docker buildx history export --builder builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd --output /home/runner/work/_temp/docker-actions-toolkit-9bCaaS/export/Masters-2026-Team-10~SecureHub~B8ZN9V.dockerbuild b8zn9vlzfmdkphvrayc8ic4fu --finalize
+Build zap-worker	Post Build	2026-12-18T16:20:50.8287998Z Build record written to /home/runner/work/_temp/docker-actions-toolkit-9bCaaS/export/Masters-2026-Team-10~SecureHub~B8ZN9V.dockerbuild (38.28 KB)
+Build zap-worker	Post Build	2026-12-18T16:20:50.8303619Z Uploading Masters-2026-Team-10~SecureHub~B8ZN9V.dockerbuild to blob storage
+Build zap-worker	Post Build	2026-12-18T16:20:51.0798253Z Beginning upload of artifact content to blob storage
+Build zap-worker	Post Build	2026-12-18T16:20:51.0855816Z (node:3393) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Build zap-worker	Post Build	2026-12-18T16:20:51.0858204Z Uploaded bytes 39195
+Build zap-worker	Post Build	2026-12-18T16:20:51.2068212Z Finished uploading artifact content to blob storage!
+Build zap-worker	Post Build	2026-12-18T16:20:51.2071002Z SHA256 hash of uploaded artifact is db8de538043c191de32c45a694e903d1dbb54d7de3adbc890ed510dec4f961be
+Build zap-worker	Post Build	2026-12-18T16:20:51.2071969Z Finalizing artifact upload
+Build zap-worker	Post Build	2026-12-18T16:20:51.5991172Z Artifact successfully finalized (17243868122)
+Build zap-worker	Post Build	2026-12-18T16:20:51.5992235Z Artifact download URL: https://github.com/Masters-2026-Team-10/SecureHub/actions/runs/50336311172/artifacts/17243868122
+Build zap-worker	Post Build	2026-12-18T16:20:51.6011319Z Writing summary
+Build zap-worker	Post Build	2026-12-18T16:20:51.6020980Z ##[endgroup]
+Build zap-worker	Post Build	2026-12-18T16:20:51.6021475Z ##[group]Removing temp folder /home/runner/work/_temp/docker-actions-toolkit-vVpE2h
+Build zap-worker	Post Build	2026-12-18T16:20:51.6030009Z ##[endgroup]
+Build zap-worker	Post Build	2026-12-18T16:20:51.6030466Z ##[group]Post cache
+Build zap-worker	Post Build	2026-12-18T16:20:51.6031263Z State not set
+Build zap-worker	Post Build	2026-12-18T16:20:51.6031571Z ##[endgroup]
+Build zap-worker	Post Set up Docker Buildx	﻿2026-12-18T16:20:51.6182274Z Post job cleanup.
+Build zap-worker	Post Set up Docker Buildx	2026-12-18T16:20:51.7755024Z ##[group]Removing builder
+Build zap-worker	Post Set up Docker Buildx	2026-12-18T16:20:51.7758915Z (node:3540) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build zap-worker	Post Set up Docker Buildx	2026-12-18T16:20:51.7759550Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build zap-worker	Post Set up Docker Buildx	2026-12-18T16:20:51.8747518Z [command]/usr/bin/docker buildx rm builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd
+Build zap-worker	Post Set up Docker Buildx	2026-12-18T16:20:52.0674288Z builder-a6497fa9-a373-4d7a-ae40-a618fd72fbbd removed
+Build zap-worker	Post Set up Docker Buildx	2026-12-18T16:20:52.0729562Z ##[endgroup]
+Build zap-worker	Post Set up Docker Buildx	2026-12-18T16:20:52.0730072Z ##[group]Cleaning up certificates
+Build zap-worker	Post Set up Docker Buildx	2026-12-18T16:20:52.0731355Z ##[endgroup]
+Build zap-worker	Post Set up Docker Buildx	2026-12-18T16:20:52.0731947Z ##[group]Post cache
+Build zap-worker	Post Set up Docker Buildx	2026-12-18T16:20:52.0733770Z State not set
+Build zap-worker	Post Set up Docker Buildx	2026-12-18T16:20:52.0734111Z ##[endgroup]
+Build zap-worker	Post Check out SecureHub	﻿2026-12-18T16:20:52.0908011Z Post job cleanup.
+Build zap-worker	Post Check out SecureHub	2026-12-18T16:20:52.1517686Z [command]/usr/bin/git version
+Build zap-worker	Post Check out SecureHub	2026-12-18T16:20:52.1549863Z git version 2.56.1
+Build zap-worker	Post Check out SecureHub	2026-12-18T16:20:52.1587756Z Temporarily overriding HOME='/home/runner/work/_temp/21c027f6-3d4b-4ad8-9104-2d908d4bdbbd' before making global git config changes
+Build zap-worker	Post Check out SecureHub	2026-12-18T16:20:52.1588670Z Adding repository directory to the temporary git global config as a safe directory
+Build zap-worker	Post Check out SecureHub	2026-12-18T16:20:52.1591284Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SecureHub/SecureHub
+Build zap-worker	Post Check out SecureHub	2026-12-18T16:20:52.1625956Z Removing SSH command configuration
+Build zap-worker	Post Check out SecureHub	2026-12-18T16:20:52.1630898Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build zap-worker	Post Check out SecureHub	2026-12-18T16:20:52.1663253Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build zap-worker	Post Check out SecureHub	2026-12-18T16:20:52.1922772Z Removing HTTP extra header
+Build zap-worker	Post Check out SecureHub	2026-12-18T16:20:52.1925481Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build zap-worker	Post Check out SecureHub	2026-12-18T16:20:52.1957530Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build zap-worker	Post Check out SecureHub	2026-12-18T16:20:52.2204254Z Removing includeIf entries pointing to credentials config files
+Build zap-worker	Post Check out SecureHub	2026-12-18T16:20:52.2211309Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Build zap-worker	Post Check out SecureHub	2026-12-18T16:20:52.2241232Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Build zap-worker	Complete job	﻿2026-12-18T16:20:52.2579990Z Cleaning up orphan processes
+Build zap-worker	Complete job	2026-12-18T16:20:52.2839138Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01, actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc, docker/build-push-action@v6, docker/login-action@v3, docker/setup-buildx-action@v3. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

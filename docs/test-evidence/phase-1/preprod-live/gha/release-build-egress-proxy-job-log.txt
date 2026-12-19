@@ -1,0 +1,1275 @@
+Build egress-proxy	Set up job	﻿2026-12-18T16:18:41.1219173Z Current runner version: '2.338.2'
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1240143Z ##[group]Runner Image Provisioner
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1240770Z Hosted Compute Agent
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1241166Z Version: 20261207.648
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1241638Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1242155Z Build Date: 2026-12-07T12:11:09Z
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1242711Z Worker ID: {8d79dcc7-b1bb-49cb-9cd9-53858a030a9b}
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1243227Z Region: eastus
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1243589Z Cloud: Azure
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1243984Z ##[endgroup]
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1245401Z ##[group]Operating System
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1245926Z Ubuntu
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1246286Z 26.04.1
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1246644Z LTS
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1247054Z ##[endgroup]
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1247457Z ##[group]Runner Image
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1247920Z Image: ubuntu-26.04
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1248308Z Version: 20261214.36.1
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1249080Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1250409Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1251129Z ##[endgroup]
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1252122Z ##[group]GITHUB_TOKEN Permissions
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1253928Z Attestations: write
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1254378Z Contents: read
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1255116Z Metadata: read
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1255529Z Packages: write
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1255918Z ##[endgroup]
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1257524Z Secret source: Actions
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1258168Z Cache mode: write
+Build egress-proxy	Set up job	2026-12-18T16:18:41.1258899Z Prepare workflow directory
+Build egress-proxy	Set up job	2026-12-18T16:18:41.2158719Z Prepare all required actions
+Build egress-proxy	Set up job	2026-12-18T16:18:41.2210024Z Getting action download info
+Build egress-proxy	Set up job	2026-12-18T16:18:41.5138004Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Build egress-proxy	Set up job	2026-12-18T16:18:41.6045843Z Download action repository 'docker/setup-buildx-action@v3' (SHA:8d2750c68a42422c14e847fe6c8ac0403b4cbd6f)
+Build egress-proxy	Set up job	2026-12-18T16:18:41.8304898Z Download action repository 'docker/build-push-action@v6' (SHA:10e90e3645eae34f1e60eeb005ba3a3d33f178e8)
+Build egress-proxy	Set up job	2026-12-18T16:18:42.0916132Z Download action repository 'docker/login-action@v3' (SHA:c94ce9fb468520275223c153574b00df6fe4bcc9)
+Build egress-proxy	Set up job	2026-12-18T16:18:42.2925719Z Download action repository 'actions/attest-build-provenance@v2' (SHA:e8998f949152b193b063cb0ec769d69d929409be)
+Build egress-proxy	Set up job	2026-12-18T16:18:42.4849727Z Getting action download info
+Build egress-proxy	Set up job	2026-12-18T16:18:42.6721218Z Download action repository 'actions/attest-build-provenance@1176ef556905f349f669722abf30bce1a6e16e01' (SHA:1176ef556905f349f669722abf30bce1a6e16e01)
+Build egress-proxy	Set up job	2026-12-18T16:18:42.8260215Z Download action repository 'actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc' (SHA:ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc)
+Build egress-proxy	Set up job	2026-12-18T16:18:42.9640955Z Complete job name: Build egress-proxy
+Build egress-proxy	Check out SecureHub	﻿2026-12-18T16:18:43.0176087Z ##[group]Run actions/checkout@v7
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0176616Z with:
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0176935Z   ref: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0177318Z   persist-credentials: false
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0177661Z   repository: Masters-2026-Team-10/SecureHub
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0179668Z   token: ***
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0179949Z   ssh-strict: true
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0180235Z   ssh-user: git
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0180507Z   clean: true
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0180778Z   sparse-checkout-cone-mode: true
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0181065Z   fetch-depth: 1
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0181339Z   fetch-tags: false
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0181591Z   show-progress: true
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0181888Z   lfs: false
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0182152Z   submodules: false
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0182412Z   set-safe-directory: true
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0182704Z   allow-unsafe-pr-checkout: false
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0183078Z env:
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0183336Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0183649Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0184000Z   HELM_VERSION: v4.3.2
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0184266Z   NAMESPACE: securehub
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0184538Z   CHARTS: infrastructure/kubernetes/charts
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0185265Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0185572Z   PUSH: true
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0185808Z ##[endgroup]
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0979753Z Syncing repository: Masters-2026-Team-10/SecureHub
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0982047Z ##[group]Getting Git version info
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0982597Z Working directory is '/home/runner/work/SecureHub/SecureHub'
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.0983429Z [command]/usr/bin/git version
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1015127Z git version 2.56.1
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1030662Z ##[endgroup]
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1041981Z Temporarily overriding HOME='/home/runner/work/_temp/d1daf358-8e4c-4f5a-a7bc-ad2dcebfdd21' before making global git config changes
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1043319Z Adding repository directory to the temporary git global config as a safe directory
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1046763Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SecureHub/SecureHub
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1093450Z Deleting the contents of '/home/runner/work/SecureHub/SecureHub'
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1100112Z ##[group]Determining repository object format
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1101115Z ##[endgroup]
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1101826Z ##[group]Initializing the repository
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1102340Z [command]/usr/bin/git init /home/runner/work/SecureHub/SecureHub
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1192611Z hint: Using 'master' as the name for the initial branch. This default branch name
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1193327Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1193975Z hint: to use in all of your new repositories, which will suppress this warning,
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1194506Z hint: call:
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1194954Z hint:
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1195403Z hint: 	git config --global init.defaultBranch <name>
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1195758Z hint:
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1196101Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1196556Z hint: 'development'. The just-created branch can be renamed via this command:
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1196973Z hint:
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1197347Z hint: 	git branch -m <name>
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1197716Z hint:
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1198132Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1203625Z Initialized empty Git repository in /home/runner/work/SecureHub/SecureHub/.git/
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1207993Z [command]/usr/bin/git remote add origin https://github.com/Masters-2026-Team-10/SecureHub
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1273876Z ##[endgroup]
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1275328Z ##[group]Disabling automatic garbage collection
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1276263Z [command]/usr/bin/git config --local gc.auto 0
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1308736Z ##[endgroup]
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1309898Z ##[group]Setting up auth
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1310434Z Removing SSH command configuration
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1322512Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1360294Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1838220Z Removing HTTP extra header
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1842901Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.1869603Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.2059214Z Removing includeIf entries pointing to credentials config files
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.2066378Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.2098947Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.2269630Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-9dac8f89-f509-4a50-a68f-35b06f7bbbc4.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.2302843Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path /home/runner/work/_temp/git-credentials-9dac8f89-f509-4a50-a68f-35b06f7bbbc4.config
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.2329539Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-9dac8f89-f509-4a50-a68f-35b06f7bbbc4.config
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.2351200Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-9dac8f89-f509-4a50-a68f-35b06f7bbbc4.config
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.2373993Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-9dac8f89-f509-4a50-a68f-35b06f7bbbc4.config
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.2394326Z ##[endgroup]
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.2394968Z ##[group]Fetching the repository
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.2398431Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.9898479Z From https://github.com/Masters-2026-Team-10/SecureHub
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.9899720Z  * branch            bf6f17036cea6ddb548fb47d4fda3779f6ebfea0 -> FETCH_HEAD
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.9907538Z [command]/usr/bin/git rev-parse --verify --quiet bf6f17036cea6ddb548fb47d4fda3779f6ebfea0^{object}
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.9929723Z bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.9932236Z ##[endgroup]
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.9932850Z ##[group]Determining the checkout info
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.9933358Z ##[endgroup]
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.9937963Z [command]/usr/bin/git sparse-checkout disable
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:43.9984390Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.0012832Z ##[group]Checking out the ref
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.0015858Z [command]/usr/bin/git checkout --progress --force bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1436900Z Note: switching to 'bf6f17036cea6ddb548fb47d4fda3779f6ebfea0'.
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1437269Z 
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1437472Z You are in 'detached HEAD' state. You can look around, make experimental
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1437947Z changes and commit them, and you can discard any commits you make in this
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1438526Z state without impacting any branches by switching back to a branch.
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1438740Z 
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1438949Z If you want to create a new branch to retain commits you create, you may
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1439401Z do so (now or later) by using -c with the switch command. Example:
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1439680Z 
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1439809Z   git switch -c <new-branch-name>
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1440264Z 
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1440395Z Or undo this operation with:
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1440617Z 
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1440807Z   git switch -
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1441035Z 
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1441318Z Turn off this advice by setting config variable advice.detachedHead to false
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1441609Z 
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1442062Z HEAD is now at bf6f170 Merge pull request #166 from Masters-2026-Team-10/fix/configmap-credential-keys
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1445806Z ##[endgroup]
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1481794Z [command]/usr/bin/git log -1 --format=%H
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1501037Z bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1506306Z ##[group]Removing auth
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1506693Z Removing SSH command configuration
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1509147Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1531061Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1712086Z Removing HTTP extra header
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1714491Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1735245Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1900161Z Removing includeIf entries pointing to credentials config files
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1903314Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1920542Z includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1921239Z includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1921688Z includeif.gitdir:/github/workspace/.git.path
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1922180Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1927446Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1945342Z /home/runner/work/_temp/git-credentials-9dac8f89-f509-4a50-a68f-35b06f7bbbc4.config
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.1952862Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-9dac8f89\-f509\-4a50\-a68f\-35b06f7bbbc4\.config
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.2006762Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.2023374Z /home/runner/work/_temp/git-credentials-9dac8f89-f509-4a50-a68f-35b06f7bbbc4.config
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.2030260Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-9dac8f89\-f509\-4a50\-a68f\-35b06f7bbbc4\.config
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.2091506Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.2107333Z /github/runner_temp/git-credentials-9dac8f89-f509-4a50-a68f-35b06f7bbbc4.config
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.2112291Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-9dac8f89\-f509\-4a50\-a68f\-35b06f7bbbc4\.config
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.2141504Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.2156837Z /github/runner_temp/git-credentials-9dac8f89-f509-4a50-a68f-35b06f7bbbc4.config
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.2160742Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-9dac8f89\-f509\-4a50\-a68f\-35b06f7bbbc4\.config
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.2186759Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.2356701Z Removing credentials config '/home/runner/work/_temp/git-credentials-9dac8f89-f509-4a50-a68f-35b06f7bbbc4.config'
+Build egress-proxy	Check out SecureHub	2026-12-18T16:18:44.2369879Z ##[endgroup]
+Build egress-proxy	Name the image	﻿2026-12-18T16:18:44.2535426Z ##[group]Run echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/securehub-egress-proxy" >> "$GITHUB_OUTPUT"
+Build egress-proxy	Name the image	2026-12-18T16:18:44.2536099Z ^[[36;1mecho "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/securehub-egress-proxy" >> "$GITHUB_OUTPUT"^[[0m
+Build egress-proxy	Name the image	2026-12-18T16:18:44.2559407Z shell: /usr/bin/bash -e {0}
+Build egress-proxy	Name the image	2026-12-18T16:18:44.2559718Z env:
+Build egress-proxy	Name the image	2026-12-18T16:18:44.2560057Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build egress-proxy	Name the image	2026-12-18T16:18:44.2560382Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build egress-proxy	Name the image	2026-12-18T16:18:44.2560659Z   HELM_VERSION: v4.3.2
+Build egress-proxy	Name the image	2026-12-18T16:18:44.2560956Z   NAMESPACE: securehub
+Build egress-proxy	Name the image	2026-12-18T16:18:44.2561216Z   CHARTS: infrastructure/kubernetes/charts
+Build egress-proxy	Name the image	2026-12-18T16:18:44.2561571Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build egress-proxy	Name the image	2026-12-18T16:18:44.2561867Z   PUSH: true
+Build egress-proxy	Name the image	2026-12-18T16:18:44.2562101Z ##[endgroup]
+Build egress-proxy	Build arguments	﻿2026-12-18T16:18:44.2668675Z ##[group]Run {
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2668975Z ^[[36;1m{^[[0m
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2669256Z ^[[36;1m  echo "args<<EOF"^[[0m
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2669689Z ^[[36;1m  echo "OS_UPDATES_DATE=$(date -u +%F)"^[[0m
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2670041Z ^[[36;1m  if [ "$IMAGE" = web ]; then^[[0m
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2670345Z ^[[36;1m    echo "AUTH_PROVIDER=cognito"^[[0m
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2670753Z ^[[36;1m    echo "COGNITO_USER_POOL_ID=$COGNITO_USER_POOL_ID"^[[0m
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2671175Z ^[[36;1m    echo "COGNITO_USER_POOL_CLIENT_ID=$COGNITO_USER_POOL_CLIENT_ID"^[[0m
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2671583Z ^[[36;1m    echo "VITE_OTEL_ENABLED=true"^[[0m
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2671887Z ^[[36;1m    echo "VITE_OTEL_SAMPLE_RATE=1"^[[0m
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2672169Z ^[[36;1m  fi^[[0m
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2672538Z ^[[36;1m  echo "EOF"^[[0m
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2672807Z ^[[36;1m} >> "$GITHUB_OUTPUT"^[[0m
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2688599Z shell: /usr/bin/bash -e {0}
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2689000Z env:
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2689283Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2689713Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2689994Z   HELM_VERSION: v4.3.2
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2690252Z   NAMESPACE: securehub
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2690545Z   CHARTS: infrastructure/kubernetes/charts
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2690870Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2691177Z   PUSH: true
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2691428Z   IMAGE: egress-proxy
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2691726Z   COGNITO_USER_POOL_ID: ap-southeast-2_9VfPyC4Wx
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2692093Z   COGNITO_USER_POOL_CLIENT_ID: 27bp4q04760p5vrv9igstt352p
+Build egress-proxy	Build arguments	2026-12-18T16:18:44.2692413Z ##[endgroup]
+Build egress-proxy	Set up Docker Buildx	﻿2026-12-18T16:18:44.2815407Z ##[group]Run docker/setup-buildx-action@v3
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.2815853Z with:
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.2816130Z   driver: docker-container
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.2816405Z   use: true
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.2816711Z   keep-state: false
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.2816975Z   cache-binary: true
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.2817244Z   cleanup: true
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.2817505Z   install: false
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.2817752Z env:
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.2818060Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.2818398Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.2818708Z   HELM_VERSION: v4.3.2
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.2818988Z   NAMESPACE: securehub
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.2819268Z   CHARTS: infrastructure/kubernetes/charts
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.2819595Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.2819932Z   PUSH: true
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.2820152Z ##[endgroup]
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.4520136Z (node:2210) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.4521220Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.4566724Z ##[group]Docker info
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.4583213Z [command]/usr/bin/docker version
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5532468Z Client: Docker Engine - Community
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5533338Z  Version:           29.4.2
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5533898Z  API version:       1.54
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5534438Z  Go version:        go1.26.2
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5535101Z  Git commit:        055a478
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5535612Z  Built:             Fri May  1 10:24:04 2026
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5536195Z  OS/Arch:           linux/amd64
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5536732Z  Context:           default
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5537100Z 
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5537542Z Server: Docker Engine - Community
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5537945Z  Engine:
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5538252Z   Version:          29.4.2
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5538619Z   API version:      1.54 (minimum version 1.40)
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5539145Z   Go version:       go1.26.2
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5539576Z   Git commit:       d329809
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5539935Z   Built:            Fri May  1 10:24:04 2026
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5540331Z   OS/Arch:          linux/amd64
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5540712Z   Experimental:     false
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5541109Z  containerd:
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5541429Z   Version:          v2.4.3
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5541852Z   GitCommit:        4c315d1b6e22360ebab31214e9e4302f503988df
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5542283Z  runc:
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5542599Z   Version:          1.5.3
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5543290Z   GitCommit:        v1.5.3-0-g46365c62
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5543657Z  docker-init:
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5543962Z   Version:          0.19.0
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5544427Z   GitCommit:        de40ad0
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.5573302Z [command]/usr/bin/docker info
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8450147Z Client: Docker Engine - Community
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8451088Z  Version:    29.4.2
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8451883Z  Context:    default
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8458337Z  Debug Mode: false
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8459076Z  Plugins:
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8459672Z   buildx: Docker Buildx (Docker Inc.)
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8460160Z     Version:  v0.39.1
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8460712Z     Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8461271Z   compose: Docker Compose (Docker Inc.)
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8461714Z     Version:  v5.1.3
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8462209Z     Path:     /usr/libexec/docker/cli-plugins/docker-compose
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8462551Z 
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8462900Z Server:
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8463885Z  Containers: 0
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8464326Z   Running: 0
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8464821Z   Paused: 0
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8465167Z   Stopped: 0
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8465496Z  Images: 6
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8465796Z  Server Version: 29.4.2
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8466184Z  Storage Driver: overlayfs
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8466589Z   driver-type: io.containerd.snapshotter.v1
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8467284Z  Logging Driver: json-file
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8467650Z  Cgroup Driver: systemd
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8468329Z  Cgroup Version: 2
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8468653Z  Plugins:
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8469061Z   Volume: local
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8469392Z   Network: bridge host ipvlan macvlan null overlay
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8469888Z   Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8470318Z  CDI spec directories:
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8471188Z   /etc/cdi
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8471537Z   /var/run/cdi
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8471877Z  Swarm: inactive
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8472242Z  Runtimes: io.containerd.runc.v2 runc
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8472597Z  Default Runtime: runc
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8472938Z  Init Binary: docker-init
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8473321Z  containerd version: 4c315d1b6e22360ebab31214e9e4302f503988df
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8473756Z  runc version: v1.5.3-0-g46365c62
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8474154Z  init version: de40ad0
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8474473Z  Security Options:
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8474983Z   apparmor
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8475261Z   seccomp
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8475529Z    Profile: builtin
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8475954Z   cgroupns
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8476250Z  Kernel Version: 7.0.0-1024-azure
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8476598Z  Operating System: Ubuntu 26.04.1 LTS
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8476961Z  OSType: linux
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8477268Z  Architecture: x86_64
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8477629Z  CPUs: 4
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8477924Z  Total Memory: 15.61GiB
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8478230Z  Name: runnervmee2he
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8478605Z  ID: 3d8763d9-c6e9-43a7-a15e-f93fc45e1dc5
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8478979Z  Docker Root Dir: /var/lib/docker
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8479350Z  Debug Mode: false
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8479652Z  Username: githubactions
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8479943Z  Experimental: false
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8480330Z  Insecure Registries:
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8484312Z   ::1/128
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8485140Z   127.0.0.0/8
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8485514Z  Live Restore Enabled: false
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8485932Z  Firewall Backend: iptables
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8486145Z 
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.8486625Z ##[endgroup]
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.9169084Z ##[group]Buildx version
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:44.9187199Z [command]/usr/bin/docker buildx version
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0556146Z github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0595089Z ##[endgroup]
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0722358Z ##[group]Inspecting default docker context
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0846391Z [
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0847161Z   {
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0847630Z     "Name": "default",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0848130Z     "Metadata": {},
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0848921Z     "Endpoints": {
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0849230Z       "docker": {
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0849537Z         "Host": "unix:///var/run/docker.sock",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0849996Z         "SkipTLSVerify": false
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0850318Z       }
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0850663Z     },
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0851071Z     "TLSMaterial": {},
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0851392Z     "Storage": {
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0851704Z       "MetadataPath": "<IN MEMORY>",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0852033Z       "TLSPath": "<IN MEMORY>"
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0852383Z     }
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0852667Z   }
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0852964Z ]
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0853415Z ##[endgroup]
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.0853912Z ##[group]Creating a new builder instance
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.2313768Z [command]/usr/bin/docker buildx create --name builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af2 --driver docker-container --buildkitd-flags --allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host --use
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.2929116Z builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af2
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.2946258Z ##[endgroup]
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.2947132Z ##[group]Booting builder
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.2974235Z [command]/usr/bin/docker buildx inspect --bootstrap --builder builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af2
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.3392740Z #1 [internal] booting buildkit
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:45.4898219Z #1 pulling image moby/buildkit:buildx-stable-1
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:47.6249312Z #1 pulling image moby/buildkit:buildx-stable-1 2.3s done
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:48.6729646Z #1 creating container buildx_buildkit_builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af20
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2006544Z #1 creating container buildx_buildkit_builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af20 4.5s done
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2318888Z #1 DONE 7.9s
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2575752Z Name:          builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af2
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2576233Z Driver:        docker-container
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2576742Z Last Activity: 2026-12-18 16:18:45 +0000 UTC
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2577050Z 
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2577182Z Nodes:
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2577548Z Name:                  builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af20
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2578022Z Endpoint:              unix:///var/run/docker.sock
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2578381Z Status:                running
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2578955Z BuildKit daemon flags: --allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2579468Z BuildKit version:      v0.35.2
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2579888Z Platforms:             linux/amd64, linux/amd64/v2, linux/amd64/v3, linux/amd64/v4, linux/386
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2580403Z Labels:
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2580688Z  org.mobyproject.buildkit.worker.executor:         oci
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2581185Z  org.mobyproject.buildkit.worker.hostname:         371555a29633
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2581623Z  org.mobyproject.buildkit.worker.network:          host
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2582035Z  org.mobyproject.buildkit.worker.oci.process-mode: sandbox
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2582515Z  org.mobyproject.buildkit.worker.selinux.enabled:  false
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2582944Z  org.mobyproject.buildkit.worker.snapshotter:      overlayfs
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2583501Z GC Policy rule#0:
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2583758Z  All:            false
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2584176Z  Filters:        type==source.local type==exec.cachemount type==source.git.checkout
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2584740Z  Keep Duration:  48h0m0s
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2585028Z  Max Used Space: 488.3MiB
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2585319Z GC Policy rule#1:
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2585628Z  All:            false
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2585868Z  Keep Duration:  1440h0m0s
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2586187Z  Reserved Space: 9.313GiB
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2586458Z  Max Used Space: 93.13GiB
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2586734Z  Min Free Space: 27.01GiB
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2587013Z GC Policy rule#2:
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2587284Z  All:            false
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2587584Z  Reserved Space: 9.313GiB
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2587855Z  Max Used Space: 93.13GiB
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2588426Z  Min Free Space: 27.01GiB
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2588716Z GC Policy rule#3:
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2589070Z  All:            true
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2589434Z  Reserved Space: 9.313GiB
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2591069Z  Max Used Space: 93.13GiB
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2591370Z  Min Free Space: 27.01GiB
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.2610314Z ##[endgroup]
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3345254Z ##[group]Inspect builder
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3347571Z {
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3348807Z   "nodes": [
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3349887Z     {
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3350915Z       "name": "builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af20",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3352625Z       "endpoint": "unix:///var/run/docker.sock",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3353106Z       "status": "running",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3353622Z       "buildkitd-flags": "--allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3354147Z       "buildkit": "v0.35.2",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3354477Z       "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/amd64/v4,linux/386",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3355892Z       "features": {
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3356389Z         "Automatically load images to the Docker Engine image store": true,
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3356806Z         "Cache export": true,
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3357735Z         "Direct push": true,
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3358205Z         "Docker exporter": true,
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3358503Z         "Multi-platform build": true,
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3359253Z         "OCI exporter": true
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3359792Z       },
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3360329Z       "labels": {
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3360688Z         "org.mobyproject.buildkit.worker.executor": "oci",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3361111Z         "org.mobyproject.buildkit.worker.hostname": "371555a29633",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3361550Z         "org.mobyproject.buildkit.worker.network": "host",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3362057Z         "org.mobyproject.buildkit.worker.oci.process-mode": "sandbox",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3362461Z         "org.mobyproject.buildkit.worker.selinux.enabled": "false",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3362843Z         "org.mobyproject.buildkit.worker.snapshotter": "overlayfs"
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3363149Z       },
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3363365Z       "gcPolicy": [
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3363594Z         {
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3363794Z           "all": false,
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3364016Z           "filter": [
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3364383Z             "type==source.local type==exec.cachemount type==source.git.checkout"
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3364918Z           ],
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3365248Z           "keepDuration": "48h0m0s",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3365629Z           "maxUsedSpace": "488.3MiB"
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3365945Z         },
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3366206Z         {
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3366454Z           "all": false,
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3366854Z           "keepDuration": "1440h0m0s",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3367163Z           "reservedSpace": "9.313GiB",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3367498Z           "maxUsedSpace": "93.13GiB",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3367840Z           "minFreeSpace": "27.01GiB"
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3368141Z         },
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3368497Z         {
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3368808Z           "all": false,
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3369168Z           "reservedSpace": "9.313GiB",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3369530Z           "maxUsedSpace": "93.13GiB",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3369840Z           "minFreeSpace": "27.01GiB"
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3370202Z         },
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3370453Z         {
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3370698Z           "all": true,
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3371027Z           "reservedSpace": "9.313GiB",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3371340Z           "maxUsedSpace": "93.13GiB",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3371752Z           "minFreeSpace": "27.01GiB"
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3372039Z         }
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3372281Z       ]
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3372562Z     }
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3372825Z   ],
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3373183Z   "name": "builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af2",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3373579Z   "driver": "docker-container",
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3373912Z   "lastActivity": "2026-12-18T16:18:45.000Z"
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3374372Z }
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3375372Z ##[endgroup]
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3376087Z ##[group]BuildKit version
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3376534Z builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af20: v0.35.2
+Build egress-proxy	Set up Docker Buildx	2026-12-18T16:18:53.3377233Z ##[endgroup]
+Build egress-proxy	Build	﻿2026-12-18T16:18:53.3519283Z ##[group]Run docker/build-push-action@v6
+Build egress-proxy	Build	2026-12-18T16:18:53.3519619Z with:
+Build egress-proxy	Build	2026-12-18T16:18:53.3519885Z   context: services/scanners
+Build egress-proxy	Build	2026-12-18T16:18:53.3520154Z   file: services/scanners/egress-proxy/Dockerfile
+Build egress-proxy	Build	2026-12-18T16:18:53.3520444Z   platforms: linux/amd64
+Build egress-proxy	Build	2026-12-18T16:18:53.3520690Z   load: true
+Build egress-proxy	Build	2026-12-18T16:18:53.3520919Z   push: false
+Build egress-proxy	Build	2026-12-18T16:18:53.3521293Z   tags: ghcr.io/masters-2026-team-10/securehub-egress-proxy:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build egress-proxy	Build	2026-12-18T16:18:53.3521709Z   build-args: OS_UPDATES_DATE=2026-12-18
+Build egress-proxy	Build	2026-12-18T16:18:53.3522264Z   labels: org.opencontainers.image.source=https://github.com/Masters-2026-Team-10/SecureHub
+Build egress-proxy	Build	org.opencontainers.image.revision=bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build egress-proxy	Build	
+Build egress-proxy	Build	2026-12-18T16:18:53.3522912Z   cache-from: type=gha,scope=egress-proxy
+Build egress-proxy	Build	2026-12-18T16:18:53.3523254Z   cache-to: type=gha,scope=egress-proxy,mode=max,ignore-error=true
+Build egress-proxy	Build	2026-12-18T16:18:53.3523590Z   no-cache: false
+Build egress-proxy	Build	2026-12-18T16:18:53.3523809Z   pull: false
+Build egress-proxy	Build	2026-12-18T16:18:53.3526142Z   github-token: ***
+Build egress-proxy	Build	2026-12-18T16:18:53.3526390Z env:
+Build egress-proxy	Build	2026-12-18T16:18:53.3526647Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build egress-proxy	Build	2026-12-18T16:18:53.3526931Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build egress-proxy	Build	2026-12-18T16:18:53.3527189Z   HELM_VERSION: v4.3.2
+Build egress-proxy	Build	2026-12-18T16:18:53.3527434Z   NAMESPACE: securehub
+Build egress-proxy	Build	2026-12-18T16:18:53.3527696Z   CHARTS: infrastructure/kubernetes/charts
+Build egress-proxy	Build	2026-12-18T16:18:53.3527976Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build egress-proxy	Build	2026-12-18T16:18:53.3528277Z   PUSH: true
+Build egress-proxy	Build	2026-12-18T16:18:53.3528610Z ##[endgroup]
+Build egress-proxy	Build	2026-12-18T16:18:53.5177228Z (node:2723) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build egress-proxy	Build	2026-12-18T16:18:53.5178103Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build egress-proxy	Build	2026-12-18T16:18:53.5190645Z ##[group]GitHub Actions runtime token ACs
+Build egress-proxy	Build	2026-12-18T16:18:53.5197333Z refs/heads/master: read/write
+Build egress-proxy	Build	2026-12-18T16:18:53.5198569Z ##[endgroup]
+Build egress-proxy	Build	2026-12-18T16:18:53.5199176Z ##[group]Docker info
+Build egress-proxy	Build	2026-12-18T16:18:53.5232445Z [command]/usr/bin/docker version
+Build egress-proxy	Build	2026-12-18T16:18:53.5439243Z Client: Docker Engine - Community
+Build egress-proxy	Build	2026-12-18T16:18:53.5439710Z  Version:           29.4.2
+Build egress-proxy	Build	2026-12-18T16:18:53.5440288Z  API version:       1.54
+Build egress-proxy	Build	2026-12-18T16:18:53.5440771Z  Go version:        go1.26.2
+Build egress-proxy	Build	2026-12-18T16:18:53.5441172Z  Git commit:        055a478
+Build egress-proxy	Build	2026-12-18T16:18:53.5441545Z  Built:             Fri May  1 10:24:04 2026
+Build egress-proxy	Build	2026-12-18T16:18:53.5441974Z  OS/Arch:           linux/amd64
+Build egress-proxy	Build	2026-12-18T16:18:53.5442389Z  Context:           default
+Build egress-proxy	Build	2026-12-18T16:18:53.5442622Z 
+Build egress-proxy	Build	2026-12-18T16:18:53.5442847Z Server: Docker Engine - Community
+Build egress-proxy	Build	2026-12-18T16:18:53.5443243Z  Engine:
+Build egress-proxy	Build	2026-12-18T16:18:53.5443612Z   Version:          29.4.2
+Build egress-proxy	Build	2026-12-18T16:18:53.5444044Z   API version:      1.54 (minimum version 1.40)
+Build egress-proxy	Build	2026-12-18T16:18:53.5444563Z   Go version:       go1.26.2
+Build egress-proxy	Build	2026-12-18T16:18:53.5445187Z   Git commit:       d329809
+Build egress-proxy	Build	2026-12-18T16:18:53.5445624Z   Built:            Fri May  1 10:24:04 2026
+Build egress-proxy	Build	2026-12-18T16:18:53.5446081Z   OS/Arch:          linux/amd64
+Build egress-proxy	Build	2026-12-18T16:18:53.5446508Z   Experimental:     false
+Build egress-proxy	Build	2026-12-18T16:18:53.5446954Z  containerd:
+Build egress-proxy	Build	2026-12-18T16:18:53.5447295Z   Version:          v2.4.3
+Build egress-proxy	Build	2026-12-18T16:18:53.5447765Z   GitCommit:        4c315d1b6e22360ebab31214e9e4302f503988df
+Build egress-proxy	Build	2026-12-18T16:18:53.5448239Z  runc:
+Build egress-proxy	Build	2026-12-18T16:18:53.5448606Z   Version:          1.5.3
+Build egress-proxy	Build	2026-12-18T16:18:53.5449067Z   GitCommit:        v1.5.3-0-g46365c62
+Build egress-proxy	Build	2026-12-18T16:18:53.5449495Z  docker-init:
+Build egress-proxy	Build	2026-12-18T16:18:53.5449847Z   Version:          0.19.0
+Build egress-proxy	Build	2026-12-18T16:18:53.5450281Z   GitCommit:        de40ad0
+Build egress-proxy	Build	2026-12-18T16:18:53.5482881Z [command]/usr/bin/docker info
+Build egress-proxy	Build	2026-12-18T16:18:53.5913494Z Client: Docker Engine - Community
+Build egress-proxy	Build	2026-12-18T16:18:53.5915293Z  Version:    29.4.2
+Build egress-proxy	Build	2026-12-18T16:18:53.5916230Z  Context:    default
+Build egress-proxy	Build	2026-12-18T16:18:53.5917104Z  Debug Mode: false
+Build egress-proxy	Build	2026-12-18T16:18:53.5917462Z  Plugins:
+Build egress-proxy	Build	2026-12-18T16:18:53.5917812Z   buildx: Docker Buildx (Docker Inc.)
+Build egress-proxy	Build	2026-12-18T16:18:53.5918229Z     Version:  v0.39.1
+Build egress-proxy	Build	2026-12-18T16:18:53.5918914Z     Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+Build egress-proxy	Build	2026-12-18T16:18:53.5919368Z   compose: Docker Compose (Docker Inc.)
+Build egress-proxy	Build	2026-12-18T16:18:53.5919709Z     Version:  v5.1.3
+Build egress-proxy	Build	2026-12-18T16:18:53.5920084Z     Path:     /usr/libexec/docker/cli-plugins/docker-compose
+Build egress-proxy	Build	2026-12-18T16:18:53.5920361Z 
+Build egress-proxy	Build	2026-12-18T16:18:53.5920478Z Server:
+Build egress-proxy	Build	2026-12-18T16:18:53.5920714Z  Containers: 1
+Build egress-proxy	Build	2026-12-18T16:18:53.5920983Z   Running: 1
+Build egress-proxy	Build	2026-12-18T16:18:53.5921236Z   Paused: 0
+Build egress-proxy	Build	2026-12-18T16:18:53.5921499Z   Stopped: 0
+Build egress-proxy	Build	2026-12-18T16:18:53.5921732Z  Images: 7
+Build egress-proxy	Build	2026-12-18T16:18:53.5921968Z  Server Version: 29.4.2
+Build egress-proxy	Build	2026-12-18T16:18:53.5922297Z  Storage Driver: overlayfs
+Build egress-proxy	Build	2026-12-18T16:18:53.5922615Z   driver-type: io.containerd.snapshotter.v1
+Build egress-proxy	Build	2026-12-18T16:18:53.5922964Z  Logging Driver: json-file
+Build egress-proxy	Build	2026-12-18T16:18:53.5923270Z  Cgroup Driver: systemd
+Build egress-proxy	Build	2026-12-18T16:18:53.5923531Z  Cgroup Version: 2
+Build egress-proxy	Build	2026-12-18T16:18:53.5923779Z  Plugins:
+Build egress-proxy	Build	2026-12-18T16:18:53.5924063Z   Volume: local
+Build egress-proxy	Build	2026-12-18T16:18:53.5924395Z   Network: bridge host ipvlan macvlan null overlay
+Build egress-proxy	Build	2026-12-18T16:18:53.5925064Z   Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+Build egress-proxy	Build	2026-12-18T16:18:53.5925494Z  CDI spec directories:
+Build egress-proxy	Build	2026-12-18T16:18:53.5925789Z   /etc/cdi
+Build egress-proxy	Build	2026-12-18T16:18:53.5926079Z   /var/run/cdi
+Build egress-proxy	Build	2026-12-18T16:18:53.5926338Z  Swarm: inactive
+Build egress-proxy	Build	2026-12-18T16:18:53.5926613Z  Runtimes: io.containerd.runc.v2 runc
+Build egress-proxy	Build	2026-12-18T16:18:53.5926934Z  Default Runtime: runc
+Build egress-proxy	Build	2026-12-18T16:18:53.5927244Z  Init Binary: docker-init
+Build egress-proxy	Build	2026-12-18T16:18:53.5927645Z  containerd version: 4c315d1b6e22360ebab31214e9e4302f503988df
+Build egress-proxy	Build	2026-12-18T16:18:53.5928044Z  runc version: v1.5.3-0-g46365c62
+Build egress-proxy	Build	2026-12-18T16:18:53.5928318Z  init version: de40ad0
+Build egress-proxy	Build	2026-12-18T16:18:53.5928658Z  Security Options:
+Build egress-proxy	Build	2026-12-18T16:18:53.5928964Z   apparmor
+Build egress-proxy	Build	2026-12-18T16:18:53.5929251Z   seccomp
+Build egress-proxy	Build	2026-12-18T16:18:53.5929491Z    Profile: builtin
+Build egress-proxy	Build	2026-12-18T16:18:53.5929747Z   cgroupns
+Build egress-proxy	Build	2026-12-18T16:18:53.5930042Z  Kernel Version: 7.0.0-1024-azure
+Build egress-proxy	Build	2026-12-18T16:18:53.5930363Z  Operating System: Ubuntu 26.04.1 LTS
+Build egress-proxy	Build	2026-12-18T16:18:53.5930745Z  OSType: linux
+Build egress-proxy	Build	2026-12-18T16:18:53.5931081Z  Architecture: x86_64
+Build egress-proxy	Build	2026-12-18T16:18:53.5931334Z  CPUs: 4
+Build egress-proxy	Build	2026-12-18T16:18:53.5931592Z  Total Memory: 15.61GiB
+Build egress-proxy	Build	2026-12-18T16:18:53.5931880Z  Name: runnervmee2he
+Build egress-proxy	Build	2026-12-18T16:18:53.5932176Z  ID: 3d8763d9-c6e9-43a7-a15e-f93fc45e1dc5
+Build egress-proxy	Build	2026-12-18T16:18:53.5932520Z  Docker Root Dir: /var/lib/docker
+Build egress-proxy	Build	2026-12-18T16:18:53.5932833Z  Debug Mode: false
+Build egress-proxy	Build	2026-12-18T16:18:53.5933116Z  Username: githubactions
+Build egress-proxy	Build	2026-12-18T16:18:53.5933393Z  Experimental: false
+Build egress-proxy	Build	2026-12-18T16:18:53.5933629Z  Insecure Registries:
+Build egress-proxy	Build	2026-12-18T16:18:53.5934119Z   ::1/128
+Build egress-proxy	Build	2026-12-18T16:18:53.5934571Z   127.0.0.0/8
+Build egress-proxy	Build	2026-12-18T16:18:53.5935270Z  Live Restore Enabled: false
+Build egress-proxy	Build	2026-12-18T16:18:53.5935735Z  Firewall Backend: iptables
+Build egress-proxy	Build	2026-12-18T16:18:53.5935912Z 
+Build egress-proxy	Build	2026-12-18T16:18:53.5936418Z ##[endgroup]
+Build egress-proxy	Build	2026-12-18T16:18:53.5937580Z ##[group]Proxy configuration
+Build egress-proxy	Build	2026-12-18T16:18:53.5938405Z No proxy configuration found
+Build egress-proxy	Build	2026-12-18T16:18:53.5939632Z ##[endgroup]
+Build egress-proxy	Build	2026-12-18T16:18:53.6465772Z ##[group]Buildx version
+Build egress-proxy	Build	2026-12-18T16:18:53.6485745Z [command]/usr/bin/docker buildx version
+Build egress-proxy	Build	2026-12-18T16:18:53.6905794Z github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+Build egress-proxy	Build	2026-12-18T16:18:53.6928702Z ##[endgroup]
+Build egress-proxy	Build	2026-12-18T16:18:53.6929678Z ##[group]Builder info
+Build egress-proxy	Build	2026-12-18T16:18:53.7685367Z {
+Build egress-proxy	Build	2026-12-18T16:18:53.7696236Z   "nodes": [
+Build egress-proxy	Build	2026-12-18T16:18:53.7696822Z     {
+Build egress-proxy	Build	2026-12-18T16:18:53.7697504Z       "name": "builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af20",
+Build egress-proxy	Build	2026-12-18T16:18:53.7698243Z       "endpoint": "unix:///var/run/docker.sock",
+Build egress-proxy	Build	2026-12-18T16:18:53.7698911Z       "status": "running",
+Build egress-proxy	Build	2026-12-18T16:18:53.7699751Z       "buildkitd-flags": "--allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host",
+Build egress-proxy	Build	2026-12-18T16:18:53.7700786Z       "buildkit": "v0.35.2",
+Build egress-proxy	Build	2026-12-18T16:18:53.7701309Z       "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/amd64/v4,linux/386",
+Build egress-proxy	Build	2026-12-18T16:18:53.7701856Z       "features": {
+Build egress-proxy	Build	2026-12-18T16:18:53.7702379Z         "Automatically load images to the Docker Engine image store": true,
+Build egress-proxy	Build	2026-12-18T16:18:53.7702966Z         "Cache export": true,
+Build egress-proxy	Build	2026-12-18T16:18:53.7703337Z         "Direct push": true,
+Build egress-proxy	Build	2026-12-18T16:18:53.7703674Z         "Docker exporter": true,
+Build egress-proxy	Build	2026-12-18T16:18:53.7704022Z         "Multi-platform build": true,
+Build egress-proxy	Build	2026-12-18T16:18:53.7704394Z         "OCI exporter": true
+Build egress-proxy	Build	2026-12-18T16:18:53.7704990Z       },
+Build egress-proxy	Build	2026-12-18T16:18:53.7705280Z       "labels": {
+Build egress-proxy	Build	2026-12-18T16:18:53.7705672Z         "org.mobyproject.buildkit.worker.executor": "oci",
+Build egress-proxy	Build	2026-12-18T16:18:53.7706207Z         "org.mobyproject.buildkit.worker.hostname": "371555a29633",
+Build egress-proxy	Build	2026-12-18T16:18:53.7706747Z         "org.mobyproject.buildkit.worker.network": "host",
+Build egress-proxy	Build	2026-12-18T16:18:53.7707313Z         "org.mobyproject.buildkit.worker.oci.process-mode": "sandbox",
+Build egress-proxy	Build	2026-12-18T16:18:53.7707939Z         "org.mobyproject.buildkit.worker.selinux.enabled": "false",
+Build egress-proxy	Build	2026-12-18T16:18:53.7708487Z         "org.mobyproject.buildkit.worker.snapshotter": "overlayfs"
+Build egress-proxy	Build	2026-12-18T16:18:53.7708958Z       },
+Build egress-proxy	Build	2026-12-18T16:18:53.7709213Z       "gcPolicy": [
+Build egress-proxy	Build	2026-12-18T16:18:53.7709528Z         {
+Build egress-proxy	Build	2026-12-18T16:18:53.7709836Z           "all": false,
+Build egress-proxy	Build	2026-12-18T16:18:53.7710122Z           "filter": [
+Build egress-proxy	Build	2026-12-18T16:18:53.7710641Z             "type==source.local type==exec.cachemount type==source.git.checkout"
+Build egress-proxy	Build	2026-12-18T16:18:53.7711153Z           ],
+Build egress-proxy	Build	2026-12-18T16:18:53.7711454Z           "keepDuration": "48h0m0s",
+Build egress-proxy	Build	2026-12-18T16:18:53.7711857Z           "maxUsedSpace": "488.3MiB"
+Build egress-proxy	Build	2026-12-18T16:18:53.7712228Z         },
+Build egress-proxy	Build	2026-12-18T16:18:53.7712544Z         {
+Build egress-proxy	Build	2026-12-18T16:18:53.7712873Z           "all": false,
+Build egress-proxy	Build	2026-12-18T16:18:53.7713230Z           "keepDuration": "1440h0m0s",
+Build egress-proxy	Build	2026-12-18T16:18:53.7713623Z           "reservedSpace": "9.313GiB",
+Build egress-proxy	Build	2026-12-18T16:18:53.7713989Z           "maxUsedSpace": "93.13GiB",
+Build egress-proxy	Build	2026-12-18T16:18:53.7714389Z           "minFreeSpace": "27.01GiB"
+Build egress-proxy	Build	2026-12-18T16:18:53.7714884Z         },
+Build egress-proxy	Build	2026-12-18T16:18:53.7715131Z         {
+Build egress-proxy	Build	2026-12-18T16:18:53.7715509Z           "all": false,
+Build egress-proxy	Build	2026-12-18T16:18:53.7715849Z           "reservedSpace": "9.313GiB",
+Build egress-proxy	Build	2026-12-18T16:18:53.7716218Z           "maxUsedSpace": "93.13GiB",
+Build egress-proxy	Build	2026-12-18T16:18:53.7716609Z           "minFreeSpace": "27.01GiB"
+Build egress-proxy	Build	2026-12-18T16:18:53.7716908Z         },
+Build egress-proxy	Build	2026-12-18T16:18:53.7717256Z         {
+Build egress-proxy	Build	2026-12-18T16:18:53.7717547Z           "all": true,
+Build egress-proxy	Build	2026-12-18T16:18:53.7717906Z           "reservedSpace": "9.313GiB",
+Build egress-proxy	Build	2026-12-18T16:18:53.7718270Z           "maxUsedSpace": "93.13GiB",
+Build egress-proxy	Build	2026-12-18T16:18:53.7718624Z           "minFreeSpace": "27.01GiB"
+Build egress-proxy	Build	2026-12-18T16:18:53.7719003Z         }
+Build egress-proxy	Build	2026-12-18T16:18:53.7719291Z       ]
+Build egress-proxy	Build	2026-12-18T16:18:53.7719573Z     }
+Build egress-proxy	Build	2026-12-18T16:18:53.7719932Z   ],
+Build egress-proxy	Build	2026-12-18T16:18:53.7720333Z   "name": "builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af2",
+Build egress-proxy	Build	2026-12-18T16:18:53.7720860Z   "driver": "docker-container",
+Build egress-proxy	Build	2026-12-18T16:18:53.7721224Z   "lastActivity": "2026-12-18T16:18:45.000Z"
+Build egress-proxy	Build	2026-12-18T16:18:53.7721567Z }
+Build egress-proxy	Build	2026-12-18T16:18:53.7722408Z ##[endgroup]
+Build egress-proxy	Build	2026-12-18T16:18:53.9048739Z [command]/usr/bin/docker buildx build --build-arg OS_UPDATES_DATE=2026-12-18 --cache-from type=gha,scope=egress-proxy --cache-to type=gha,scope=egress-proxy,mode=max,ignore-error=true --file services/scanners/egress-proxy/Dockerfile --iidfile /home/runner/work/_temp/docker-actions-toolkit-lCTlLm/build-iidfile-7f173e977e.txt --label org.opencontainers.image.source=https://github.com/Masters-2026-Team-10/SecureHub --label org.opencontainers.image.revision=bf6f17036cea6ddb548fb47d4fda3779f6ebfea0 --platform linux/amd64 --tag ghcr.io/masters-2026-team-10/securehub-egress-proxy:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0 --load --metadata-file /home/runner/work/_temp/docker-actions-toolkit-lCTlLm/build-metadata-743ee986f1.json services/scanners
+Build egress-proxy	Build	2026-12-18T16:18:54.2111123Z #0 building with "builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af2" instance using docker-container driver
+Build egress-proxy	Build	2026-12-18T16:18:54.2111842Z 
+Build egress-proxy	Build	2026-12-18T16:18:54.2111979Z #1 [internal] load build definition from Dockerfile
+Build egress-proxy	Build	2026-12-18T16:18:54.2112583Z #1 transferring dockerfile: 413B done
+Build egress-proxy	Build	2026-12-18T16:18:54.2112887Z #1 DONE 0.0s
+Build egress-proxy	Build	2026-12-18T16:18:54.2112990Z 
+Build egress-proxy	Build	2026-12-18T16:18:54.2113151Z #2 [auth] library/python:pull token for registry-1.docker.io
+Build egress-proxy	Build	2026-12-18T16:18:54.2113415Z #2 DONE 0.0s
+Build egress-proxy	Build	2026-12-18T16:18:54.2113642Z 
+Build egress-proxy	Build	2026-12-18T16:18:54.2113868Z #3 [internal] load metadata for docker.io/library/python:3.12.16-slim-bookworm
+Build egress-proxy	Build	2026-12-18T16:18:54.3608963Z #3 DONE 0.3s
+Build egress-proxy	Build	2026-12-18T16:18:54.4774825Z 
+Build egress-proxy	Build	2026-12-18T16:18:54.4775612Z #4 [internal] load .dockerignore
+Build egress-proxy	Build	2026-12-18T16:18:54.4776007Z #4 transferring context: 2B done
+Build egress-proxy	Build	2026-12-18T16:18:54.4776458Z #4 DONE 0.0s
+Build egress-proxy	Build	2026-12-18T16:18:54.4776607Z 
+Build egress-proxy	Build	2026-12-18T16:18:54.4776699Z #5 [internal] load build context
+Build egress-proxy	Build	2026-12-18T16:18:54.4776951Z #5 DONE 0.0s
+Build egress-proxy	Build	2026-12-18T16:18:54.4777109Z 
+Build egress-proxy	Build	2026-12-18T16:18:54.4777417Z #6 [1/4] FROM docker.io/library/python:3.12.16-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+Build egress-proxy	Build	2026-12-18T16:18:54.4778097Z #6 resolve docker.io/library/python:3.12.16-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 done
+Build egress-proxy	Build	2026-12-18T16:18:54.4778578Z #6 DONE 0.0s
+Build egress-proxy	Build	2026-12-18T16:18:54.4778677Z 
+Build egress-proxy	Build	2026-12-18T16:18:54.4778829Z #7 importing cache manifest from gha:3786927175627068204
+Build egress-proxy	Build	2026-12-18T16:18:54.4779160Z #7 DONE 0.1s
+Build egress-proxy	Build	2026-12-18T16:18:54.5777623Z 
+Build egress-proxy	Build	2026-12-18T16:18:54.5778405Z #5 [internal] load build context
+Build egress-proxy	Build	2026-12-18T16:18:54.5778929Z #5 transferring context: 10.90kB done
+Build egress-proxy	Build	2026-12-18T16:18:54.5779462Z #5 DONE 0.0s
+Build egress-proxy	Build	2026-12-18T16:18:54.5779578Z 
+Build egress-proxy	Build	2026-12-18T16:18:54.5779815Z #8 [2/4] RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
+Build egress-proxy	Build	2026-12-18T16:18:54.5780193Z #8 CACHED
+Build egress-proxy	Build	2026-12-18T16:18:54.5780346Z 
+Build egress-proxy	Build	2026-12-18T16:18:54.5780515Z #9 [3/4] WORKDIR /app
+Build egress-proxy	Build	2026-12-18T16:18:54.5780734Z #9 CACHED
+Build egress-proxy	Build	2026-12-18T16:18:54.5780842Z 
+Build egress-proxy	Build	2026-12-18T16:18:54.5781035Z #10 [4/4] COPY egress_proxy.py /app/egress_proxy.py
+Build egress-proxy	Build	2026-12-18T16:18:54.5781412Z #10 CACHED
+Build egress-proxy	Build	2026-12-18T16:18:54.6872986Z 
+Build egress-proxy	Build	2026-12-18T16:18:54.6873728Z #11 exporting to oci image format
+Build egress-proxy	Build	2026-12-18T16:18:54.6874341Z #11 exporting layers done
+Build egress-proxy	Build	2026-12-18T16:18:54.6875232Z #11 exporting manifest sha256:4882601a69e451975af78934c87b0f777beacd01b7b23bf04bc9f9efa461a571 done
+Build egress-proxy	Build	2026-12-18T16:18:54.6875831Z #11 exporting config sha256:2e36e390a6600d2ba90fc13966acf25be7a307ee23b3f07227cc8174f1638db9 done
+Build egress-proxy	Build	2026-12-18T16:18:55.2473459Z #11 ...
+Build egress-proxy	Build	2026-12-18T16:18:55.2474132Z 
+Build egress-proxy	Build	2026-12-18T16:18:55.2474594Z #10 [4/4] COPY egress_proxy.py /app/egress_proxy.py
+Build egress-proxy	Build	2026-12-18T16:18:55.2476552Z #10 sha256:700042941e8d4889ec9caa986c482ca1b8a4f738fba14472a8af8f7f178ea8cf 248B / 248B 0.0s done
+Build egress-proxy	Build	2026-12-18T16:18:55.2477641Z #10 sha256:d2cd4b52bad21d34784497c48ea0c42df0dd9f7e580489a81145e9b752ffe59d 3.65kB / 3.65kB 0.0s done
+Build egress-proxy	Build	2026-12-18T16:18:55.2478641Z #10 sha256:06c467cbc934117b52dde352a95b38f551f23e628fa6414e9372baff7b162d40 93B / 93B 0.0s done
+Build egress-proxy	Build	2026-12-18T16:18:55.2483755Z #10 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 28.25MB / 28.25MB 0.5s done
+Build egress-proxy	Build	2026-12-18T16:18:55.2486240Z #10 sha256:4bbfb08c42f8f633e991eaa7d9d7478d40e78887f262b826a518839d8478fb4e 10.44MB / 10.44MB 0.2s done
+Build egress-proxy	Build	2026-12-18T16:18:55.2487667Z #10 sha256:38f2d47d8c02a8b2c0f46dc00c861a3b89c027ec20b2e590d3450602712e0c21 3.34MB / 3.34MB 0.1s done
+Build egress-proxy	Build	2026-12-18T16:18:55.2488494Z #10 sha256:35c1cb66845b3aef2b1ae2be2e19f9dac3d5f1e270939a83ced7cb1824b99e8f 13.68MB / 13.68MB 0.2s done
+Build egress-proxy	Build	2026-12-18T16:18:55.2489041Z #10 DONE 0.6s
+Build egress-proxy	Build	2026-12-18T16:18:55.2489246Z 
+Build egress-proxy	Build	2026-12-18T16:18:55.2489463Z #11 exporting to oci image format
+Build egress-proxy	Build	2026-12-18T16:18:55.2489794Z #11 sending tarball
+Build egress-proxy	Build	2026-12-18T16:18:56.7577623Z #11 sending tarball 1.5s done
+Build egress-proxy	Build	2026-12-18T16:18:56.7578053Z #11 DONE 2.0s
+Build egress-proxy	Build	2026-12-18T16:18:56.7578149Z 
+Build egress-proxy	Build	2026-12-18T16:18:56.7578383Z #12 importing to docker
+Build egress-proxy	Build	2026-12-18T16:18:56.7578875Z #12 DONE 0.0s
+Build egress-proxy	Build	2026-12-18T16:18:56.7578976Z 
+Build egress-proxy	Build	2026-12-18T16:18:56.7579127Z #13 exporting to GitHub Actions Cache
+Build egress-proxy	Build	2026-12-18T16:18:56.7579427Z #13 preparing build cache for export done
+Build egress-proxy	Build	2026-12-18T16:18:56.7579688Z #13 sending cache export
+Build egress-proxy	Build	2026-12-18T16:18:56.9739952Z #13 sending cache export 0.4s done
+Build egress-proxy	Build	2026-12-18T16:18:56.9740663Z #13 DONE 0.4s
+Build egress-proxy	Build	2026-12-18T16:18:56.9994998Z 
+Build egress-proxy	Build	2026-12-18T16:18:56.9995724Z #14 resolving provenance for metadata file
+Build egress-proxy	Build	2026-12-18T16:18:56.9996071Z #14 DONE 0.0s
+Build egress-proxy	Build	2026-12-18T16:18:57.0089971Z ##[group]ImageID
+Build egress-proxy	Build	2026-12-18T16:18:57.0090440Z sha256:4882601a69e451975af78934c87b0f777beacd01b7b23bf04bc9f9efa461a571
+Build egress-proxy	Build	2026-12-18T16:18:57.0091155Z ##[endgroup]
+Build egress-proxy	Build	2026-12-18T16:18:57.0091634Z ##[group]Digest
+Build egress-proxy	Build	2026-12-18T16:18:57.0092034Z sha256:4882601a69e451975af78934c87b0f777beacd01b7b23bf04bc9f9efa461a571
+Build egress-proxy	Build	2026-12-18T16:18:57.0092742Z ##[endgroup]
+Build egress-proxy	Build	2026-12-18T16:18:57.0093223Z ##[group]Metadata
+Build egress-proxy	Build	2026-12-18T16:18:57.0096193Z {
+Build egress-proxy	Build	2026-12-18T16:18:57.0096544Z   "buildx.build.provenance": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0096943Z     "builder": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0097267Z       "id": ""
+Build egress-proxy	Build	2026-12-18T16:18:57.0097536Z     },
+Build egress-proxy	Build	2026-12-18T16:18:57.0097895Z     "buildType": "https://mobyproject.org/buildkit@v1",
+Build egress-proxy	Build	2026-12-18T16:18:57.0098340Z     "materials": [
+Build egress-proxy	Build	2026-12-18T16:18:57.0098603Z       {
+Build egress-proxy	Build	2026-12-18T16:18:57.0098893Z         "uri": "pkg:docker/python@3.12.16-slim-bookworm?platform=linux%2Famd64",
+Build egress-proxy	Build	2026-12-18T16:18:57.0099309Z         "digest": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0099698Z           "sha256": "44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64"
+Build egress-proxy	Build	2026-12-18T16:18:57.0100060Z         }
+Build egress-proxy	Build	2026-12-18T16:18:57.0100255Z       }
+Build egress-proxy	Build	2026-12-18T16:18:57.0100508Z     ],
+Build egress-proxy	Build	2026-12-18T16:18:57.0100739Z     "invocation": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0100960Z       "configSource": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0101211Z         "entryPoint": "Dockerfile"
+Build egress-proxy	Build	2026-12-18T16:18:57.0101473Z       },
+Build egress-proxy	Build	2026-12-18T16:18:57.0101717Z       "parameters": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0102107Z         "frontend": "dockerfile.v0",
+Build egress-proxy	Build	2026-12-18T16:18:57.0102457Z         "args": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0102789Z           "build-arg:OS_UPDATES_DATE": "2026-12-18",
+Build egress-proxy	Build	2026-12-18T16:18:57.0103290Z           "label:org.opencontainers.image.revision": "bf6f17036cea6ddb548fb47d4fda3779f6ebfea0",
+Build egress-proxy	Build	2026-12-18T16:18:57.0104008Z           "label:org.opencontainers.image.source": "https://github.com/Masters-2026-Team-10/SecureHub"
+Build egress-proxy	Build	2026-12-18T16:18:57.0104434Z         },
+Build egress-proxy	Build	2026-12-18T16:18:57.0104758Z         "locals": [
+Build egress-proxy	Build	2026-12-18T16:18:57.0104986Z           {
+Build egress-proxy	Build	2026-12-18T16:18:57.0105197Z             "name": "context"
+Build egress-proxy	Build	2026-12-18T16:18:57.0105425Z           },
+Build egress-proxy	Build	2026-12-18T16:18:57.0105660Z           {
+Build egress-proxy	Build	2026-12-18T16:18:57.0105860Z             "name": "dockerfile"
+Build egress-proxy	Build	2026-12-18T16:18:57.0106073Z           }
+Build egress-proxy	Build	2026-12-18T16:18:57.0106307Z         ],
+Build egress-proxy	Build	2026-12-18T16:18:57.0106500Z         "root": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0106735Z           "configSource": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0107021Z             "path": "Dockerfile"
+Build egress-proxy	Build	2026-12-18T16:18:57.0107245Z           },
+Build egress-proxy	Build	2026-12-18T16:18:57.0107514Z           "request": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0107746Z             "args": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0107986Z               "build-arg:OS_UPDATES_DATE": "2026-12-18",
+Build egress-proxy	Build	2026-12-18T16:18:57.0108392Z               "label:org.opencontainers.image.revision": "bf6f17036cea6ddb548fb47d4fda3779f6ebfea0",
+Build egress-proxy	Build	2026-12-18T16:18:57.0108913Z               "label:org.opencontainers.image.source": "https://github.com/Masters-2026-Team-10/SecureHub",
+Build egress-proxy	Build	2026-12-18T16:18:57.0109424Z               "vcs:localdir:context": "services/scanners",
+Build egress-proxy	Build	2026-12-18T16:18:57.0109754Z               "vcs:localdir:dockerfile": "services/scanners/egress-proxy",
+Build egress-proxy	Build	2026-12-18T16:18:57.0110121Z               "vcs:revision": "bf6f17036cea6ddb548fb47d4fda3779f6ebfea0",
+Build egress-proxy	Build	2026-12-18T16:18:57.0110505Z               "vcs:source": "https://github.com/Masters-2026-Team-10/SecureHub"
+Build egress-proxy	Build	2026-12-18T16:18:57.0110861Z             }
+Build egress-proxy	Build	2026-12-18T16:18:57.0111122Z           }
+Build egress-proxy	Build	2026-12-18T16:18:57.0111385Z         },
+Build egress-proxy	Build	2026-12-18T16:18:57.0111637Z         "compatibilityVersion": 30
+Build egress-proxy	Build	2026-12-18T16:18:57.0112253Z       },
+Build egress-proxy	Build	2026-12-18T16:18:57.0112499Z       "environment": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0112803Z         "dockerfileVersion": "1.29.0",
+Build egress-proxy	Build	2026-12-18T16:18:57.0113114Z         "github_actor": "github-actions[bot]",
+Build egress-proxy	Build	2026-12-18T16:18:57.0113458Z         "github_actor_id": "41898282",
+Build egress-proxy	Build	2026-12-18T16:18:57.0113929Z         "github_event_name": "workflow_dispatch",
+Build egress-proxy	Build	2026-12-18T16:18:57.0114266Z         "github_event_payload": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0114513Z           "inputs": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0114884Z             "environment": "preprod",
+Build egress-proxy	Build	2026-12-18T16:18:57.0115157Z             "force_all": "true",
+Build egress-proxy	Build	2026-12-18T16:18:57.0115441Z             "redeploy": "false"
+Build egress-proxy	Build	2026-12-18T16:18:57.0115705Z           },
+Build egress-proxy	Build	2026-12-18T16:18:57.0115931Z           "organization": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0116252Z             "avatar_url": "https://avatars.githubusercontent.com/u/332900676?v=4",
+Build egress-proxy	Build	2026-12-18T16:18:57.0116697Z             "description": null,
+Build egress-proxy	Build	2026-12-18T16:18:57.0117180Z             "events_url": "https://api.github.com/orgs/Masters-2026-Team-10/events",
+Build egress-proxy	Build	2026-12-18T16:18:57.0117736Z             "hooks_url": "https://api.github.com/orgs/Masters-2026-Team-10/hooks",
+Build egress-proxy	Build	2026-12-18T16:18:57.0118103Z             "id": 332900676,
+Build egress-proxy	Build	2026-12-18T16:18:57.0118547Z             "issues_url": "https://api.github.com/orgs/Masters-2026-Team-10/issues",
+Build egress-proxy	Build	2026-12-18T16:18:57.0118973Z             "login": "Masters-2026-Team-10",
+Build egress-proxy	Build	2026-12-18T16:18:57.0119430Z             "members_url": "https://api.github.com/orgs/Masters-2026-Team-10/members{/member}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0119849Z             "node_id": "O_kgDOE9epRA",
+Build egress-proxy	Build	2026-12-18T16:18:57.0120308Z             "public_members_url": "https://api.github.com/orgs/Masters-2026-Team-10/public_members{/member}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0120945Z             "repos_url": "https://api.github.com/orgs/Masters-2026-Team-10/repos",
+Build egress-proxy	Build	2026-12-18T16:18:57.0121458Z             "url": "https://api.github.com/orgs/Masters-2026-Team-10"
+Build egress-proxy	Build	2026-12-18T16:18:57.0121817Z           },
+Build egress-proxy	Build	2026-12-18T16:18:57.0122139Z           "ref": "refs/heads/master",
+Build egress-proxy	Build	2026-12-18T16:18:57.0122413Z           "repository": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0122736Z             "allow_forking": true,
+Build egress-proxy	Build	2026-12-18T16:18:57.0123203Z             "archive_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/{archive_format}{/ref}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0123684Z             "archived": false,
+Build egress-proxy	Build	2026-12-18T16:18:57.0124134Z             "assignees_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/assignees{/user}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0124820Z             "blobs_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/blobs{/sha}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0125443Z             "branches_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/branches{/branch}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0126045Z             "clone_url": "https://github.com/Masters-2026-Team-10/SecureHub.git",
+Build egress-proxy	Build	2026-12-18T16:18:57.0126660Z             "collaborators_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/collaborators{/collaborator}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0127337Z             "comments_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/comments{/number}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0127949Z             "commits_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/commits{/sha}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0128583Z             "compare_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/compare/{base}...{head}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0129177Z             "contents_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/contents/{+path}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0129829Z             "contributors_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/contributors",
+Build egress-proxy	Build	2026-12-18T16:18:57.0130315Z             "created_at": "2026-08-15T06:49:45Z",
+Build egress-proxy	Build	2026-12-18T16:18:57.0130658Z             "custom_properties": {},
+Build egress-proxy	Build	2026-12-18T16:18:57.0131014Z             "default_branch": "master",
+Build egress-proxy	Build	2026-12-18T16:18:57.0131462Z             "deployments_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/deployments",
+Build egress-proxy	Build	2026-12-18T16:18:57.0131996Z             "description": null,
+Build egress-proxy	Build	2026-12-18T16:18:57.0132372Z             "disabled": false,
+Build egress-proxy	Build	2026-12-18T16:18:57.0132793Z             "downloads_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/downloads",
+Build egress-proxy	Build	2026-12-18T16:18:57.0133784Z             "events_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/events",
+Build egress-proxy	Build	2026-12-18T16:18:57.0134186Z             "fork": false,
+Build egress-proxy	Build	2026-12-18T16:18:57.0134433Z             "forks": 0,
+Build egress-proxy	Build	2026-12-18T16:18:57.0134882Z             "forks_count": 0,
+Build egress-proxy	Build	2026-12-18T16:18:57.0135239Z             "forks_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/forks",
+Build egress-proxy	Build	2026-12-18T16:18:57.0135627Z             "full_name": "Masters-2026-Team-10/SecureHub",
+Build egress-proxy	Build	2026-12-18T16:18:57.0136071Z             "git_commits_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/commits{/sha}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0136663Z             "git_refs_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/refs{/sha}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0137352Z             "git_tags_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/tags{/sha}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0137802Z             "git_url": "git://github.com/Masters-2026-Team-10/SecureHub.git",
+Build egress-proxy	Build	2026-12-18T16:18:57.0138126Z             "has_discussions": false,
+Build egress-proxy	Build	2026-12-18T16:18:57.0138389Z             "has_downloads": false,
+Build egress-proxy	Build	2026-12-18T16:18:57.0138629Z             "has_issues": true,
+Build egress-proxy	Build	2026-12-18T16:18:57.0138875Z             "has_pages": false,
+Build egress-proxy	Build	2026-12-18T16:18:57.0139103Z             "has_projects": true,
+Build egress-proxy	Build	2026-12-18T16:18:57.0139347Z             "has_pull_requests": true,
+Build egress-proxy	Build	2026-12-18T16:18:57.0139641Z             "has_wiki": false,
+Build egress-proxy	Build	2026-12-18T16:18:57.0139876Z             "homepage": null,
+Build egress-proxy	Build	2026-12-18T16:18:57.0140212Z             "hooks_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/hooks",
+Build egress-proxy	Build	2026-12-18T16:18:57.0140618Z             "html_url": "https://github.com/Masters-2026-Team-10/SecureHub",
+Build egress-proxy	Build	2026-12-18T16:18:57.0140901Z             "id": 1334862201,
+Build egress-proxy	Build	2026-12-18T16:18:57.0141150Z             "is_template": false,
+Build egress-proxy	Build	2026-12-18T16:18:57.0141528Z             "issue_comment_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues/comments{/number}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0142055Z             "issue_events_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues/events{/number}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0142649Z             "issues_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues{/number}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0143081Z             "keys_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/keys{/key_id}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0143547Z             "labels_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/labels{/name}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0143896Z             "language": "Python",
+Build egress-proxy	Build	2026-12-18T16:18:57.0144233Z             "languages_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/languages",
+Build egress-proxy	Build	2026-12-18T16:18:57.0146050Z             "license": null,
+Build egress-proxy	Build	2026-12-18T16:18:57.0146620Z             "merges_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/merges",
+Build egress-proxy	Build	2026-12-18T16:18:57.0147384Z             "milestones_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/milestones{/number}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0147891Z             "mirror_url": null,
+Build egress-proxy	Build	2026-12-18T16:18:57.0148206Z             "name": "SecureHub",
+Build egress-proxy	Build	2026-12-18T16:18:57.0148557Z             "node_id": "R_kgDOT5BheQ",
+Build egress-proxy	Build	2026-12-18T16:18:57.0149166Z             "notifications_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/notifications{?since,all,participating}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0149798Z             "open_issues": 19,
+Build egress-proxy	Build	2026-12-18T16:18:57.0150107Z             "open_issues_count": 19,
+Build egress-proxy	Build	2026-12-18T16:18:57.0150416Z             "owner": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0150904Z               "avatar_url": "https://avatars.githubusercontent.com/u/332900676?v=4",
+Build egress-proxy	Build	2026-12-18T16:18:57.0151475Z               "events_url": "https://api.github.com/users/Masters-2026-Team-10/events{/privacy}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0152266Z               "followers_url": "https://api.github.com/users/Masters-2026-Team-10/followers",
+Build egress-proxy	Build	2026-12-18T16:18:57.0152892Z               "following_url": "https://api.github.com/users/Masters-2026-Team-10/following{/other_user}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0153584Z               "gists_url": "https://api.github.com/users/Masters-2026-Team-10/gists{/gist_id}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0154105Z               "gravatar_id": "",
+Build egress-proxy	Build	2026-12-18T16:18:57.0154480Z               "html_url": "https://github.com/Masters-2026-Team-10",
+Build egress-proxy	Build	2026-12-18T16:18:57.0155092Z               "id": 332900676,
+Build egress-proxy	Build	2026-12-18T16:18:57.0155389Z               "login": "Masters-2026-Team-10",
+Build egress-proxy	Build	2026-12-18T16:18:57.0155742Z               "node_id": "O_kgDOE9epRA",
+Build egress-proxy	Build	2026-12-18T16:18:57.0156240Z               "organizations_url": "https://api.github.com/users/Masters-2026-Team-10/orgs",
+Build egress-proxy	Build	2026-12-18T16:18:57.0156883Z               "received_events_url": "https://api.github.com/users/Masters-2026-Team-10/received_events",
+Build egress-proxy	Build	2026-12-18T16:18:57.0157494Z               "repos_url": "https://api.github.com/users/Masters-2026-Team-10/repos",
+Build egress-proxy	Build	2026-12-18T16:18:57.0157956Z               "site_admin": false,
+Build egress-proxy	Build	2026-12-18T16:18:57.0158445Z               "starred_url": "https://api.github.com/users/Masters-2026-Team-10/starred{/owner}{/repo}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0159130Z               "subscriptions_url": "https://api.github.com/users/Masters-2026-Team-10/subscriptions",
+Build egress-proxy	Build	2026-12-18T16:18:57.0159657Z               "type": "Organization",
+Build egress-proxy	Build	2026-12-18T16:18:57.0160030Z               "url": "https://api.github.com/users/Masters-2026-Team-10",
+Build egress-proxy	Build	2026-12-18T16:18:57.0160466Z               "user_view_type": "public"
+Build egress-proxy	Build	2026-12-18T16:18:57.0160788Z             },
+Build egress-proxy	Build	2026-12-18T16:18:57.0161072Z             "private": false,
+Build egress-proxy	Build	2026-12-18T16:18:57.0161391Z             "pull_request_creation_policy": "all",
+Build egress-proxy	Build	2026-12-18T16:18:57.0161853Z             "pulls_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/pulls{/number}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0162374Z             "pushed_at": "2026-12-18T16:15:24Z",
+Build egress-proxy	Build	2026-12-18T16:18:57.0162869Z             "releases_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/releases{/id}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0163334Z             "size": 40392,
+Build egress-proxy	Build	2026-12-18T16:18:57.0163714Z             "ssh_url": "git@github.com:Masters-2026-Team-10/SecureHub.git",
+Build egress-proxy	Build	2026-12-18T16:18:57.0164057Z             "stargazers_count": 0,
+Build egress-proxy	Build	2026-12-18T16:18:57.0164554Z             "stargazers_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/stargazers",
+Build egress-proxy	Build	2026-12-18T16:18:57.0165264Z             "statuses_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/statuses/{sha}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0165943Z             "subscribers_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/subscribers",
+Build egress-proxy	Build	2026-12-18T16:18:57.0166560Z             "subscription_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/subscription",
+Build egress-proxy	Build	2026-12-18T16:18:57.0166965Z             "svn_url": "https://github.com/Masters-2026-Team-10/SecureHub",
+Build egress-proxy	Build	2026-12-18T16:18:57.0167375Z             "tags_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/tags",
+Build egress-proxy	Build	2026-12-18T16:18:57.0167811Z             "teams_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/teams",
+Build egress-proxy	Build	2026-12-18T16:18:57.0168146Z             "topics": [],
+Build egress-proxy	Build	2026-12-18T16:18:57.0168485Z             "trees_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/trees{/sha}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0168844Z             "updated_at": "2026-12-10T12:52:42Z",
+Build egress-proxy	Build	2026-12-18T16:18:57.0169207Z             "url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub",
+Build egress-proxy	Build	2026-12-18T16:18:57.0169546Z             "visibility": "public",
+Build egress-proxy	Build	2026-12-18T16:18:57.0169796Z             "watchers": 0,
+Build egress-proxy	Build	2026-12-18T16:18:57.0170038Z             "watchers_count": 0,
+Build egress-proxy	Build	2026-12-18T16:18:57.0170286Z             "web_commit_signoff_required": false
+Build egress-proxy	Build	2026-12-18T16:18:57.0170565Z           },
+Build egress-proxy	Build	2026-12-18T16:18:57.0170782Z           "sender": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0171210Z             "avatar_url": "https://avatars.githubusercontent.com/in/15368?v=4",
+Build egress-proxy	Build	2026-12-18T16:18:57.0171675Z             "events_url": "https://api.github.com/users/github-actions%5Bbot%5D/events{/privacy}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0172154Z             "followers_url": "https://api.github.com/users/github-actions%5Bbot%5D/followers",
+Build egress-proxy	Build	2026-12-18T16:18:57.0172725Z             "following_url": "https://api.github.com/users/github-actions%5Bbot%5D/following{/other_user}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0173177Z             "gists_url": "https://api.github.com/users/github-actions%5Bbot%5D/gists{/gist_id}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0173511Z             "gravatar_id": "",
+Build egress-proxy	Build	2026-12-18T16:18:57.0173808Z             "html_url": "https://github.com/apps/github-actions",
+Build egress-proxy	Build	2026-12-18T16:18:57.0174088Z             "id": 41898282,
+Build egress-proxy	Build	2026-12-18T16:18:57.0174330Z             "login": "github-actions[bot]",
+Build egress-proxy	Build	2026-12-18T16:18:57.0174771Z             "node_id": "MDM6Qm90NDE4OTgyODI=",
+Build egress-proxy	Build	2026-12-18T16:18:57.0175135Z             "organizations_url": "https://api.github.com/users/github-actions%5Bbot%5D/orgs",
+Build egress-proxy	Build	2026-12-18T16:18:57.0175617Z             "received_events_url": "https://api.github.com/users/github-actions%5Bbot%5D/received_events",
+Build egress-proxy	Build	2026-12-18T16:18:57.0176053Z             "repos_url": "https://api.github.com/users/github-actions%5Bbot%5D/repos",
+Build egress-proxy	Build	2026-12-18T16:18:57.0176401Z             "site_admin": false,
+Build egress-proxy	Build	2026-12-18T16:18:57.0176750Z             "starred_url": "https://api.github.com/users/github-actions%5Bbot%5D/starred{/owner}{/repo}",
+Build egress-proxy	Build	2026-12-18T16:18:57.0177206Z             "subscriptions_url": "https://api.github.com/users/github-actions%5Bbot%5D/subscriptions",
+Build egress-proxy	Build	2026-12-18T16:18:57.0177627Z             "type": "Bot",
+Build egress-proxy	Build	2026-12-18T16:18:57.0177927Z             "url": "https://api.github.com/users/github-actions%5Bbot%5D",
+Build egress-proxy	Build	2026-12-18T16:18:57.0178261Z             "user_view_type": "public"
+Build egress-proxy	Build	2026-12-18T16:18:57.0178510Z           },
+Build egress-proxy	Build	2026-12-18T16:18:57.0178741Z           "workflow": ".github/workflows/04-release.yml"
+Build egress-proxy	Build	2026-12-18T16:18:57.0179020Z         },
+Build egress-proxy	Build	2026-12-18T16:18:57.0179225Z         "github_job": "build",
+Build egress-proxy	Build	2026-12-18T16:18:57.0179483Z         "github_ref": "refs/heads/master",
+Build egress-proxy	Build	2026-12-18T16:18:57.0179764Z         "github_ref_name": "master",
+Build egress-proxy	Build	2026-12-18T16:18:57.0180067Z         "github_ref_protected": "false",
+Build egress-proxy	Build	2026-12-18T16:18:57.0180354Z         "github_ref_type": "branch",
+Build egress-proxy	Build	2026-12-18T16:18:57.0180650Z         "github_repository": "Masters-2026-Team-10/SecureHub",
+Build egress-proxy	Build	2026-12-18T16:18:57.0180964Z         "github_repository_id": "1334862201",
+Build egress-proxy	Build	2026-12-18T16:18:57.0181323Z         "github_repository_owner": "Masters-2026-Team-10",
+Build egress-proxy	Build	2026-12-18T16:18:57.0181828Z         "github_repository_owner_id": "332900676",
+Build egress-proxy	Build	2026-12-18T16:18:57.0182170Z         "github_run_attempt": "1",
+Build egress-proxy	Build	2026-12-18T16:18:57.0182456Z         "github_run_id": "50336311172",
+Build egress-proxy	Build	2026-12-18T16:18:57.0182781Z         "github_run_number": "40",
+Build egress-proxy	Build	2026-12-18T16:18:57.0183099Z         "github_runner_arch": "X64",
+Build egress-proxy	Build	2026-12-18T16:18:57.0183408Z         "github_runner_environment": "github-hosted",
+Build egress-proxy	Build	2026-12-18T16:18:57.0183770Z         "github_runner_image_os": "ubuntu26",
+Build egress-proxy	Build	2026-12-18T16:18:57.0184094Z         "github_runner_image_version": "20261214.36.1",
+Build egress-proxy	Build	2026-12-18T16:18:57.0184416Z         "github_runner_name": "GitHub Actions 1000003643",
+Build egress-proxy	Build	2026-12-18T16:18:57.0185377Z         "github_runner_os": "Linux",
+Build egress-proxy	Build	2026-12-18T16:18:57.0185685Z         "github_runner_tracking_id": "github_538afb25-7bea-4483-96a5-3d140244f783",
+Build egress-proxy	Build	2026-12-18T16:18:57.0186066Z         "github_server_url": "https://github.com",
+Build egress-proxy	Build	2026-12-18T16:18:57.0186362Z         "github_triggering_actor": "github-actions[bot]",
+Build egress-proxy	Build	2026-12-18T16:18:57.0186715Z         "github_workflow": "SecureHub 4 - Release",
+Build egress-proxy	Build	2026-12-18T16:18:57.0187114Z         "github_workflow_ref": "Masters-2026-Team-10/SecureHub/.github/workflows/04-release.yml@refs/heads/master",
+Build egress-proxy	Build	2026-12-18T16:18:57.0187544Z         "github_workflow_sha": "bf6f17036cea6ddb548fb47d4fda3779f6ebfea0",
+Build egress-proxy	Build	2026-12-18T16:18:57.0187904Z         "platform": "linux/amd64"
+Build egress-proxy	Build	2026-12-18T16:18:57.0188251Z       }
+Build egress-proxy	Build	2026-12-18T16:18:57.0188465Z     }
+Build egress-proxy	Build	2026-12-18T16:18:57.0188672Z   },
+Build egress-proxy	Build	2026-12-18T16:18:57.0189106Z   "buildx.build.ref": "builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af2/builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af20/dxnvx0n6umu0joiu50yaxm3ww",
+Build egress-proxy	Build	2026-12-18T16:18:57.0189697Z   "containerimage.descriptor": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0190010Z     "mediaType": "application/vnd.oci.image.manifest.v1+json",
+Build egress-proxy	Build	2026-12-18T16:18:57.0190410Z     "digest": "sha256:4882601a69e451975af78934c87b0f777beacd01b7b23bf04bc9f9efa461a571",
+Build egress-proxy	Build	2026-12-18T16:18:57.0190757Z     "size": 1624,
+Build egress-proxy	Build	2026-12-18T16:18:57.0190966Z     "annotations": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0191243Z       "org.opencontainers.image.created": "2026-12-18T16:18:54Z"
+Build egress-proxy	Build	2026-12-18T16:18:57.0191540Z     },
+Build egress-proxy	Build	2026-12-18T16:18:57.0191725Z     "platform": {
+Build egress-proxy	Build	2026-12-18T16:18:57.0191991Z       "architecture": "amd64",
+Build egress-proxy	Build	2026-12-18T16:18:57.0192220Z       "os": "linux"
+Build egress-proxy	Build	2026-12-18T16:18:57.0192432Z     }
+Build egress-proxy	Build	2026-12-18T16:18:57.0192635Z   },
+Build egress-proxy	Build	2026-12-18T16:18:57.0192949Z   "containerimage.digest": "sha256:4882601a69e451975af78934c87b0f777beacd01b7b23bf04bc9f9efa461a571",
+Build egress-proxy	Build	2026-12-18T16:18:57.0193590Z   "image.name": "ghcr.io/masters-2026-team-10/securehub-egress-proxy:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0"
+Build egress-proxy	Build	2026-12-18T16:18:57.0193984Z }
+Build egress-proxy	Build	2026-12-18T16:18:57.0194463Z ##[endgroup]
+Build egress-proxy	Build	2026-12-18T16:18:57.0194979Z ##[group]Reference
+Build egress-proxy	Build	2026-12-18T16:18:57.0195396Z builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af2/builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af20/dxnvx0n6umu0joiu50yaxm3ww
+Build egress-proxy	Build	2026-12-18T16:18:57.0195917Z ##[endgroup]
+Build egress-proxy	Build	2026-12-18T16:18:57.0196315Z ##[group]Check build summary support
+Build egress-proxy	Build	2026-12-18T16:18:57.0196754Z Build summary supported!
+Build egress-proxy	Build	2026-12-18T16:18:57.0197079Z ##[endgroup]
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	﻿2026-12-18T16:18:57.0226163Z ##[group]Run docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.0226681Z ^[[36;1mdocker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \^[[0m
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.0227136Z ^[[36;1m  --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$IMAGE:$SHA"^[[0m
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.0246399Z shell: /usr/bin/bash -e {0}
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.0246699Z env:
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.0246988Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.0247236Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.0247538Z   HELM_VERSION: v4.3.2
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.0247766Z   NAMESPACE: securehub
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.0248000Z   CHARTS: infrastructure/kubernetes/charts
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.0248292Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.0248557Z   PUSH: true
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.0248849Z   IMAGE: ghcr.io/masters-2026-team-10/securehub-egress-proxy
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.0249154Z ##[endgroup]
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.0407074Z Unable to find image 'aquasec/trivy:0.58.1' locally
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.2466936Z 0.58.1: Pulling from aquasec/trivy
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.3605072Z ed5bb6f43eff: Pulling fs layer
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.3605692Z 98e9e9ec7735: Pulling fs layer
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.3606043Z 6fef56ae8313: Pulling fs layer
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.3606901Z da9db072f522: Pulling fs layer
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.4439681Z ed5bb6f43eff: Download complete
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.5430287Z da9db072f522: Download complete
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.5433880Z 98e9e9ec7735: Download complete
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.8455922Z 6fef56ae8313: Download complete
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.8470701Z da9db072f522: Pull complete
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:57.9445638Z 98e9e9ec7735: Pull complete
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:58.2847225Z ed5bb6f43eff: Pull complete
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:58.2852979Z 6fef56ae8313: Pull complete
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:58.2853811Z Digest: sha256:ab70a02200597efa04748f210f793936eb647cbcdb0ea69cc30b226d6f5a22c7
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:18:58.2854384Z Status: Downloaded newer image for aquasec/trivy:0.58.1
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:00.3555387Z 2026-12-18T16:19:00Z	INFO	[vulndb] Need to update DB
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:00.3556078Z 2026-12-18T16:19:00Z	INFO	[vulndb] Downloading vulnerability DB...
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:00.3556822Z 2026-12-18T16:19:00Z	INFO	[vulndb] Downloading artifact...	repo="mirror.gcr.io/aquasec/trivy-db:2"
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:04.7330997Z 2026-12-18T16:19:04Z	INFO	[vulndb] Artifact successfully downloaded	repo="mirror.gcr.io/aquasec/trivy-db:2"
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:04.8320562Z 2026-12-18T16:19:04Z	INFO	[vuln] Vulnerability scanning is enabled
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:04.8321179Z 2026-12-18T16:19:04Z	INFO	[secret] Secret scanning is enabled
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:04.8321695Z 2026-12-18T16:19:04Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:04.8322444Z 2026-12-18T16:19:04Z	INFO	[secret] Please see also https://aquasecurity.github.io/trivy/v0.58/docs/scanner/secret#recommendation for faster secret detection
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:08.2166363Z 2026-12-18T16:19:08Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="pip" version="25.0.1"
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:09.4047789Z 2026-12-18T16:19:09Z	INFO	Detected OS	family="debian" version="12.15"
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:09.4048965Z 2026-12-18T16:19:09Z	INFO	[debian] Detecting vulnerabilities...	os_version="12" pkg_num=105
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:09.4134393Z 2026-12-18T16:19:09Z	INFO	Number of language-specific files	num=1
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:09.4135053Z 2026-12-18T16:19:09Z	INFO	[python-pkg] Detecting vulnerabilities...
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:09.4138559Z 2026-12-18T16:19:09Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://aquasecurity.github.io/trivy/v0.58/docs/scanner/vulnerability#severity-selection for details.
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:09.4278907Z 
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:09.4279600Z ghcr.io/masters-2026-team-10/securehub-egress-proxy:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0 (debian 12.15)
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:09.4280189Z ===========================================================================================================
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:09.4281043Z Total: 0 (HIGH: 0, CRITICAL: 0)
+Build egress-proxy	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:09.4281533Z 
+Build egress-proxy	Log in to GHCR	﻿2026-12-18T16:19:15.5359153Z ##[group]Run docker/login-action@v3
+Build egress-proxy	Log in to GHCR	2026-12-18T16:19:15.5359476Z with:
+Build egress-proxy	Log in to GHCR	2026-12-18T16:19:15.5359695Z   registry: ghcr.io
+Build egress-proxy	Log in to GHCR	2026-12-18T16:19:15.5359973Z   username: github-actions[bot]
+Build egress-proxy	Log in to GHCR	2026-12-18T16:19:15.5362332Z   password: ***
+Build egress-proxy	Log in to GHCR	2026-12-18T16:19:15.5362579Z   logout: true
+Build egress-proxy	Log in to GHCR	2026-12-18T16:19:15.5362806Z env:
+Build egress-proxy	Log in to GHCR	2026-12-18T16:19:15.5363034Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build egress-proxy	Log in to GHCR	2026-12-18T16:19:15.5363308Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build egress-proxy	Log in to GHCR	2026-12-18T16:19:15.5363581Z   HELM_VERSION: v4.3.2
+Build egress-proxy	Log in to GHCR	2026-12-18T16:19:15.5363850Z   NAMESPACE: securehub
+Build egress-proxy	Log in to GHCR	2026-12-18T16:19:15.5364117Z   CHARTS: infrastructure/kubernetes/charts
+Build egress-proxy	Log in to GHCR	2026-12-18T16:19:15.5364409Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build egress-proxy	Log in to GHCR	2026-12-18T16:19:15.5365048Z   PUSH: true
+Build egress-proxy	Log in to GHCR	2026-12-18T16:19:15.5365281Z ##[endgroup]
+Build egress-proxy	Log in to GHCR	2026-12-18T16:19:15.7409436Z Logging into ghcr.io...
+Build egress-proxy	Log in to GHCR	2026-12-18T16:19:15.7423799Z (node:3196) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build egress-proxy	Log in to GHCR	2026-12-18T16:19:15.7424918Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build egress-proxy	Log in to GHCR	2026-12-18T16:19:16.0319463Z Login Succeeded!
+Build egress-proxy	Push	﻿2026-12-18T16:19:16.0422823Z ##[group]Run docker push "$IMAGE:$SHA"
+Build egress-proxy	Push	2026-12-18T16:19:16.0423196Z ^[[36;1mdocker push "$IMAGE:$SHA"^[[0m
+Build egress-proxy	Push	2026-12-18T16:19:16.0423569Z ^[[36;1mdigest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$SHA" | cut -d@ -f2)^[[0m
+Build egress-proxy	Push	2026-12-18T16:19:16.0423958Z ^[[36;1mecho "digest=$digest" >> "$GITHUB_OUTPUT"^[[0m
+Build egress-proxy	Push	2026-12-18T16:19:16.0443208Z shell: /usr/bin/bash -e {0}
+Build egress-proxy	Push	2026-12-18T16:19:16.0443505Z env:
+Build egress-proxy	Push	2026-12-18T16:19:16.0443733Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build egress-proxy	Push	2026-12-18T16:19:16.0444000Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build egress-proxy	Push	2026-12-18T16:19:16.0444235Z   HELM_VERSION: v4.3.2
+Build egress-proxy	Push	2026-12-18T16:19:16.0444440Z   NAMESPACE: securehub
+Build egress-proxy	Push	2026-12-18T16:19:16.0445014Z   CHARTS: infrastructure/kubernetes/charts
+Build egress-proxy	Push	2026-12-18T16:19:16.0445302Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build egress-proxy	Push	2026-12-18T16:19:16.0445573Z   PUSH: true
+Build egress-proxy	Push	2026-12-18T16:19:16.0445832Z   IMAGE: ghcr.io/masters-2026-team-10/securehub-egress-proxy
+Build egress-proxy	Push	2026-12-18T16:19:16.0446111Z ##[endgroup]
+Build egress-proxy	Push	2026-12-18T16:19:16.0611357Z The push refers to repository [ghcr.io/masters-2026-team-10/securehub-egress-proxy]
+Build egress-proxy	Push	2026-12-18T16:19:16.1631551Z d2cd4b52bad2: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.1632489Z b1dd3d113aab: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.1632861Z 38f2d47d8c02: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.1633170Z 35c1cb66845b: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.1633495Z 700042941e8d: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.1633832Z 4bbfb08c42f8: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.1634131Z 06c467cbc934: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.2627849Z 700042941e8d: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.2628348Z 4bbfb08c42f8: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.2628712Z 06c467cbc934: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.2629060Z d2cd4b52bad2: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.2629362Z b1dd3d113aab: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.2629652Z 38f2d47d8c02: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.2629999Z 35c1cb66845b: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.3624254Z d2cd4b52bad2: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.3624825Z b1dd3d113aab: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.3625158Z 38f2d47d8c02: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.3625600Z 35c1cb66845b: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.3625920Z 700042941e8d: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.3626230Z 4bbfb08c42f8: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.3626601Z 06c467cbc934: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.4622518Z 38f2d47d8c02: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.4622930Z 35c1cb66845b: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.4623299Z 700042941e8d: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.4623616Z 4bbfb08c42f8: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.4623837Z 06c467cbc934: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.4624078Z d2cd4b52bad2: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.4624318Z b1dd3d113aab: Waiting
+Build egress-proxy	Push	2026-12-18T16:19:16.5631863Z d2cd4b52bad2: Layer already exists
+Build egress-proxy	Push	2026-12-18T16:19:16.5632863Z b1dd3d113aab: Layer already exists
+Build egress-proxy	Push	2026-12-18T16:19:16.5633123Z 38f2d47d8c02: Layer already exists
+Build egress-proxy	Push	2026-12-18T16:19:16.5633449Z 35c1cb66845b: Layer already exists
+Build egress-proxy	Push	2026-12-18T16:19:16.5633692Z 700042941e8d: Layer already exists
+Build egress-proxy	Push	2026-12-18T16:19:16.5633951Z 4bbfb08c42f8: Layer already exists
+Build egress-proxy	Push	2026-12-18T16:19:16.5634207Z 06c467cbc934: Layer already exists
+Build egress-proxy	Push	2026-12-18T16:19:18.6074231Z bf6f17036cea6ddb548fb47d4fda3779f6ebfea0: digest: sha256:4882601a69e451975af78934c87b0f777beacd01b7b23bf04bc9f9efa461a571 size: 1624
+Build egress-proxy	Attest build provenance	﻿2026-12-18T16:19:18.6408681Z ##[group]Run actions/attest-build-provenance@v2
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6409056Z with:
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6409344Z   subject-name: ghcr.io/masters-2026-team-10/securehub-egress-proxy
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6409821Z   subject-digest: sha256:4882601a69e451975af78934c87b0f777beacd01b7b23bf04bc9f9efa461a571
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6410212Z   push-to-registry: true
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6410460Z   show-summary: true
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6412482Z   github-token: ***
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6412685Z env:
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6412923Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6413182Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6413435Z   HELM_VERSION: v4.3.2
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6413692Z   NAMESPACE: securehub
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6413931Z   CHARTS: infrastructure/kubernetes/charts
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6414236Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6414506Z   PUSH: true
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6414994Z ##[endgroup]
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6463604Z ##[start-action display=Run actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01;id=__actions_attest-build-provenance.generate-build-provenance-predicate]
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6493571Z ##[group]Run actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6493937Z env:
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6494171Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6494423Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6494857Z   HELM_VERSION: v4.3.2
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6495133Z   NAMESPACE: securehub
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6495385Z   CHARTS: infrastructure/kubernetes/charts
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6495677Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6495928Z   PUSH: true
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:18.6496128Z ##[endgroup]
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1581054Z ##[end-action id=__actions_attest-build-provenance.generate-build-provenance-predicate;outcome=success;conclusion=success;duration_ms=511]
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1584162Z ##[start-action display=Run actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc;id=__actions_attest-build-provenance.attest]
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1617824Z ##[group]Run actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1618182Z with:
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1618528Z   subject-digest: sha256:4882601a69e451975af78934c87b0f777beacd01b7b23bf04bc9f9efa461a571
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1619003Z   subject-name: ghcr.io/masters-2026-team-10/securehub-egress-proxy
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1619411Z   predicate-type: https://slsa.dev/provenance/v1
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1621451Z   predicate: {"buildDefinition":{"buildType":"https://actions.github.io/buildtypes/workflow/v1","externalParameters":{"workflow":{"ref":"refs/heads/master","repository":"https://github.com/Masters-2026-Team-10/SecureHub","path":".github/workflows/04-release.yml"}},"internalParameters":{"github":{"event_name":"workflow_dispatch","repository_id":"1334862201","repository_owner_id":"332900676","runner_environment":"github-hosted"}},"resolvedDependencies":[{"uri":"git+https://github.com/Masters-2026-Team-10/SecureHub@refs/heads/master","digest":{"gitCommit":"bf6f17036cea6ddb548fb47d4fda3779f6ebfea0"}}]},"runDetails":{"builder":{"id":"https://github.com/Masters-2026-Team-10/SecureHub/.github/workflows/04-release.yml@refs/heads/master"},"metadata":{"invocationId":"https://github.com/Masters-2026-Team-10/SecureHub/actions/runs/50336311172/attempts/1"}}}
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1623521Z   push-to-registry: true
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1623765Z   show-summary: true
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1626046Z   github-token: ***
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1626304Z env:
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1626532Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1626814Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1627074Z   HELM_VERSION: v4.3.2
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1627357Z   NAMESPACE: securehub
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1627611Z   CHARTS: infrastructure/kubernetes/charts
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1627906Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1628210Z   PUSH: true
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:19.1628424Z ##[endgroup]
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5498914Z Attestation created for ghcr.io/masters-2026-team-10/securehub-egress-proxy@sha256:4882601a69e451975af78934c87b0f777beacd01b7b23bf04bc9f9efa461a571
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5503407Z ##[group]^[[36mAttestation signed using certificate from Public Good Sigstore instance^[[39m
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5503917Z -----BEGIN CERTIFICATE-----
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5504427Z MIIHfDCCBwOgAwIBAgIUZpRaXVTpji1ZbOnKfyDUTvdHh5YwCgYIKoZIzj0EAwMw
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5505057Z NzEVMBMGA1UEChMMc2lnc3RvcmUuZGV2MR4wHAYDVQQDExVzaWdzdG9yZS1pbnRl
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5505518Z cm1lZGlhdGUwHhcNMjYxMjE4MTYxOTE5WhcNMjYxMjE4MTYyOTE5WjAAMFkwEwYH
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5505947Z KoZIzj0CAQYIKoZIzj0DAQcDQgAE0EbyoeCQWUXirf8c9nA1qSZoXyOSR9cRjmE1
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5506407Z Q4tw2dfovKp/B0O4jdTBfNxTXPvlkFZ6giGCX+9EqgjqfDJO/KOCBiIwggYeMA4G
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5506922Z A1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDAzAfBgNVHSMEGDAWgBTf
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5507675Z 0+nPViQRlvmo2OkoVaLGLhhkPzByBgNVHREBAf8EaDBmhmRodHRwczovL2dpdGh1
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5508143Z Yi5jb20vTWFzdGVycy0yMDI2LVRlYW0tMTAvU2VjdXJlSHViLy5naXRodWIvd29y
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5508652Z a2Zsb3dzLzA0LXJlbGVhc2UueW1sQHJlZnMvaGVhZHMvbWFzdGVyMDkGCisGAQQB
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5509078Z g78wAQEEK2h0dHBzOi8vdG9rZW4uYWN0aW9ucy5naXRodWJ1c2VyY29udGVudC5j
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5509524Z b20wHwYKKwYBBAGDvzABAgQRd29ya2Zsb3dfZGlzcGF0Y2gwNgYKKwYBBAGDvzAB
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5509919Z AwQoYmY2ZjE3MDM2Y2VhNmRkYjU0OGZiNDdkNGZkYTM3NzlmNmViZmVhMDAjBgor
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5510306Z BgEEAYO/MAEEBBVTZWN1cmVIdWIgNCAtIFJlbGVhc2UwLAYKKwYBBAGDvzABBQQe
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5510871Z TWFzdGVycy0yMDI2LVRlYW0tMTAvU2VjdXJlSHViMB8GCisGAQQBg78wAQYEEXJl
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5511272Z ZnMvaGVhZHMvbWFzdGVyMDsGCisGAQQBg78wAQgELQwraHR0cHM6Ly90b2tlbi5h
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5511785Z Y3Rpb25zLmdpdGh1YnVzZXJjb250ZW50LmNvbTB0BgorBgEEAYO/MAEJBGYMZGh0
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5512215Z dHBzOi8vZ2l0aHViLmNvbS9NYXN0ZXJzLTIwMjYtVGVhbS0xMC9TZWN1cmVIdWIv
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5512809Z LmdpdGh1Yi93b3JrZmxvd3MvMDQtcmVsZWFzZS55bWxAcmVmcy9oZWFkcy9tYXN0
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5513410Z ZXIwOAYKKwYBBAGDvzABCgQqDChiZjZmMTcwMzZjZWE2ZGRiNTQ4ZmI0N2Q0ZmRh
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5513892Z Mzc3OWY2ZWJmZWEwMB0GCisGAQQBg78wAQsEDwwNZ2l0aHViLWhvc3RlZDBBBgor
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5514409Z BgEEAYO/MAEMBDMMMWh0dHBzOi8vZ2l0aHViLmNvbS9NYXN0ZXJzLTIwMjYtVGVh
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5514996Z bS0xMC9TZWN1cmVIdWIwOAYKKwYBBAGDvzABDQQqDChiZjZmMTcwMzZjZWE2ZGRi
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5515398Z NTQ4ZmI0N2Q0ZmRhMzc3OWY2ZWJmZWEwMCEGCisGAQQBg78wAQ4EEwwRcmVmcy9o
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5515816Z ZWFkcy9tYXN0ZXIwGgYKKwYBBAGDvzABDwQMDAoxMzM0ODYyMjAxMDcGCisGAQQB
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5516210Z g78wARAEKQwnaHR0cHM6Ly9naXRodWIuY29tL01hc3RlcnMtMjAyNi1UZWFtLTEw
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5516670Z MBkGCisGAQQBg78wAREECwwJMzMyOTAwNjc2MHQGCisGAQQBg78wARIEZgxkaHR0
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5517122Z cHM6Ly9naXRodWIuY29tL01hc3RlcnMtMjAyNi1UZWFtLTEwL1NlY3VyZUh1Yi8u
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5517582Z Z2l0aHViL3dvcmtmbG93cy8wNC1yZWxlYXNlLnltbEByZWZzL2hlYWRzL21hc3Rl
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5518003Z cjA4BgorBgEEAYO/MAETBCoMKGJmNmYxNzAzNmNlYTZkZGI1NDhmYjQ3ZDRmZGEz
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5518396Z Nzc5ZjZlYmZlYTAwIQYKKwYBBAGDvzABFAQTDBF3b3JrZmxvd19kaXNwYXRjaDBl
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5518864Z BgorBgEEAYO/MAEVBFcMVWh0dHBzOi8vZ2l0aHViLmNvbS9NYXN0ZXJzLTIwMjYt
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5519289Z VGVhbS0xMC9TZWN1cmVIdWIvYWN0aW9ucy9ydW5zLzUwMzM2MzExMTcyL2F0dGVt
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5519787Z cHRzLzEwFgYKKwYBBAGDvzABFgQIDAZwdWJsaWMwXgYKKwYBBAGDvzABGARQDE5y
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5520260Z ZXBvOk1hc3RlcnMtMjAyNi1UZWFtLTEwQDMzMjkwMDY3Ni9TZWN1cmVIdWJAMTMz
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5520666Z NDg2MjIwMTpyZWY6cmVmcy9oZWFkcy9tYXN0ZXIwgYsGCisGAQQB1nkCBAIEfQR7
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5521087Z AHkAdwDdPTBqxscRMmMZHhyZZzcCokpeuN48rf+HinKALynujgAAAaKJ82T3AAAE
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5521520Z AwBIMEYCIQDh6nTLemkIehQR1NGeHJOVGmQrrQEBDCxAGcoLHFzNQQIhALw6tVa5
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5521996Z w1mQhBQ2B990/dqTum+ZoDbLCEp8S/O50maIMAoGCCqGSM49BAMDA2cAMGQCMFhD
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5522438Z KXss7c9ofECL4DUPTcLU7k35P+iI+i5D9j/AhnrWMNDBrW6T2KpZqfTL/Ws1LAIw
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5522890Z Keroz1k2xRt9jjOSr+zeKxvyICfMV5msxwTWqzH019L/prgbLK0XawV6YOnN1OUP
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5523428Z -----END CERTIFICATE-----
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5523625Z 
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5524014Z ##[endgroup]
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5524508Z ^[[36mAttestation signature uploaded to Rekor transparency log^[[39m
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5527357Z https://search.sigstore.dev?logIndex=4468092474
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5527882Z ^[[36mAttestation uploaded to repository^[[39m
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5528365Z https://github.com/Masters-2026-Team-10/SecureHub/attestations/83554728
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5528766Z ^[[36mAttestation uploaded to registry^[[39m
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5529235Z ghcr.io/masters-2026-team-10/securehub-egress-proxy@sha256:47862999c4746889d4cd20bc6772f9f3279181a60be27fc5693e0174b3b4c89c
+Build egress-proxy	Attest build provenance	2026-12-18T16:19:24.5596750Z ##[end-action id=__actions_attest-build-provenance.attest;outcome=success;conclusion=success;duration_ms=5401]
+Build egress-proxy	Post Log in to GHCR	﻿2026-12-18T16:19:24.5670883Z Post job cleanup.
+Build egress-proxy	Post Log in to GHCR	2026-12-18T16:19:24.7745322Z ##[group]Logout from ghcr.io
+Build egress-proxy	Post Log in to GHCR	2026-12-18T16:19:24.7758655Z (node:3262) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build egress-proxy	Post Log in to GHCR	2026-12-18T16:19:24.7759163Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build egress-proxy	Post Log in to GHCR	2026-12-18T16:19:24.7790889Z [command]/usr/bin/docker logout ghcr.io
+Build egress-proxy	Post Log in to GHCR	2026-12-18T16:19:24.7919152Z Removing login credentials for ghcr.io
+Build egress-proxy	Post Log in to GHCR	2026-12-18T16:19:24.7943449Z ##[endgroup]
+Build egress-proxy	Post Log in to GHCR	2026-12-18T16:19:24.7944184Z ##[group]Post cache
+Build egress-proxy	Post Log in to GHCR	2026-12-18T16:19:24.7944756Z State not set
+Build egress-proxy	Post Log in to GHCR	2026-12-18T16:19:24.7945368Z ##[endgroup]
+Build egress-proxy	Post Build	﻿2026-12-18T16:19:24.8398353Z Post job cleanup.
+Build egress-proxy	Post Build	2026-12-18T16:19:24.9979260Z ##[group]Generating build summary
+Build egress-proxy	Post Build	2026-12-18T16:19:24.9982321Z exporting build record to /home/runner/work/_temp/docker-actions-toolkit-vpJx8S/export
+Build egress-proxy	Post Build	2026-12-18T16:19:24.9990669Z (node:3284) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build egress-proxy	Post Build	2026-12-18T16:19:24.9991137Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build egress-proxy	Post Build	2026-12-18T16:19:25.1644138Z [command]/usr/bin/docker buildx history export --builder builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af2 --output /home/runner/work/_temp/docker-actions-toolkit-vpJx8S/export/Masters-2026-Team-10~SecureHub~DXNVX0.dockerbuild dxnvx0n6umu0joiu50yaxm3ww --finalize
+Build egress-proxy	Post Build	2026-12-18T16:19:25.2661529Z Build record written to /home/runner/work/_temp/docker-actions-toolkit-vpJx8S/export/Masters-2026-Team-10~SecureHub~DXNVX0.dockerbuild (24.36 KB)
+Build egress-proxy	Post Build	2026-12-18T16:19:25.2715514Z Uploading Masters-2026-Team-10~SecureHub~DXNVX0.dockerbuild to blob storage
+Build egress-proxy	Post Build	2026-12-18T16:19:25.4780359Z Beginning upload of artifact content to blob storage
+Build egress-proxy	Post Build	2026-12-18T16:19:25.4839383Z (node:3284) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Build egress-proxy	Post Build	2026-12-18T16:19:25.4846522Z Uploaded bytes 24949
+Build egress-proxy	Post Build	2026-12-18T16:19:25.5254591Z Finished uploading artifact content to blob storage!
+Build egress-proxy	Post Build	2026-12-18T16:19:25.5258209Z SHA256 hash of uploaded artifact is 6ae9ea200a80e9bb66d6d9c293854b69e0226afdb3bdf89b316db078654fdd4c
+Build egress-proxy	Post Build	2026-12-18T16:19:25.5259003Z Finalizing artifact upload
+Build egress-proxy	Post Build	2026-12-18T16:19:25.8894312Z Artifact successfully finalized (17244930453)
+Build egress-proxy	Post Build	2026-12-18T16:19:25.8895028Z Artifact download URL: https://github.com/Masters-2026-Team-10/SecureHub/actions/runs/50336311172/artifacts/17244930453
+Build egress-proxy	Post Build	2026-12-18T16:19:25.8914307Z Writing summary
+Build egress-proxy	Post Build	2026-12-18T16:19:25.8924404Z ##[endgroup]
+Build egress-proxy	Post Build	2026-12-18T16:19:25.8924946Z ##[group]Removing temp folder /home/runner/work/_temp/docker-actions-toolkit-lCTlLm
+Build egress-proxy	Post Build	2026-12-18T16:19:25.8932948Z ##[endgroup]
+Build egress-proxy	Post Build	2026-12-18T16:19:25.8933423Z ##[group]Post cache
+Build egress-proxy	Post Build	2026-12-18T16:19:25.8933788Z State not set
+Build egress-proxy	Post Build	2026-12-18T16:19:25.8934142Z ##[endgroup]
+Build egress-proxy	Post Set up Docker Buildx	﻿2026-12-18T16:19:25.9059819Z Post job cleanup.
+Build egress-proxy	Post Set up Docker Buildx	2026-12-18T16:19:26.0735608Z ##[group]Removing builder
+Build egress-proxy	Post Set up Docker Buildx	2026-12-18T16:19:26.0740040Z (node:3436) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build egress-proxy	Post Set up Docker Buildx	2026-12-18T16:19:26.0740757Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build egress-proxy	Post Set up Docker Buildx	2026-12-18T16:19:26.1699688Z [command]/usr/bin/docker buildx rm builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af2
+Build egress-proxy	Post Set up Docker Buildx	2026-12-18T16:19:26.3250677Z builder-36afb845-5d7b-41a3-b9fd-c47c29ad5af2 removed
+Build egress-proxy	Post Set up Docker Buildx	2026-12-18T16:19:26.3271843Z ##[endgroup]
+Build egress-proxy	Post Set up Docker Buildx	2026-12-18T16:19:26.3272240Z ##[group]Cleaning up certificates
+Build egress-proxy	Post Set up Docker Buildx	2026-12-18T16:19:26.3273072Z ##[endgroup]
+Build egress-proxy	Post Set up Docker Buildx	2026-12-18T16:19:26.3273542Z ##[group]Post cache
+Build egress-proxy	Post Set up Docker Buildx	2026-12-18T16:19:26.3275139Z State not set
+Build egress-proxy	Post Set up Docker Buildx	2026-12-18T16:19:26.3275458Z ##[endgroup]
+Build egress-proxy	Post Check out SecureHub	﻿2026-12-18T16:19:26.3390903Z Post job cleanup.
+Build egress-proxy	Post Check out SecureHub	2026-12-18T16:19:26.4013153Z [command]/usr/bin/git version
+Build egress-proxy	Post Check out SecureHub	2026-12-18T16:19:26.4047711Z git version 2.56.1
+Build egress-proxy	Post Check out SecureHub	2026-12-18T16:19:26.4085761Z Temporarily overriding HOME='/home/runner/work/_temp/4f03b61f-4e1d-4c77-8faf-13d3a075cfbc' before making global git config changes
+Build egress-proxy	Post Check out SecureHub	2026-12-18T16:19:26.4086621Z Adding repository directory to the temporary git global config as a safe directory
+Build egress-proxy	Post Check out SecureHub	2026-12-18T16:19:26.4087375Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SecureHub/SecureHub
+Build egress-proxy	Post Check out SecureHub	2026-12-18T16:19:26.4099657Z Removing SSH command configuration
+Build egress-proxy	Post Check out SecureHub	2026-12-18T16:19:26.4104829Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build egress-proxy	Post Check out SecureHub	2026-12-18T16:19:26.4131096Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build egress-proxy	Post Check out SecureHub	2026-12-18T16:19:26.4321396Z Removing HTTP extra header
+Build egress-proxy	Post Check out SecureHub	2026-12-18T16:19:26.4325534Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build egress-proxy	Post Check out SecureHub	2026-12-18T16:19:26.4350316Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build egress-proxy	Post Check out SecureHub	2026-12-18T16:19:26.4543814Z Removing includeIf entries pointing to credentials config files
+Build egress-proxy	Post Check out SecureHub	2026-12-18T16:19:26.4548251Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Build egress-proxy	Post Check out SecureHub	2026-12-18T16:19:26.4577977Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Build egress-proxy	Complete job	﻿2026-12-18T16:19:26.4856575Z Cleaning up orphan processes
+Build egress-proxy	Complete job	2026-12-18T16:19:26.5129698Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01, actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc, docker/build-push-action@v6, docker/login-action@v3, docker/setup-buildx-action@v3. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

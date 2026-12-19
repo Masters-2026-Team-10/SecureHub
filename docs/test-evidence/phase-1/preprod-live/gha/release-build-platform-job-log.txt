@@ -1,0 +1,1316 @@
+Build platform	Set up job	﻿2026-12-18T16:18:50.9837013Z Current runner version: '2.338.2'
+Build platform	Set up job	2026-12-18T16:18:50.9855797Z ##[group]Runner Image Provisioner
+Build platform	Set up job	2026-12-18T16:18:50.9856514Z Hosted Compute Agent
+Build platform	Set up job	2026-12-18T16:18:50.9857022Z Version: 20261207.648
+Build platform	Set up job	2026-12-18T16:18:50.9857494Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Build platform	Set up job	2026-12-18T16:18:50.9858365Z Build Date: 2026-12-07T12:11:09Z
+Build platform	Set up job	2026-12-18T16:18:50.9858934Z Worker ID: {687db44c-ada3-43b0-8716-40861a93463d}
+Build platform	Set up job	2026-12-18T16:18:50.9859480Z Region: us-west-2
+Build platform	Set up job	2026-12-18T16:18:50.9859908Z Cloud: AWS
+Build platform	Set up job	2026-12-18T16:18:50.9860347Z ##[endgroup]
+Build platform	Set up job	2026-12-18T16:18:50.9861377Z ##[group]Operating System
+Build platform	Set up job	2026-12-18T16:18:50.9861870Z Ubuntu
+Build platform	Set up job	2026-12-18T16:18:50.9862248Z 26.04.1
+Build platform	Set up job	2026-12-18T16:18:50.9862642Z LTS
+Build platform	Set up job	2026-12-18T16:18:50.9863022Z ##[endgroup]
+Build platform	Set up job	2026-12-18T16:18:50.9863434Z ##[group]Runner Image
+Build platform	Set up job	2026-12-18T16:18:50.9863881Z Image: ubuntu-26.04
+Build platform	Set up job	2026-12-18T16:18:50.9864283Z Version: 20261214.36.1
+Build platform	Set up job	2026-12-18T16:18:50.9865103Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+Build platform	Set up job	2026-12-18T16:18:50.9866472Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+Build platform	Set up job	2026-12-18T16:18:50.9867211Z ##[endgroup]
+Build platform	Set up job	2026-12-18T16:18:50.9868465Z ##[group]GITHUB_TOKEN Permissions
+Build platform	Set up job	2026-12-18T16:18:50.9870113Z Attestations: write
+Build platform	Set up job	2026-12-18T16:18:50.9870551Z Contents: read
+Build platform	Set up job	2026-12-18T16:18:50.9871042Z Metadata: read
+Build platform	Set up job	2026-12-18T16:18:50.9871456Z Packages: write
+Build platform	Set up job	2026-12-18T16:18:50.9871864Z ##[endgroup]
+Build platform	Set up job	2026-12-18T16:18:50.9873378Z Secret source: Actions
+Build platform	Set up job	2026-12-18T16:18:50.9874018Z Cache mode: write
+Build platform	Set up job	2026-12-18T16:18:50.9874724Z Prepare workflow directory
+Build platform	Set up job	2026-12-18T16:18:51.0218567Z Prepare all required actions
+Build platform	Set up job	2026-12-18T16:18:51.0274020Z Getting action download info
+Build platform	Set up job	2026-12-18T16:18:51.5031169Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Build platform	Set up job	2026-12-18T16:18:52.5074079Z Download action repository 'docker/setup-buildx-action@v3' (SHA:8d2750c68a42422c14e847fe6c8ac0403b4cbd6f)
+Build platform	Set up job	2026-12-18T16:18:52.8779732Z Download action repository 'docker/build-push-action@v6' (SHA:10e90e3645eae34f1e60eeb005ba3a3d33f178e8)
+Build platform	Set up job	2026-12-18T16:18:53.2793316Z Download action repository 'docker/login-action@v3' (SHA:c94ce9fb468520275223c153574b00df6fe4bcc9)
+Build platform	Set up job	2026-12-18T16:18:53.6565257Z Download action repository 'actions/attest-build-provenance@v2' (SHA:e8998f949152b193b063cb0ec769d69d929409be)
+Build platform	Set up job	2026-12-18T16:18:54.0769493Z Getting action download info
+Build platform	Set up job	2026-12-18T16:18:54.3286507Z Download action repository 'actions/attest-build-provenance@1176ef556905f349f669722abf30bce1a6e16e01' (SHA:1176ef556905f349f669722abf30bce1a6e16e01)
+Build platform	Set up job	2026-12-18T16:18:54.5893099Z Download action repository 'actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc' (SHA:ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc)
+Build platform	Set up job	2026-12-18T16:18:54.8774949Z Complete job name: Build platform
+Build platform	Check out SecureHub	﻿2026-12-18T16:18:54.9288004Z ##[group]Run actions/checkout@v7
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9288543Z with:
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9288841Z   ref: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9289174Z   persist-credentials: false
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9289455Z   repository: Masters-2026-Team-10/SecureHub
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9291205Z   token: ***
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9291458Z   ssh-strict: true
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9291688Z   ssh-user: git
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9292019Z   clean: true
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9292250Z   sparse-checkout-cone-mode: true
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9292513Z   fetch-depth: 1
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9292743Z   fetch-tags: false
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9292955Z   show-progress: true
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9293193Z   lfs: false
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9293424Z   submodules: false
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9293702Z   set-safe-directory: true
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9293963Z   allow-unsafe-pr-checkout: false
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9294295Z env:
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9294533Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9294788Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9295150Z   HELM_VERSION: v4.3.2
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9295395Z   NAMESPACE: securehub
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9295628Z   CHARTS: infrastructure/kubernetes/charts
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9296063Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9296335Z   PUSH: true
+Build platform	Check out SecureHub	2026-12-18T16:18:54.9296594Z ##[endgroup]
+Build platform	Check out SecureHub	2026-12-18T16:18:55.0088232Z Syncing repository: Masters-2026-Team-10/SecureHub
+Build platform	Check out SecureHub	2026-12-18T16:18:55.0090231Z ##[group]Getting Git version info
+Build platform	Check out SecureHub	2026-12-18T16:18:55.0090941Z Working directory is '/home/runner/work/SecureHub/SecureHub'
+Build platform	Check out SecureHub	2026-12-18T16:18:55.0091699Z [command]/usr/bin/git version
+Build platform	Check out SecureHub	2026-12-18T16:18:55.0092270Z git version 2.56.1
+Build platform	Check out SecureHub	2026-12-18T16:18:55.0093573Z ##[endgroup]
+Build platform	Check out SecureHub	2026-12-18T16:18:55.0097725Z Temporarily overriding HOME='/home/runner/work/_temp/1d5a2644-a2bc-408e-8206-01ecb5a7b6cd' before making global git config changes
+Build platform	Check out SecureHub	2026-12-18T16:18:55.0099004Z Adding repository directory to the temporary git global config as a safe directory
+Build platform	Check out SecureHub	2026-12-18T16:18:55.0099828Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SecureHub/SecureHub
+Build platform	Check out SecureHub	2026-12-18T16:18:55.0526397Z Deleting the contents of '/home/runner/work/SecureHub/SecureHub'
+Build platform	Check out SecureHub	2026-12-18T16:18:55.0541508Z ##[group]Determining repository object format
+Build platform	Check out SecureHub	2026-12-18T16:18:55.0542834Z ##[endgroup]
+Build platform	Check out SecureHub	2026-12-18T16:18:55.0543642Z ##[group]Initializing the repository
+Build platform	Check out SecureHub	2026-12-18T16:18:55.0549159Z [command]/usr/bin/git init /home/runner/work/SecureHub/SecureHub
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1644617Z hint: Using 'master' as the name for the initial branch. This default branch name
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1645364Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1645916Z hint: to use in all of your new repositories, which will suppress this warning,
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1646315Z hint: call:
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1646579Z hint:
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1646943Z hint: 	git config --global init.defaultBranch <name>
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1647498Z hint:
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1648144Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1648719Z hint: 'development'. The just-created branch can be renamed via this command:
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1649182Z hint:
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1649451Z hint: 	git branch -m <name>
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1649726Z hint:
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1650045Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1666447Z Initialized empty Git repository in /home/runner/work/SecureHub/SecureHub/.git/
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1673773Z [command]/usr/bin/git remote add origin https://github.com/Masters-2026-Team-10/SecureHub
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1733575Z ##[endgroup]
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1734195Z ##[group]Disabling automatic garbage collection
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1736118Z [command]/usr/bin/git config --local gc.auto 0
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1759069Z ##[endgroup]
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1759910Z ##[group]Setting up auth
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1760262Z Removing SSH command configuration
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1764822Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build platform	Check out SecureHub	2026-12-18T16:18:55.1788864Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build platform	Check out SecureHub	2026-12-18T16:18:55.6410772Z Removing HTTP extra header
+Build platform	Check out SecureHub	2026-12-18T16:18:55.6411656Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build platform	Check out SecureHub	2026-12-18T16:18:55.6437994Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build platform	Check out SecureHub	2026-12-18T16:18:55.6617208Z Removing includeIf entries pointing to credentials config files
+Build platform	Check out SecureHub	2026-12-18T16:18:55.6622306Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Build platform	Check out SecureHub	2026-12-18T16:18:55.6643551Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Build platform	Check out SecureHub	2026-12-18T16:18:55.6813612Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-0b0e9954-8419-4901-b99b-46c7a23c20df.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Build platform	Check out SecureHub	2026-12-18T16:18:55.6843649Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path /home/runner/work/_temp/git-credentials-0b0e9954-8419-4901-b99b-46c7a23c20df.config
+Build platform	Check out SecureHub	2026-12-18T16:18:55.6862979Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-0b0e9954-8419-4901-b99b-46c7a23c20df.config
+Build platform	Check out SecureHub	2026-12-18T16:18:55.6887492Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-0b0e9954-8419-4901-b99b-46c7a23c20df.config
+Build platform	Check out SecureHub	2026-12-18T16:18:55.6907020Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-0b0e9954-8419-4901-b99b-46c7a23c20df.config
+Build platform	Check out SecureHub	2026-12-18T16:18:55.6924451Z ##[endgroup]
+Build platform	Check out SecureHub	2026-12-18T16:18:55.6925063Z ##[group]Fetching the repository
+Build platform	Check out SecureHub	2026-12-18T16:18:55.6929884Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build platform	Check out SecureHub	2026-12-18T16:18:56.7140964Z From https://github.com/Masters-2026-Team-10/SecureHub
+Build platform	Check out SecureHub	2026-12-18T16:18:56.7141728Z  * branch            bf6f17036cea6ddb548fb47d4fda3779f6ebfea0 -> FETCH_HEAD
+Build platform	Check out SecureHub	2026-12-18T16:18:56.7149645Z [command]/usr/bin/git rev-parse --verify --quiet bf6f17036cea6ddb548fb47d4fda3779f6ebfea0^{object}
+Build platform	Check out SecureHub	2026-12-18T16:18:56.7170007Z bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build platform	Check out SecureHub	2026-12-18T16:18:56.7177125Z ##[endgroup]
+Build platform	Check out SecureHub	2026-12-18T16:18:56.7177657Z ##[group]Determining the checkout info
+Build platform	Check out SecureHub	2026-12-18T16:18:56.7178594Z ##[endgroup]
+Build platform	Check out SecureHub	2026-12-18T16:18:56.7179450Z [command]/usr/bin/git sparse-checkout disable
+Build platform	Check out SecureHub	2026-12-18T16:18:56.7232289Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Build platform	Check out SecureHub	2026-12-18T16:18:56.7252579Z ##[group]Checking out the ref
+Build platform	Check out SecureHub	2026-12-18T16:18:56.7255086Z [command]/usr/bin/git checkout --progress --force bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8787418Z Note: switching to 'bf6f17036cea6ddb548fb47d4fda3779f6ebfea0'.
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8787987Z 
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8788284Z You are in 'detached HEAD' state. You can look around, make experimental
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8788940Z changes and commit them, and you can discard any commits you make in this
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8789534Z state without impacting any branches by switching back to a branch.
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8789820Z 
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8790070Z If you want to create a new branch to retain commits you create, you may
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8790626Z do so (now or later) by using -c with the switch command. Example:
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8790957Z 
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8791115Z   git switch -c <new-branch-name>
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8791686Z 
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8791940Z Or undo this operation with:
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8792150Z 
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8792301Z   git switch -
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8792477Z 
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8792766Z Turn off this advice by setting config variable advice.detachedHead to false
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8793166Z 
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8793508Z HEAD is now at bf6f170 Merge pull request #166 from Masters-2026-Team-10/fix/configmap-credential-keys
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8800924Z ##[endgroup]
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8847134Z [command]/usr/bin/git log -1 --format=%H
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8868020Z bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8875228Z ##[group]Removing auth
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8875578Z Removing SSH command configuration
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8879395Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build platform	Check out SecureHub	2026-12-18T16:18:56.8902890Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9087093Z Removing HTTP extra header
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9089707Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9116606Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9279732Z Removing includeIf entries pointing to credentials config files
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9281878Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9303298Z includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9328781Z includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9329581Z includeif.gitdir:/github/workspace/.git.path
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9330097Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9331507Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9332376Z /home/runner/work/_temp/git-credentials-0b0e9954-8419-4901-b99b-46c7a23c20df.config
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9333953Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-0b0e9954\-8419\-4901\-b99b\-46c7a23c20df\.config
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9352785Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9369111Z /home/runner/work/_temp/git-credentials-0b0e9954-8419-4901-b99b-46c7a23c20df.config
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9375156Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-0b0e9954\-8419\-4901\-b99b\-46c7a23c20df\.config
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9402153Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9419740Z /github/runner_temp/git-credentials-0b0e9954-8419-4901-b99b-46c7a23c20df.config
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9424131Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-0b0e9954\-8419\-4901\-b99b\-46c7a23c20df\.config
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9447119Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9462789Z /github/runner_temp/git-credentials-0b0e9954-8419-4901-b99b-46c7a23c20df.config
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9468320Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-0b0e9954\-8419\-4901\-b99b\-46c7a23c20df\.config
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9492860Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9661580Z Removing credentials config '/home/runner/work/_temp/git-credentials-0b0e9954-8419-4901-b99b-46c7a23c20df.config'
+Build platform	Check out SecureHub	2026-12-18T16:18:56.9668577Z ##[endgroup]
+Build platform	Name the image	﻿2026-12-18T16:18:56.9813912Z ##[group]Run echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/securehub-platform" >> "$GITHUB_OUTPUT"
+Build platform	Name the image	2026-12-18T16:18:56.9814640Z ^[[36;1mecho "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/securehub-platform" >> "$GITHUB_OUTPUT"^[[0m
+Build platform	Name the image	2026-12-18T16:18:57.2917442Z shell: /usr/bin/bash -e {0}
+Build platform	Name the image	2026-12-18T16:18:57.2918111Z env:
+Build platform	Name the image	2026-12-18T16:18:57.2918369Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build platform	Name the image	2026-12-18T16:18:57.2918656Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build platform	Name the image	2026-12-18T16:18:57.2918980Z   HELM_VERSION: v4.3.2
+Build platform	Name the image	2026-12-18T16:18:57.2919200Z   NAMESPACE: securehub
+Build platform	Name the image	2026-12-18T16:18:57.2919472Z   CHARTS: infrastructure/kubernetes/charts
+Build platform	Name the image	2026-12-18T16:18:57.2919786Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build platform	Name the image	2026-12-18T16:18:57.2920073Z   PUSH: true
+Build platform	Name the image	2026-12-18T16:18:57.2920314Z ##[endgroup]
+Build platform	Build arguments	﻿2026-12-18T16:18:57.3041866Z ##[group]Run {
+Build platform	Build arguments	2026-12-18T16:18:57.3042168Z ^[[36;1m{^[[0m
+Build platform	Build arguments	2026-12-18T16:18:57.3042386Z ^[[36;1m  echo "args<<EOF"^[[0m
+Build platform	Build arguments	2026-12-18T16:18:57.3042775Z ^[[36;1m  echo "OS_UPDATES_DATE=$(date -u +%F)"^[[0m
+Build platform	Build arguments	2026-12-18T16:18:57.3043113Z ^[[36;1m  if [ "$IMAGE" = web ]; then^[[0m
+Build platform	Build arguments	2026-12-18T16:18:57.3043384Z ^[[36;1m    echo "AUTH_PROVIDER=cognito"^[[0m
+Build platform	Build arguments	2026-12-18T16:18:57.3043696Z ^[[36;1m    echo "COGNITO_USER_POOL_ID=$COGNITO_USER_POOL_ID"^[[0m
+Build platform	Build arguments	2026-12-18T16:18:57.3044099Z ^[[36;1m    echo "COGNITO_USER_POOL_CLIENT_ID=$COGNITO_USER_POOL_CLIENT_ID"^[[0m
+Build platform	Build arguments	2026-12-18T16:18:57.3044442Z ^[[36;1m    echo "VITE_OTEL_ENABLED=true"^[[0m
+Build platform	Build arguments	2026-12-18T16:18:57.3044737Z ^[[36;1m    echo "VITE_OTEL_SAMPLE_RATE=1"^[[0m
+Build platform	Build arguments	2026-12-18T16:18:57.3044993Z ^[[36;1m  fi^[[0m
+Build platform	Build arguments	2026-12-18T16:18:57.3045202Z ^[[36;1m  echo "EOF"^[[0m
+Build platform	Build arguments	2026-12-18T16:18:57.3045443Z ^[[36;1m} >> "$GITHUB_OUTPUT"^[[0m
+Build platform	Build arguments	2026-12-18T16:18:57.3072350Z shell: /usr/bin/bash -e {0}
+Build platform	Build arguments	2026-12-18T16:18:57.3072625Z env:
+Build platform	Build arguments	2026-12-18T16:18:57.3072864Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build platform	Build arguments	2026-12-18T16:18:57.3073285Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build platform	Build arguments	2026-12-18T16:18:57.3073546Z   HELM_VERSION: v4.3.2
+Build platform	Build arguments	2026-12-18T16:18:57.3073790Z   NAMESPACE: securehub
+Build platform	Build arguments	2026-12-18T16:18:57.3074028Z   CHARTS: infrastructure/kubernetes/charts
+Build platform	Build arguments	2026-12-18T16:18:57.3074493Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build platform	Build arguments	2026-12-18T16:18:57.3074789Z   PUSH: true
+Build platform	Build arguments	2026-12-18T16:18:57.3075013Z   IMAGE: platform
+Build platform	Build arguments	2026-12-18T16:18:57.3075277Z   COGNITO_USER_POOL_ID: ap-southeast-2_9VfPyC4Wx
+Build platform	Build arguments	2026-12-18T16:18:57.3075608Z   COGNITO_USER_POOL_CLIENT_ID: 27bp4q04760p5vrv9igstt352p
+Build platform	Build arguments	2026-12-18T16:18:57.3075940Z ##[endgroup]
+Build platform	Set up Docker Buildx	﻿2026-12-18T16:18:57.3208398Z ##[group]Run docker/setup-buildx-action@v3
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.3208815Z with:
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.3209049Z   driver: docker-container
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.3209314Z   use: true
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.3209569Z   keep-state: false
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.3209809Z   cache-binary: true
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.3210048Z   cleanup: true
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.3210264Z   install: false
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.3210462Z env:
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.3210719Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.3210987Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.3211296Z   HELM_VERSION: v4.3.2
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.3211527Z   NAMESPACE: securehub
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.3211760Z   CHARTS: infrastructure/kubernetes/charts
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.3212099Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.3212380Z   PUSH: true
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.3212590Z ##[endgroup]
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.4995213Z (node:2423) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.4995952Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.5058638Z ##[group]Docker info
+Build platform	Set up Docker Buildx	2026-12-18T16:18:57.5059269Z [command]/usr/bin/docker version
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1982306Z Client: Docker Engine - Community
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1982755Z  Version:           29.4.2
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1983206Z  API version:       1.54
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1983537Z  Go version:        go1.26.2
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1983927Z  Git commit:        055a478
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1984338Z  Built:             Fri May  1 10:24:04 2026
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1984692Z  OS/Arch:           linux/amd64
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1985042Z  Context:           default
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1985211Z 
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1985723Z Server: Docker Engine - Community
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1986433Z  Engine:
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1986772Z   Version:          29.4.2
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1987121Z   API version:      1.54 (minimum version 1.40)
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1987576Z   Go version:       go1.26.2
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1988112Z   Git commit:       d329809
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1988452Z   Built:            Fri May  1 10:24:04 2026
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1988845Z   OS/Arch:          linux/amd64
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1989152Z   Experimental:     false
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1989426Z  containerd:
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1989715Z   Version:          v2.4.3
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1990089Z   GitCommit:        4c315d1b6e22360ebab31214e9e4302f503988df
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1990526Z  runc:
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1990800Z   Version:          1.5.3
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1991456Z   GitCommit:        v1.5.3-0-g46365c62
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1991781Z  docker-init:
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1992098Z   Version:          0.19.0
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.1992424Z   GitCommit:        de40ad0
+Build platform	Set up Docker Buildx	2026-12-18T16:18:58.2009365Z [command]/usr/bin/docker info
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7103722Z Client: Docker Engine - Community
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7104267Z  Version:    29.4.2
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7104960Z  Context:    default
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7105308Z  Debug Mode: false
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7105650Z  Plugins:
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7105932Z   buildx: Docker Buildx (Docker Inc.)
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7106231Z     Version:  v0.39.1
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7106517Z     Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7106856Z   compose: Docker Compose (Docker Inc.)
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7107124Z     Version:  v5.1.3
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7107392Z     Path:     /usr/libexec/docker/cli-plugins/docker-compose
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7107612Z 
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7107679Z Server:
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7108068Z  Containers: 0
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7108297Z   Running: 0
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7108531Z   Paused: 0
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7108786Z   Stopped: 0
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7109008Z  Images: 6
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7109236Z  Server Version: 29.4.2
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7109489Z  Storage Driver: overlayfs
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7109750Z   driver-type: io.containerd.snapshotter.v1
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7110043Z  Logging Driver: json-file
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7110276Z  Cgroup Driver: systemd
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7110913Z  Cgroup Version: 2
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7111186Z  Plugins:
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7111418Z   Volume: local
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7111735Z   Network: bridge host ipvlan macvlan null overlay
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7112237Z   Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7112672Z  CDI spec directories:
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7112962Z   /etc/cdi
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7113193Z   /var/run/cdi
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7113480Z  Swarm: inactive
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7113786Z  Runtimes: io.containerd.runc.v2 runc
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7114153Z  Default Runtime: runc
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7114618Z  Init Binary: docker-init
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7115008Z  containerd version: 4c315d1b6e22360ebab31214e9e4302f503988df
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7115601Z  runc version: v1.5.3-0-g46365c62
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7115911Z  init version: de40ad0
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7116202Z  Security Options:
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7116469Z   apparmor
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7116697Z   seccomp
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7116952Z    Profile: builtin
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7117242Z   cgroupns
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7117491Z  Kernel Version: 7.0.0-1021-aws
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7118101Z  Operating System: Ubuntu 26.04.1 LTS
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7118408Z  OSType: linux
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7118727Z  Architecture: x86_64
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7118974Z  CPUs: 4
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7119207Z  Total Memory: 15.33GiB
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7119520Z  Name: ip-10-0-136-113
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7119810Z  ID: 37e28444-622d-4d01-8015-25adc3069bfc
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7120194Z  Docker Root Dir: /var/lib/docker
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7120520Z  Debug Mode: false
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7120811Z  Username: githubactions
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7121137Z  Experimental: false
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7121392Z  Insecure Registries:
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7128373Z   ::1/128
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7128766Z   127.0.0.0/8
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7129077Z  Live Restore Enabled: false
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7129466Z  Firewall Backend: iptables
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7129639Z 
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.7130182Z ##[endgroup]
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8064994Z ##[group]Buildx version
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8076625Z [command]/usr/bin/docker buildx version
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8516652Z github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8536518Z ##[endgroup]
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8643865Z ##[group]Inspecting default docker context
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8760476Z [
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8760815Z   {
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8761052Z     "Name": "default",
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8761399Z     "Metadata": {},
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8761984Z     "Endpoints": {
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8762245Z       "docker": {
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8762497Z         "Host": "unix:///var/run/docker.sock",
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8762798Z         "SkipTLSVerify": false
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8763088Z       }
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8763303Z     },
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8763531Z     "TLSMaterial": {},
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8763802Z     "Storage": {
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8764061Z       "MetadataPath": "<IN MEMORY>",
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8764384Z       "TLSPath": "<IN MEMORY>"
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8764698Z     }
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8764910Z   }
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8765156Z ]
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8765674Z ##[endgroup]
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.8766131Z ##[group]Creating a new builder instance
+Build platform	Set up Docker Buildx	2026-12-18T16:18:59.9738232Z [command]/usr/bin/docker buildx create --name builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad --driver docker-container --buildkitd-flags --allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host --use
+Build platform	Set up Docker Buildx	2026-12-18T16:19:00.0311427Z builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad
+Build platform	Set up Docker Buildx	2026-12-18T16:19:00.0331989Z ##[endgroup]
+Build platform	Set up Docker Buildx	2026-12-18T16:19:00.0332522Z ##[group]Booting builder
+Build platform	Set up Docker Buildx	2026-12-18T16:19:00.0351698Z [command]/usr/bin/docker buildx inspect --bootstrap --builder builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad
+Build platform	Set up Docker Buildx	2026-12-18T16:19:00.0804377Z #1 [internal] booting buildkit
+Build platform	Set up Docker Buildx	2026-12-18T16:19:00.2309893Z #1 pulling image moby/buildkit:buildx-stable-1
+Build platform	Set up Docker Buildx	2026-12-18T16:19:02.3512456Z #1 pulling image moby/buildkit:buildx-stable-1 2.3s done
+Build platform	Set up Docker Buildx	2026-12-18T16:19:02.9918738Z #1 creating container buildx_buildkit_builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad0
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.7861012Z #1 creating container buildx_buildkit_builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad0 1.8s done
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8096120Z #1 DONE 4.7s
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8324555Z Name:          builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8325044Z Driver:        docker-container
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8325397Z Last Activity: 2026-12-18 16:19:00 +0000 UTC
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8325701Z 
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8325834Z Nodes:
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8326187Z Name:                  builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad0
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8326630Z Endpoint:              unix:///var/run/docker.sock
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8326986Z Status:                running
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8327633Z BuildKit daemon flags: --allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8328418Z BuildKit version:      v0.35.2
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8328877Z Platforms:             linux/amd64, linux/amd64/v2, linux/amd64/v3, linux/amd64/v4, linux/386
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8329407Z Labels:
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8329739Z  org.mobyproject.buildkit.worker.executor:         oci
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8330301Z  org.mobyproject.buildkit.worker.hostname:         92b881c0695a
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8330820Z  org.mobyproject.buildkit.worker.network:          host
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8331304Z  org.mobyproject.buildkit.worker.oci.process-mode: sandbox
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8331919Z  org.mobyproject.buildkit.worker.selinux.enabled:  false
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8332428Z  org.mobyproject.buildkit.worker.snapshotter:      overlayfs
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8332857Z GC Policy rule#0:
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8333154Z  All:            false
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8333584Z  Filters:        type==source.local type==exec.cachemount type==source.git.checkout
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8334050Z  Keep Duration:  48h0m0s
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8334318Z  Max Used Space: 488.3MiB
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8334602Z GC Policy rule#1:
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8334887Z  All:            false
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8335156Z  Keep Duration:  1440h0m0s
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8335429Z  Reserved Space: 9.313GiB
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8335701Z  Max Used Space: 93.13GiB
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8335989Z  Min Free Space: 27.01GiB
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8336297Z GC Policy rule#2:
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8336549Z  All:            false
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8336838Z  Reserved Space: 9.313GiB
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8337116Z  Max Used Space: 93.13GiB
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8337401Z  Min Free Space: 27.01GiB
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8338311Z GC Policy rule#3:
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8338566Z  All:            true
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8338819Z  Reserved Space: 9.313GiB
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8339122Z  Max Used Space: 93.13GiB
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8339444Z  Min Free Space: 27.01GiB
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.8361822Z ##[endgroup]
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9087641Z ##[group]Inspect builder
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9088666Z {
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9090404Z   "nodes": [
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9090840Z     {
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9091209Z       "name": "builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad0",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9091792Z       "endpoint": "unix:///var/run/docker.sock",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9092169Z       "status": "running",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9093038Z       "buildkitd-flags": "--allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9093669Z       "buildkit": "v0.35.2",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9094516Z       "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/amd64/v4,linux/386",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9095178Z       "features": {
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9095575Z         "Automatically load images to the Docker Engine image store": true,
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9096054Z         "Cache export": true,
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9096361Z         "Direct push": true,
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9096661Z         "Docker exporter": true,
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9097020Z         "Multi-platform build": true,
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9097340Z         "OCI exporter": true
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9097621Z       },
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9098454Z       "labels": {
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9098870Z         "org.mobyproject.buildkit.worker.executor": "oci",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9099369Z         "org.mobyproject.buildkit.worker.hostname": "92b881c0695a",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9099859Z         "org.mobyproject.buildkit.worker.network": "host",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9100328Z         "org.mobyproject.buildkit.worker.oci.process-mode": "sandbox",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9100850Z         "org.mobyproject.buildkit.worker.selinux.enabled": "false",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9101536Z         "org.mobyproject.buildkit.worker.snapshotter": "overlayfs"
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9101995Z       },
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9102256Z       "gcPolicy": [
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9102543Z         {
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9102826Z           "all": false,
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9103102Z           "filter": [
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9103497Z             "type==source.local type==exec.cachemount type==source.git.checkout"
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9103919Z           ],
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9104165Z           "keepDuration": "48h0m0s",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9104520Z           "maxUsedSpace": "488.3MiB"
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9104831Z         },
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9105083Z         {
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9105348Z           "all": false,
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9105647Z           "keepDuration": "1440h0m0s",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9106026Z           "reservedSpace": "9.313GiB",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9106377Z           "maxUsedSpace": "93.13GiB",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9106721Z           "minFreeSpace": "27.01GiB"
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9107060Z         },
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9107312Z         {
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9107587Z           "all": false,
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9108120Z           "reservedSpace": "9.313GiB",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9108441Z           "maxUsedSpace": "93.13GiB",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9108813Z           "minFreeSpace": "27.01GiB"
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9109111Z         },
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9109376Z         {
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9109607Z           "all": true,
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9109869Z           "reservedSpace": "9.313GiB",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9110229Z           "maxUsedSpace": "93.13GiB",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9110546Z           "minFreeSpace": "27.01GiB"
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9110873Z         }
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9111144Z       ]
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9111393Z     }
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9111650Z   ],
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9111994Z   "name": "builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9112404Z   "driver": "docker-container",
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9112799Z   "lastActivity": "2026-12-18T16:19:00.000Z"
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9113297Z }
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9114033Z ##[endgroup]
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9114614Z ##[group]BuildKit version
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9115016Z builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad0: v0.35.2
+Build platform	Set up Docker Buildx	2026-12-18T16:19:04.9115594Z ##[endgroup]
+Build platform	Build	﻿2026-12-18T16:19:04.9225346Z ##[group]Run docker/build-push-action@v6
+Build platform	Build	2026-12-18T16:19:04.9225663Z with:
+Build platform	Build	2026-12-18T16:19:04.9225913Z   context: .
+Build platform	Build	2026-12-18T16:19:04.9226156Z   file: backend/Dockerfile
+Build platform	Build	2026-12-18T16:19:04.9226395Z   platforms: linux/amd64
+Build platform	Build	2026-12-18T16:19:04.9226628Z   load: true
+Build platform	Build	2026-12-18T16:19:04.9226849Z   push: false
+Build platform	Build	2026-12-18T16:19:04.9227195Z   tags: ghcr.io/masters-2026-team-10/securehub-platform:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build platform	Build	2026-12-18T16:19:04.9227618Z   build-args: OS_UPDATES_DATE=2026-12-18
+Build platform	Build	2026-12-18T16:19:04.9228741Z   labels: org.opencontainers.image.source=https://github.com/Masters-2026-Team-10/SecureHub
+Build platform	Build	org.opencontainers.image.revision=bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build platform	Build	
+Build platform	Build	2026-12-18T16:19:04.9229385Z   cache-from: type=gha,scope=platform
+Build platform	Build	2026-12-18T16:19:04.9229713Z   cache-to: type=gha,scope=platform,mode=max,ignore-error=true
+Build platform	Build	2026-12-18T16:19:04.9230012Z   no-cache: false
+Build platform	Build	2026-12-18T16:19:04.9230251Z   pull: false
+Build platform	Build	2026-12-18T16:19:04.9231921Z   github-token: ***
+Build platform	Build	2026-12-18T16:19:04.9232249Z env:
+Build platform	Build	2026-12-18T16:19:04.9232470Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build platform	Build	2026-12-18T16:19:04.9232767Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build platform	Build	2026-12-18T16:19:04.9233015Z   HELM_VERSION: v4.3.2
+Build platform	Build	2026-12-18T16:19:04.9233224Z   NAMESPACE: securehub
+Build platform	Build	2026-12-18T16:19:04.9233493Z   CHARTS: infrastructure/kubernetes/charts
+Build platform	Build	2026-12-18T16:19:04.9233784Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build platform	Build	2026-12-18T16:19:04.9234056Z   PUSH: true
+Build platform	Build	2026-12-18T16:19:04.9234420Z ##[endgroup]
+Build platform	Build	2026-12-18T16:19:05.0957445Z (node:2924) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build platform	Build	2026-12-18T16:19:05.0958666Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build platform	Build	2026-12-18T16:19:05.0972003Z ##[group]GitHub Actions runtime token ACs
+Build platform	Build	2026-12-18T16:19:05.0978532Z refs/heads/master: read/write
+Build platform	Build	2026-12-18T16:19:05.0979853Z ##[endgroup]
+Build platform	Build	2026-12-18T16:19:05.0980609Z ##[group]Docker info
+Build platform	Build	2026-12-18T16:19:05.1023045Z [command]/usr/bin/docker version
+Build platform	Build	2026-12-18T16:19:05.1219892Z Client: Docker Engine - Community
+Build platform	Build	2026-12-18T16:19:05.1220551Z  Version:           29.4.2
+Build platform	Build	2026-12-18T16:19:05.1221281Z  API version:       1.54
+Build platform	Build	2026-12-18T16:19:05.1221754Z  Go version:        go1.26.2
+Build platform	Build	2026-12-18T16:19:05.1222219Z  Git commit:        055a478
+Build platform	Build	2026-12-18T16:19:05.1222707Z  Built:             Fri May  1 10:24:04 2026
+Build platform	Build	2026-12-18T16:19:05.1223165Z  OS/Arch:           linux/amd64
+Build platform	Build	2026-12-18T16:19:05.1223619Z  Context:           default
+Build platform	Build	2026-12-18T16:19:05.1223923Z 
+Build platform	Build	2026-12-18T16:19:05.1224193Z Server: Docker Engine - Community
+Build platform	Build	2026-12-18T16:19:05.1224677Z  Engine:
+Build platform	Build	2026-12-18T16:19:05.1225078Z   Version:          29.4.2
+Build platform	Build	2026-12-18T16:19:05.1225592Z   API version:      1.54 (minimum version 1.40)
+Build platform	Build	2026-12-18T16:19:05.1226122Z   Go version:       go1.26.2
+Build platform	Build	2026-12-18T16:19:05.1226603Z   Git commit:       d329809
+Build platform	Build	2026-12-18T16:19:05.1227036Z   Built:            Fri May  1 10:24:04 2026
+Build platform	Build	2026-12-18T16:19:05.1227522Z   OS/Arch:          linux/amd64
+Build platform	Build	2026-12-18T16:19:05.1228273Z   Experimental:     false
+Build platform	Build	2026-12-18T16:19:05.1228723Z  containerd:
+Build platform	Build	2026-12-18T16:19:05.1229115Z   Version:          v2.4.3
+Build platform	Build	2026-12-18T16:19:05.1229586Z   GitCommit:        4c315d1b6e22360ebab31214e9e4302f503988df
+Build platform	Build	2026-12-18T16:19:05.1230093Z  runc:
+Build platform	Build	2026-12-18T16:19:05.1230437Z   Version:          1.5.3
+Build platform	Build	2026-12-18T16:19:05.1230875Z   GitCommit:        v1.5.3-0-g46365c62
+Build platform	Build	2026-12-18T16:19:05.1231340Z  docker-init:
+Build platform	Build	2026-12-18T16:19:05.1231745Z   Version:          0.19.0
+Build platform	Build	2026-12-18T16:19:05.1232161Z   GitCommit:        de40ad0
+Build platform	Build	2026-12-18T16:19:05.1273437Z [command]/usr/bin/docker info
+Build platform	Build	2026-12-18T16:19:05.1691762Z Client: Docker Engine - Community
+Build platform	Build	2026-12-18T16:19:05.1692341Z  Version:    29.4.2
+Build platform	Build	2026-12-18T16:19:05.1693017Z  Context:    default
+Build platform	Build	2026-12-18T16:19:05.1693722Z  Debug Mode: false
+Build platform	Build	2026-12-18T16:19:05.1694513Z  Plugins:
+Build platform	Build	2026-12-18T16:19:05.1694929Z   buildx: Docker Buildx (Docker Inc.)
+Build platform	Build	2026-12-18T16:19:05.1695473Z     Version:  v0.39.1
+Build platform	Build	2026-12-18T16:19:05.1695865Z     Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+Build platform	Build	2026-12-18T16:19:05.1696660Z   compose: Docker Compose (Docker Inc.)
+Build platform	Build	2026-12-18T16:19:05.1697049Z     Version:  v5.1.3
+Build platform	Build	2026-12-18T16:19:05.1697414Z     Path:     /usr/libexec/docker/cli-plugins/docker-compose
+Build platform	Build	2026-12-18T16:19:05.1697976Z 
+Build platform	Build	2026-12-18T16:19:05.1698093Z Server:
+Build platform	Build	2026-12-18T16:19:05.1698408Z  Containers: 1
+Build platform	Build	2026-12-18T16:19:05.1698715Z   Running: 1
+Build platform	Build	2026-12-18T16:19:05.1698994Z   Paused: 0
+Build platform	Build	2026-12-18T16:19:05.1699256Z   Stopped: 0
+Build platform	Build	2026-12-18T16:19:05.1699528Z  Images: 7
+Build platform	Build	2026-12-18T16:19:05.1699824Z  Server Version: 29.4.2
+Build platform	Build	2026-12-18T16:19:05.1700133Z  Storage Driver: overlayfs
+Build platform	Build	2026-12-18T16:19:05.1700482Z   driver-type: io.containerd.snapshotter.v1
+Build platform	Build	2026-12-18T16:19:05.1700872Z  Logging Driver: json-file
+Build platform	Build	2026-12-18T16:19:05.1701217Z  Cgroup Driver: systemd
+Build platform	Build	2026-12-18T16:19:05.1701527Z  Cgroup Version: 2
+Build platform	Build	2026-12-18T16:19:05.1701828Z  Plugins:
+Build platform	Build	2026-12-18T16:19:05.1702092Z   Volume: local
+Build platform	Build	2026-12-18T16:19:05.1702417Z   Network: bridge host ipvlan macvlan null overlay
+Build platform	Build	2026-12-18T16:19:05.1702956Z   Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+Build platform	Build	2026-12-18T16:19:05.1703452Z  CDI spec directories:
+Build platform	Build	2026-12-18T16:19:05.1703761Z   /etc/cdi
+Build platform	Build	2026-12-18T16:19:05.1704023Z   /var/run/cdi
+Build platform	Build	2026-12-18T16:19:05.1704404Z  Swarm: inactive
+Build platform	Build	2026-12-18T16:19:05.1704776Z  Runtimes: io.containerd.runc.v2 runc
+Build platform	Build	2026-12-18T16:19:05.1705230Z  Default Runtime: runc
+Build platform	Build	2026-12-18T16:19:05.1705617Z  Init Binary: docker-init
+Build platform	Build	2026-12-18T16:19:05.1706113Z  containerd version: 4c315d1b6e22360ebab31214e9e4302f503988df
+Build platform	Build	2026-12-18T16:19:05.1706640Z  runc version: v1.5.3-0-g46365c62
+Build platform	Build	2026-12-18T16:19:05.1707059Z  init version: de40ad0
+Build platform	Build	2026-12-18T16:19:05.1707361Z  Security Options:
+Build platform	Build	2026-12-18T16:19:05.1707648Z   apparmor
+Build platform	Build	2026-12-18T16:19:05.1708128Z   seccomp
+Build platform	Build	2026-12-18T16:19:05.1708393Z    Profile: builtin
+Build platform	Build	2026-12-18T16:19:05.1708680Z   cgroupns
+Build platform	Build	2026-12-18T16:19:05.1708991Z  Kernel Version: 7.0.0-1021-aws
+Build platform	Build	2026-12-18T16:19:05.1709328Z  Operating System: Ubuntu 26.04.1 LTS
+Build platform	Build	2026-12-18T16:19:05.1709668Z  OSType: linux
+Build platform	Build	2026-12-18T16:19:05.1710050Z  Architecture: x86_64
+Build platform	Build	2026-12-18T16:19:05.1710345Z  CPUs: 4
+Build platform	Build	2026-12-18T16:19:05.1710583Z  Total Memory: 15.33GiB
+Build platform	Build	2026-12-18T16:19:05.1710917Z  Name: ip-10-0-136-113
+Build platform	Build	2026-12-18T16:19:05.1711250Z  ID: 37e28444-622d-4d01-8015-25adc3069bfc
+Build platform	Build	2026-12-18T16:19:05.1711618Z  Docker Root Dir: /var/lib/docker
+Build platform	Build	2026-12-18T16:19:05.1711976Z  Debug Mode: false
+Build platform	Build	2026-12-18T16:19:05.1712269Z  Username: githubactions
+Build platform	Build	2026-12-18T16:19:05.1712619Z  Experimental: false
+Build platform	Build	2026-12-18T16:19:05.1712913Z  Insecure Registries:
+Build platform	Build	2026-12-18T16:19:05.1713303Z   ::1/128
+Build platform	Build	2026-12-18T16:19:05.1713578Z   127.0.0.0/8
+Build platform	Build	2026-12-18T16:19:05.1713842Z  Live Restore Enabled: false
+Build platform	Build	2026-12-18T16:19:05.1714216Z  Firewall Backend: iptables
+Build platform	Build	2026-12-18T16:19:05.1714595Z 
+Build platform	Build	2026-12-18T16:19:05.1715148Z ##[endgroup]
+Build platform	Build	2026-12-18T16:19:05.1715722Z ##[group]Proxy configuration
+Build platform	Build	2026-12-18T16:19:05.1716097Z No proxy configuration found
+Build platform	Build	2026-12-18T16:19:05.1716650Z ##[endgroup]
+Build platform	Build	2026-12-18T16:19:05.2199065Z ##[group]Buildx version
+Build platform	Build	2026-12-18T16:19:05.2211539Z [command]/usr/bin/docker buildx version
+Build platform	Build	2026-12-18T16:19:05.2614620Z github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+Build platform	Build	2026-12-18T16:19:05.2632092Z ##[endgroup]
+Build platform	Build	2026-12-18T16:19:05.2632604Z ##[group]Builder info
+Build platform	Build	2026-12-18T16:19:05.3346253Z {
+Build platform	Build	2026-12-18T16:19:05.3346667Z   "nodes": [
+Build platform	Build	2026-12-18T16:19:05.3346904Z     {
+Build platform	Build	2026-12-18T16:19:05.3347191Z       "name": "builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad0",
+Build platform	Build	2026-12-18T16:19:05.3347566Z       "endpoint": "unix:///var/run/docker.sock",
+Build platform	Build	2026-12-18T16:19:05.3348045Z       "status": "running",
+Build platform	Build	2026-12-18T16:19:05.3348493Z       "buildkitd-flags": "--allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host",
+Build platform	Build	2026-12-18T16:19:05.3349215Z       "buildkit": "v0.35.2",
+Build platform	Build	2026-12-18T16:19:05.3349573Z       "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/amd64/v4,linux/386",
+Build platform	Build	2026-12-18T16:19:05.3349935Z       "features": {
+Build platform	Build	2026-12-18T16:19:05.3350242Z         "Automatically load images to the Docker Engine image store": true,
+Build platform	Build	2026-12-18T16:19:05.3350664Z         "Cache export": true,
+Build platform	Build	2026-12-18T16:19:05.3350898Z         "Direct push": true,
+Build platform	Build	2026-12-18T16:19:05.3351162Z         "Docker exporter": true,
+Build platform	Build	2026-12-18T16:19:05.3351430Z         "Multi-platform build": true,
+Build platform	Build	2026-12-18T16:19:05.3351686Z         "OCI exporter": true
+Build platform	Build	2026-12-18T16:19:05.3351948Z       },
+Build platform	Build	2026-12-18T16:19:05.3352136Z       "labels": {
+Build platform	Build	2026-12-18T16:19:05.3352418Z         "org.mobyproject.buildkit.worker.executor": "oci",
+Build platform	Build	2026-12-18T16:19:05.3352794Z         "org.mobyproject.buildkit.worker.hostname": "92b881c0695a",
+Build platform	Build	2026-12-18T16:19:05.3353149Z         "org.mobyproject.buildkit.worker.network": "host",
+Build platform	Build	2026-12-18T16:19:05.3353525Z         "org.mobyproject.buildkit.worker.oci.process-mode": "sandbox",
+Build platform	Build	2026-12-18T16:19:05.3353922Z         "org.mobyproject.buildkit.worker.selinux.enabled": "false",
+Build platform	Build	2026-12-18T16:19:05.3354406Z         "org.mobyproject.buildkit.worker.snapshotter": "overlayfs"
+Build platform	Build	2026-12-18T16:19:05.3354752Z       },
+Build platform	Build	2026-12-18T16:19:05.3354988Z       "gcPolicy": [
+Build platform	Build	2026-12-18T16:19:05.3355211Z         {
+Build platform	Build	2026-12-18T16:19:05.3355421Z           "all": false,
+Build platform	Build	2026-12-18T16:19:05.3355654Z           "filter": [
+Build platform	Build	2026-12-18T16:19:05.3355977Z             "type==source.local type==exec.cachemount type==source.git.checkout"
+Build platform	Build	2026-12-18T16:19:05.3356298Z           ],
+Build platform	Build	2026-12-18T16:19:05.3356544Z           "keepDuration": "48h0m0s",
+Build platform	Build	2026-12-18T16:19:05.3356803Z           "maxUsedSpace": "488.3MiB"
+Build platform	Build	2026-12-18T16:19:05.3357048Z         },
+Build platform	Build	2026-12-18T16:19:05.3357274Z         {
+Build platform	Build	2026-12-18T16:19:05.3357501Z           "all": false,
+Build platform	Build	2026-12-18T16:19:05.3357870Z           "keepDuration": "1440h0m0s",
+Build platform	Build	2026-12-18T16:19:05.3358201Z           "reservedSpace": "9.313GiB",
+Build platform	Build	2026-12-18T16:19:05.3358461Z           "maxUsedSpace": "93.13GiB",
+Build platform	Build	2026-12-18T16:19:05.3358734Z           "minFreeSpace": "27.01GiB"
+Build platform	Build	2026-12-18T16:19:05.3358968Z         },
+Build platform	Build	2026-12-18T16:19:05.3359166Z         {
+Build platform	Build	2026-12-18T16:19:05.3359366Z           "all": false,
+Build platform	Build	2026-12-18T16:19:05.3359584Z           "reservedSpace": "9.313GiB",
+Build platform	Build	2026-12-18T16:19:05.3359873Z           "maxUsedSpace": "93.13GiB",
+Build platform	Build	2026-12-18T16:19:05.3360146Z           "minFreeSpace": "27.01GiB"
+Build platform	Build	2026-12-18T16:19:05.3360390Z         },
+Build platform	Build	2026-12-18T16:19:05.3360588Z         {
+Build platform	Build	2026-12-18T16:19:05.3360776Z           "all": true,
+Build platform	Build	2026-12-18T16:19:05.3361043Z           "reservedSpace": "9.313GiB",
+Build platform	Build	2026-12-18T16:19:05.3361291Z           "maxUsedSpace": "93.13GiB",
+Build platform	Build	2026-12-18T16:19:05.3361533Z           "minFreeSpace": "27.01GiB"
+Build platform	Build	2026-12-18T16:19:05.3361774Z         }
+Build platform	Build	2026-12-18T16:19:05.3361969Z       ]
+Build platform	Build	2026-12-18T16:19:05.3362185Z     }
+Build platform	Build	2026-12-18T16:19:05.3362402Z   ],
+Build platform	Build	2026-12-18T16:19:05.3362645Z   "name": "builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad",
+Build platform	Build	2026-12-18T16:19:05.3362960Z   "driver": "docker-container",
+Build platform	Build	2026-12-18T16:19:05.3363219Z   "lastActivity": "2026-12-18T16:19:00.000Z"
+Build platform	Build	2026-12-18T16:19:05.3363501Z }
+Build platform	Build	2026-12-18T16:19:05.3363976Z ##[endgroup]
+Build platform	Build	2026-12-18T16:19:05.4538850Z [command]/usr/bin/docker buildx build --build-arg OS_UPDATES_DATE=2026-12-18 --cache-from type=gha,scope=platform --cache-to type=gha,scope=platform,mode=max,ignore-error=true --file backend/Dockerfile --iidfile /home/runner/work/_temp/docker-actions-toolkit-jVio1g/build-iidfile-bc6b7184df.txt --label org.opencontainers.image.source=https://github.com/Masters-2026-Team-10/SecureHub --label org.opencontainers.image.revision=bf6f17036cea6ddb548fb47d4fda3779f6ebfea0 --platform linux/amd64 --tag ghcr.io/masters-2026-team-10/securehub-platform:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0 --load --metadata-file /home/runner/work/_temp/docker-actions-toolkit-jVio1g/build-metadata-657f11e12c.json .
+Build platform	Build	2026-12-18T16:19:05.7111349Z #0 building with "builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad" instance using docker-container driver
+Build platform	Build	2026-12-18T16:19:05.7112186Z 
+Build platform	Build	2026-12-18T16:19:05.7119719Z #1 [internal] load build definition from Dockerfile
+Build platform	Build	2026-12-18T16:19:05.7120226Z #1 transferring dockerfile: 759B done
+Build platform	Build	2026-12-18T16:19:05.7120564Z #1 DONE 0.0s
+Build platform	Build	2026-12-18T16:19:05.7120782Z 
+Build platform	Build	2026-12-18T16:19:05.7120966Z #2 [internal] load metadata for docker.io/library/python:3.12.16-slim-bookworm
+Build platform	Build	2026-12-18T16:19:05.9239032Z #2 ...
+Build platform	Build	2026-12-18T16:19:05.9239809Z 
+Build platform	Build	2026-12-18T16:19:05.9240268Z #3 [auth] library/python:pull token for registry-1.docker.io
+Build platform	Build	2026-12-18T16:19:05.9240774Z #3 DONE 0.0s
+Build platform	Build	2026-12-18T16:19:06.0742055Z 
+Build platform	Build	2026-12-18T16:19:06.0742957Z #2 [internal] load metadata for docker.io/library/python:3.12.16-slim-bookworm
+Build platform	Build	2026-12-18T16:19:06.4082449Z #2 DONE 0.8s
+Build platform	Build	2026-12-18T16:19:06.5700073Z 
+Build platform	Build	2026-12-18T16:19:06.5700810Z #4 [internal] load .dockerignore
+Build platform	Build	2026-12-18T16:19:06.5701153Z #4 transferring context: 2B done
+Build platform	Build	2026-12-18T16:19:06.5701422Z #4 DONE 0.0s
+Build platform	Build	2026-12-18T16:19:06.5701558Z 
+Build platform	Build	2026-12-18T16:19:06.5701755Z #5 [internal] load build context
+Build platform	Build	2026-12-18T16:19:06.5701993Z #5 DONE 0.0s
+Build platform	Build	2026-12-18T16:19:06.5702092Z 
+Build platform	Build	2026-12-18T16:19:06.5702437Z #6 [1/6] FROM docker.io/library/python:3.12.16-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+Build platform	Build	2026-12-18T16:19:06.5703138Z #6 resolve docker.io/library/python:3.12.16-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 done
+Build platform	Build	2026-12-18T16:19:06.5703608Z #6 DONE 0.0s
+Build platform	Build	2026-12-18T16:19:06.5703749Z 
+Build platform	Build	2026-12-18T16:19:06.5703911Z #7 importing cache manifest from gha:16360305568993657796
+Build platform	Build	2026-12-18T16:19:07.0385851Z #7 DONE 0.6s
+Build platform	Build	2026-12-18T16:19:07.2053061Z 
+Build platform	Build	2026-12-18T16:19:07.2053917Z #5 [internal] load build context
+Build platform	Build	2026-12-18T16:19:07.2054355Z #5 transferring context: 374.09kB 0.0s done
+Build platform	Build	2026-12-18T16:19:07.2054983Z #5 DONE 0.0s
+Build platform	Build	2026-12-18T16:19:07.2055111Z 
+Build platform	Build	2026-12-18T16:19:07.2055352Z #8 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+Build platform	Build	2026-12-18T16:19:07.2055701Z #8 CACHED
+Build platform	Build	2026-12-18T16:19:07.2055973Z 
+Build platform	Build	2026-12-18T16:19:07.2056329Z #9 [5/6] RUN apt-get update &&     apt-get upgrade -y &&     apt-get install -y --no-install-recommends curl &&     rm -rf /var/lib/apt/lists/*
+Build platform	Build	2026-12-18T16:19:07.2056880Z #9 CACHED
+Build platform	Build	2026-12-18T16:19:07.2057007Z 
+Build platform	Build	2026-12-18T16:19:07.2057190Z #10 [2/6] WORKDIR /app
+Build platform	Build	2026-12-18T16:19:07.2057459Z #10 CACHED
+Build platform	Build	2026-12-18T16:19:07.2057572Z 
+Build platform	Build	2026-12-18T16:19:07.2057734Z #11 [3/6] COPY backend/requirements.txt .
+Build platform	Build	2026-12-18T16:19:07.2058311Z #11 CACHED
+Build platform	Build	2026-12-18T16:19:07.2058469Z 
+Build platform	Build	2026-12-18T16:19:07.2058574Z #12 [6/6] COPY backend ./backend
+Build platform	Build	2026-12-18T16:19:07.2809010Z #12 CACHED
+Build platform	Build	2026-12-18T16:19:07.4365889Z 
+Build platform	Build	2026-12-18T16:19:07.4366717Z #13 exporting to oci image format
+Build platform	Build	2026-12-18T16:19:07.4367442Z #13 exporting layers done
+Build platform	Build	2026-12-18T16:19:07.4368077Z #13 exporting manifest sha256:60c8205692a9025d359a8056119d335bc92fd90ec0390efc7372f3447c2bd07f done
+Build platform	Build	2026-12-18T16:19:07.4368752Z #13 exporting config sha256:e663bece3f8e69dc99b0c6f21ea0331613c370e43e4bc9b0efd7aa3ab7525b0d done
+Build platform	Build	2026-12-18T16:19:10.5482661Z #13 ...
+Build platform	Build	2026-12-18T16:19:10.5483007Z 
+Build platform	Build	2026-12-18T16:19:10.5483793Z #12 [6/6] COPY backend ./backend
+Build platform	Build	2026-12-18T16:19:10.5484845Z #12 sha256:7bb598e8d6f190a99fcbd0a65e85031a86d634fcf889f65ba7bc7b1d7b6e3a3f 85.67kB / 85.67kB 0.4s done
+Build platform	Build	2026-12-18T16:19:10.5485922Z #12 sha256:b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4 28.25MB / 28.25MB 2.2s done
+Build platform	Build	2026-12-18T16:19:10.5487001Z #12 sha256:35c1cb66845b3aef2b1ae2be2e19f9dac3d5f1e270939a83ced7cb1824b99e8f 13.68MB / 13.68MB 1.8s done
+Build platform	Build	2026-12-18T16:19:10.5488083Z #12 sha256:700042941e8d4889ec9caa986c482ca1b8a4f738fba14472a8af8f7f178ea8cf 248B / 248B 0.3s done
+Build platform	Build	2026-12-18T16:19:10.5488836Z #12 sha256:25f9be32b7fec2b147de015715199073b7798815820ac6f9ed4d307bc970698d 93B / 93B 0.3s done
+Build platform	Build	2026-12-18T16:19:10.5489762Z #12 sha256:68960e08a5460280d4dabcfd6024ba06f08747a97392b6618ed02c284d9b9cb7 28.41MB / 28.41MB 2.1s done
+Build platform	Build	2026-12-18T16:19:10.5490538Z #12 sha256:d22478e312c9ee7fdab2f3bbaa92c0bfaa6889e98701e17e4b0385cd9fa749e0 11.93MB / 11.93MB 1.6s done
+Build platform	Build	2026-12-18T16:19:10.5491602Z #12 sha256:9a01ca6f2763d58bd653cdc4f5b4ea47ad4ca391182a1195b5170787178020e1 297B / 297B 0.3s done
+Build platform	Build	2026-12-18T16:19:10.5492303Z #12 sha256:38f2d47d8c02a8b2c0f46dc00c861a3b89c027ec20b2e590d3450602712e0c21 3.34MB / 3.34MB 1.2s done
+Build platform	Build	2026-12-18T16:19:10.5492904Z #12 DONE 3.5s
+Build platform	Build	2026-12-18T16:19:10.7012937Z 
+Build platform	Build	2026-12-18T16:19:10.7024379Z #13 exporting to oci image format
+Build platform	Build	2026-12-18T16:19:10.7027225Z #13 sending tarball
+Build platform	Build	2026-12-18T16:19:12.5728280Z #13 sending tarball 1.9s done
+Build platform	Build	2026-12-18T16:19:12.5728992Z #13 DONE 5.1s
+Build platform	Build	2026-12-18T16:19:12.5729105Z 
+Build platform	Build	2026-12-18T16:19:12.5729224Z #14 importing to docker
+Build platform	Build	2026-12-18T16:19:12.5729455Z #14 DONE 0.0s
+Build platform	Build	2026-12-18T16:19:12.5729580Z 
+Build platform	Build	2026-12-18T16:19:12.5729718Z #15 exporting to GitHub Actions Cache
+Build platform	Build	2026-12-18T16:19:12.5730039Z #15 preparing build cache for export done
+Build platform	Build	2026-12-18T16:19:12.5730318Z #15 sending cache export
+Build platform	Build	2026-12-18T16:19:13.9096531Z #15 sending cache export 1.5s done
+Build platform	Build	2026-12-18T16:19:13.9097275Z #15 DONE 1.5s
+Build platform	Build	2026-12-18T16:19:13.9233226Z 
+Build platform	Build	2026-12-18T16:19:13.9233852Z #16 resolving provenance for metadata file
+Build platform	Build	2026-12-18T16:19:13.9234187Z #16 DONE 0.0s
+Build platform	Build	2026-12-18T16:19:13.9299911Z ##[group]ImageID
+Build platform	Build	2026-12-18T16:19:13.9300419Z sha256:60c8205692a9025d359a8056119d335bc92fd90ec0390efc7372f3447c2bd07f
+Build platform	Build	2026-12-18T16:19:13.9301335Z ##[endgroup]
+Build platform	Build	2026-12-18T16:19:13.9301971Z ##[group]Digest
+Build platform	Build	2026-12-18T16:19:13.9302405Z sha256:60c8205692a9025d359a8056119d335bc92fd90ec0390efc7372f3447c2bd07f
+Build platform	Build	2026-12-18T16:19:13.9303017Z ##[endgroup]
+Build platform	Build	2026-12-18T16:19:13.9303556Z ##[group]Metadata
+Build platform	Build	2026-12-18T16:19:13.9303833Z {
+Build platform	Build	2026-12-18T16:19:13.9304192Z   "buildx.build.provenance": {
+Build platform	Build	2026-12-18T16:19:13.9304535Z     "builder": {
+Build platform	Build	2026-12-18T16:19:13.9304874Z       "id": ""
+Build platform	Build	2026-12-18T16:19:13.9305165Z     },
+Build platform	Build	2026-12-18T16:19:13.9305541Z     "buildType": "https://mobyproject.org/buildkit@v1",
+Build platform	Build	2026-12-18T16:19:13.9305952Z     "materials": [
+Build platform	Build	2026-12-18T16:19:13.9306232Z       {
+Build platform	Build	2026-12-18T16:19:13.9306675Z         "uri": "pkg:docker/python@3.12.16-slim-bookworm?platform=linux%2Famd64",
+Build platform	Build	2026-12-18T16:19:13.9307159Z         "digest": {
+Build platform	Build	2026-12-18T16:19:13.9307536Z           "sha256": "44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64"
+Build platform	Build	2026-12-18T16:19:13.9308261Z         }
+Build platform	Build	2026-12-18T16:19:13.9308524Z       }
+Build platform	Build	2026-12-18T16:19:13.9308837Z     ],
+Build platform	Build	2026-12-18T16:19:13.9309107Z     "invocation": {
+Build platform	Build	2026-12-18T16:19:13.9309411Z       "configSource": {
+Build platform	Build	2026-12-18T16:19:13.9309721Z         "entryPoint": "Dockerfile"
+Build platform	Build	2026-12-18T16:19:13.9310032Z       },
+Build platform	Build	2026-12-18T16:19:13.9310306Z       "parameters": {
+Build platform	Build	2026-12-18T16:19:13.9310641Z         "frontend": "dockerfile.v0",
+Build platform	Build	2026-12-18T16:19:13.9310922Z         "args": {
+Build platform	Build	2026-12-18T16:19:13.9311261Z           "build-arg:OS_UPDATES_DATE": "2026-12-18",
+Build platform	Build	2026-12-18T16:19:13.9311750Z           "label:org.opencontainers.image.revision": "bf6f17036cea6ddb548fb47d4fda3779f6ebfea0",
+Build platform	Build	2026-12-18T16:19:13.9312474Z           "label:org.opencontainers.image.source": "https://github.com/Masters-2026-Team-10/SecureHub"
+Build platform	Build	2026-12-18T16:19:13.9313018Z         },
+Build platform	Build	2026-12-18T16:19:13.9313241Z         "locals": [
+Build platform	Build	2026-12-18T16:19:13.9313524Z           {
+Build platform	Build	2026-12-18T16:19:13.9313773Z             "name": "context"
+Build platform	Build	2026-12-18T16:19:13.9314068Z           },
+Build platform	Build	2026-12-18T16:19:13.9314540Z           {
+Build platform	Build	2026-12-18T16:19:13.9314803Z             "name": "dockerfile"
+Build platform	Build	2026-12-18T16:19:13.9315120Z           }
+Build platform	Build	2026-12-18T16:19:13.9315398Z         ],
+Build platform	Build	2026-12-18T16:19:13.9315653Z         "root": {
+Build platform	Build	2026-12-18T16:19:13.9315950Z           "configSource": {
+Build platform	Build	2026-12-18T16:19:13.9316243Z             "path": "Dockerfile"
+Build platform	Build	2026-12-18T16:19:13.9316544Z           },
+Build platform	Build	2026-12-18T16:19:13.9316789Z           "request": {
+Build platform	Build	2026-12-18T16:19:13.9317042Z             "args": {
+Build platform	Build	2026-12-18T16:19:13.9317474Z               "build-arg:OS_UPDATES_DATE": "2026-12-18",
+Build platform	Build	2026-12-18T16:19:13.9318211Z               "label:org.opencontainers.image.revision": "bf6f17036cea6ddb548fb47d4fda3779f6ebfea0",
+Build platform	Build	2026-12-18T16:19:13.9318942Z               "label:org.opencontainers.image.source": "https://github.com/Masters-2026-Team-10/SecureHub",
+Build platform	Build	2026-12-18T16:19:13.9319818Z               "vcs:localdir:context": ".",
+Build platform	Build	2026-12-18T16:19:13.9320183Z               "vcs:localdir:dockerfile": "backend",
+Build platform	Build	2026-12-18T16:19:13.9320680Z               "vcs:revision": "bf6f17036cea6ddb548fb47d4fda3779f6ebfea0",
+Build platform	Build	2026-12-18T16:19:13.9321301Z               "vcs:source": "https://github.com/Masters-2026-Team-10/SecureHub"
+Build platform	Build	2026-12-18T16:19:13.9321731Z             }
+Build platform	Build	2026-12-18T16:19:13.9321996Z           }
+Build platform	Build	2026-12-18T16:19:13.9322255Z         },
+Build platform	Build	2026-12-18T16:19:13.9322535Z         "compatibilityVersion": 30
+Build platform	Build	2026-12-18T16:19:13.9322869Z       },
+Build platform	Build	2026-12-18T16:19:13.9323120Z       "environment": {
+Build platform	Build	2026-12-18T16:19:13.9323416Z         "dockerfileVersion": "1.29.0",
+Build platform	Build	2026-12-18T16:19:13.9323775Z         "github_actor": "github-actions[bot]",
+Build platform	Build	2026-12-18T16:19:13.9324142Z         "github_actor_id": "41898282",
+Build platform	Build	2026-12-18T16:19:13.9324489Z         "github_event_name": "workflow_dispatch",
+Build platform	Build	2026-12-18T16:19:13.9324864Z         "github_event_payload": {
+Build platform	Build	2026-12-18T16:19:13.9325225Z           "inputs": {
+Build platform	Build	2026-12-18T16:19:13.9325553Z             "environment": "preprod",
+Build platform	Build	2026-12-18T16:19:13.9325916Z             "force_all": "true",
+Build platform	Build	2026-12-18T16:19:13.9326291Z             "redeploy": "false"
+Build platform	Build	2026-12-18T16:19:13.9326600Z           },
+Build platform	Build	2026-12-18T16:19:13.9326897Z           "organization": {
+Build platform	Build	2026-12-18T16:19:13.9327356Z             "avatar_url": "https://avatars.githubusercontent.com/u/332900676?v=4",
+Build platform	Build	2026-12-18T16:19:13.9328192Z             "description": null,
+Build platform	Build	2026-12-18T16:19:13.9328631Z             "events_url": "https://api.github.com/orgs/Masters-2026-Team-10/events",
+Build platform	Build	2026-12-18T16:19:13.9329175Z             "hooks_url": "https://api.github.com/orgs/Masters-2026-Team-10/hooks",
+Build platform	Build	2026-12-18T16:19:13.9329732Z             "id": 332900676,
+Build platform	Build	2026-12-18T16:19:13.9330169Z             "issues_url": "https://api.github.com/orgs/Masters-2026-Team-10/issues",
+Build platform	Build	2026-12-18T16:19:13.9330634Z             "login": "Masters-2026-Team-10",
+Build platform	Build	2026-12-18T16:19:13.9331148Z             "members_url": "https://api.github.com/orgs/Masters-2026-Team-10/members{/member}",
+Build platform	Build	2026-12-18T16:19:13.9331651Z             "node_id": "O_kgDOE9epRA",
+Build platform	Build	2026-12-18T16:19:13.9332213Z             "public_members_url": "https://api.github.com/orgs/Masters-2026-Team-10/public_members{/member}",
+Build platform	Build	2026-12-18T16:19:13.9332899Z             "repos_url": "https://api.github.com/orgs/Masters-2026-Team-10/repos",
+Build platform	Build	2026-12-18T16:19:13.9333411Z             "url": "https://api.github.com/orgs/Masters-2026-Team-10"
+Build platform	Build	2026-12-18T16:19:13.9333816Z           },
+Build platform	Build	2026-12-18T16:19:13.9334092Z           "ref": "refs/heads/master",
+Build platform	Build	2026-12-18T16:19:13.9334434Z           "repository": {
+Build platform	Build	2026-12-18T16:19:13.9334762Z             "allow_forking": true,
+Build platform	Build	2026-12-18T16:19:13.9335353Z             "archive_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/{archive_format}{/ref}",
+Build platform	Build	2026-12-18T16:19:13.9335983Z             "archived": false,
+Build platform	Build	2026-12-18T16:19:13.9336486Z             "assignees_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/assignees{/user}",
+Build platform	Build	2026-12-18T16:19:13.9337222Z             "blobs_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/blobs{/sha}",
+Build platform	Build	2026-12-18T16:19:13.9338163Z             "branches_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/branches{/branch}",
+Build platform	Build	2026-12-18T16:19:13.9338935Z             "clone_url": "https://github.com/Masters-2026-Team-10/SecureHub.git",
+Build platform	Build	2026-12-18T16:19:13.9339677Z             "collaborators_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/collaborators{/collaborator}",
+Build platform	Build	2026-12-18T16:19:13.9340440Z             "comments_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/comments{/number}",
+Build platform	Build	2026-12-18T16:19:13.9341178Z             "commits_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/commits{/sha}",
+Build platform	Build	2026-12-18T16:19:13.9341940Z             "compare_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/compare/{base}...{head}",
+Build platform	Build	2026-12-18T16:19:13.9342831Z             "contents_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/contents/{+path}",
+Build platform	Build	2026-12-18T16:19:13.9343546Z             "contributors_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/contributors",
+Build platform	Build	2026-12-18T16:19:13.9344147Z             "created_at": "2026-08-15T06:49:45Z",
+Build platform	Build	2026-12-18T16:19:13.9344553Z             "custom_properties": {},
+Build platform	Build	2026-12-18T16:19:13.9344899Z             "default_branch": "master",
+Build platform	Build	2026-12-18T16:19:13.9345386Z             "deployments_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/deployments",
+Build platform	Build	2026-12-18T16:19:13.9346045Z             "description": null,
+Build platform	Build	2026-12-18T16:19:13.9346374Z             "disabled": false,
+Build platform	Build	2026-12-18T16:19:13.9346856Z             "downloads_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/downloads",
+Build platform	Build	2026-12-18T16:19:13.9347454Z             "events_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/events",
+Build platform	Build	2026-12-18T16:19:13.9348218Z             "fork": false,
+Build platform	Build	2026-12-18T16:19:13.9348520Z             "forks": 0,
+Build platform	Build	2026-12-18T16:19:13.9348771Z             "forks_count": 0,
+Build platform	Build	2026-12-18T16:19:13.9349248Z             "forks_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/forks",
+Build platform	Build	2026-12-18T16:19:13.9349733Z             "full_name": "Masters-2026-Team-10/SecureHub",
+Build platform	Build	2026-12-18T16:19:13.9350255Z             "git_commits_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/commits{/sha}",
+Build platform	Build	2026-12-18T16:19:13.9350940Z             "git_refs_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/refs{/sha}",
+Build platform	Build	2026-12-18T16:19:13.9351626Z             "git_tags_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/tags{/sha}",
+Build platform	Build	2026-12-18T16:19:13.9352243Z             "git_url": "git://github.com/Masters-2026-Team-10/SecureHub.git",
+Build platform	Build	2026-12-18T16:19:13.9352792Z             "has_discussions": false,
+Build platform	Build	2026-12-18T16:19:13.9353165Z             "has_downloads": false,
+Build platform	Build	2026-12-18T16:19:13.9353516Z             "has_issues": true,
+Build platform	Build	2026-12-18T16:19:13.9353834Z             "has_pages": false,
+Build platform	Build	2026-12-18T16:19:13.9354162Z             "has_projects": true,
+Build platform	Build	2026-12-18T16:19:13.9354641Z             "has_pull_requests": true,
+Build platform	Build	2026-12-18T16:19:13.9355003Z             "has_wiki": false,
+Build platform	Build	2026-12-18T16:19:13.9355327Z             "homepage": null,
+Build platform	Build	2026-12-18T16:19:13.9355810Z             "hooks_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/hooks",
+Build platform	Build	2026-12-18T16:19:13.9356433Z             "html_url": "https://github.com/Masters-2026-Team-10/SecureHub",
+Build platform	Build	2026-12-18T16:19:13.9356981Z             "id": 1334862201,
+Build platform	Build	2026-12-18T16:19:13.9357308Z             "is_template": false,
+Build platform	Build	2026-12-18T16:19:13.9358067Z             "issue_comment_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues/comments{/number}",
+Build platform	Build	2026-12-18T16:19:13.9358928Z             "issue_events_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues/events{/number}",
+Build platform	Build	2026-12-18T16:19:13.9359724Z             "issues_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues{/number}",
+Build platform	Build	2026-12-18T16:19:13.9360482Z             "keys_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/keys{/key_id}",
+Build platform	Build	2026-12-18T16:19:13.9361235Z             "labels_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/labels{/name}",
+Build platform	Build	2026-12-18T16:19:13.9361775Z             "language": "Python",
+Build platform	Build	2026-12-18T16:19:13.9362312Z             "languages_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/languages",
+Build platform	Build	2026-12-18T16:19:13.9362879Z             "license": null,
+Build platform	Build	2026-12-18T16:19:13.9363362Z             "merges_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/merges",
+Build platform	Build	2026-12-18T16:19:13.9364084Z             "milestones_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/milestones{/number}",
+Build platform	Build	2026-12-18T16:19:13.9364642Z             "mirror_url": null,
+Build platform	Build	2026-12-18T16:19:13.9364998Z             "name": "SecureHub",
+Build platform	Build	2026-12-18T16:19:13.9365643Z             "node_id": "R_kgDOT5BheQ",
+Build platform	Build	2026-12-18T16:19:13.9366282Z             "notifications_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/notifications{?since,all,participating}",
+Build platform	Build	2026-12-18T16:19:13.9366910Z             "open_issues": 19,
+Build platform	Build	2026-12-18T16:19:13.9367303Z             "open_issues_count": 19,
+Build platform	Build	2026-12-18T16:19:13.9367686Z             "owner": {
+Build platform	Build	2026-12-18T16:19:13.9368285Z               "avatar_url": "https://avatars.githubusercontent.com/u/332900676?v=4",
+Build platform	Build	2026-12-18T16:19:13.9368904Z               "events_url": "https://api.github.com/users/Masters-2026-Team-10/events{/privacy}",
+Build platform	Build	2026-12-18T16:19:13.9369489Z               "followers_url": "https://api.github.com/users/Masters-2026-Team-10/followers",
+Build platform	Build	2026-12-18T16:19:13.9370136Z               "following_url": "https://api.github.com/users/Masters-2026-Team-10/following{/other_user}",
+Build platform	Build	2026-12-18T16:19:13.9370851Z               "gists_url": "https://api.github.com/users/Masters-2026-Team-10/gists{/gist_id}",
+Build platform	Build	2026-12-18T16:19:13.9371349Z               "gravatar_id": "",
+Build platform	Build	2026-12-18T16:19:13.9371740Z               "html_url": "https://github.com/Masters-2026-Team-10",
+Build platform	Build	2026-12-18T16:19:13.9372183Z               "id": 332900676,
+Build platform	Build	2026-12-18T16:19:13.9372501Z               "login": "Masters-2026-Team-10",
+Build platform	Build	2026-12-18T16:19:13.9372924Z               "node_id": "O_kgDOE9epRA",
+Build platform	Build	2026-12-18T16:19:13.9373546Z               "organizations_url": "https://api.github.com/users/Masters-2026-Team-10/orgs",
+Build platform	Build	2026-12-18T16:19:13.9374235Z               "received_events_url": "https://api.github.com/users/Masters-2026-Team-10/received_events",
+Build platform	Build	2026-12-18T16:19:13.9374865Z               "repos_url": "https://api.github.com/users/Masters-2026-Team-10/repos",
+Build platform	Build	2026-12-18T16:19:13.9375336Z               "site_admin": false,
+Build platform	Build	2026-12-18T16:19:13.9375909Z               "starred_url": "https://api.github.com/users/Masters-2026-Team-10/starred{/owner}{/repo}",
+Build platform	Build	2026-12-18T16:19:13.9376526Z               "subscriptions_url": "https://api.github.com/users/Masters-2026-Team-10/subscriptions",
+Build platform	Build	2026-12-18T16:19:13.9377029Z               "type": "Organization",
+Build platform	Build	2026-12-18T16:19:13.9377462Z               "url": "https://api.github.com/users/Masters-2026-Team-10",
+Build platform	Build	2026-12-18T16:19:13.9378110Z               "user_view_type": "public"
+Build platform	Build	2026-12-18T16:19:13.9378489Z             },
+Build platform	Build	2026-12-18T16:19:13.9378768Z             "private": false,
+Build platform	Build	2026-12-18T16:19:13.9379100Z             "pull_request_creation_policy": "all",
+Build platform	Build	2026-12-18T16:19:13.9379665Z             "pulls_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/pulls{/number}",
+Build platform	Build	2026-12-18T16:19:13.9380258Z             "pushed_at": "2026-12-18T16:15:24Z",
+Build platform	Build	2026-12-18T16:19:13.9380769Z             "releases_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/releases{/id}",
+Build platform	Build	2026-12-18T16:19:13.9381222Z             "size": 40392,
+Build platform	Build	2026-12-18T16:19:13.9381559Z             "ssh_url": "git@github.com:Masters-2026-Team-10/SecureHub.git",
+Build platform	Build	2026-12-18T16:19:13.9382018Z             "stargazers_count": 0,
+Build platform	Build	2026-12-18T16:19:13.9382554Z             "stargazers_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/stargazers",
+Build platform	Build	2026-12-18T16:19:13.9383332Z             "statuses_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/statuses/{sha}",
+Build platform	Build	2026-12-18T16:19:13.9384129Z             "subscribers_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/subscribers",
+Build platform	Build	2026-12-18T16:19:13.9384742Z             "subscription_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/subscription",
+Build platform	Build	2026-12-18T16:19:13.9385313Z             "svn_url": "https://github.com/Masters-2026-Team-10/SecureHub",
+Build platform	Build	2026-12-18T16:19:13.9385829Z             "tags_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/tags",
+Build platform	Build	2026-12-18T16:19:13.9386475Z             "teams_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/teams",
+Build platform	Build	2026-12-18T16:19:13.9387612Z             "topics": [],
+Build platform	Build	2026-12-18T16:19:13.9388396Z             "trees_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/trees{/sha}",
+Build platform	Build	2026-12-18T16:19:13.9388949Z             "updated_at": "2026-12-10T12:52:42Z",
+Build platform	Build	2026-12-18T16:19:13.9389334Z             "url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub",
+Build platform	Build	2026-12-18T16:19:13.9389735Z             "visibility": "public",
+Build platform	Build	2026-12-18T16:19:13.9389979Z             "watchers": 0,
+Build platform	Build	2026-12-18T16:19:13.9390236Z             "watchers_count": 0,
+Build platform	Build	2026-12-18T16:19:13.9390496Z             "web_commit_signoff_required": false
+Build platform	Build	2026-12-18T16:19:13.9390778Z           },
+Build platform	Build	2026-12-18T16:19:13.9391002Z           "sender": {
+Build platform	Build	2026-12-18T16:19:13.9391304Z             "avatar_url": "https://avatars.githubusercontent.com/in/15368?v=4",
+Build platform	Build	2026-12-18T16:19:13.9391785Z             "events_url": "https://api.github.com/users/github-actions%5Bbot%5D/events{/privacy}",
+Build platform	Build	2026-12-18T16:19:13.9392250Z             "followers_url": "https://api.github.com/users/github-actions%5Bbot%5D/followers",
+Build platform	Build	2026-12-18T16:19:13.9392750Z             "following_url": "https://api.github.com/users/github-actions%5Bbot%5D/following{/other_user}",
+Build platform	Build	2026-12-18T16:19:13.9393244Z             "gists_url": "https://api.github.com/users/github-actions%5Bbot%5D/gists{/gist_id}",
+Build platform	Build	2026-12-18T16:19:13.9393603Z             "gravatar_id": "",
+Build platform	Build	2026-12-18T16:19:13.9393901Z             "html_url": "https://github.com/apps/github-actions",
+Build platform	Build	2026-12-18T16:19:13.9394196Z             "id": 41898282,
+Build platform	Build	2026-12-18T16:19:13.9394610Z             "login": "github-actions[bot]",
+Build platform	Build	2026-12-18T16:19:13.9394904Z             "node_id": "MDM6Qm90NDE4OTgyODI=",
+Build platform	Build	2026-12-18T16:19:13.9395280Z             "organizations_url": "https://api.github.com/users/github-actions%5Bbot%5D/orgs",
+Build platform	Build	2026-12-18T16:19:13.9395793Z             "received_events_url": "https://api.github.com/users/github-actions%5Bbot%5D/received_events",
+Build platform	Build	2026-12-18T16:19:13.9396266Z             "repos_url": "https://api.github.com/users/github-actions%5Bbot%5D/repos",
+Build platform	Build	2026-12-18T16:19:13.9396624Z             "site_admin": false,
+Build platform	Build	2026-12-18T16:19:13.9397025Z             "starred_url": "https://api.github.com/users/github-actions%5Bbot%5D/starred{/owner}{/repo}",
+Build platform	Build	2026-12-18T16:19:13.9397556Z             "subscriptions_url": "https://api.github.com/users/github-actions%5Bbot%5D/subscriptions",
+Build platform	Build	2026-12-18T16:19:13.9398130Z             "type": "Bot",
+Build platform	Build	2026-12-18T16:19:13.9398495Z             "url": "https://api.github.com/users/github-actions%5Bbot%5D",
+Build platform	Build	2026-12-18T16:19:13.9398816Z             "user_view_type": "public"
+Build platform	Build	2026-12-18T16:19:13.9399084Z           },
+Build platform	Build	2026-12-18T16:19:13.9399334Z           "workflow": ".github/workflows/04-release.yml"
+Build platform	Build	2026-12-18T16:19:13.9399611Z         },
+Build platform	Build	2026-12-18T16:19:13.9399833Z         "github_job": "build",
+Build platform	Build	2026-12-18T16:19:13.9400104Z         "github_ref": "refs/heads/master",
+Build platform	Build	2026-12-18T16:19:13.9400411Z         "github_ref_name": "master",
+Build platform	Build	2026-12-18T16:19:13.9400672Z         "github_ref_protected": "false",
+Build platform	Build	2026-12-18T16:19:13.9400938Z         "github_ref_type": "branch",
+Build platform	Build	2026-12-18T16:19:13.9401265Z         "github_repository": "Masters-2026-Team-10/SecureHub",
+Build platform	Build	2026-12-18T16:19:13.9401581Z         "github_repository_id": "1334862201",
+Build platform	Build	2026-12-18T16:19:13.9401896Z         "github_repository_owner": "Masters-2026-Team-10",
+Build platform	Build	2026-12-18T16:19:13.9402206Z         "github_repository_owner_id": "332900676",
+Build platform	Build	2026-12-18T16:19:13.9402477Z         "github_run_attempt": "1",
+Build platform	Build	2026-12-18T16:19:13.9402752Z         "github_run_id": "50336311172",
+Build platform	Build	2026-12-18T16:19:13.9403052Z         "github_run_number": "40",
+Build platform	Build	2026-12-18T16:19:13.9403313Z         "github_runner_arch": "X64",
+Build platform	Build	2026-12-18T16:19:13.9403597Z         "github_runner_environment": "github-hosted",
+Build platform	Build	2026-12-18T16:19:13.9403882Z         "github_runner_image_os": "ubuntu26",
+Build platform	Build	2026-12-18T16:19:13.9404213Z         "github_runner_image_version": "20261214.36.1",
+Build platform	Build	2026-12-18T16:19:13.9404525Z         "github_runner_name": "GitHub Actions 1000003642",
+Build platform	Build	2026-12-18T16:19:13.9404820Z         "github_runner_os": "Linux",
+Build platform	Build	2026-12-18T16:19:13.9405166Z         "github_runner_tracking_id": "github_7fe7ab41-1375-4e47-87a5-6839e3ad086e",
+Build platform	Build	2026-12-18T16:19:13.9405611Z         "github_server_url": "https://github.com",
+Build platform	Build	2026-12-18T16:19:13.9405978Z         "github_triggering_actor": "github-actions[bot]",
+Build platform	Build	2026-12-18T16:19:13.9406291Z         "github_workflow": "SecureHub 4 - Release",
+Build platform	Build	2026-12-18T16:19:13.9406779Z         "github_workflow_ref": "Masters-2026-Team-10/SecureHub/.github/workflows/04-release.yml@refs/heads/master",
+Build platform	Build	2026-12-18T16:19:13.9407465Z         "github_workflow_sha": "bf6f17036cea6ddb548fb47d4fda3779f6ebfea0",
+Build platform	Build	2026-12-18T16:19:13.9407956Z         "platform": "linux/amd64"
+Build platform	Build	2026-12-18T16:19:13.9408314Z       }
+Build platform	Build	2026-12-18T16:19:13.9408601Z     }
+Build platform	Build	2026-12-18T16:19:13.9408827Z   },
+Build platform	Build	2026-12-18T16:19:13.9409398Z   "buildx.build.ref": "builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad/builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad0/ostx89mg4s2s47fbhoy77cbru",
+Build platform	Build	2026-12-18T16:19:13.9409928Z   "containerimage.descriptor": {
+Build platform	Build	2026-12-18T16:19:13.9410277Z     "mediaType": "application/vnd.oci.image.manifest.v1+json",
+Build platform	Build	2026-12-18T16:19:13.9410700Z     "digest": "sha256:60c8205692a9025d359a8056119d335bc92fd90ec0390efc7372f3447c2bd07f",
+Build platform	Build	2026-12-18T16:19:13.9411042Z     "size": 2006,
+Build platform	Build	2026-12-18T16:19:13.9411289Z     "annotations": {
+Build platform	Build	2026-12-18T16:19:13.9411578Z       "org.opencontainers.image.created": "2026-12-18T16:19:07Z"
+Build platform	Build	2026-12-18T16:19:13.9411902Z     },
+Build platform	Build	2026-12-18T16:19:13.9412118Z     "platform": {
+Build platform	Build	2026-12-18T16:19:13.9412382Z       "architecture": "amd64",
+Build platform	Build	2026-12-18T16:19:13.9412643Z       "os": "linux"
+Build platform	Build	2026-12-18T16:19:13.9412868Z     }
+Build platform	Build	2026-12-18T16:19:13.9413063Z   },
+Build platform	Build	2026-12-18T16:19:13.9413418Z   "containerimage.digest": "sha256:60c8205692a9025d359a8056119d335bc92fd90ec0390efc7372f3447c2bd07f",
+Build platform	Build	2026-12-18T16:19:13.9413986Z   "image.name": "ghcr.io/masters-2026-team-10/securehub-platform:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0"
+Build platform	Build	2026-12-18T16:19:13.9414495Z }
+Build platform	Build	2026-12-18T16:19:13.9415005Z ##[endgroup]
+Build platform	Build	2026-12-18T16:19:13.9415413Z ##[group]Reference
+Build platform	Build	2026-12-18T16:19:13.9415836Z builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad/builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad0/ostx89mg4s2s47fbhoy77cbru
+Build platform	Build	2026-12-18T16:19:13.9416413Z ##[endgroup]
+Build platform	Build	2026-12-18T16:19:13.9416779Z ##[group]Check build summary support
+Build platform	Build	2026-12-18T16:19:13.9417234Z Build summary supported!
+Build platform	Build	2026-12-18T16:19:13.9417579Z ##[endgroup]
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	﻿2026-12-18T16:19:13.9443724Z ##[group]Run docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.9444288Z ^[[36;1mdocker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \^[[0m
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.9444796Z ^[[36;1m  --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$IMAGE:$SHA"^[[0m
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.9474807Z shell: /usr/bin/bash -e {0}
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.9475114Z env:
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.9475358Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.9475681Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.9475934Z   HELM_VERSION: v4.3.2
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.9476162Z   NAMESPACE: securehub
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.9476429Z   CHARTS: infrastructure/kubernetes/charts
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.9476732Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.9477026Z   PUSH: true
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.9477311Z   IMAGE: ghcr.io/masters-2026-team-10/securehub-platform
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.9477596Z ##[endgroup]
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.9637441Z Unable to find image 'aquasec/trivy:0.58.1' locally
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:14.6346808Z 0.58.1: Pulling from aquasec/trivy
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:14.8615104Z ed5bb6f43eff: Pulling fs layer
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:14.8615891Z 98e9e9ec7735: Pulling fs layer
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:14.8616421Z da9db072f522: Pulling fs layer
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:14.8616845Z 6fef56ae8313: Pulling fs layer
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:15.1661527Z ed5bb6f43eff: Download complete
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:15.1662557Z 98e9e9ec7735: Download complete
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:15.1665511Z da9db072f522: Download complete
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:15.1688966Z 6fef56ae8313: Download complete
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:15.2683072Z 98e9e9ec7735: Pull complete
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:15.2685769Z da9db072f522: Pull complete
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:15.6910501Z ed5bb6f43eff: Pull complete
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:15.6917236Z 6fef56ae8313: Pull complete
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:15.6917713Z Digest: sha256:ab70a02200597efa04748f210f793936eb647cbcdb0ea69cc30b226d6f5a22c7
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:15.6918456Z Status: Downloaded newer image for aquasec/trivy:0.58.1
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:16.3541410Z 2026-12-18T16:19:16Z	INFO	[vulndb] Need to update DB
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:16.3542139Z 2026-12-18T16:19:16Z	INFO	[vulndb] Downloading vulnerability DB...
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:16.3542759Z 2026-12-18T16:19:16Z	INFO	[vulndb] Downloading artifact...	repo="mirror.gcr.io/aquasec/trivy-db:2"
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:21.3651040Z 2026-12-18T16:19:21Z	INFO	[vulndb] Artifact successfully downloaded	repo="mirror.gcr.io/aquasec/trivy-db:2"
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:21.3674743Z 2026-12-18T16:19:21Z	INFO	[vuln] Vulnerability scanning is enabled
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:21.3675450Z 2026-12-18T16:19:21Z	INFO	[secret] Secret scanning is enabled
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:21.3696089Z 2026-12-18T16:19:21Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:21.3697026Z 2026-12-18T16:19:21Z	INFO	[secret] Please see also https://aquasecurity.github.io/trivy/v0.58/docs/scanner/secret#recommendation for faster secret detection
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:23.1890180Z 2026-12-18T16:19:23Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="pip" version="25.0.1"
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:24.1161042Z 2026-12-18T16:19:24Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="backoff" version="2.2.1"
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:24.1174714Z 2026-12-18T16:19:24Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="certifi" version="2026.11.20"
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:24.1178056Z 2026-12-18T16:19:24Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="h11" version="0.16.0"
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:24.1179657Z 2026-12-18T16:19:24Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="pika" version="1.4.4"
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:24.1180865Z 2026-12-18T16:19:24Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="psycopg" version="3.2.1"
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:24.1182009Z 2026-12-18T16:19:24Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="psycopg-binary" version="3.2.1"
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:24.1188731Z 2026-12-18T16:19:24Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="requests" version="2.34.2"
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:24.1190022Z 2026-12-18T16:19:24Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="sniffio" version="1.3.1"
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:24.3639183Z 2026-12-18T16:19:24Z	INFO	Detected OS	family="debian" version="12.15"
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:24.3640541Z 2026-12-18T16:19:24Z	INFO	[debian] Detecting vulnerabilities...	os_version="12" pkg_num=115
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:24.3785902Z 2026-12-18T16:19:24Z	INFO	Number of language-specific files	num=1
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:24.3786393Z 2026-12-18T16:19:24Z	INFO	[python-pkg] Detecting vulnerabilities...
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:24.3808069Z 2026-12-18T16:19:24Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://aquasecurity.github.io/trivy/v0.58/docs/scanner/vulnerability#severity-selection for details.
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:24.3945269Z 
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:24.3945956Z ghcr.io/masters-2026-team-10/securehub-platform:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0 (debian 12.15)
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:24.3947158Z =======================================================================================================
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:24.3947680Z Total: 0 (HIGH: 0, CRITICAL: 0)
+Build platform	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:24.3948001Z 
+Build platform	Log in to GHCR	﻿2026-12-18T16:19:24.4637552Z ##[group]Run docker/login-action@v3
+Build platform	Log in to GHCR	2026-12-18T16:19:24.4638026Z with:
+Build platform	Log in to GHCR	2026-12-18T16:19:24.4638277Z   registry: ghcr.io
+Build platform	Log in to GHCR	2026-12-18T16:19:24.4638518Z   username: github-actions[bot]
+Build platform	Log in to GHCR	2026-12-18T16:19:24.4640477Z   password: ***
+Build platform	Log in to GHCR	2026-12-18T16:19:24.4640696Z   logout: true
+Build platform	Log in to GHCR	2026-12-18T16:19:24.4640890Z env:
+Build platform	Log in to GHCR	2026-12-18T16:19:24.4641135Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build platform	Log in to GHCR	2026-12-18T16:19:24.4641394Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build platform	Log in to GHCR	2026-12-18T16:19:24.4641662Z   HELM_VERSION: v4.3.2
+Build platform	Log in to GHCR	2026-12-18T16:19:24.4641901Z   NAMESPACE: securehub
+Build platform	Log in to GHCR	2026-12-18T16:19:24.4642142Z   CHARTS: infrastructure/kubernetes/charts
+Build platform	Log in to GHCR	2026-12-18T16:19:24.4642473Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build platform	Log in to GHCR	2026-12-18T16:19:24.4642766Z   PUSH: true
+Build platform	Log in to GHCR	2026-12-18T16:19:24.4642978Z ##[endgroup]
+Build platform	Log in to GHCR	2026-12-18T16:19:24.6877616Z Logging into ghcr.io...
+Build platform	Log in to GHCR	2026-12-18T16:19:24.6893970Z (node:3385) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build platform	Log in to GHCR	2026-12-18T16:19:24.6895062Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build platform	Log in to GHCR	2026-12-18T16:19:25.0590609Z Login Succeeded!
+Build platform	Push	﻿2026-12-18T16:19:25.0692600Z ##[group]Run docker push "$IMAGE:$SHA"
+Build platform	Push	2026-12-18T16:19:25.0692960Z ^[[36;1mdocker push "$IMAGE:$SHA"^[[0m
+Build platform	Push	2026-12-18T16:19:25.0693344Z ^[[36;1mdigest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$SHA" | cut -d@ -f2)^[[0m
+Build platform	Push	2026-12-18T16:19:25.0693781Z ^[[36;1mecho "digest=$digest" >> "$GITHUB_OUTPUT"^[[0m
+Build platform	Push	2026-12-18T16:19:25.0721365Z shell: /usr/bin/bash -e {0}
+Build platform	Push	2026-12-18T16:19:25.0721665Z env:
+Build platform	Push	2026-12-18T16:19:25.0721899Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build platform	Push	2026-12-18T16:19:25.0722204Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build platform	Push	2026-12-18T16:19:25.0722458Z   HELM_VERSION: v4.3.2
+Build platform	Push	2026-12-18T16:19:25.0722714Z   NAMESPACE: securehub
+Build platform	Push	2026-12-18T16:19:25.0722962Z   CHARTS: infrastructure/kubernetes/charts
+Build platform	Push	2026-12-18T16:19:25.0723274Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build platform	Push	2026-12-18T16:19:25.0723559Z   PUSH: true
+Build platform	Push	2026-12-18T16:19:25.0723824Z   IMAGE: ghcr.io/masters-2026-team-10/securehub-platform
+Build platform	Push	2026-12-18T16:19:25.0724106Z ##[endgroup]
+Build platform	Push	2026-12-18T16:19:25.0866197Z The push refers to repository [ghcr.io/masters-2026-team-10/securehub-platform]
+Build platform	Push	2026-12-18T16:19:25.1882856Z 68960e08a546: Waiting
+Build platform	Push	2026-12-18T16:19:25.1883851Z d22478e312c9: Waiting
+Build platform	Push	2026-12-18T16:19:25.1886930Z 700042941e8d: Waiting
+Build platform	Push	2026-12-18T16:19:25.1887378Z 25f9be32b7fe: Waiting
+Build platform	Push	2026-12-18T16:19:25.1889053Z 38f2d47d8c02: Waiting
+Build platform	Push	2026-12-18T16:19:25.1889468Z 35c1cb66845b: Waiting
+Build platform	Push	2026-12-18T16:19:25.1889756Z 7bb598e8d6f1: Waiting
+Build platform	Push	2026-12-18T16:19:25.1890446Z b1dd3d113aab: Waiting
+Build platform	Push	2026-12-18T16:19:25.1890810Z 9a01ca6f2763: Waiting
+Build platform	Push	2026-12-18T16:19:25.2883989Z b1dd3d113aab: Waiting
+Build platform	Push	2026-12-18T16:19:25.2884949Z 9a01ca6f2763: Waiting
+Build platform	Push	2026-12-18T16:19:25.2885643Z 68960e08a546: Waiting
+Build platform	Push	2026-12-18T16:19:25.2886546Z d22478e312c9: Waiting
+Build platform	Push	2026-12-18T16:19:25.2886972Z 700042941e8d: Waiting
+Build platform	Push	2026-12-18T16:19:25.2887517Z 25f9be32b7fe: Waiting
+Build platform	Push	2026-12-18T16:19:25.2888131Z 38f2d47d8c02: Waiting
+Build platform	Push	2026-12-18T16:19:25.2888502Z 35c1cb66845b: Waiting
+Build platform	Push	2026-12-18T16:19:25.2888758Z 7bb598e8d6f1: Waiting
+Build platform	Push	2026-12-18T16:19:25.3877311Z 38f2d47d8c02: Waiting
+Build platform	Push	2026-12-18T16:19:25.3878123Z 35c1cb66845b: Waiting
+Build platform	Push	2026-12-18T16:19:25.3878443Z 7bb598e8d6f1: Waiting
+Build platform	Push	2026-12-18T16:19:25.3878803Z b1dd3d113aab: Waiting
+Build platform	Push	2026-12-18T16:19:25.3879073Z 9a01ca6f2763: Waiting
+Build platform	Push	2026-12-18T16:19:25.3879321Z 68960e08a546: Waiting
+Build platform	Push	2026-12-18T16:19:25.3879611Z d22478e312c9: Waiting
+Build platform	Push	2026-12-18T16:19:25.3879877Z 700042941e8d: Waiting
+Build platform	Push	2026-12-18T16:19:25.3880161Z 25f9be32b7fe: Waiting
+Build platform	Push	2026-12-18T16:19:25.4885712Z 7bb598e8d6f1: Waiting
+Build platform	Push	2026-12-18T16:19:25.4886136Z b1dd3d113aab: Waiting
+Build platform	Push	2026-12-18T16:19:25.4886445Z 9a01ca6f2763: Waiting
+Build platform	Push	2026-12-18T16:19:25.4886837Z 68960e08a546: Waiting
+Build platform	Push	2026-12-18T16:19:25.4887148Z d22478e312c9: Waiting
+Build platform	Push	2026-12-18T16:19:25.4887443Z 700042941e8d: Waiting
+Build platform	Push	2026-12-18T16:19:25.4887745Z 25f9be32b7fe: Waiting
+Build platform	Push	2026-12-18T16:19:25.4888229Z 38f2d47d8c02: Waiting
+Build platform	Push	2026-12-18T16:19:25.4888554Z 35c1cb66845b: Waiting
+Build platform	Push	2026-12-18T16:19:25.5875154Z 7bb598e8d6f1: Waiting
+Build platform	Push	2026-12-18T16:19:25.5875665Z b1dd3d113aab: Waiting
+Build platform	Push	2026-12-18T16:19:25.5875941Z 9a01ca6f2763: Waiting
+Build platform	Push	2026-12-18T16:19:25.5876200Z 68960e08a546: Waiting
+Build platform	Push	2026-12-18T16:19:25.5876866Z d22478e312c9: Waiting
+Build platform	Push	2026-12-18T16:19:25.5877116Z 700042941e8d: Waiting
+Build platform	Push	2026-12-18T16:19:25.5877411Z 25f9be32b7fe: Waiting
+Build platform	Push	2026-12-18T16:19:25.5877632Z 38f2d47d8c02: Waiting
+Build platform	Push	2026-12-18T16:19:25.5878234Z 35c1cb66845b: Waiting
+Build platform	Push	2026-12-18T16:19:25.6877230Z 68960e08a546: Layer already exists
+Build platform	Push	2026-12-18T16:19:25.6877999Z d22478e312c9: Waiting
+Build platform	Push	2026-12-18T16:19:25.6878354Z 700042941e8d: Layer already exists
+Build platform	Push	2026-12-18T16:19:25.6878757Z 25f9be32b7fe: Layer already exists
+Build platform	Push	2026-12-18T16:19:25.6879164Z 38f2d47d8c02: Layer already exists
+Build platform	Push	2026-12-18T16:19:25.6879516Z 35c1cb66845b: Waiting
+Build platform	Push	2026-12-18T16:19:25.6879847Z 7bb598e8d6f1: Layer already exists
+Build platform	Push	2026-12-18T16:19:25.6880246Z b1dd3d113aab: Layer already exists
+Build platform	Push	2026-12-18T16:19:25.6880635Z 9a01ca6f2763: Layer already exists
+Build platform	Push	2026-12-18T16:19:25.7880459Z 35c1cb66845b: Layer already exists
+Build platform	Push	2026-12-18T16:19:25.7881079Z d22478e312c9: Waiting
+Build platform	Push	2026-12-18T16:19:25.8879706Z d22478e312c9: Layer already exists
+Build platform	Push	2026-12-18T16:19:28.0122804Z bf6f17036cea6ddb548fb47d4fda3779f6ebfea0: digest: sha256:60c8205692a9025d359a8056119d335bc92fd90ec0390efc7372f3447c2bd07f size: 2006
+Build platform	Attest build provenance	﻿2026-12-18T16:19:28.0422814Z ##[group]Run actions/attest-build-provenance@v2
+Build platform	Attest build provenance	2026-12-18T16:19:28.0423134Z with:
+Build platform	Attest build provenance	2026-12-18T16:19:28.0423429Z   subject-name: ghcr.io/masters-2026-team-10/securehub-platform
+Build platform	Attest build provenance	2026-12-18T16:19:28.0423886Z   subject-digest: sha256:60c8205692a9025d359a8056119d335bc92fd90ec0390efc7372f3447c2bd07f
+Build platform	Attest build provenance	2026-12-18T16:19:28.0424265Z   push-to-registry: true
+Build platform	Attest build provenance	2026-12-18T16:19:28.0424538Z   show-summary: true
+Build platform	Attest build provenance	2026-12-18T16:19:28.0426319Z   github-token: ***
+Build platform	Attest build provenance	2026-12-18T16:19:28.0426549Z env:
+Build platform	Attest build provenance	2026-12-18T16:19:28.0426776Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build platform	Attest build provenance	2026-12-18T16:19:28.0427042Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build platform	Attest build provenance	2026-12-18T16:19:28.0427324Z   HELM_VERSION: v4.3.2
+Build platform	Attest build provenance	2026-12-18T16:19:28.0427547Z   NAMESPACE: securehub
+Build platform	Attest build provenance	2026-12-18T16:19:28.0427986Z   CHARTS: infrastructure/kubernetes/charts
+Build platform	Attest build provenance	2026-12-18T16:19:28.0428853Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build platform	Attest build provenance	2026-12-18T16:19:28.0429136Z   PUSH: true
+Build platform	Attest build provenance	2026-12-18T16:19:28.0429409Z ##[endgroup]
+Build platform	Attest build provenance	2026-12-18T16:19:28.0477608Z ##[start-action display=Run actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01;id=__actions_attest-build-provenance.generate-build-provenance-predicate]
+Build platform	Attest build provenance	2026-12-18T16:19:28.0503358Z ##[group]Run actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01
+Build platform	Attest build provenance	2026-12-18T16:19:28.0503772Z env:
+Build platform	Attest build provenance	2026-12-18T16:19:28.0504001Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build platform	Attest build provenance	2026-12-18T16:19:28.0504261Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build platform	Attest build provenance	2026-12-18T16:19:28.0504540Z   HELM_VERSION: v4.3.2
+Build platform	Attest build provenance	2026-12-18T16:19:28.0504777Z   NAMESPACE: securehub
+Build platform	Attest build provenance	2026-12-18T16:19:28.0505016Z   CHARTS: infrastructure/kubernetes/charts
+Build platform	Attest build provenance	2026-12-18T16:19:28.0505316Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build platform	Attest build provenance	2026-12-18T16:19:28.0505586Z   PUSH: true
+Build platform	Attest build provenance	2026-12-18T16:19:28.0505797Z ##[endgroup]
+Build platform	Attest build provenance	2026-12-18T16:19:29.1152427Z ##[end-action id=__actions_attest-build-provenance.generate-build-provenance-predicate;outcome=success;conclusion=success;duration_ms=1067]
+Build platform	Attest build provenance	2026-12-18T16:19:29.1155791Z ##[start-action display=Run actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc;id=__actions_attest-build-provenance.attest]
+Build platform	Attest build provenance	2026-12-18T16:19:29.1187036Z ##[group]Run actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc
+Build platform	Attest build provenance	2026-12-18T16:19:29.1187388Z with:
+Build platform	Attest build provenance	2026-12-18T16:19:29.1187734Z   subject-digest: sha256:60c8205692a9025d359a8056119d335bc92fd90ec0390efc7372f3447c2bd07f
+Build platform	Attest build provenance	2026-12-18T16:19:29.1188459Z   subject-name: ghcr.io/masters-2026-team-10/securehub-platform
+Build platform	Attest build provenance	2026-12-18T16:19:29.1188851Z   predicate-type: https://slsa.dev/provenance/v1
+Build platform	Attest build provenance	2026-12-18T16:19:29.1190952Z   predicate: {"buildDefinition":{"buildType":"https://actions.github.io/buildtypes/workflow/v1","externalParameters":{"workflow":{"ref":"refs/heads/master","repository":"https://github.com/Masters-2026-Team-10/SecureHub","path":".github/workflows/04-release.yml"}},"internalParameters":{"github":{"event_name":"workflow_dispatch","repository_id":"1334862201","repository_owner_id":"332900676","runner_environment":"github-hosted"}},"resolvedDependencies":[{"uri":"git+https://github.com/Masters-2026-Team-10/SecureHub@refs/heads/master","digest":{"gitCommit":"bf6f17036cea6ddb548fb47d4fda3779f6ebfea0"}}]},"runDetails":{"builder":{"id":"https://github.com/Masters-2026-Team-10/SecureHub/.github/workflows/04-release.yml@refs/heads/master"},"metadata":{"invocationId":"https://github.com/Masters-2026-Team-10/SecureHub/actions/runs/50336311172/attempts/1"}}}
+Build platform	Attest build provenance	2026-12-18T16:19:29.1193105Z   push-to-registry: true
+Build platform	Attest build provenance	2026-12-18T16:19:29.1193374Z   show-summary: true
+Build platform	Attest build provenance	2026-12-18T16:19:29.1195266Z   github-token: ***
+Build platform	Attest build provenance	2026-12-18T16:19:29.1195516Z env:
+Build platform	Attest build provenance	2026-12-18T16:19:29.1195743Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build platform	Attest build provenance	2026-12-18T16:19:29.1196003Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build platform	Attest build provenance	2026-12-18T16:19:29.1196294Z   HELM_VERSION: v4.3.2
+Build platform	Attest build provenance	2026-12-18T16:19:29.1196573Z   NAMESPACE: securehub
+Build platform	Attest build provenance	2026-12-18T16:19:29.1196836Z   CHARTS: infrastructure/kubernetes/charts
+Build platform	Attest build provenance	2026-12-18T16:19:29.1197146Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build platform	Attest build provenance	2026-12-18T16:19:29.1197414Z   PUSH: true
+Build platform	Attest build provenance	2026-12-18T16:19:29.1197706Z ##[endgroup]
+Build platform	Attest build provenance	2026-12-18T16:19:34.8275755Z Attestation created for ghcr.io/masters-2026-team-10/securehub-platform@sha256:60c8205692a9025d359a8056119d335bc92fd90ec0390efc7372f3447c2bd07f
+Build platform	Attest build provenance	2026-12-18T16:19:34.8279628Z ##[group]^[[36mAttestation signed using certificate from Public Good Sigstore instance^[[39m
+Build platform	Attest build provenance	2026-12-18T16:19:34.8280420Z -----BEGIN CERTIFICATE-----
+Build platform	Attest build provenance	2026-12-18T16:19:34.8281112Z MIIHfDCCBwKgAwIBAgIURkGrG7fM/yHXJPXNklQW178mxdcwCgYIKoZIzj0EAwMw
+Build platform	Attest build provenance	2026-12-18T16:19:34.8282052Z NzEVMBMGA1UEChMMc2lnc3RvcmUuZGV2MR4wHAYDVQQDExVzaWdzdG9yZS1pbnRl
+Build platform	Attest build provenance	2026-12-18T16:19:34.8282870Z cm1lZGlhdGUwHhcNMjYxMjE4MTYxOTI5WhcNMjYxMjE4MTYyOTI5WjAAMFkwEwYH
+Build platform	Attest build provenance	2026-12-18T16:19:34.8283616Z KoZIzj0CAQYIKoZIzj0DAQcDQgAEk9q2s3FlSr7zshDs7UgrSkZPzlEWSrxvQYyZ
+Build platform	Attest build provenance	2026-12-18T16:19:34.8284272Z VbTUcu/o31xKhnNW66X3ogqvxD8gA6QR5m+j/hQdHYjvb6IPFaOCBiEwggYdMA4G
+Build platform	Attest build provenance	2026-12-18T16:19:34.8284966Z A1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDAzAfBgNVHSMEGDAWgBTf
+Build platform	Attest build provenance	2026-12-18T16:19:34.8285749Z 0+nPViQRlvmo2OkoVaLGLhhkPzByBgNVHREBAf8EaDBmhmRodHRwczovL2dpdGh1
+Build platform	Attest build provenance	2026-12-18T16:19:34.8286509Z Yi5jb20vTWFzdGVycy0yMDI2LVRlYW0tMTAvU2VjdXJlSHViLy5naXRodWIvd29y
+Build platform	Attest build provenance	2026-12-18T16:19:34.8287199Z a2Zsb3dzLzA0LXJlbGVhc2UueW1sQHJlZnMvaGVhZHMvbWFzdGVyMDkGCisGAQQB
+Build platform	Attest build provenance	2026-12-18T16:19:34.8288120Z g78wAQEEK2h0dHBzOi8vdG9rZW4uYWN0aW9ucy5naXRodWJ1c2VyY29udGVudC5j
+Build platform	Attest build provenance	2026-12-18T16:19:34.8288931Z b20wHwYKKwYBBAGDvzABAgQRd29ya2Zsb3dfZGlzcGF0Y2gwNgYKKwYBBAGDvzAB
+Build platform	Attest build provenance	2026-12-18T16:19:34.8289669Z AwQoYmY2ZjE3MDM2Y2VhNmRkYjU0OGZiNDdkNGZkYTM3NzlmNmViZmVhMDAjBgor
+Build platform	Attest build provenance	2026-12-18T16:19:34.8290400Z BgEEAYO/MAEEBBVTZWN1cmVIdWIgNCAtIFJlbGVhc2UwLAYKKwYBBAGDvzABBQQe
+Build platform	Attest build provenance	2026-12-18T16:19:34.8291098Z TWFzdGVycy0yMDI2LVRlYW0tMTAvU2VjdXJlSHViMB8GCisGAQQBg78wAQYEEXJl
+Build platform	Attest build provenance	2026-12-18T16:19:34.8291752Z ZnMvaGVhZHMvbWFzdGVyMDsGCisGAQQBg78wAQgELQwraHR0cHM6Ly90b2tlbi5h
+Build platform	Attest build provenance	2026-12-18T16:19:34.8292608Z Y3Rpb25zLmdpdGh1YnVzZXJjb250ZW50LmNvbTB0BgorBgEEAYO/MAEJBGYMZGh0
+Build platform	Attest build provenance	2026-12-18T16:19:34.8293296Z dHBzOi8vZ2l0aHViLmNvbS9NYXN0ZXJzLTIwMjYtVGVhbS0xMC9TZWN1cmVIdWIv
+Build platform	Attest build provenance	2026-12-18T16:19:34.8293974Z LmdpdGh1Yi93b3JrZmxvd3MvMDQtcmVsZWFzZS55bWxAcmVmcy9oZWFkcy9tYXN0
+Build platform	Attest build provenance	2026-12-18T16:19:34.8294657Z ZXIwOAYKKwYBBAGDvzABCgQqDChiZjZmMTcwMzZjZWE2ZGRiNTQ4ZmI0N2Q0ZmRh
+Build platform	Attest build provenance	2026-12-18T16:19:34.8295327Z Mzc3OWY2ZWJmZWEwMB0GCisGAQQBg78wAQsEDwwNZ2l0aHViLWhvc3RlZDBBBgor
+Build platform	Attest build provenance	2026-12-18T16:19:34.8296252Z BgEEAYO/MAEMBDMMMWh0dHBzOi8vZ2l0aHViLmNvbS9NYXN0ZXJzLTIwMjYtVGVh
+Build platform	Attest build provenance	2026-12-18T16:19:34.8296891Z bS0xMC9TZWN1cmVIdWIwOAYKKwYBBAGDvzABDQQqDChiZjZmMTcwMzZjZWE2ZGRi
+Build platform	Attest build provenance	2026-12-18T16:19:34.8297563Z NTQ4ZmI0N2Q0ZmRhMzc3OWY2ZWJmZWEwMCEGCisGAQQBg78wAQ4EEwwRcmVmcy9o
+Build platform	Attest build provenance	2026-12-18T16:19:34.8298418Z ZWFkcy9tYXN0ZXIwGgYKKwYBBAGDvzABDwQMDAoxMzM0ODYyMjAxMDcGCisGAQQB
+Build platform	Attest build provenance	2026-12-18T16:19:34.8299119Z g78wARAEKQwnaHR0cHM6Ly9naXRodWIuY29tL01hc3RlcnMtMjAyNi1UZWFtLTEw
+Build platform	Attest build provenance	2026-12-18T16:19:34.8299799Z MBkGCisGAQQBg78wAREECwwJMzMyOTAwNjc2MHQGCisGAQQBg78wARIEZgxkaHR0
+Build platform	Attest build provenance	2026-12-18T16:19:34.8300463Z cHM6Ly9naXRodWIuY29tL01hc3RlcnMtMjAyNi1UZWFtLTEwL1NlY3VyZUh1Yi8u
+Build platform	Attest build provenance	2026-12-18T16:19:34.8301241Z Z2l0aHViL3dvcmtmbG93cy8wNC1yZWxlYXNlLnltbEByZWZzL2hlYWRzL21hc3Rl
+Build platform	Attest build provenance	2026-12-18T16:19:34.8302111Z cjA4BgorBgEEAYO/MAETBCoMKGJmNmYxNzAzNmNlYTZkZGI1NDhmYjQ3ZDRmZGEz
+Build platform	Attest build provenance	2026-12-18T16:19:34.8302824Z Nzc5ZjZlYmZlYTAwIQYKKwYBBAGDvzABFAQTDBF3b3JrZmxvd19kaXNwYXRjaDBl
+Build platform	Attest build provenance	2026-12-18T16:19:34.8303473Z BgorBgEEAYO/MAEVBFcMVWh0dHBzOi8vZ2l0aHViLmNvbS9NYXN0ZXJzLTIwMjYt
+Build platform	Attest build provenance	2026-12-18T16:19:34.8304102Z VGVhbS0xMC9TZWN1cmVIdWIvYWN0aW9ucy9ydW5zLzUwMzM2MzExMTcyL2F0dGVt
+Build platform	Attest build provenance	2026-12-18T16:19:34.8304798Z cHRzLzEwFgYKKwYBBAGDvzABFgQIDAZwdWJsaWMwXgYKKwYBBAGDvzABGARQDE5y
+Build platform	Attest build provenance	2026-12-18T16:19:34.8305495Z ZXBvOk1hc3RlcnMtMjAyNi1UZWFtLTEwQDMzMjkwMDY3Ni9TZWN1cmVIdWJAMTMz
+Build platform	Attest build provenance	2026-12-18T16:19:34.8306131Z NDg2MjIwMTpyZWY6cmVmcy9oZWFkcy9tYXN0ZXIwgYoGCisGAQQB1nkCBAIEfAR6
+Build platform	Attest build provenance	2026-12-18T16:19:34.8306804Z AHgAdgDdPTBqxscRMmMZHhyZZzcCokpeuN48rf+HinKALynujgAAAaKJ840XAAAE
+Build platform	Attest build provenance	2026-12-18T16:19:34.8307418Z AwBHMEUCIBlWwbaUNoL4c2wF1Er91K4mtWux2aAmj1fyC/0p0fNrAiEA007FRWm7
+Build platform	Attest build provenance	2026-12-18T16:19:34.8308270Z fsocC62N4aw3prO+ECh8sqb6qGI21p/YxEQwCgYIKoZIzj0EAwMDaAAwZQIxAIDK
+Build platform	Attest build provenance	2026-12-18T16:19:34.8308917Z CxKcFeV4S+lLBKbu/LQYsn7qhnVyOnxPmrXC7avnjOmWFdCXV0te5649HqmqrgIw
+Build platform	Attest build provenance	2026-12-18T16:19:34.8309876Z RpVYiw3iTLJeI33+vp64EpyKGpjxiYfrRyshvARbYhVNMtD9O8YxbSPcYyCtwiAa
+Build platform	Attest build provenance	2026-12-18T16:19:34.8310557Z -----END CERTIFICATE-----
+Build platform	Attest build provenance	2026-12-18T16:19:34.8310856Z 
+Build platform	Attest build provenance	2026-12-18T16:19:34.8311311Z ##[endgroup]
+Build platform	Attest build provenance	2026-12-18T16:19:34.8311969Z ^[[36mAttestation signature uploaded to Rekor transparency log^[[39m
+Build platform	Attest build provenance	2026-12-18T16:19:34.8312618Z https://search.sigstore.dev?logIndex=4468095252
+Build platform	Attest build provenance	2026-12-18T16:19:34.8313247Z ^[[36mAttestation uploaded to repository^[[39m
+Build platform	Attest build provenance	2026-12-18T16:19:34.8313833Z https://github.com/Masters-2026-Team-10/SecureHub/attestations/83554819
+Build platform	Attest build provenance	2026-12-18T16:19:34.8314587Z ^[[36mAttestation uploaded to registry^[[39m
+Build platform	Attest build provenance	2026-12-18T16:19:34.8315371Z ghcr.io/masters-2026-team-10/securehub-platform@sha256:e11c582b655414c765ab1f888cfe5f80e379bbf56f35b8a0397642a579279648
+Build platform	Attest build provenance	2026-12-18T16:19:34.8385718Z ##[end-action id=__actions_attest-build-provenance.attest;outcome=success;conclusion=success;duration_ms=5722]
+Build platform	Post Log in to GHCR	﻿2026-12-18T16:19:34.8460965Z Post job cleanup.
+Build platform	Post Log in to GHCR	2026-12-18T16:19:35.0901755Z ##[group]Logout from ghcr.io
+Build platform	Post Log in to GHCR	2026-12-18T16:19:35.0916064Z (node:3450) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build platform	Post Log in to GHCR	2026-12-18T16:19:35.0916730Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build platform	Post Log in to GHCR	2026-12-18T16:19:35.0941246Z [command]/usr/bin/docker logout ghcr.io
+Build platform	Post Log in to GHCR	2026-12-18T16:19:35.1061310Z Removing login credentials for ghcr.io
+Build platform	Post Log in to GHCR	2026-12-18T16:19:35.1095774Z ##[endgroup]
+Build platform	Post Log in to GHCR	2026-12-18T16:19:35.1096153Z ##[group]Post cache
+Build platform	Post Log in to GHCR	2026-12-18T16:19:35.1096448Z State not set
+Build platform	Post Log in to GHCR	2026-12-18T16:19:35.1096842Z ##[endgroup]
+Build platform	Post Build	﻿2026-12-18T16:19:35.1235571Z Post job cleanup.
+Build platform	Post Build	2026-12-18T16:19:35.2944737Z ##[group]Generating build summary
+Build platform	Post Build	2026-12-18T16:19:35.2947479Z exporting build record to /home/runner/work/_temp/docker-actions-toolkit-k4VKQA/export
+Build platform	Post Build	2026-12-18T16:19:35.2956461Z (node:3470) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build platform	Post Build	2026-12-18T16:19:35.2956994Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build platform	Post Build	2026-12-18T16:19:35.4547418Z [command]/usr/bin/docker buildx history export --builder builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad --output /home/runner/work/_temp/docker-actions-toolkit-k4VKQA/export/Masters-2026-Team-10~SecureHub~OSTX89.dockerbuild ostx89mg4s2s47fbhoy77cbru --finalize
+Build platform	Post Build	2026-12-18T16:19:35.5566696Z Build record written to /home/runner/work/_temp/docker-actions-toolkit-k4VKQA/export/Masters-2026-Team-10~SecureHub~OSTX89.dockerbuild (27.37 KB)
+Build platform	Post Build	2026-12-18T16:19:35.5585440Z Uploading Masters-2026-Team-10~SecureHub~OSTX89.dockerbuild to blob storage
+Build platform	Post Build	2026-12-18T16:19:35.9779669Z Beginning upload of artifact content to blob storage
+Build platform	Post Build	2026-12-18T16:19:35.9838703Z (node:3470) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Build platform	Post Build	2026-12-18T16:19:35.9845197Z Uploaded bytes 28030
+Build platform	Post Build	2026-12-18T16:19:36.3841665Z Finished uploading artifact content to blob storage!
+Build platform	Post Build	2026-12-18T16:19:36.3845071Z SHA256 hash of uploaded artifact is a70cf6bdd0b62c0d4912abe8aa1f484aac9e332ebc5ac4d5563d8d77686a1166
+Build platform	Post Build	2026-12-18T16:19:36.3846031Z Finalizing artifact upload
+Build platform	Post Build	2026-12-18T16:19:36.9524237Z Artifact successfully finalized (17244780948)
+Build platform	Post Build	2026-12-18T16:19:36.9525117Z Artifact download URL: https://github.com/Masters-2026-Team-10/SecureHub/actions/runs/50336311172/artifacts/17244780948
+Build platform	Post Build	2026-12-18T16:19:36.9547035Z Writing summary
+Build platform	Post Build	2026-12-18T16:19:36.9559041Z ##[endgroup]
+Build platform	Post Build	2026-12-18T16:19:36.9559529Z ##[group]Removing temp folder /home/runner/work/_temp/docker-actions-toolkit-jVio1g
+Build platform	Post Build	2026-12-18T16:19:36.9559985Z ##[endgroup]
+Build platform	Post Build	2026-12-18T16:19:36.9560292Z ##[group]Post cache
+Build platform	Post Build	2026-12-18T16:19:36.9560465Z State not set
+Build platform	Post Build	2026-12-18T16:19:36.9560721Z ##[endgroup]
+Build platform	Post Set up Docker Buildx	﻿2026-12-18T16:19:36.9684697Z Post job cleanup.
+Build platform	Post Set up Docker Buildx	2026-12-18T16:19:37.1495301Z ##[group]Removing builder
+Build platform	Post Set up Docker Buildx	2026-12-18T16:19:37.1496414Z (node:3621) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build platform	Post Set up Docker Buildx	2026-12-18T16:19:37.1496952Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build platform	Post Set up Docker Buildx	2026-12-18T16:19:37.2495916Z [command]/usr/bin/docker buildx rm builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad
+Build platform	Post Set up Docker Buildx	2026-12-18T16:19:37.3689378Z builder-8021a2af-4cb3-4b16-ae01-f866f40b99ad removed
+Build platform	Post Set up Docker Buildx	2026-12-18T16:19:37.3717732Z ##[endgroup]
+Build platform	Post Set up Docker Buildx	2026-12-18T16:19:37.3718273Z ##[group]Cleaning up certificates
+Build platform	Post Set up Docker Buildx	2026-12-18T16:19:37.3719591Z ##[endgroup]
+Build platform	Post Set up Docker Buildx	2026-12-18T16:19:37.3720162Z ##[group]Post cache
+Build platform	Post Set up Docker Buildx	2026-12-18T16:19:37.3721686Z State not set
+Build platform	Post Set up Docker Buildx	2026-12-18T16:19:37.3722017Z ##[endgroup]
+Build platform	Post Check out SecureHub	﻿2026-12-18T16:19:37.3838735Z Post job cleanup.
+Build platform	Post Check out SecureHub	2026-12-18T16:19:37.4523111Z [command]/usr/bin/git version
+Build platform	Post Check out SecureHub	2026-12-18T16:19:37.4553139Z git version 2.56.1
+Build platform	Post Check out SecureHub	2026-12-18T16:19:37.4577157Z Temporarily overriding HOME='/home/runner/work/_temp/b0bb3357-a8c8-4017-805e-ced62901cda9' before making global git config changes
+Build platform	Post Check out SecureHub	2026-12-18T16:19:37.4578401Z Adding repository directory to the temporary git global config as a safe directory
+Build platform	Post Check out SecureHub	2026-12-18T16:19:37.4581234Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SecureHub/SecureHub
+Build platform	Post Check out SecureHub	2026-12-18T16:19:37.4605977Z Removing SSH command configuration
+Build platform	Post Check out SecureHub	2026-12-18T16:19:37.4610792Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build platform	Post Check out SecureHub	2026-12-18T16:19:37.4636040Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build platform	Post Check out SecureHub	2026-12-18T16:19:37.4830127Z Removing HTTP extra header
+Build platform	Post Check out SecureHub	2026-12-18T16:19:37.4830785Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build platform	Post Check out SecureHub	2026-12-18T16:19:37.4856276Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build platform	Post Check out SecureHub	2026-12-18T16:19:37.5039652Z Removing includeIf entries pointing to credentials config files
+Build platform	Post Check out SecureHub	2026-12-18T16:19:37.5050553Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Build platform	Post Check out SecureHub	2026-12-18T16:19:37.5074779Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Build platform	Complete job	﻿2026-12-18T16:19:37.5354491Z Cleaning up orphan processes
+Build platform	Complete job	2026-12-18T16:19:37.5603155Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01, actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc, docker/build-push-action@v6, docker/login-action@v3, docker/setup-buildx-action@v3. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

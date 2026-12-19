@@ -1,0 +1,15 @@
+# TLS certificate of https://securehub-preprod.duckdns.org (openssl s_client) - 2026-12-18T16:45:12Z
+subject=CN=securehub-preprod.duckdns.org
+issuer=C=US, O=Let's Encrypt, CN=YR2
+notBefore=Dec 18 15:25:09 2026 GMT
+notAfter=Mar 18 15:25:08 2027 GMT
+X509v3 Subject Alternative Name: 
+    DNS:securehub-preprod.duckdns.org
+
+Protocol and cipher:
+Protocol: TLSv1.3
+    Protocol  : TLSv1.3
+    Cipher    : TLS_AES_128_GCM_SHA256
+
+TLS 1.1 refused?
+refused

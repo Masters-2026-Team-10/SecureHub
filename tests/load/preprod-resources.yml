@@ -1,0 +1,18 @@
+# Preprod resources for the load test (infrastructure/kubernetes/environments/preprod/values-*.yaml) on one
+# s-4vcpu-8gb node: every in-cluster service shares CPUs 0-3 (no CPU limit in preprod, so a pod
+# may burst to the node's 4 vCPU), CPU weight from the request (1 core = 1024), memory = limit.
+# PostgreSQL is Supabase outside the cluster in preprod, so it runs on its own CPUs here.
+x-node: &node {cpuset: "0-3"}
+services:
+  platform:           {<<: *node, cpu_shares: 102, mem_reservation: 384m, mem_limit: 512m}
+  scans-outbox-relay: {<<: *node, cpu_shares: 51, mem_reservation: 192m, mem_limit: 384m}
+  scans-recovery:     {<<: *node, cpu_shares: 51, mem_reservation: 192m, mem_limit: 384m}
+  scans-events:       {<<: *node, cpu_shares: 51, mem_reservation: 192m, mem_limit: 384m}
+  findings-consumer:  {<<: *node, cpu_shares: 51, mem_reservation: 192m, mem_limit: 384m}
+  web:                {<<: *node, cpu_shares: 20, mem_reservation: 64m, mem_limit: 128m}
+  otel-collector:     {<<: *node, cpu_shares: 51, mem_reservation: 128m, mem_limit: 256m}
+  rabbitmq:           {<<: *node, cpu_shares: 102, mem_reservation: 384m, mem_limit: 512m}
+  scanner-egress-proxy: {<<: *node, cpu_shares: 20, cpus: 0.25, mem_reservation: 64m, mem_limit: 256m}
+  semgrep-worker:     {<<: *node, cpu_shares: 256, cpus: 1.0, mem_reservation: 1g, mem_limit: 1536m}
+  zap-worker:         {<<: *node, cpu_shares: 256, cpus: 1.0, mem_reservation: 1g, mem_limit: 1536m}
+  postgres:           {cpuset: "4-5", mem_limit: 512m}

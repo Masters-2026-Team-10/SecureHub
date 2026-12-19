@@ -1,0 +1,492 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="201" failures="0" errors="0" time="17.102997958">
+    <testsuite name="tests/unit/Accessibility.test.tsx" timestamp="2026-12-18T00:58:17.005Z" hostname="192.168.1.7" tests="3" failures="0" errors="0" skipped="0" time="0.335943792">
+        <testcase classname="tests/unit/Accessibility.test.tsx" name="renders the sign-in form without automated WCAG violations" time="0.147427375">
+        </testcase>
+        <testcase classname="tests/unit/Accessibility.test.tsx" name="renders desktop and mobile navigation without automated WCAG violations" time="0.093662208">
+        </testcase>
+        <testcase classname="tests/unit/Accessibility.test.tsx" name="renders the findings list without automated WCAG violations" time="0.094066291">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/AppRouting.test.tsx" timestamp="2026-12-18T00:58:17.005Z" hostname="192.168.1.7" tests="13" failures="0" errors="0" skipped="0" time="0.878027083">
+        <testcase classname="tests/unit/AppRouting.test.tsx" name="advances the active scan timer without another scan response" time="0.318853417">
+        </testcase>
+        <testcase classname="tests/unit/AppRouting.test.tsx" name="renders a direct /login load without redirecting or loading project data" time="0.006841125">
+        </testcase>
+        <testcase classname="tests/unit/AppRouting.test.tsx" name="redirects a protected direct link to login and retains its return address" time="0.008073875">
+        </testcase>
+        <testcase classname="tests/unit/AppRouting.test.tsx" name="shows a not-found view for an unknown signed-in route" time="0.011126625">
+        </testcase>
+        <testcase classname="tests/unit/AppRouting.test.tsx" name="follows sidebar navigation and browser back and forward history" time="0.205737792">
+            <system-err>
+Warning: Received NaN for the `children` attribute. If this is expected, cast the value to a string.
+    at strong
+    at p
+    at section
+    at section
+    at div
+    at ProjectOverview (<repo>/frontend/web/src/features/projects/ProjectOverview.tsx:57:3)
+    at ProjectWorkspace (<repo>/frontend/web/src/features/projects/ProjectWorkspace.tsx:12:3)
+    at RenderedRoute (<repo>/frontend/web/node_modules/react-router/dist/development/chunk-EYW3HBBI.js:7629:26)
+    at Suspense
+    at PageErrorBoundary (<repo>/frontend/web/src/components/PageErrorBoundary.tsx:5:1)
+    at main
+    at div
+    at div
+    at AppShell (<repo>/frontend/web/src/layout/AppShell.tsx:4:3)
+    at App (<repo>/frontend/web/src/App.tsx:111:73)
+    at Router (<repo>/frontend/web/node_modules/react-router/dist/development/chunk-EYW3HBBI.js:10070:13)
+    at MemoryRouter (<repo>/frontend/web/node_modules/react-router/dist/development/chunk-EYW3HBBI.js:9980:3)
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/AppRouting.test.tsx" name="redirects legacy Sources and workspace duplicates to canonical pages" time="0.024469">
+        </testcase>
+        <testcase classname="tests/unit/AppRouting.test.tsx" name="sends document-intent Sources bookmarks to Scans" time="0.022927083">
+        </testcase>
+        <testcase classname="tests/unit/AppRouting.test.tsx" name="opens the first project when Overview, Scans, or Findings are clicked without a selection" time="0.196462458">
+        </testcase>
+        <testcase classname="tests/unit/AppRouting.test.tsx" name="selects the first project from home when none is stored" time="0.018065958">
+        </testcase>
+        <testcase classname="tests/unit/AppRouting.test.tsx" name="routes the former home path to the selected project Overview" time="0.024671375">
+        </testcase>
+        <testcase classname="tests/unit/AppRouting.test.tsx" name="shows no projects assigned when the account has none" time="0.01847075">
+        </testcase>
+        <testcase classname="tests/unit/AppRouting.test.tsx" name="never requests a project this account cannot open" time="0.01183625">
+        </testcase>
+        <testcase classname="tests/unit/AppRouting.test.tsx" name="clears a stale project selection when the account has no projects" time="0.009105917">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/AuthProvider.test.tsx" timestamp="2026-12-18T00:58:17.006Z" hostname="192.168.1.7" tests="2" failures="0" errors="0" skipped="0" time="0.0474645">
+        <testcase classname="tests/unit/AuthProvider.test.tsx" name="restores the session and acquires CSRF proof before unsafe requests" time="0.036669084">
+        </testcase>
+        <testcase classname="tests/unit/AuthProvider.test.tsx" name="does not acquire CSRF proof when session restoration is unauthenticated" time="0.009481959">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/ChangePasswordDialog.test.tsx" timestamp="2026-12-18T00:58:17.006Z" hostname="192.168.1.7" tests="3" failures="0" errors="0" skipped="0" time="1.003895042">
+        <testcase classname="tests/unit/ChangePasswordDialog.test.tsx" name="changes the password and reports that other sessions ended" time="0.443303">
+        </testcase>
+        <testcase classname="tests/unit/ChangePasswordDialog.test.tsx" name="checks the new password locally before calling the server" time="0.235901833">
+        </testcase>
+        <testcase classname="tests/unit/ChangePasswordDialog.test.tsx" name="shows the server message when the current password is wrong" time="0.32298875">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/FindingDetail.test.tsx" timestamp="2026-12-18T00:58:17.006Z" hostname="192.168.1.7" tests="8" failures="0" errors="0" skipped="0" time="0.569256417">
+        <testcase classname="tests/unit/FindingDetail.test.tsx" name="shows a generic toast, not the backend detail, when AI is unavailable" time="0.240757833">
+        </testcase>
+        <testcase classname="tests/unit/FindingDetail.test.tsx" name="does not show AI loading or refetch AI history when the review state changes" time="0.11637125">
+        </testcase>
+        <testcase classname="tests/unit/FindingDetail.test.tsx" name="shows a stored advisory without its model or flashing the AI request button" time="0.01464525">
+        </testcase>
+        <testcase classname="tests/unit/FindingDetail.test.tsx" name="shows the AI advisory only after Explain with AI returns one" time="0.118555667">
+        </testcase>
+        <testcase classname="tests/unit/FindingDetail.test.tsx" name="reports a failed review-state save as a toast" time="0.02959375">
+        </testcase>
+        <testcase classname="tests/unit/FindingDetail.test.tsx" name="shows the same generic toast, not the backend detail, when stored analyses fail to load" time="0.016366291">
+        </testcase>
+        <testcase classname="tests/unit/FindingDetail.test.tsx" name="shows a Viewer the finding and stored advice without any review actions or role note" time="0.009774167">
+        </testcase>
+        <testcase classname="tests/unit/FindingDetail.test.tsx" name="still gives an Editor every review action the Viewer test checks for" time="0.021794916">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/FindingsPage.test.tsx" timestamp="2026-12-18T00:58:17.007Z" hostname="192.168.1.7" tests="8" failures="0" errors="0" skipped="0" time="1.47850075">
+        <testcase classname="tests/unit/FindingsPage.test.tsx" name="filters findings by review state" time="0.2520935">
+        </testcase>
+        <testcase classname="tests/unit/FindingsPage.test.tsx" name="applies type, severity aliases, review state, and search together" time="0.24433875">
+        </testcase>
+        <testcase classname="tests/unit/FindingsPage.test.tsx" name="does not open a finding when Enter is used on the sort control" time="0.02618475">
+        </testcase>
+        <testcase classname="tests/unit/FindingsPage.test.tsx" name="sorts findings by severity rank rather than alphabetically" time="0.059370667">
+        </testcase>
+        <testcase classname="tests/unit/FindingsPage.test.tsx" name="opens a finding in a URL-backed drawer and restores it with browser history" time="0.089217125">
+        </testcase>
+        <testcase classname="tests/unit/FindingsPage.test.tsx" name="keeps the typed search in the box, filters the list, and mirrors it in the URL" time="0.319864875">
+        </testcase>
+        <testcase classname="tests/unit/FindingsPage.test.tsx" name="fills the search box from a shared URL" time="0.011153625">
+        </testcase>
+        <testcase classname="tests/unit/FindingsPage.test.tsx" name="does not write a search to the URL after Reset filters clears it" time="0.47086525">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/LoginPage.test.tsx" timestamp="2026-12-18T00:58:17.007Z" hostname="192.168.1.7" tests="20" failures="0" errors="0" skipped="0" time="3.773321875">
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="shows an accessible loader while authentication is pending" time="0.571865375">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="states the product purpose without putting evidence in the URL" time="0.018699875">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="signs in through the cookie based API without saving a browser token" time="0.185985416">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="accepts email and password for Cognito and hides reset unless offered" time="0.019782416">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="disables the form for providers without password sign-in" time="0.037696834">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="shows organization sign-in for Cognito workspaces" time="0.027865625">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="starts Google sign-in from the organization button" time="0.048446333">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="shows a failed organization sign-in as an error, not a success" time="0.009306208">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="asks for an authenticator code when sign-in returns an MFA challenge" time="0.410163417">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="names where an emailed code was sent" time="0.20470475">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="requires a matching new password on first sign-in" time="0.389520667">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="does not offer MFA enrolment it cannot perform" time="0.178109583">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="enrols an authenticator app during multi-factor setup" time="0.224273833">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="rejects a challenge it does not know" time="0.15834175">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="resets a forgotten password with an emailed code" time="0.416842875">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="offers account creation when the workspace allows self sign-up" time="0.020235834">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="keeps database workspaces invite-only" time="0.01979875">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="registers, confirms with an emailed code, and signs in" time="0.370505833">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="resends the sign-up confirmation code" time="0.258141667">
+        </testcase>
+        <testcase classname="tests/unit/LoginPage.test.tsx" name="rejects mismatched sign-up passwords before asking the workspace" time="0.201914">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/ProjectScans.test.tsx" timestamp="2026-12-18T00:58:17.008Z" hostname="192.168.1.7" tests="19" failures="0" errors="0" skipped="0" time="3.806144209">
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="shows the SAST configuration name separately from its repository and branch" time="0.048065625">
+        </testcase>
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="keeps the DAST target visible even when it matches the configuration name" time="0.013859875">
+        </testcase>
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="uses one Scan type dropdown and one save action without a repository picker" time="0.282995458">
+        </testcase>
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="fills the branch GitHub reports for a public repository" time="0.623000333">
+        </testcase>
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="keeps in-progress values when switching types and resets them on project change" time="0.152556708">
+        </testcase>
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="prevents a second save while the first request is pending" time="0.30405525">
+        </testcase>
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="adds a second configuration for the same Git link and edits its branch independently" time="0.194003709">
+        </testcase>
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="does not block an unrelated profile while another run is queuing" time="0.062321417">
+        </testcase>
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="keeps Viewers from mutating a schedule" time="0.013310625">
+        </testcase>
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="offers one edit action per row; frequency is changed in the edit form" time="0.036210125">
+        </testcase>
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="confirms and deletes a saved scan configuration" time="0.050599416">
+        </testcase>
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="does not expose deletion to viewers" time="0.005557167">
+        </testcase>
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="keeps the configuration visible when deletion fails" time="0.075495708">
+        </testcase>
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="applies the PUT response to the saved row after editing the frequency" time="0.137915458">
+        </testcase>
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="keeps the saved branch when editing and reopening a configuration" time="0.125190542">
+        </testcase>
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="repoints only the edited configuration to an already connected GitHub URL" time="0.997105958">
+        </testcase>
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="keeps a manually entered branch and reuses a newly registered repository on retry" time="0.490707833">
+        </testcase>
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="reports a saved configuration when the following refresh fails" time="0.149162917">
+        </testcase>
+        <testcase classname="tests/unit/ProjectScans.test.tsx" name="hides the run confirmation after one minute" time="0.043073125">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/ProjectWorkspace.test.tsx" timestamp="2026-12-18T00:58:17.008Z" hostname="192.168.1.7" tests="5" failures="0" errors="0" skipped="0" time="0.257979333">
+        <testcase classname="tests/unit/ProjectWorkspace.test.tsx" name="keeps Overview summary actions without scan history" time="0.1674415">
+        </testcase>
+        <testcase classname="tests/unit/ProjectWorkspace.test.tsx" name="keeps scan detail on the Scans tab" time="0.019143292">
+        </testcase>
+        <testcase classname="tests/unit/ProjectWorkspace.test.tsx" name="shows scan history on the Scans tab" time="0.028313833">
+        </testcase>
+        <testcase classname="tests/unit/ProjectWorkspace.test.tsx" name="shows Cancel scan to EDITOR: true" time="0.022130167">
+        </testcase>
+        <testcase classname="tests/unit/ProjectWorkspace.test.tsx" name="shows Cancel scan to VIEWER: false" time="0.0192195">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/ProjectsPage.test.tsx" timestamp="2026-12-18T00:58:17.009Z" hostname="192.168.1.7" tests="4" failures="0" errors="0" skipped="0" time="0.764535666">
+        <testcase classname="tests/unit/ProjectsPage.test.tsx" name="opens and closes the create dialog and restores focus" time="0.286601042">
+        </testcase>
+        <testcase classname="tests/unit/ProjectsPage.test.tsx" name="prevents a second create while the first request is pending" time="0.176772333">
+        </testcase>
+        <testcase classname="tests/unit/ProjectsPage.test.tsx" name="keeps the created project when the list refresh fails" time="0.143403875">
+        </testcase>
+        <testcase classname="tests/unit/ProjectsPage.test.tsx" name="filters the list and paginates a large fixture without inventing extra fields" time="0.156829459">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/ScanHistory.test.tsx" timestamp="2026-12-18T00:58:17.009Z" hostname="192.168.1.7" tests="9" failures="0" errors="0" skipped="0" time="0.974857375">
+        <testcase classname="tests/unit/ScanHistory.test.tsx" name="resolves a SAST repository id from already loaded project data" time="0.189403375">
+        </testcase>
+        <testcase classname="tests/unit/ScanHistory.test.tsx" name="opens the selected completed scan&apos;s results" time="0.139701625">
+        </testcase>
+        <testcase classname="tests/unit/ScanHistory.test.tsx" name="hides the findings button until a completed scan has results" time="0.048214125">
+        </testcase>
+        <testcase classname="tests/unit/ScanHistory.test.tsx" name="filters every server-reported active scan state as active" time="0.22329175">
+        </testcase>
+        <testcase classname="tests/unit/ScanHistory.test.tsx" name="shows failed scan diagnostics in a keyboard-closeable detail sheet" time="0.094187333">
+        </testcase>
+        <testcase classname="tests/unit/ScanHistory.test.tsx" name="shows coverage warnings without demoting a completed scan" time="0.07020625">
+        </testcase>
+        <testcase classname="tests/unit/ScanHistory.test.tsx" name="opens results for an incomplete scan and explains its coverage gap" time="0.104252084">
+        </testcase>
+        <testcase classname="tests/unit/ScanHistory.test.tsx" name="cancels an active scan from its detail when the role allows it" time="0.041339792">
+        </testcase>
+        <testcase classname="tests/unit/ScanHistory.test.tsx" name="offers no cancel without permission or once a scan has finished" time="0.062738084">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/ScanProfileForm.test.tsx" timestamp="2026-12-18T00:58:17.009Z" hostname="192.168.1.7" tests="2" failures="0" errors="0" skipped="0" time="0.123422834">
+        <testcase classname="tests/unit/ScanProfileForm.test.tsx" name="requires website authorization before saving a DAST profile" time="0.110913625">
+        </testcase>
+        <testcase classname="tests/unit/ScanProfileForm.test.tsx" name="keeps SAST fields on the code form and does not offer a repository picker" time="0.01068875">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/Search.test.tsx" timestamp="2026-12-18T00:58:17.009Z" hostname="192.168.1.7" tests="1" failures="0" errors="0" skipped="0" time="0.07357725">
+        <testcase classname="tests/unit/Search.test.tsx" name="selects the keyboard-highlighted result with Enter" time="0.072826917">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/SecurityIdentifiers.test.tsx" timestamp="2026-12-18T00:58:17.009Z" hostname="192.168.1.7" tests="1" failures="0" errors="0" skipped="0" time="0.01756">
+        <testcase classname="tests/unit/SecurityIdentifiers.test.tsx" name="normalizes and displays scanner identifiers" time="0.016840042">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/SettingsPage.test.tsx" timestamp="2026-12-18T00:58:17.009Z" hostname="192.168.1.7" tests="13" failures="0" errors="0" skipped="0" time="1.882534083">
+        <testcase classname="tests/unit/SettingsPage.test.tsx" name="lists visible people and restricts role edits to owned projects" time="0.218314667">
+        </testcase>
+        <testcase classname="tests/unit/SettingsPage.test.tsx" name="lets an owner add someone to the current project by email" time="0.2920195">
+        </testcase>
+        <testcase classname="tests/unit/SettingsPage.test.tsx" name="does not infer edit rights from the selected user&apos;s role" time="0.031981458">
+        </testcase>
+        <testcase classname="tests/unit/SettingsPage.test.tsx" name="reloads notification preferences when the project scope changes" time="0.057094125">
+        </testcase>
+        <testcase classname="tests/unit/SettingsPage.test.tsx" name="lets an owner add someone to an owned project while viewing another one" time="0.142283166">
+        </testcase>
+        <testcase classname="tests/unit/SettingsPage.test.tsx" name="adds one person to several owned projects and reports pending access" time="0.182423625">
+        </testcase>
+        <testcase classname="tests/unit/SettingsPage.test.tsx" name="hides Add person when the caller owns no projects" time="0.00649325">
+        </testcase>
+        <testcase classname="tests/unit/SettingsPage.test.tsx" name="shows invited people as pending and offers their missing owned projects" time="0.082671792">
+        </testcase>
+        <testcase classname="tests/unit/SettingsPage.test.tsx" name="retries only the projects that failed after a partial failure" time="0.198200292">
+        </testcase>
+        <testcase classname="tests/unit/SettingsPage.test.tsx" name="keeps the one-time password visible when retrying a failed project" time="0.248850583">
+        </testcase>
+        <testcase classname="tests/unit/SettingsPage.test.tsx" name="lets the owner dismiss the one-time password after copying it" time="0.287335125">
+        </testcase>
+        <testcase classname="tests/unit/SettingsPage.test.tsx" name="lets an owner remove someone from an owned project after confirming" time="0.089035083">
+        </testcase>
+        <testcase classname="tests/unit/SettingsPage.test.tsx" name="never offers an owner to remove their own access" time="0.043511125">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/Sidebar.test.tsx" timestamp="2026-12-18T00:58:17.010Z" hostname="192.168.1.7" tests="1" failures="0" errors="0" skipped="0" time="0.192108875">
+        <testcase classname="tests/unit/Sidebar.test.tsx" name="closes mobile navigation with Escape and restores focus" time="0.189643625">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/Tabs.test.tsx" timestamp="2026-12-18T00:58:17.010Z" hostname="192.168.1.7" tests="2" failures="0" errors="0" skipped="0" time="0.11907575">
+        <testcase classname="tests/unit/Tabs.test.tsx" name="Tabs &gt; exposes selection and reports keyboard activation" time="0.102961667">
+        </testcase>
+        <testcase classname="tests/unit/Tabs.test.tsx" name="Tabs &gt; moves keyboard focus and selection with arrow keys" time="0.014862542">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/Toaster.test.tsx" timestamp="2026-12-18T00:58:17.010Z" hostname="192.168.1.7" tests="4" failures="0" errors="0" skipped="0" time="0.209786958">
+        <testcase classname="tests/unit/Toaster.test.tsx" name="shows a toast and dismisses it after one minute" time="0.185990875">
+        </testcase>
+        <testcase classname="tests/unit/Toaster.test.tsx" name="announces errors as alerts and closes them from the dismiss button" time="0.006967375">
+        </testcase>
+        <testcase classname="tests/unit/Toaster.test.tsx" name="keeps at most three toasts visible" time="0.009130083">
+        </testcase>
+        <testcase classname="tests/unit/Toaster.test.tsx" name="groups toasts in a named Notifications region" time="0.00516575">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/TopBar.test.tsx" timestamp="2026-12-18T00:58:17.010Z" hostname="192.168.1.7" tests="3" failures="0" errors="0" skipped="0" time="0.120564292">
+        <testcase classname="tests/unit/TopBar.test.tsx" name="shows the account name without a misleading live or idle status" time="0.049940875">
+        </testcase>
+        <testcase classname="tests/unit/TopBar.test.tsx" name="renders the project switch before the project list arrives, so the bar does not shift" time="0.059925125">
+        </testcase>
+        <testcase classname="tests/unit/TopBar.test.tsx" name="enables the project switch once projects load" time="0.009365542">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/authentication.test.ts" timestamp="2026-12-18T00:58:17.011Z" hostname="192.168.1.7" tests="2" failures="0" errors="0" skipped="0" time="0.0071295">
+        <testcase classname="tests/unit/authentication.test.ts" name="browser CSRF session lifecycle &gt; acquires proof after login and sends it on the next unsafe request" time="0.004732125">
+        </testcase>
+        <testcase classname="tests/unit/authentication.test.ts" name="browser CSRF session lifecycle &gt; clears proof on logout and acquires a new proof for the next session" time="0.0011975">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/client.test.ts" timestamp="2026-12-18T00:58:17.011Z" hostname="192.168.1.7" tests="10" failures="0" errors="0" skipped="0" time="0.093122666">
+        <testcase classname="tests/unit/client.test.ts" name="apiRequest &gt; uses the HttpOnly cookie credential mode" time="0.007295375">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="apiRequest &gt; acquires and sends CSRF proof on unsafe requests" time="0.003828875">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="apiRequest &gt; does not acquire CSRF proof for safe or bearer-authenticated requests" time="0.008822042">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="apiRequest &gt; sends existing browser proof when a bearer header is also present" time="0.000722083">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="apiRequest &gt; translates a safe API error response" time="0.002332041">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="apiRequest &gt; shows the first validation message instead of the status text" time="0.001451792">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="apiRequest &gt; classifies network and rate-limit failures" time="0.000374416">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="apiRequest &gt; shares one token acquisition across concurrent unsafe requests" time="0.0603075">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="apiRequest &gt; clears a stale token when the API reports an expired session" time="0.004717334">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="apiRequest &gt; keeps an intentional cancellation distinct from a network failure" time="0.0014265">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/cognito.test.ts" timestamp="2026-12-18T00:58:17.011Z" hostname="192.168.1.7" tests="13" failures="0" errors="0" skipped="0" time="0.03759125">
+        <testcase classname="tests/unit/cognito.test.ts" name="Cognito authentication integration &gt; enables Cognito mode when pool and client IDs are configured" time="0.001407459">
+        </testcase>
+        <testcase classname="tests/unit/cognito.test.ts" name="Cognito authentication integration &gt; keeps older builds working when only the pool IDs are set" time="0.00013625">
+        </testcase>
+        <testcase classname="tests/unit/cognito.test.ts" name="Cognito authentication integration &gt; requires both pool IDs before enabling Cognito" time="0.0007555">
+        </testcase>
+        <testcase classname="tests/unit/cognito.test.ts" name="Cognito authentication integration &gt; stays on database mode when the build selects it explicitly" time="0.000114625">
+        </testcase>
+        <testcase classname="tests/unit/cognito.test.ts" name="Cognito authentication integration &gt; uses the configured AWS pool and the default SRP sign-in flow" time="0.00844575">
+        </testcase>
+        <testcase classname="tests/unit/cognito.test.ts" name="Cognito authentication integration &gt; exchanges the Cognito ID token once and uses the HttpOnly session for API requests" time="0.013618708">
+        </testcase>
+        <testcase classname="tests/unit/cognito.test.ts" name="Cognito authentication integration &gt; maps Cognito NEW_PASSWORD_REQUIRED and TOTP challenges and completes them via confirmSignIn" time="0.001237083">
+        </testcase>
+        <testcase classname="tests/unit/cognito.test.ts" name="Cognito authentication integration &gt; carries the authenticator setup code through MFA enrolment and verifies it" time="0.001724375">
+        </testcase>
+        <testcase classname="tests/unit/cognito.test.ts" name="Cognito authentication integration &gt; uses Cognito for reset and SecureHub for session sign-out" time="0.003788583">
+        </testcase>
+        <testcase classname="tests/unit/cognito.test.ts" name="Cognito authentication integration &gt; registers and confirms a new account, then signs in" time="0.001995833">
+        </testcase>
+        <testcase classname="tests/unit/cognito.test.ts" name="Cognito authentication integration &gt; lets the user choose among Cognito MFA factors" time="0.000257916">
+        </testcase>
+        <testcase classname="tests/unit/cognito.test.ts" name="Cognito authentication integration &gt; resends the sign-up code and explains known sign-up failures" time="0.001590125">
+        </testcase>
+        <testcase classname="tests/unit/cognito.test.ts" name="Cognito authentication integration &gt; advertises self sign-up for Cognito workspaces" time="0.001360416">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/cognitoOAuth.test.ts" timestamp="2026-12-18T00:58:17.012Z" hostname="192.168.1.7" tests="11" failures="0" errors="0" skipped="0" time="0.027913333">
+        <testcase classname="tests/unit/cognitoOAuth.test.ts" name="organization sign-in request &gt; derives Cognito&apos;s default hosted-UI domain from the pool id" time="0.013965333">
+        </testcase>
+        <testcase classname="tests/unit/cognitoOAuth.test.ts" name="organization sign-in request &gt; keeps a random state between the request and the return" time="0.002256792">
+        </testcase>
+        <testcase classname="tests/unit/cognitoOAuth.test.ts" name="organization sign-in request &gt; sends a PKCE S256 challenge, never the verifier" time="0.004865583">
+        </testcase>
+        <testcase classname="tests/unit/cognitoOAuth.test.ts" name="organization sign-in request &gt; refuses to start when the pool is not configured" time="0.001019">
+        </testcase>
+        <testcase classname="tests/unit/cognitoOAuth.test.ts" name="organization sign-in return &gt; ignores ordinary page loads" time="0.000413667">
+        </testcase>
+        <testcase classname="tests/unit/cognitoOAuth.test.ts" name="organization sign-in return &gt; explains a cancelled sign-in without echoing URL text" time="0.000472292">
+        </testcase>
+        <testcase classname="tests/unit/cognitoOAuth.test.ts" name="organization sign-in return &gt; rejects a state that does not match this browser" time="0.000303583">
+        </testcase>
+        <testcase classname="tests/unit/cognitoOAuth.test.ts" name="organization sign-in return &gt; rejects a return whose PKCE verifier is gone" time="0.000207833">
+        </testcase>
+        <testcase classname="tests/unit/cognitoOAuth.test.ts" name="organization sign-in return &gt; exchanges the code for an ID token and clears the URL" time="0.002609208">
+        </testcase>
+        <testcase classname="tests/unit/cognitoOAuth.test.ts" name="organization sign-in return &gt; reports a failed exchange instead of returning an empty token" time="0.000373834">
+        </testcase>
+        <testcase classname="tests/unit/cognitoOAuth.test.ts" name="organization sign-in return &gt; rejects a token response without an identity token" time="0.000285833">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/findingScope.test.ts" timestamp="2026-12-18T00:58:17.012Z" hostname="192.168.1.7" tests="2" failures="0" errors="0" skipped="0" time="0.00472575">
+        <testcase classname="tests/unit/findingScope.test.ts" name="classifies scan type from the matching scan or built-in scanner aliases" time="0.00252825">
+        </testcase>
+        <testcase classname="tests/unit/findingScope.test.ts" name="maps scanner severity aliases without treating them as scan failures" time="0.000276208">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/lazyPage.test.tsx" timestamp="2026-12-18T00:58:17.012Z" hostname="192.168.1.7" tests="7" failures="0" errors="0" skipped="0" time="0.208829167">
+        <testcase classname="tests/unit/lazyPage.test.tsx" name="isChunkLoadError &gt; recognises missing-chunk errors from each browser" time="0.001963542">
+        </testcase>
+        <testcase classname="tests/unit/lazyPage.test.tsx" name="isChunkLoadError &gt; ignores ordinary errors" time="0.000145375">
+        </testcase>
+        <testcase classname="tests/unit/lazyPage.test.tsx" name="importWithReload &gt; returns the module when the chunk loads" time="0.001465875">
+        </testcase>
+        <testcase classname="tests/unit/lazyPage.test.tsx" name="importWithReload &gt; reloads once when a chunk from an old deploy is missing" time="0.021246917">
+        </testcase>
+        <testcase classname="tests/unit/lazyPage.test.tsx" name="importWithReload &gt; does not loop: a second failure right after a reload is surfaced" time="0.000730083">
+        </testcase>
+        <testcase classname="tests/unit/lazyPage.test.tsx" name="importWithReload &gt; rethrows errors that are not missing chunks" time="0.000254834">
+        </testcase>
+        <testcase classname="tests/unit/lazyPage.test.tsx" name="PageErrorBoundary &gt; keeps the shell usable and offers a reload when a page fails" time="0.180801125">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/noGlyphIcons.test.ts" timestamp="2026-12-18T00:58:17.013Z" hostname="192.168.1.7" tests="1" failures="0" errors="0" skipped="0" time="0.002954792">
+        <testcase classname="tests/unit/noGlyphIcons.test.ts" name="uses icon components, not text characters, for icons" time="0.002349792">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/peopleDirectory.test.ts" timestamp="2026-12-18T00:58:17.013Z" hostname="192.168.1.7" tests="3" failures="0" errors="0" skipped="0" time="0.016621208">
+        <testcase classname="tests/unit/peopleDirectory.test.ts" name="deduplicates people and only marks Owner projects as editable" time="0.014954292">
+        </testcase>
+        <testcase classname="tests/unit/peopleDirectory.test.ts" name="records failed project reads separately from empty membership" time="0.000243083">
+        </testcase>
+        <testcase classname="tests/unit/peopleDirectory.test.ts" name="lists open invitations as pending access without duplicating members" time="0.000316208">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/projectData.test.ts" timestamp="2026-12-18T00:58:17.013Z" hostname="192.168.1.7" tests="10" failures="0" errors="0" skipped="0" time="0.01326975">
+        <testcase classname="tests/unit/projectData.test.ts" name="resourcesFor &gt; loads only what each page shows" time="0.005515666">
+        </testcase>
+        <testcase classname="tests/unit/projectData.test.ts" name="resourcesFor &gt; needs no project data on workspace-wide pages" time="0.001185209">
+        </testcase>
+        <testcase classname="tests/unit/projectData.test.ts" name="resourcesFor &gt; returns stable references so effects do not refire on re-render" time="0.000666958">
+        </testcase>
+        <testcase classname="tests/unit/projectData.test.ts" name="resourcesFor &gt; never asks for the same resource twice when prefetching" time="0.000159334">
+        </testcase>
+        <testcase classname="tests/unit/projectData.test.ts" name="liveResourcesFor &gt; polls only the data the visible page treats as live" time="0.0003045">
+        </testcase>
+        <testcase classname="tests/unit/projectData.test.ts" name="pollInterval &gt; polls quickly while a scan is active" time="0.000309333">
+        </testcase>
+        <testcase classname="tests/unit/projectData.test.ts" name="pollInterval &gt; backs off while nothing changes" time="0.000153291">
+        </testcase>
+        <testcase classname="tests/unit/projectData.test.ts" name="canPrefetch &gt; prefetches when the browser gives no connection hints" time="0.000195542">
+        </testcase>
+        <testcase classname="tests/unit/projectData.test.ts" name="canPrefetch &gt; skips prefetching on Save-Data or 2G" time="0.000267417">
+        </testcase>
+        <testcase classname="tests/unit/projectData.test.ts" name="fetchResource &gt; normalises an unexpected members payload to an empty list" time="0.002176959">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/routes.test.ts" timestamp="2026-12-18T00:58:17.013Z" hostname="192.168.1.7" tests="5" failures="0" errors="0" skipped="0" time="0.00868025">
+        <testcase classname="tests/unit/routes.test.ts" name="SecureHub routes &gt; resolves direct project and workspace links" time="0.004922958">
+        </testcase>
+        <testcase classname="tests/unit/routes.test.ts" name="SecureHub routes &gt; builds encoded scan-result links" time="0.000299792">
+        </testcase>
+        <testcase classname="tests/unit/routes.test.ts" name="SecureHub routes &gt; redirects legacy duplicate routes and keeps safe query values" time="0.000608625">
+        </testcase>
+        <testcase classname="tests/unit/routes.test.ts" name="SecureHub routes &gt; resolves login and unknown paths from the same route table" time="0.000257834">
+        </testcase>
+        <testcase classname="tests/unit/routes.test.ts" name="SecureHub routes &gt; keeps every route definition unique and resolvable" time="0.001037">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/saveScanConfiguration.test.ts" timestamp="2026-12-18T00:58:17.013Z" hostname="192.168.1.7" tests="8" failures="0" errors="0" skipped="0" time="0.009636">
+        <testcase classname="tests/unit/saveScanConfiguration.test.ts" name="registers a new repository then saves its profile" time="0.004323666">
+        </testcase>
+        <testcase classname="tests/unit/saveScanConfiguration.test.ts" name="reuses an existing repository instead of creating another" time="0.000619959">
+        </testcase>
+        <testcase classname="tests/unit/saveScanConfiguration.test.ts" name="creates another configuration for the same repository on either branch" time="0.000879">
+        </testcase>
+        <testcase classname="tests/unit/saveScanConfiguration.test.ts" name="reuses the repository after a concurrent registration" time="0.000716417">
+        </testcase>
+        <testcase classname="tests/unit/saveScanConfiguration.test.ts" name="keeps a registered repository when profile creation fails" time="0.000406333">
+        </testcase>
+        <testcase classname="tests/unit/saveScanConfiguration.test.ts" name="treats a DAST 409 as the existing website configuration" time="0.000234917">
+        </testcase>
+        <testcase classname="tests/unit/saveScanConfiguration.test.ts" name="sends DAST fields without a repository id" time="0.000168375">
+        </testcase>
+        <testcase classname="tests/unit/saveScanConfiguration.test.ts" name="does not assume a failed source list means the source is new" time="0.000126083">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/scanSetup.test.ts" timestamp="2026-12-18T00:58:17.014Z" hostname="192.168.1.7" tests="1" failures="0" errors="0" skipped="0" time="0.015509417">
+        <testcase classname="tests/unit/scanSetup.test.ts" name="labels frequency and schedule from the persisted profile" time="0.014655083">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/telemetry.test.ts" timestamp="2026-12-18T00:58:17.014Z" hostname="192.168.1.7" tests="6" failures="0" errors="0" skipped="0" time="0.017412625">
+        <testcase classname="tests/unit/telemetry.test.ts" name="scheduleTelemetry &gt; never loads the tracing chunk when it is not enabled" time="0.007232292">
+        </testcase>
+        <testcase classname="tests/unit/telemetry.test.ts" name="scheduleTelemetry &gt; loads tracing only after the page is idle, with the configured rate" time="0.003756291">
+        </testcase>
+        <testcase classname="tests/unit/telemetry.test.ts" name="scheduleTelemetry &gt; ignores a failed chunk load so the app keeps working" time="0.002077167">
+        </testcase>
+        <testcase classname="tests/unit/telemetry.test.ts" name="scheduleTelemetry &gt; clamps the sample rate to 0..1 and defaults to 1" time="0.000607417">
+        </testcase>
+        <testcase classname="tests/unit/telemetry.test.ts" name="URL redaction &gt; keeps origin and path only" time="0.00033375">
+        </testcase>
+        <testcase classname="tests/unit/telemetry.test.ts" name="URL redaction &gt; scrubs span URL attributes before export" time="0.000422708">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/usePolling.test.tsx" timestamp="2026-12-18T00:58:17.014Z" hostname="192.168.1.7" tests="1" failures="0" errors="0" skipped="0" time="0.011046166">
+        <testcase classname="tests/unit/usePolling.test.tsx" name="does not overlap refreshes and aborts work on unmount" time="0.010326833">
+        </testcase>
+    </testsuite>
+</testsuites>

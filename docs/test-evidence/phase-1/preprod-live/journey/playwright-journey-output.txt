@@ -1,0 +1,28 @@
+
+Running 19 tests using 1 worker
+
+(node:73099) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/live/journey.spec.ts:158:1 › J-01 sign in through the Cognito sign-in form (4.4s)
+  ✓   2 tests/live/journey.spec.ts:184:1 › J-02 create a project (510ms)
+  ✓   3 tests/live/journey.spec.ts:194:1 › J-03 connect a public GitHub repository (1.0s)
+  ✓   4 tests/live/journey.spec.ts:218:1 › J-04 add, edit and run a SAST scan configuration; the Semgrep scan completes (3.6m)
+  ✓   5 tests/live/journey.spec.ts:257:1 › J-05 findings appear and can be triaged and commented (928ms)
+  ✓   6 tests/live/journey.spec.ts:290:1 › J-06 the AI explains a finding (4.4s)
+  ✓   7 tests/live/journey.spec.ts:318:1 › J-07 AI chat answers a question about the project (7.5s)
+  ✓   8 tests/live/journey.spec.ts:333:1 › J-08 a Telegram link is issued for the project (1.5s)
+  ✓   9 tests/live/journey.spec.ts:366:1 › J-09 notifications, members and dashboard reflect the activity (1.1s)
+  ✓  10 tests/live/journey.spec.ts:385:1 › J-10 the results are visible in the web app (7.7s)
+  ✓  11 tests/live/journey.spec.ts:409:1 › J-11 add, edit and run a DAST scan configuration of an authorized HTTPS website; the ZAP scan completes (52.8s)
+  ✓  12 tests/live/journey.spec.ts:450:1 › J-13 an Editor can triage but cannot manage members (9.4s)
+  ✓  13 tests/live/journey.spec.ts:490:1 › J-14 a Viewer can read and chat but cannot change anything (43.9s)
+  ✓  14 tests/live/journey.spec.ts:563:1 › J-15 an Editor can run a scan and ask the AI but cannot change members (1.1s)
+  ✓  15 tests/live/journey.spec.ts:599:1 › J-16 the Owner cancels the running scan (21.3s)
+  ✓  16 tests/live/journey.spec.ts:620:1 › J-17 a role change and a removal take effect at once (1.5s)
+  ✓  17 tests/live/journey.spec.ts:654:1 › J-18 no one reaches a project they are not a member of (2.0s)
+  ✓  18 tests/live/journey.spec.ts:704:1 › J-19 notifications, AI history, project views and repository settings (3.5s)
+  ✓  19 tests/live/journey.spec.ts:772:1 › J-20 the findings report is exported from the web app (903ms)
+
+  Slow test file: tests/live/journey.spec.ts (6.4m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  19 passed (6.4m)

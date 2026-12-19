@@ -1,0 +1,1476 @@
+Build semgrep-worker	Set up job	﻿2026-12-18T16:18:41.4263284Z Current runner version: '2.338.2'
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4284932Z ##[group]Runner Image Provisioner
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4285585Z Hosted Compute Agent
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4285944Z Version: 20261207.648
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4286315Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4286772Z Build Date: 2026-12-07T12:11:09Z
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4287169Z Worker ID: {f55e9f95-248f-4ada-a94d-9a110c8e3d49}
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4287600Z Region: centralus
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4287968Z Cloud: Azure
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4288288Z ##[endgroup]
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4289139Z ##[group]Operating System
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4289527Z Ubuntu
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4289828Z 26.04.1
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4290172Z LTS
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4290478Z ##[endgroup]
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4290828Z ##[group]Runner Image
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4291327Z Image: ubuntu-26.04
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4291690Z Version: 20261214.36.1
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4292311Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4293318Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4293883Z ##[endgroup]
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4294863Z ##[group]GITHUB_TOKEN Permissions
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4296179Z Attestations: write
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4296530Z Contents: read
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4296937Z Metadata: read
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4297296Z Packages: write
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4297649Z ##[endgroup]
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4299130Z Secret source: Actions
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4299646Z Cache mode: write
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4300186Z Prepare workflow directory
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4656937Z Prepare all required actions
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.4704315Z Getting action download info
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.8168792Z Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Build semgrep-worker	Set up job	2026-12-18T16:18:41.9103356Z Download action repository 'docker/setup-buildx-action@v3' (SHA:8d2750c68a42422c14e847fe6c8ac0403b4cbd6f)
+Build semgrep-worker	Set up job	2026-12-18T16:18:42.4396487Z Download action repository 'docker/build-push-action@v6' (SHA:10e90e3645eae34f1e60eeb005ba3a3d33f178e8)
+Build semgrep-worker	Set up job	2026-12-18T16:18:42.9174021Z Download action repository 'docker/login-action@v3' (SHA:c94ce9fb468520275223c153574b00df6fe4bcc9)
+Build semgrep-worker	Set up job	2026-12-18T16:18:43.3860050Z Download action repository 'actions/attest-build-provenance@v2' (SHA:e8998f949152b193b063cb0ec769d69d929409be)
+Build semgrep-worker	Set up job	2026-12-18T16:18:43.7719903Z Getting action download info
+Build semgrep-worker	Set up job	2026-12-18T16:18:43.9814953Z Download action repository 'actions/attest-build-provenance@1176ef556905f349f669722abf30bce1a6e16e01' (SHA:1176ef556905f349f669722abf30bce1a6e16e01)
+Build semgrep-worker	Set up job	2026-12-18T16:18:44.2713774Z Download action repository 'actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc' (SHA:ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc)
+Build semgrep-worker	Set up job	2026-12-18T16:18:44.6052656Z Complete job name: Build semgrep-worker
+Build semgrep-worker	Check out SecureHub	﻿2026-12-18T16:18:44.6652156Z ##[group]Run actions/checkout@v7
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6652514Z with:
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6652688Z   ref: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6652926Z   persist-credentials: false
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6653119Z   repository: Masters-2026-Team-10/SecureHub
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6654771Z   token: ***
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6654926Z   ssh-strict: true
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6655075Z   ssh-user: git
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6655234Z   clean: true
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6655408Z   sparse-checkout-cone-mode: true
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6655588Z   fetch-depth: 1
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6655738Z   fetch-tags: false
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6655890Z   show-progress: true
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6656044Z   lfs: false
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6656183Z   submodules: false
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6656342Z   set-safe-directory: true
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6656518Z   allow-unsafe-pr-checkout: false
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6656768Z env:
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6656924Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6657110Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6657325Z   HELM_VERSION: v4.3.2
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6657484Z   NAMESPACE: securehub
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6657857Z   CHARTS: infrastructure/kubernetes/charts
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6658096Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6658291Z   PUSH: true
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.6658436Z ##[endgroup]
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7370306Z Syncing repository: Masters-2026-Team-10/SecureHub
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7372097Z ##[group]Getting Git version info
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7372553Z Working directory is '/home/runner/work/SecureHub/SecureHub'
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7373266Z [command]/usr/bin/git version
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7373534Z git version 2.56.1
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7385944Z ##[endgroup]
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7396240Z Temporarily overriding HOME='/home/runner/work/_temp/67332bdf-5850-459d-a392-21720ba9de44' before making global git config changes
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7397242Z Adding repository directory to the temporary git global config as a safe directory
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7402748Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SecureHub/SecureHub
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7471208Z Deleting the contents of '/home/runner/work/SecureHub/SecureHub'
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7474101Z ##[group]Determining repository object format
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7475724Z ##[endgroup]
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7476139Z ##[group]Initializing the repository
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7480152Z [command]/usr/bin/git init /home/runner/work/SecureHub/SecureHub
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7619625Z hint: Using 'master' as the name for the initial branch. This default branch name
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7620344Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7620793Z hint: to use in all of your new repositories, which will suppress this warning,
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7621262Z hint: call:
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7621431Z hint:
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7621680Z hint: 	git config --global init.defaultBranch <name>
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7621910Z hint:
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7622177Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7622523Z hint: 'development'. The just-created branch can be renamed via this command:
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7622803Z hint:
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7622965Z hint: 	git branch -m <name>
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7623168Z hint:
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7623487Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7629558Z Initialized empty Git repository in /home/runner/work/SecureHub/SecureHub/.git/
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7641791Z [command]/usr/bin/git remote add origin https://github.com/Masters-2026-Team-10/SecureHub
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7753060Z ##[endgroup]
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7753642Z ##[group]Disabling automatic garbage collection
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7756886Z [command]/usr/bin/git config --local gc.auto 0
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7795231Z ##[endgroup]
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7795794Z ##[group]Setting up auth
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7796207Z Removing SSH command configuration
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7800096Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.7843330Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.8263049Z Removing HTTP extra header
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.8268009Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.8298050Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.8530229Z Removing includeIf entries pointing to credentials config files
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.8535146Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.8566110Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.8801318Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-3ec46102-b248-4d51-95d8-1868253ee10c.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.8837735Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path /home/runner/work/_temp/git-credentials-3ec46102-b248-4d51-95d8-1868253ee10c.config
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.8869961Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-3ec46102-b248-4d51-95d8-1868253ee10c.config
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.8911157Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-3ec46102-b248-4d51-95d8-1868253ee10c.config
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.8943792Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-3ec46102-b248-4d51-95d8-1868253ee10c.config
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.8974958Z ##[endgroup]
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.8975483Z ##[group]Fetching the repository
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:44.8981799Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.7150763Z From https://github.com/Masters-2026-Team-10/SecureHub
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.7151359Z  * branch            bf6f17036cea6ddb548fb47d4fda3779f6ebfea0 -> FETCH_HEAD
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.7158949Z [command]/usr/bin/git rev-parse --verify --quiet bf6f17036cea6ddb548fb47d4fda3779f6ebfea0^{object}
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.7185322Z bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.7188811Z ##[endgroup]
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.7190012Z ##[group]Determining the checkout info
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.7190434Z ##[endgroup]
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.7193490Z [command]/usr/bin/git sparse-checkout disable
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.7241690Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.7268942Z ##[group]Checking out the ref
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.7271283Z [command]/usr/bin/git checkout --progress --force bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8839674Z Note: switching to 'bf6f17036cea6ddb548fb47d4fda3779f6ebfea0'.
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8839992Z 
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8840131Z You are in 'detached HEAD' state. You can look around, make experimental
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8840412Z changes and commit them, and you can discard any commits you make in this
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8840681Z state without impacting any branches by switching back to a branch.
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8840836Z 
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8841248Z If you want to create a new branch to retain commits you create, you may
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8841503Z do so (now or later) by using -c with the switch command. Example:
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8841651Z 
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8841716Z   git switch -c <new-branch-name>
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8842061Z 
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8842123Z Or undo this operation with:
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8842222Z 
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8842277Z   git switch -
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8842360Z 
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8842484Z Turn off this advice by setting config variable advice.detachedHead to false
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8842653Z 
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8842863Z HEAD is now at bf6f170 Merge pull request #166 from Masters-2026-Team-10/fix/configmap-credential-keys
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8851873Z ##[endgroup]
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8900136Z [command]/usr/bin/git log -1 --format=%H
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8923501Z bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8930207Z ##[group]Removing auth
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8930439Z Removing SSH command configuration
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8933094Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.8960362Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9198769Z Removing HTTP extra header
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9202568Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9234994Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9472042Z Removing includeIf entries pointing to credentials config files
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9474941Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9500413Z includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9501221Z includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9501980Z includeif.gitdir:/github/workspace/.git.path
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9502454Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9510549Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9535343Z /home/runner/work/_temp/git-credentials-3ec46102-b248-4d51-95d8-1868253ee10c.config
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9543928Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-3ec46102\-b248\-4d51\-95d8\-1868253ee10c\.config
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9577797Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9607292Z /home/runner/work/_temp/git-credentials-3ec46102-b248-4d51-95d8-1868253ee10c.config
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9615995Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-3ec46102\-b248\-4d51\-95d8\-1868253ee10c\.config
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9660602Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9687386Z /github/runner_temp/git-credentials-3ec46102-b248-4d51-95d8-1868253ee10c.config
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9694066Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-3ec46102\-b248\-4d51\-95d8\-1868253ee10c\.config
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9739255Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9764687Z /github/runner_temp/git-credentials-3ec46102-b248-4d51-95d8-1868253ee10c.config
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9771331Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-3ec46102\-b248\-4d51\-95d8\-1868253ee10c\.config
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:45.9806672Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:46.0057577Z Removing credentials config '/home/runner/work/_temp/git-credentials-3ec46102-b248-4d51-95d8-1868253ee10c.config'
+Build semgrep-worker	Check out SecureHub	2026-12-18T16:18:46.0066698Z ##[endgroup]
+Build semgrep-worker	Name the image	﻿2026-12-18T16:18:46.0240048Z ##[group]Run echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/securehub-semgrep-worker" >> "$GITHUB_OUTPUT"
+Build semgrep-worker	Name the image	2026-12-18T16:18:46.0240859Z ^[[36;1mecho "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/securehub-semgrep-worker" >> "$GITHUB_OUTPUT"^[[0m
+Build semgrep-worker	Name the image	2026-12-18T16:18:46.0278210Z shell: /usr/bin/bash -e {0}
+Build semgrep-worker	Name the image	2026-12-18T16:18:46.0278412Z env:
+Build semgrep-worker	Name the image	2026-12-18T16:18:46.0278551Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build semgrep-worker	Name the image	2026-12-18T16:18:46.0278718Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build semgrep-worker	Name the image	2026-12-18T16:18:46.0278871Z   HELM_VERSION: v4.3.2
+Build semgrep-worker	Name the image	2026-12-18T16:18:46.0279001Z   NAMESPACE: securehub
+Build semgrep-worker	Name the image	2026-12-18T16:18:46.0279143Z   CHARTS: infrastructure/kubernetes/charts
+Build semgrep-worker	Name the image	2026-12-18T16:18:46.0279328Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build semgrep-worker	Name the image	2026-12-18T16:18:46.0279497Z   PUSH: true
+Build semgrep-worker	Name the image	2026-12-18T16:18:46.0279617Z ##[endgroup]
+Build semgrep-worker	Build arguments	﻿2026-12-18T16:18:46.0393951Z ##[group]Run {
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0394170Z ^[[36;1m{^[[0m
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0394288Z ^[[36;1m  echo "args<<EOF"^[[0m
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0394601Z ^[[36;1m  echo "OS_UPDATES_DATE=$(date -u +%F)"^[[0m
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0394808Z ^[[36;1m  if [ "$IMAGE" = web ]; then^[[0m
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0394976Z ^[[36;1m    echo "AUTH_PROVIDER=cognito"^[[0m
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0395172Z ^[[36;1m    echo "COGNITO_USER_POOL_ID=$COGNITO_USER_POOL_ID"^[[0m
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0395416Z ^[[36;1m    echo "COGNITO_USER_POOL_CLIENT_ID=$COGNITO_USER_POOL_CLIENT_ID"^[[0m
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0395641Z ^[[36;1m    echo "VITE_OTEL_ENABLED=true"^[[0m
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0395811Z ^[[36;1m    echo "VITE_OTEL_SAMPLE_RATE=1"^[[0m
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0395968Z ^[[36;1m  fi^[[0m
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0396084Z ^[[36;1m  echo "EOF"^[[0m
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0396219Z ^[[36;1m} >> "$GITHUB_OUTPUT"^[[0m
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0427379Z shell: /usr/bin/bash -e {0}
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0427534Z env:
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0427663Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0427887Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0428038Z   HELM_VERSION: v4.3.2
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0428181Z   NAMESPACE: securehub
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0428325Z   CHARTS: infrastructure/kubernetes/charts
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0428509Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0428678Z   PUSH: true
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0428799Z   IMAGE: semgrep-worker
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0428957Z   COGNITO_USER_POOL_ID: ap-southeast-2_9VfPyC4Wx
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0429166Z   COGNITO_USER_POOL_CLIENT_ID: 27bp4q04760p5vrv9igstt352p
+Build semgrep-worker	Build arguments	2026-12-18T16:18:46.0429347Z ##[endgroup]
+Build semgrep-worker	Set up Docker Buildx	﻿2026-12-18T16:18:46.0575486Z ##[group]Run docker/setup-buildx-action@v3
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.0575909Z with:
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.0576110Z   driver: docker-container
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.0576503Z   use: true
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.0576691Z   keep-state: false
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.0576911Z   cache-binary: true
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.0577119Z   cleanup: true
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.0577310Z   install: false
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.0577544Z env:
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.0577768Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.0577999Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.0578293Z   HELM_VERSION: v4.3.2
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.0578491Z   NAMESPACE: securehub
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.0578768Z   CHARTS: infrastructure/kubernetes/charts
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.0579017Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.0579242Z   PUSH: true
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.0579475Z ##[endgroup]
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.2309107Z (node:2217) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.2310078Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.2376230Z ##[group]Docker info
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.2393955Z [command]/usr/bin/docker version
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3615514Z Client: Docker Engine - Community
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3617125Z  Version:           29.4.2
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3617950Z  API version:       1.54
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3618482Z  Go version:        go1.26.2
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3618888Z  Git commit:        055a478
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3619336Z  Built:             Fri May  1 10:24:04 2026
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3619920Z  OS/Arch:           linux/amd64
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3620310Z  Context:           default
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3620596Z 
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3620871Z Server: Docker Engine - Community
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3621424Z  Engine:
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3621763Z   Version:          29.4.2
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3622180Z   API version:      1.54 (minimum version 1.40)
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3622602Z   Go version:       go1.26.2
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3623001Z   Git commit:       d329809
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3623490Z   Built:            Fri May  1 10:24:04 2026
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3623980Z   OS/Arch:          linux/amd64
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3624366Z   Experimental:     false
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3624739Z  containerd:
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3625099Z   Version:          v2.4.3
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3625517Z   GitCommit:        4c315d1b6e22360ebab31214e9e4302f503988df
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3625960Z  runc:
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3626301Z   Version:          1.5.3
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3627172Z   GitCommit:        v1.5.3-0-g46365c62
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3627612Z  docker-init:
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3628002Z   Version:          0.19.0
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3628389Z   GitCommit:        de40ad0
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.3663356Z [command]/usr/bin/docker info
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5841439Z Client: Docker Engine - Community
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5842505Z  Version:    29.4.2
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5843387Z  Context:    default
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5843847Z  Debug Mode: false
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5844241Z  Plugins:
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5844598Z   buildx: Docker Buildx (Docker Inc.)
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5845014Z     Version:  v0.39.1
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5845439Z     Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5845927Z   compose: Docker Compose (Docker Inc.)
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5846322Z     Version:  v5.1.3
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5846736Z     Path:     /usr/libexec/docker/cli-plugins/docker-compose
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5847265Z 
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5847508Z Server:
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5847856Z  Containers: 0
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5848281Z   Running: 0
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5848647Z   Paused: 0
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5848976Z   Stopped: 0
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5849323Z  Images: 6
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5849655Z  Server Version: 29.4.2
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5850022Z  Storage Driver: overlayfs
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5850444Z   driver-type: io.containerd.snapshotter.v1
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5850865Z  Logging Driver: json-file
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5851566Z  Cgroup Driver: systemd
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5852298Z  Cgroup Version: 2
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5852638Z  Plugins:
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5852944Z   Volume: local
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5853298Z   Network: bridge host ipvlan macvlan null overlay
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5853790Z   Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5854263Z  CDI spec directories:
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5854889Z   /etc/cdi
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5855311Z   /var/run/cdi
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5855636Z  Swarm: inactive
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5855990Z  Runtimes: io.containerd.runc.v2 runc
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5856405Z  Default Runtime: runc
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5856746Z  Init Binary: docker-init
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5857205Z  containerd version: 4c315d1b6e22360ebab31214e9e4302f503988df
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5857661Z  runc version: v1.5.3-0-g46365c62
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5858043Z  init version: de40ad0
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5858391Z  Security Options:
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5858732Z   apparmor
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5859042Z   seccomp
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5859349Z    Profile: builtin
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5859684Z   cgroupns
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5860026Z  Kernel Version: 7.0.0-1024-azure
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5860421Z  Operating System: Ubuntu 26.04.1 LTS
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5860997Z  OSType: linux
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5861352Z  Architecture: x86_64
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5861689Z  CPUs: 4
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5862020Z  Total Memory: 15.61GiB
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5862364Z  Name: runnervmee2he
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5862707Z  ID: 3d8763d9-c6e9-43a7-a15e-f93fc45e1dc5
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5863254Z  Docker Root Dir: /var/lib/docker
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5863622Z  Debug Mode: false
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5864048Z  Username: githubactions
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5864398Z  Experimental: false
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5864739Z  Insecure Registries:
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5870178Z   ::1/128
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5870733Z   127.0.0.0/8
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5871265Z  Live Restore Enabled: false
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5871658Z  Firewall Backend: iptables
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5871948Z 
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.5873022Z ##[endgroup]
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.6544460Z ##[group]Buildx version
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.6559772Z [command]/usr/bin/docker buildx version
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7437785Z github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7465453Z ##[endgroup]
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7630249Z ##[group]Inspecting default docker context
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7781687Z [
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7782017Z   {
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7782212Z     "Name": "default",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7782451Z     "Metadata": {},
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7783152Z     "Endpoints": {
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7783361Z       "docker": {
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7783574Z         "Host": "unix:///var/run/docker.sock",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7783864Z         "SkipTLSVerify": false
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7784084Z       }
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7784248Z     },
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7784426Z     "TLSMaterial": {},
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7784650Z     "Storage": {
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7784874Z       "MetadataPath": "<IN MEMORY>",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7785134Z       "TLSPath": "<IN MEMORY>"
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7785371Z     }
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7785539Z   }
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7785722Z ]
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7786270Z ##[endgroup]
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.7786689Z ##[group]Creating a new builder instance
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:46.9080751Z [command]/usr/bin/docker buildx create --name builder-45da3497-3387-4e9c-8a03-2df1ca478361 --driver docker-container --buildkitd-flags --allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host --use
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:47.0694921Z builder-45da3497-3387-4e9c-8a03-2df1ca478361
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:47.0741148Z ##[endgroup]
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:47.0741612Z ##[group]Booting builder
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:47.0766720Z [command]/usr/bin/docker buildx inspect --bootstrap --builder builder-45da3497-3387-4e9c-8a03-2df1ca478361
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:47.1302679Z #1 [internal] booting buildkit
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:47.2808391Z #1 pulling image moby/buildkit:buildx-stable-1
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:50.1341826Z #1 pulling image moby/buildkit:buildx-stable-1 3.0s done
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:51.0763254Z #1 creating container buildx_buildkit_builder-45da3497-3387-4e9c-8a03-2df1ca4783610
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.4642756Z #1 creating container buildx_buildkit_builder-45da3497-3387-4e9c-8a03-2df1ca4783610 4.4s done
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.4935285Z #1 DONE 8.3s
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5198624Z Name:          builder-45da3497-3387-4e9c-8a03-2df1ca478361
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5198918Z Driver:        docker-container
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5199078Z Last Activity: 2026-12-18 16:18:46 +0000 UTC
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5199226Z 
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5199273Z Nodes:
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5199430Z Name:                  builder-45da3497-3387-4e9c-8a03-2df1ca4783610
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5199640Z Endpoint:              unix:///var/run/docker.sock
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5199820Z Status:                running
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5200123Z BuildKit daemon flags: --allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5200419Z BuildKit version:      v0.35.2
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5200643Z Platforms:             linux/amd64, linux/amd64/v2, linux/amd64/v3, linux/amd64/v4, linux/386
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5200879Z Labels:
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5201191Z  org.mobyproject.buildkit.worker.executor:         oci
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5201423Z  org.mobyproject.buildkit.worker.hostname:         74774e68fc57
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5201656Z  org.mobyproject.buildkit.worker.network:          host
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5201885Z  org.mobyproject.buildkit.worker.oci.process-mode: sandbox
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5202129Z  org.mobyproject.buildkit.worker.selinux.enabled:  false
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5202363Z  org.mobyproject.buildkit.worker.snapshotter:      overlayfs
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5202558Z GC Policy rule#0:
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5202787Z  All:            false
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5203005Z  Filters:        type==source.local type==exec.cachemount type==source.git.checkout
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5203231Z  Keep Duration:  48h0m0s
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5203362Z  Max Used Space: 488.3MiB
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5203495Z GC Policy rule#1:
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5203614Z  All:            false
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5203746Z  Keep Duration:  1440h0m0s
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5203959Z  Reserved Space: 9.313GiB
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5204096Z  Max Used Space: 93.13GiB
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5204226Z  Min Free Space: 27.01GiB
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5204355Z GC Policy rule#2:
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5204468Z  All:            false
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5204592Z  Reserved Space: 9.313GiB
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5204722Z  Max Used Space: 93.13GiB
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5205353Z  Min Free Space: 27.01GiB
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5205536Z GC Policy rule#3:
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5205710Z  All:            true
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5205956Z  Reserved Space: 9.313GiB
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5206145Z  Max Used Space: 93.13GiB
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5206362Z  Min Free Space: 27.01GiB
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.5257925Z ##[endgroup]
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6108272Z ##[group]Inspect builder
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6111947Z {
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6113582Z   "nodes": [
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6114306Z     {
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6115518Z       "name": "builder-45da3497-3387-4e9c-8a03-2df1ca4783610",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6116133Z       "endpoint": "unix:///var/run/docker.sock",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6116999Z       "status": "running",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6117855Z       "buildkitd-flags": "--allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6118243Z       "buildkit": "v0.35.2",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6118666Z       "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/amd64/v4,linux/386",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6118901Z       "features": {
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6119082Z         "Automatically load images to the Docker Engine image store": true,
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6119423Z         "Cache export": true,
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6119655Z         "Direct push": true,
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6119801Z         "Docker exporter": true,
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6119951Z         "Multi-platform build": true,
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6120177Z         "OCI exporter": true
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6120384Z       },
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6121183Z       "labels": {
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6121423Z         "org.mobyproject.buildkit.worker.executor": "oci",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6121771Z         "org.mobyproject.buildkit.worker.hostname": "74774e68fc57",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6122140Z         "org.mobyproject.buildkit.worker.network": "host",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6122423Z         "org.mobyproject.buildkit.worker.oci.process-mode": "sandbox",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6122682Z         "org.mobyproject.buildkit.worker.selinux.enabled": "false",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6123036Z         "org.mobyproject.buildkit.worker.snapshotter": "overlayfs"
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6123237Z       },
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6123346Z       "gcPolicy": [
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6123464Z         {
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6123642Z           "all": false,
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6123771Z           "filter": [
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6123980Z             "type==source.local type==exec.cachemount type==source.git.checkout"
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6124185Z           ],
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6124330Z           "keepDuration": "48h0m0s",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6124537Z           "maxUsedSpace": "488.3MiB"
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6124693Z         },
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6124800Z         {
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6124902Z           "all": false,
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6125061Z           "keepDuration": "1440h0m0s",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6125289Z           "reservedSpace": "9.313GiB",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6125438Z           "maxUsedSpace": "93.13GiB",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6125585Z           "minFreeSpace": "27.01GiB"
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6125721Z         },
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6125821Z         {
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6125999Z           "all": false,
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6126150Z           "reservedSpace": "9.313GiB",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6126311Z           "maxUsedSpace": "93.13GiB",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6126463Z           "minFreeSpace": "27.01GiB"
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6126616Z         },
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6126771Z         {
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6126905Z           "all": true,
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6127053Z           "reservedSpace": "9.313GiB",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6127207Z           "maxUsedSpace": "93.13GiB",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6127352Z           "minFreeSpace": "27.01GiB"
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6127492Z         }
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6127660Z       ]
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6127760Z     }
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6127858Z   ],
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6127998Z   "name": "builder-45da3497-3387-4e9c-8a03-2df1ca478361",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6128200Z   "driver": "docker-container",
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6128453Z   "lastActivity": "2026-12-18T16:18:46.000Z"
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6128770Z }
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6129049Z ##[endgroup]
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6129354Z ##[group]BuildKit version
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6129534Z builder-45da3497-3387-4e9c-8a03-2df1ca4783610: v0.35.2
+Build semgrep-worker	Set up Docker Buildx	2026-12-18T16:18:55.6129808Z ##[endgroup]
+Build semgrep-worker	Build	﻿2026-12-18T16:18:55.6267987Z ##[group]Run docker/build-push-action@v6
+Build semgrep-worker	Build	2026-12-18T16:18:55.6268160Z with:
+Build semgrep-worker	Build	2026-12-18T16:18:55.6268281Z   context: services/scanners
+Build semgrep-worker	Build	2026-12-18T16:18:55.6268434Z   file: services/scanners/semgrep/Dockerfile
+Build semgrep-worker	Build	2026-12-18T16:18:55.6268600Z   platforms: linux/amd64
+Build semgrep-worker	Build	2026-12-18T16:18:55.6268730Z   load: true
+Build semgrep-worker	Build	2026-12-18T16:18:55.6268844Z   push: false
+Build semgrep-worker	Build	2026-12-18T16:18:55.6269079Z   tags: ghcr.io/masters-2026-team-10/securehub-semgrep-worker:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build semgrep-worker	Build	2026-12-18T16:18:55.6269353Z   build-args: OS_UPDATES_DATE=2026-12-18
+Build semgrep-worker	Build	2026-12-18T16:18:55.6269753Z   labels: org.opencontainers.image.source=https://github.com/Masters-2026-Team-10/SecureHub
+Build semgrep-worker	Build	org.opencontainers.image.revision=bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build semgrep-worker	Build	
+Build semgrep-worker	Build	2026-12-18T16:18:55.6270168Z   cache-from: type=gha,scope=semgrep-worker
+Build semgrep-worker	Build	2026-12-18T16:18:55.6270383Z   cache-to: type=gha,scope=semgrep-worker,mode=max,ignore-error=true
+Build semgrep-worker	Build	2026-12-18T16:18:55.6270584Z   no-cache: false
+Build semgrep-worker	Build	2026-12-18T16:18:55.6270702Z   pull: false
+Build semgrep-worker	Build	2026-12-18T16:18:55.6272402Z   github-token: ***
+Build semgrep-worker	Build	2026-12-18T16:18:55.6272524Z env:
+Build semgrep-worker	Build	2026-12-18T16:18:55.6272643Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build semgrep-worker	Build	2026-12-18T16:18:55.6272804Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build semgrep-worker	Build	2026-12-18T16:18:55.6272952Z   HELM_VERSION: v4.3.2
+Build semgrep-worker	Build	2026-12-18T16:18:55.6273081Z   NAMESPACE: securehub
+Build semgrep-worker	Build	2026-12-18T16:18:55.6273215Z   CHARTS: infrastructure/kubernetes/charts
+Build semgrep-worker	Build	2026-12-18T16:18:55.6273405Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build semgrep-worker	Build	2026-12-18T16:18:55.6273564Z   PUSH: true
+Build semgrep-worker	Build	2026-12-18T16:18:55.6273737Z ##[endgroup]
+Build semgrep-worker	Build	2026-12-18T16:18:55.7806997Z (node:2726) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build semgrep-worker	Build	2026-12-18T16:18:55.7807643Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build semgrep-worker	Build	2026-12-18T16:18:55.7819083Z ##[group]GitHub Actions runtime token ACs
+Build semgrep-worker	Build	2026-12-18T16:18:55.7824656Z refs/heads/master: read/write
+Build semgrep-worker	Build	2026-12-18T16:18:55.7825184Z ##[endgroup]
+Build semgrep-worker	Build	2026-12-18T16:18:55.7825433Z ##[group]Docker info
+Build semgrep-worker	Build	2026-12-18T16:18:55.7859336Z [command]/usr/bin/docker version
+Build semgrep-worker	Build	2026-12-18T16:18:55.8034720Z Client: Docker Engine - Community
+Build semgrep-worker	Build	2026-12-18T16:18:55.8035360Z  Version:           29.4.2
+Build semgrep-worker	Build	2026-12-18T16:18:55.8035833Z  API version:       1.54
+Build semgrep-worker	Build	2026-12-18T16:18:55.8036908Z  Go version:        go1.26.2
+Build semgrep-worker	Build	2026-12-18T16:18:55.8037249Z  Git commit:        055a478
+Build semgrep-worker	Build	2026-12-18T16:18:55.8037582Z  Built:             Fri May  1 10:24:04 2026
+Build semgrep-worker	Build	2026-12-18T16:18:55.8037867Z  OS/Arch:           linux/amd64
+Build semgrep-worker	Build	2026-12-18T16:18:55.8038124Z  Context:           default
+Build semgrep-worker	Build	2026-12-18T16:18:55.8038312Z 
+Build semgrep-worker	Build	2026-12-18T16:18:55.8038484Z Server: Docker Engine - Community
+Build semgrep-worker	Build	2026-12-18T16:18:55.8038740Z  Engine:
+Build semgrep-worker	Build	2026-12-18T16:18:55.8038961Z   Version:          29.4.2
+Build semgrep-worker	Build	2026-12-18T16:18:55.8039250Z   API version:      1.54 (minimum version 1.40)
+Build semgrep-worker	Build	2026-12-18T16:18:55.8039523Z   Go version:       go1.26.2
+Build semgrep-worker	Build	2026-12-18T16:18:55.8039765Z   Git commit:       d329809
+Build semgrep-worker	Build	2026-12-18T16:18:55.8040017Z   Built:            Fri May  1 10:24:04 2026
+Build semgrep-worker	Build	2026-12-18T16:18:55.8040277Z   OS/Arch:          linux/amd64
+Build semgrep-worker	Build	2026-12-18T16:18:55.8040533Z   Experimental:     false
+Build semgrep-worker	Build	2026-12-18T16:18:55.8040769Z  containerd:
+Build semgrep-worker	Build	2026-12-18T16:18:55.8041192Z   Version:          v2.4.3
+Build semgrep-worker	Build	2026-12-18T16:18:55.8041490Z   GitCommit:        4c315d1b6e22360ebab31214e9e4302f503988df
+Build semgrep-worker	Build	2026-12-18T16:18:55.8041773Z  runc:
+Build semgrep-worker	Build	2026-12-18T16:18:55.8041989Z   Version:          1.5.3
+Build semgrep-worker	Build	2026-12-18T16:18:55.8042236Z   GitCommit:        v1.5.3-0-g46365c62
+Build semgrep-worker	Build	2026-12-18T16:18:55.8042493Z  docker-init:
+Build semgrep-worker	Build	2026-12-18T16:18:55.8042715Z   Version:          0.19.0
+Build semgrep-worker	Build	2026-12-18T16:18:55.8042952Z   GitCommit:        de40ad0
+Build semgrep-worker	Build	2026-12-18T16:18:55.8074865Z [command]/usr/bin/docker info
+Build semgrep-worker	Build	2026-12-18T16:18:55.8601837Z Client: Docker Engine - Community
+Build semgrep-worker	Build	2026-12-18T16:18:55.8611553Z  Version:    29.4.2
+Build semgrep-worker	Build	2026-12-18T16:18:55.8641529Z  Context:    default
+Build semgrep-worker	Build	2026-12-18T16:18:55.8641838Z  Debug Mode: false
+Build semgrep-worker	Build	2026-12-18T16:18:55.8642044Z  Plugins:
+Build semgrep-worker	Build	2026-12-18T16:18:55.8642247Z   buildx: Docker Buildx (Docker Inc.)
+Build semgrep-worker	Build	2026-12-18T16:18:55.8642497Z     Version:  v0.39.1
+Build semgrep-worker	Build	2026-12-18T16:18:55.8643352Z     Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+Build semgrep-worker	Build	2026-12-18T16:18:55.8643668Z   compose: Docker Compose (Docker Inc.)
+Build semgrep-worker	Build	2026-12-18T16:18:55.8643907Z     Version:  v5.1.3
+Build semgrep-worker	Build	2026-12-18T16:18:55.8644161Z     Path:     /usr/libexec/docker/cli-plugins/docker-compose
+Build semgrep-worker	Build	2026-12-18T16:18:55.8644378Z 
+Build semgrep-worker	Build	2026-12-18T16:18:55.8644454Z Server:
+Build semgrep-worker	Build	2026-12-18T16:18:55.8644627Z  Containers: 1
+Build semgrep-worker	Build	2026-12-18T16:18:55.8644808Z   Running: 1
+Build semgrep-worker	Build	2026-12-18T16:18:55.8644983Z   Paused: 0
+Build semgrep-worker	Build	2026-12-18T16:18:55.8645157Z   Stopped: 0
+Build semgrep-worker	Build	2026-12-18T16:18:55.8645329Z  Images: 7
+Build semgrep-worker	Build	2026-12-18T16:18:55.8645506Z  Server Version: 29.4.2
+Build semgrep-worker	Build	2026-12-18T16:18:55.8645718Z  Storage Driver: overlayfs
+Build semgrep-worker	Build	2026-12-18T16:18:55.8645955Z   driver-type: io.containerd.snapshotter.v1
+Build semgrep-worker	Build	2026-12-18T16:18:55.8646230Z  Logging Driver: json-file
+Build semgrep-worker	Build	2026-12-18T16:18:55.8646445Z  Cgroup Driver: systemd
+Build semgrep-worker	Build	2026-12-18T16:18:55.8646648Z  Cgroup Version: 2
+Build semgrep-worker	Build	2026-12-18T16:18:55.8646848Z  Plugins:
+Build semgrep-worker	Build	2026-12-18T16:18:55.8647023Z   Volume: local
+Build semgrep-worker	Build	2026-12-18T16:18:55.8647243Z   Network: bridge host ipvlan macvlan null overlay
+Build semgrep-worker	Build	2026-12-18T16:18:55.8647614Z   Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+Build semgrep-worker	Build	2026-12-18T16:18:55.8647947Z  CDI spec directories:
+Build semgrep-worker	Build	2026-12-18T16:18:55.8648137Z   /etc/cdi
+Build semgrep-worker	Build	2026-12-18T16:18:55.8648301Z   /var/run/cdi
+Build semgrep-worker	Build	2026-12-18T16:18:55.8648474Z  Swarm: inactive
+Build semgrep-worker	Build	2026-12-18T16:18:55.8648676Z  Runtimes: io.containerd.runc.v2 runc
+Build semgrep-worker	Build	2026-12-18T16:18:55.8648921Z  Default Runtime: runc
+Build semgrep-worker	Build	2026-12-18T16:18:55.8649126Z  Init Binary: docker-init
+Build semgrep-worker	Build	2026-12-18T16:18:55.8649398Z  containerd version: 4c315d1b6e22360ebab31214e9e4302f503988df
+Build semgrep-worker	Build	2026-12-18T16:18:55.8649719Z  runc version: v1.5.3-0-g46365c62
+Build semgrep-worker	Build	2026-12-18T16:18:55.8649952Z  init version: de40ad0
+Build semgrep-worker	Build	2026-12-18T16:18:55.8650149Z  Security Options:
+Build semgrep-worker	Build	2026-12-18T16:18:55.8650344Z   apparmor
+Build semgrep-worker	Build	2026-12-18T16:18:55.8650515Z   seccomp
+Build semgrep-worker	Build	2026-12-18T16:18:55.8650685Z    Profile: builtin
+Build semgrep-worker	Build	2026-12-18T16:18:55.8650870Z   cgroupns
+Build semgrep-worker	Build	2026-12-18T16:18:55.8651214Z  Kernel Version: 7.0.0-1024-azure
+Build semgrep-worker	Build	2026-12-18T16:18:55.8651436Z  Operating System: Ubuntu 26.04.1 LTS
+Build semgrep-worker	Build	2026-12-18T16:18:55.8651666Z  OSType: linux
+Build semgrep-worker	Build	2026-12-18T16:18:55.8651848Z  Architecture: x86_64
+Build semgrep-worker	Build	2026-12-18T16:18:55.8652044Z  CPUs: 4
+Build semgrep-worker	Build	2026-12-18T16:18:55.8652231Z  Total Memory: 15.61GiB
+Build semgrep-worker	Build	2026-12-18T16:18:55.8652419Z  Name: runnervmee2he
+Build semgrep-worker	Build	2026-12-18T16:18:55.8652631Z  ID: 3d8763d9-c6e9-43a7-a15e-f93fc45e1dc5
+Build semgrep-worker	Build	2026-12-18T16:18:55.8652893Z  Docker Root Dir: /var/lib/docker
+Build semgrep-worker	Build	2026-12-18T16:18:55.8653117Z  Debug Mode: false
+Build semgrep-worker	Build	2026-12-18T16:18:55.8653313Z  Username: githubactions
+Build semgrep-worker	Build	2026-12-18T16:18:55.8653530Z  Experimental: false
+Build semgrep-worker	Build	2026-12-18T16:18:55.8653738Z  Insecure Registries:
+Build semgrep-worker	Build	2026-12-18T16:18:55.8653966Z   ::1/128
+Build semgrep-worker	Build	2026-12-18T16:18:55.8654133Z   127.0.0.0/8
+Build semgrep-worker	Build	2026-12-18T16:18:55.8654324Z  Live Restore Enabled: false
+Build semgrep-worker	Build	2026-12-18T16:18:55.8654570Z  Firewall Backend: iptables
+Build semgrep-worker	Build	2026-12-18T16:18:55.8654708Z 
+Build semgrep-worker	Build	2026-12-18T16:18:55.8655065Z ##[endgroup]
+Build semgrep-worker	Build	2026-12-18T16:18:55.8655420Z ##[group]Proxy configuration
+Build semgrep-worker	Build	2026-12-18T16:18:55.8655650Z No proxy configuration found
+Build semgrep-worker	Build	2026-12-18T16:18:55.8655988Z ##[endgroup]
+Build semgrep-worker	Build	2026-12-18T16:18:55.9256061Z ##[group]Buildx version
+Build semgrep-worker	Build	2026-12-18T16:18:55.9272755Z [command]/usr/bin/docker buildx version
+Build semgrep-worker	Build	2026-12-18T16:18:55.9706913Z github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+Build semgrep-worker	Build	2026-12-18T16:18:55.9744133Z ##[endgroup]
+Build semgrep-worker	Build	2026-12-18T16:18:55.9744472Z ##[group]Builder info
+Build semgrep-worker	Build	2026-12-18T16:18:56.0532840Z {
+Build semgrep-worker	Build	2026-12-18T16:18:56.0533085Z   "nodes": [
+Build semgrep-worker	Build	2026-12-18T16:18:56.0533508Z     {
+Build semgrep-worker	Build	2026-12-18T16:18:56.0533754Z       "name": "builder-45da3497-3387-4e9c-8a03-2df1ca4783610",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0534039Z       "endpoint": "unix:///var/run/docker.sock",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0534324Z       "status": "running",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0534696Z       "buildkitd-flags": "--allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0535437Z       "buildkit": "v0.35.2",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0535721Z       "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/amd64/v4,linux/386",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0536000Z       "features": {
+Build semgrep-worker	Build	2026-12-18T16:18:56.0536455Z         "Automatically load images to the Docker Engine image store": true,
+Build semgrep-worker	Build	2026-12-18T16:18:56.0536774Z         "Cache export": true,
+Build semgrep-worker	Build	2026-12-18T16:18:56.0537008Z         "Direct push": true,
+Build semgrep-worker	Build	2026-12-18T16:18:56.0537229Z         "Docker exporter": true,
+Build semgrep-worker	Build	2026-12-18T16:18:56.0537446Z         "Multi-platform build": true,
+Build semgrep-worker	Build	2026-12-18T16:18:56.0537728Z         "OCI exporter": true
+Build semgrep-worker	Build	2026-12-18T16:18:56.0537952Z       },
+Build semgrep-worker	Build	2026-12-18T16:18:56.0538152Z       "labels": {
+Build semgrep-worker	Build	2026-12-18T16:18:56.0538388Z         "org.mobyproject.buildkit.worker.executor": "oci",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0538685Z         "org.mobyproject.buildkit.worker.hostname": "74774e68fc57",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0539024Z         "org.mobyproject.buildkit.worker.network": "host",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0539363Z         "org.mobyproject.buildkit.worker.oci.process-mode": "sandbox",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0553794Z         "org.mobyproject.buildkit.worker.selinux.enabled": "false",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0554183Z         "org.mobyproject.buildkit.worker.snapshotter": "overlayfs"
+Build semgrep-worker	Build	2026-12-18T16:18:56.0554410Z       },
+Build semgrep-worker	Build	2026-12-18T16:18:56.0554543Z       "gcPolicy": [
+Build semgrep-worker	Build	2026-12-18T16:18:56.0554675Z         {
+Build semgrep-worker	Build	2026-12-18T16:18:56.0554789Z           "all": false,
+Build semgrep-worker	Build	2026-12-18T16:18:56.0554914Z           "filter": [
+Build semgrep-worker	Build	2026-12-18T16:18:56.0555117Z             "type==source.local type==exec.cachemount type==source.git.checkout"
+Build semgrep-worker	Build	2026-12-18T16:18:56.0555346Z           ],
+Build semgrep-worker	Build	2026-12-18T16:18:56.0555467Z           "keepDuration": "48h0m0s",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0555621Z           "maxUsedSpace": "488.3MiB"
+Build semgrep-worker	Build	2026-12-18T16:18:56.0555760Z         },
+Build semgrep-worker	Build	2026-12-18T16:18:56.0555867Z         {
+Build semgrep-worker	Build	2026-12-18T16:18:56.0555977Z           "all": false,
+Build semgrep-worker	Build	2026-12-18T16:18:56.0556133Z           "keepDuration": "1440h0m0s",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0556290Z           "reservedSpace": "9.313GiB",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0556441Z           "maxUsedSpace": "93.13GiB",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0556599Z           "minFreeSpace": "27.01GiB"
+Build semgrep-worker	Build	2026-12-18T16:18:56.0556738Z         },
+Build semgrep-worker	Build	2026-12-18T16:18:56.0556843Z         {
+Build semgrep-worker	Build	2026-12-18T16:18:56.0556966Z           "all": false,
+Build semgrep-worker	Build	2026-12-18T16:18:56.0557092Z           "reservedSpace": "9.313GiB",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0557290Z           "maxUsedSpace": "93.13GiB",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0557529Z           "minFreeSpace": "27.01GiB"
+Build semgrep-worker	Build	2026-12-18T16:18:56.0557670Z         },
+Build semgrep-worker	Build	2026-12-18T16:18:56.0557775Z         {
+Build semgrep-worker	Build	2026-12-18T16:18:56.0557943Z           "all": true,
+Build semgrep-worker	Build	2026-12-18T16:18:56.0558141Z           "reservedSpace": "9.313GiB",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0558298Z           "maxUsedSpace": "93.13GiB",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0558444Z           "minFreeSpace": "27.01GiB"
+Build semgrep-worker	Build	2026-12-18T16:18:56.0558580Z         }
+Build semgrep-worker	Build	2026-12-18T16:18:56.0558686Z       ]
+Build semgrep-worker	Build	2026-12-18T16:18:56.0558787Z     }
+Build semgrep-worker	Build	2026-12-18T16:18:56.0558898Z   ],
+Build semgrep-worker	Build	2026-12-18T16:18:56.0559055Z   "name": "builder-45da3497-3387-4e9c-8a03-2df1ca478361",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0559362Z   "driver": "docker-container",
+Build semgrep-worker	Build	2026-12-18T16:18:56.0559519Z   "lastActivity": "2026-12-18T16:18:46.000Z"
+Build semgrep-worker	Build	2026-12-18T16:18:56.0559674Z }
+Build semgrep-worker	Build	2026-12-18T16:18:56.0560085Z ##[endgroup]
+Build semgrep-worker	Build	2026-12-18T16:18:56.1865277Z [command]/usr/bin/docker buildx build --build-arg OS_UPDATES_DATE=2026-12-18 --cache-from type=gha,scope=semgrep-worker --cache-to type=gha,scope=semgrep-worker,mode=max,ignore-error=true --file services/scanners/semgrep/Dockerfile --iidfile /home/runner/work/_temp/docker-actions-toolkit-wRJ6aG/build-iidfile-ccc7117ab0.txt --label org.opencontainers.image.source=https://github.com/Masters-2026-Team-10/SecureHub --label org.opencontainers.image.revision=bf6f17036cea6ddb548fb47d4fda3779f6ebfea0 --platform linux/amd64 --tag ghcr.io/masters-2026-team-10/securehub-semgrep-worker:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0 --load --metadata-file /home/runner/work/_temp/docker-actions-toolkit-wRJ6aG/build-metadata-6932842e3c.json services/scanners
+Build semgrep-worker	Build	2026-12-18T16:18:56.4345775Z #0 building with "builder-45da3497-3387-4e9c-8a03-2df1ca478361" instance using docker-container driver
+Build semgrep-worker	Build	2026-12-18T16:18:56.4346078Z 
+Build semgrep-worker	Build	2026-12-18T16:18:56.4346160Z #1 [internal] load build definition from Dockerfile
+Build semgrep-worker	Build	2026-12-18T16:18:56.4346717Z #1 transferring dockerfile: 1.15kB done
+Build semgrep-worker	Build	2026-12-18T16:18:56.4346934Z #1 DONE 0.0s
+Build semgrep-worker	Build	2026-12-18T16:18:56.4346999Z 
+Build semgrep-worker	Build	2026-12-18T16:18:56.4347102Z #2 [auth] semgrep/semgrep:pull token for registry-1.docker.io
+Build semgrep-worker	Build	2026-12-18T16:18:56.5846509Z #2 DONE 0.0s
+Build semgrep-worker	Build	2026-12-18T16:18:56.5846676Z 
+Build semgrep-worker	Build	2026-12-18T16:18:56.5846846Z #3 [internal] load metadata for docker.io/semgrep/semgrep:1.187.0
+Build semgrep-worker	Build	2026-12-18T16:18:56.9080019Z #3 DONE 0.6s
+Build semgrep-worker	Build	2026-12-18T16:18:57.0847812Z 
+Build semgrep-worker	Build	2026-12-18T16:18:57.0849348Z #4 [internal] load .dockerignore
+Build semgrep-worker	Build	2026-12-18T16:18:57.0849584Z #4 transferring context: 2B done
+Build semgrep-worker	Build	2026-12-18T16:18:57.0849730Z #4 DONE 0.0s
+Build semgrep-worker	Build	2026-12-18T16:18:57.0849799Z 
+Build semgrep-worker	Build	2026-12-18T16:18:57.0849853Z #5 [internal] load build context
+Build semgrep-worker	Build	2026-12-18T16:18:57.0850029Z #5 DONE 0.0s
+Build semgrep-worker	Build	2026-12-18T16:18:57.0850097Z 
+Build semgrep-worker	Build	2026-12-18T16:18:57.0850314Z #6 [1/9] FROM docker.io/semgrep/semgrep:1.187.0@sha256:0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062
+Build semgrep-worker	Build	2026-12-18T16:18:57.0850757Z #6 resolve docker.io/semgrep/semgrep:1.187.0@sha256:0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062 done
+Build semgrep-worker	Build	2026-12-18T16:18:57.0851313Z #6 DONE 0.0s
+Build semgrep-worker	Build	2026-12-18T16:18:57.0851410Z 
+Build semgrep-worker	Build	2026-12-18T16:18:57.0851537Z #7 importing cache manifest from gha:5266914214480761140
+Build semgrep-worker	Build	2026-12-18T16:18:57.1617589Z #7 DONE 0.2s
+Build semgrep-worker	Build	2026-12-18T16:18:57.3454497Z 
+Build semgrep-worker	Build	2026-12-18T16:18:57.3455148Z #5 [internal] load build context
+Build semgrep-worker	Build	2026-12-18T16:18:57.3455529Z #5 transferring context: 588.12kB 0.0s done
+Build semgrep-worker	Build	2026-12-18T16:18:57.3455793Z #5 DONE 0.0s
+Build semgrep-worker	Build	2026-12-18T16:18:57.3455892Z 
+Build semgrep-worker	Build	2026-12-18T16:18:57.3455978Z #8 [2/9] WORKDIR /app
+Build semgrep-worker	Build	2026-12-18T16:18:57.3456165Z #8 CACHED
+Build semgrep-worker	Build	2026-12-18T16:18:57.3456255Z 
+Build semgrep-worker	Build	2026-12-18T16:18:57.3456420Z #9 [5/9] COPY runtime.py securehub_messaging.py scanner_telemetry.py ./
+Build semgrep-worker	Build	2026-12-18T16:18:57.3456666Z #9 CACHED
+Build semgrep-worker	Build	2026-12-18T16:18:57.3456732Z 
+Build semgrep-worker	Build	2026-12-18T16:18:57.3456800Z #10 [6/9] COPY semgrep/worker.py ./worker.py
+Build semgrep-worker	Build	2026-12-18T16:18:57.3456958Z #10 CACHED
+Build semgrep-worker	Build	2026-12-18T16:18:57.3457021Z 
+Build semgrep-worker	Build	2026-12-18T16:18:57.3457103Z #11 [7/9] COPY semgrep/rules/securehub/ /rules/securehub/
+Build semgrep-worker	Build	2026-12-18T16:18:57.3457292Z #11 CACHED
+Build semgrep-worker	Build	2026-12-18T16:18:57.3457349Z 
+Build semgrep-worker	Build	2026-12-18T16:18:57.3457579Z #12 [3/9] RUN apk upgrade --no-cache &&     python3 -m pip install --no-cache-dir --break-system-packages --no-deps mcp==1.30.0
+Build semgrep-worker	Build	2026-12-18T16:18:57.3457868Z #12 CACHED
+Build semgrep-worker	Build	2026-12-18T16:18:57.3457928Z 
+Build semgrep-worker	Build	2026-12-18T16:18:57.3458218Z #13 [4/9] RUN python3 -m pip install --no-cache-dir --target=/opt/securehub-python pika==1.4.4     opentelemetry-sdk==1.45.2 opentelemetry-exporter-otlp-proto-http==1.45.2
+Build semgrep-worker	Build	2026-12-18T16:18:57.3458586Z #13 CACHED
+Build semgrep-worker	Build	2026-12-18T16:18:57.3458646Z 
+Build semgrep-worker	Build	2026-12-18T16:18:57.3458714Z #14 [8/9] COPY semgrep/rules/gitlab/ /rules/gitlab/
+Build semgrep-worker	Build	2026-12-18T16:18:57.3458877Z #14 CACHED
+Build semgrep-worker	Build	2026-12-18T16:18:57.3458941Z 
+Build semgrep-worker	Build	2026-12-18T16:18:57.3459120Z #15 [9/9] COPY semgrep/rules/gitlab/GITLAB-LICENSE.txt semgrep/rules/gitlab/APACHE-2.0-LICENSE.txt /licenses/
+Build semgrep-worker	Build	2026-12-18T16:18:57.3925906Z #15 CACHED
+Build semgrep-worker	Build	2026-12-18T16:18:57.5387394Z 
+Build semgrep-worker	Build	2026-12-18T16:18:57.5388067Z #16 exporting to oci image format
+Build semgrep-worker	Build	2026-12-18T16:18:57.5388445Z #16 exporting layers done
+Build semgrep-worker	Build	2026-12-18T16:18:57.5388860Z #16 exporting manifest sha256:0fd4a79d0cee55982c56cfa9c9f6c103accdd9b87aa202b6b5ff591d2e85534a done
+Build semgrep-worker	Build	2026-12-18T16:18:57.5389492Z #16 exporting config sha256:92699e6d121aad2ad329bbb9870bf061c8ea4f248c19c55768a93ab401b75056 done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8097143Z #16 ...
+Build semgrep-worker	Build	2026-12-18T16:19:02.8097348Z 
+Build semgrep-worker	Build	2026-12-18T16:19:02.8097605Z #15 [9/9] COPY semgrep/rules/gitlab/GITLAB-LICENSE.txt semgrep/rules/gitlab/APACHE-2.0-LICENSE.txt /licenses/
+Build semgrep-worker	Build	2026-12-18T16:19:02.8098092Z #15 sha256:e7b960751b9b52b935dadab2ad9936ed3ee40fd4afea43e1111bf044c8555dc6 99B / 99B 0.1s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8098464Z #15 sha256:e19cecab2eae9600b104560fbbfa8cee15b6b6296e34e4be391d82323186432f 4.88kB / 4.88kB 0.2s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8099320Z #15 sha256:5529fbea8a0e95eea803734007dbe50821c6bb0cf09bbd4993a711d13de45bd9 179.37MB / 179.37MB 5.4s
+Build semgrep-worker	Build	2026-12-18T16:19:02.8099758Z #15 sha256:488f8406f71dfdbd1351c44bab6aca6250af37d91fd634366536ac393f9a2915 171B / 171B 0.2s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8100224Z #15 sha256:4d6a84368bcf2483a05b2fea4a2cf77139c6bc7a250aca4b4655ccb00a002666 203B / 203B 0.1s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8100649Z #15 sha256:9ab7503c2055638ebf2827685713c970e3049a0ceb79d67bbc5261a064baa1fe 215.81MB / 215.81MB 5.3s
+Build semgrep-worker	Build	2026-12-18T16:19:02.8101185Z #15 sha256:74c614fb2c68574f50c582dcc9c18c46618bd6ff2019768190aacfb861ce51d2 3.85MB / 3.85MB 0.5s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8101531Z #15 sha256:3efa777ee3254e01861ade93553bb7d519245a33e7af36a92c83b2d486a864fa 149B / 149B 0.2s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8101954Z #15 sha256:bd9ddc54bea929a22b334e73e026d4136e5b73f5cc29942896c72e4ece69b13d 34B / 34B 0.2s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8102301Z #15 sha256:7dc76cb8173d360aa6d8bca73fbddd8faf0b4cc48a40835bba856e3c8bbe650c 93B / 93B 0.2s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8102737Z #15 sha256:0b63aa19122c3cd913c4c20b52ce60b4b5d3f1464b53e6942c81282f3f52b34d 3.02MB / 3.02MB 0.4s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8103096Z #15 sha256:ae61da6e99c5482935d30d35718d0bdf071634bf704d8c8f0a42c5bbe828f3aa 2.88kB / 2.88kB 0.1s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8103520Z #15 sha256:374bf51768903e32610382b8ee79d35988caefa8e8228c57a88183d2f96ea63e 6.63MB / 6.63MB 0.7s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8103871Z #15 sha256:a4324a3ca1171e6de73fbf9868bfec5eb6f2227b41f5edb1a46c6de8b692b562 1.60kB / 1.60kB 0.1s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8104303Z #15 sha256:689a3b7bf840cb4957781c7c904bd6e8fb57cb80214a538dc8192d6600fcde9c 3.12MB / 3.12MB 0.4s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8104661Z #15 sha256:031dea31ebaa04937a005e14ab42956965623b9697e45bddc6629fd66f2d1858 107.98kB / 107.98kB 0.1s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8105091Z #15 sha256:3ca58458230520b4763147ec5ecc84a156bf0e9bf91e4bdc69a5bd4656754668 6.82kB / 6.82kB 0.1s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8105437Z #15 sha256:ac106a63c063dcae58e11c76eb68062505827a9e36251175888cbf1764f29ff6 4.16MB / 4.16MB 0.4s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8105853Z #15 sha256:8ace31b16630578603fdd14d1711da36ba83f8ecfc6466ace83e15cee8007cd5 978B / 978B 0.0s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8106210Z #15 sha256:033e01edd299cf208bbeb603f6b913990603f7ebe4e3d08d0fd37bbc29a39697 1.72kB / 1.72kB 0.1s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8106621Z #15 sha256:89d1a7b50fa36eecde9e4d52da595fe49513400ca2b6f5ea04ff5a01351c41d8 748B / 748B 0.1s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8106999Z #15 sha256:5afa99d3c63aef5404227e73758b95aaabc994ceb1de5d1b163e39e17f5d313f 40.71MB / 40.71MB 0.9s done
+Build semgrep-worker	Build	2026-12-18T16:19:02.8107418Z #15 sha256:ef388a13c44e2a2d5ed111faa6d6b481ddb3e50b96135894948e76d915e1df16 712B / 712B 0.1s done
+Build semgrep-worker	Build	2026-12-18T16:19:03.5594757Z #15 sha256:5529fbea8a0e95eea803734007dbe50821c6bb0cf09bbd4993a711d13de45bd9 179.37MB / 179.37MB 6.0s done
+Build semgrep-worker	Build	2026-12-18T16:19:03.8812261Z #15 sha256:9ab7503c2055638ebf2827685713c970e3049a0ceb79d67bbc5261a064baa1fe 215.81MB / 215.81MB 6.2s done
+Build semgrep-worker	Build	2026-12-18T16:19:03.8816407Z #15 DONE 6.5s
+Build semgrep-worker	Build	2026-12-18T16:19:03.8819501Z 
+Build semgrep-worker	Build	2026-12-18T16:19:03.8835556Z #16 exporting to oci image format
+Build semgrep-worker	Build	2026-12-18T16:19:03.8838613Z #16 sending tarball
+Build semgrep-worker	Build	2026-12-18T16:19:11.5029413Z #16 ...
+Build semgrep-worker	Build	2026-12-18T16:19:11.5029647Z 
+Build semgrep-worker	Build	2026-12-18T16:19:11.5029740Z #17 importing to docker
+Build semgrep-worker	Build	2026-12-18T16:19:11.7242706Z #17 DONE 0.0s
+Build semgrep-worker	Build	2026-12-18T16:19:11.7242858Z 
+Build semgrep-worker	Build	2026-12-18T16:19:11.7242922Z #16 exporting to oci image format
+Build semgrep-worker	Build	2026-12-18T16:19:11.7243102Z #16 sending tarball 7.8s done
+Build semgrep-worker	Build	2026-12-18T16:19:11.7243315Z #16 DONE 14.1s
+Build semgrep-worker	Build	2026-12-18T16:19:11.7243416Z 
+Build semgrep-worker	Build	2026-12-18T16:19:11.7243522Z #18 exporting to GitHub Actions Cache
+Build semgrep-worker	Build	2026-12-18T16:19:11.7243798Z #18 preparing build cache for export 0.1s done
+Build semgrep-worker	Build	2026-12-18T16:19:11.7244027Z #18 sending cache export
+Build semgrep-worker	Build	2026-12-18T16:19:12.9537666Z #18 sending cache export 1.4s done
+Build semgrep-worker	Build	2026-12-18T16:19:12.9538040Z #18 DONE 1.4s
+Build semgrep-worker	Build	2026-12-18T16:19:12.9702602Z 
+Build semgrep-worker	Build	2026-12-18T16:19:12.9703184Z #19 resolving provenance for metadata file
+Build semgrep-worker	Build	2026-12-18T16:19:12.9703518Z #19 DONE 0.0s
+Build semgrep-worker	Build	2026-12-18T16:19:12.9988481Z ##[group]ImageID
+Build semgrep-worker	Build	2026-12-18T16:19:12.9989253Z sha256:0fd4a79d0cee55982c56cfa9c9f6c103accdd9b87aa202b6b5ff591d2e85534a
+Build semgrep-worker	Build	2026-12-18T16:19:12.9989852Z ##[endgroup]
+Build semgrep-worker	Build	2026-12-18T16:19:12.9990208Z ##[group]Digest
+Build semgrep-worker	Build	2026-12-18T16:19:12.9990513Z sha256:0fd4a79d0cee55982c56cfa9c9f6c103accdd9b87aa202b6b5ff591d2e85534a
+Build semgrep-worker	Build	2026-12-18T16:19:12.9991349Z ##[endgroup]
+Build semgrep-worker	Build	2026-12-18T16:19:12.9994517Z ##[group]Metadata
+Build semgrep-worker	Build	2026-12-18T16:19:12.9994735Z {
+Build semgrep-worker	Build	2026-12-18T16:19:12.9994948Z   "buildx.build.provenance": {
+Build semgrep-worker	Build	2026-12-18T16:19:12.9995226Z     "builder": {
+Build semgrep-worker	Build	2026-12-18T16:19:12.9995421Z       "id": ""
+Build semgrep-worker	Build	2026-12-18T16:19:12.9995590Z     },
+Build semgrep-worker	Build	2026-12-18T16:19:12.9995875Z     "buildType": "https://mobyproject.org/buildkit@v1",
+Build semgrep-worker	Build	2026-12-18T16:19:12.9996161Z     "materials": [
+Build semgrep-worker	Build	2026-12-18T16:19:12.9996344Z       {
+Build semgrep-worker	Build	2026-12-18T16:19:12.9996628Z         "uri": "pkg:docker/semgrep/semgrep@1.187.0?platform=linux%2Famd64",
+Build semgrep-worker	Build	2026-12-18T16:19:12.9996966Z         "digest": {
+Build semgrep-worker	Build	2026-12-18T16:19:12.9997271Z           "sha256": "0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062"
+Build semgrep-worker	Build	2026-12-18T16:19:12.9997622Z         }
+Build semgrep-worker	Build	2026-12-18T16:19:12.9997797Z       }
+Build semgrep-worker	Build	2026-12-18T16:19:12.9997962Z     ],
+Build semgrep-worker	Build	2026-12-18T16:19:12.9998125Z     "invocation": {
+Build semgrep-worker	Build	2026-12-18T16:19:12.9998309Z       "configSource": {
+Build semgrep-worker	Build	2026-12-18T16:19:12.9998526Z         "entryPoint": "Dockerfile"
+Build semgrep-worker	Build	2026-12-18T16:19:12.9998745Z       },
+Build semgrep-worker	Build	2026-12-18T16:19:12.9998908Z       "parameters": {
+Build semgrep-worker	Build	2026-12-18T16:19:12.9999130Z         "frontend": "dockerfile.v0",
+Build semgrep-worker	Build	2026-12-18T16:19:12.9999354Z         "args": {
+Build semgrep-worker	Build	2026-12-18T16:19:12.9999556Z           "build-arg:OS_UPDATES_DATE": "2026-12-18",
+Build semgrep-worker	Build	2026-12-18T16:19:12.9999972Z           "label:org.opencontainers.image.revision": "bf6f17036cea6ddb548fb47d4fda3779f6ebfea0",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0000503Z           "label:org.opencontainers.image.source": "https://github.com/Masters-2026-Team-10/SecureHub"
+Build semgrep-worker	Build	2026-12-18T16:19:13.0000884Z         },
+Build semgrep-worker	Build	2026-12-18T16:19:13.0001221Z         "locals": [
+Build semgrep-worker	Build	2026-12-18T16:19:13.0001334Z           {
+Build semgrep-worker	Build	2026-12-18T16:19:13.0001447Z             "name": "context"
+Build semgrep-worker	Build	2026-12-18T16:19:13.0001580Z           },
+Build semgrep-worker	Build	2026-12-18T16:19:13.0001710Z           {
+Build semgrep-worker	Build	2026-12-18T16:19:13.0001873Z             "name": "dockerfile"
+Build semgrep-worker	Build	2026-12-18T16:19:13.0002087Z           }
+Build semgrep-worker	Build	2026-12-18T16:19:13.0002237Z         ],
+Build semgrep-worker	Build	2026-12-18T16:19:13.0002407Z         "root": {
+Build semgrep-worker	Build	2026-12-18T16:19:13.0002584Z           "configSource": {
+Build semgrep-worker	Build	2026-12-18T16:19:13.0002835Z             "path": "Dockerfile"
+Build semgrep-worker	Build	2026-12-18T16:19:13.0003003Z           },
+Build semgrep-worker	Build	2026-12-18T16:19:13.0003111Z           "request": {
+Build semgrep-worker	Build	2026-12-18T16:19:13.0003231Z             "args": {
+Build semgrep-worker	Build	2026-12-18T16:19:13.0003370Z               "build-arg:OS_UPDATES_DATE": "2026-12-18",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0003631Z               "label:org.opencontainers.image.revision": "bf6f17036cea6ddb548fb47d4fda3779f6ebfea0",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0003979Z               "label:org.opencontainers.image.source": "https://github.com/Masters-2026-Team-10/SecureHub",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0004267Z               "vcs:localdir:context": "services/scanners",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0004473Z               "vcs:localdir:dockerfile": "services/scanners/semgrep",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0004706Z               "vcs:revision": "bf6f17036cea6ddb548fb47d4fda3779f6ebfea0",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0004947Z               "vcs:source": "https://github.com/Masters-2026-Team-10/SecureHub"
+Build semgrep-worker	Build	2026-12-18T16:19:13.0005145Z             }
+Build semgrep-worker	Build	2026-12-18T16:19:13.0005255Z           }
+Build semgrep-worker	Build	2026-12-18T16:19:13.0005362Z         },
+Build semgrep-worker	Build	2026-12-18T16:19:13.0005512Z         "compatibilityVersion": 30
+Build semgrep-worker	Build	2026-12-18T16:19:13.0005657Z       },
+Build semgrep-worker	Build	2026-12-18T16:19:13.0005769Z       "environment": {
+Build semgrep-worker	Build	2026-12-18T16:19:13.0005910Z         "dockerfileVersion": "1.29.0",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0006071Z         "github_actor": "github-actions[bot]",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0006257Z         "github_actor_id": "41898282",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0006421Z         "github_event_name": "workflow_dispatch",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0006587Z         "github_event_payload": {
+Build semgrep-worker	Build	2026-12-18T16:19:13.0006729Z           "inputs": {
+Build semgrep-worker	Build	2026-12-18T16:19:13.0006860Z             "environment": "preprod",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0007156Z             "force_all": "true",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0007296Z             "redeploy": "false"
+Build semgrep-worker	Build	2026-12-18T16:19:13.0007427Z           },
+Build semgrep-worker	Build	2026-12-18T16:19:13.0007547Z           "organization": {
+Build semgrep-worker	Build	2026-12-18T16:19:13.0007766Z             "avatar_url": "https://avatars.githubusercontent.com/u/332900676?v=4",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0008089Z             "description": null,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0008310Z             "events_url": "https://api.github.com/orgs/Masters-2026-Team-10/events",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0008579Z             "hooks_url": "https://api.github.com/orgs/Masters-2026-Team-10/hooks",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0008784Z             "id": 332900676,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0008973Z             "issues_url": "https://api.github.com/orgs/Masters-2026-Team-10/issues",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0009188Z             "login": "Masters-2026-Team-10",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0009432Z             "members_url": "https://api.github.com/orgs/Masters-2026-Team-10/members{/member}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0009667Z             "node_id": "O_kgDOE9epRA",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0009944Z             "public_members_url": "https://api.github.com/orgs/Masters-2026-Team-10/public_members{/member}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0010271Z             "repos_url": "https://api.github.com/orgs/Masters-2026-Team-10/repos",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0010515Z             "url": "https://api.github.com/orgs/Masters-2026-Team-10"
+Build semgrep-worker	Build	2026-12-18T16:19:13.0010713Z           },
+Build semgrep-worker	Build	2026-12-18T16:19:13.0010849Z           "ref": "refs/heads/master",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0011200Z           "repository": {
+Build semgrep-worker	Build	2026-12-18T16:19:13.0011413Z             "allow_forking": true,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0011842Z             "archive_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/{archive_format}{/ref}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0012294Z             "archived": false,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0012679Z             "assignees_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/assignees{/user}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0013230Z             "blobs_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/blobs{/sha}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0013813Z             "branches_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/branches{/branch}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0014326Z             "clone_url": "https://github.com/Masters-2026-Team-10/SecureHub.git",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0014742Z             "collaborators_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/collaborators{/collaborator}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0015167Z             "comments_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/comments{/number}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0015531Z             "commits_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/commits{/sha}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0015881Z             "compare_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/compare/{base}...{head}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0016234Z             "contents_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/contents/{+path}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0016576Z             "contributors_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/contributors",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0016835Z             "created_at": "2026-08-15T06:49:45Z",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0016996Z             "custom_properties": {},
+Build semgrep-worker	Build	2026-12-18T16:19:13.0017149Z             "default_branch": "master",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0017397Z             "deployments_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/deployments",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0017662Z             "description": null,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0017805Z             "disabled": false,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0018027Z             "downloads_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/downloads",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0018335Z             "events_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/events",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0018584Z             "fork": false,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0018714Z             "forks": 0,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0018842Z             "forks_count": 0,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0019209Z             "forks_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/forks",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0019453Z             "full_name": "Masters-2026-Team-10/SecureHub",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0019730Z             "git_commits_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/commits{/sha}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0020155Z             "git_refs_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/refs{/sha}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0020481Z             "git_tags_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/tags{/sha}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0020768Z             "git_url": "git://github.com/Masters-2026-Team-10/SecureHub.git",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0021232Z             "has_discussions": false,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0021382Z             "has_downloads": false,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0021530Z             "has_issues": true,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0021696Z             "has_pages": false,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0021855Z             "has_projects": true,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0022037Z             "has_pull_requests": true,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0022205Z             "has_wiki": false,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0022370Z             "homepage": null,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0022611Z             "hooks_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/hooks",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0022932Z             "html_url": "https://github.com/Masters-2026-Team-10/SecureHub",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0023165Z             "id": 1334862201,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0023316Z             "is_template": false,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0024007Z             "issue_comment_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues/comments{/number}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0024427Z             "issue_events_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues/events{/number}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0024808Z             "issues_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues{/number}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0025164Z             "keys_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/keys{/key_id}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0025509Z             "labels_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/labels{/name}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0025768Z             "language": "Python",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0026012Z             "languages_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/languages",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0026279Z             "license": null,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0026538Z             "merges_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/merges",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0026901Z             "milestones_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/milestones{/number}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0027179Z             "mirror_url": null,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0027350Z             "name": "SecureHub",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0027516Z             "node_id": "R_kgDOT5BheQ",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0027921Z             "notifications_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/notifications{?since,all,participating}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0028313Z             "open_issues": 19,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0028488Z             "open_issues_count": 19,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0028653Z             "owner": {
+Build semgrep-worker	Build	2026-12-18T16:19:13.0028881Z               "avatar_url": "https://avatars.githubusercontent.com/u/332900676?v=4",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0029206Z               "events_url": "https://api.github.com/users/Masters-2026-Team-10/events{/privacy}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0029556Z               "followers_url": "https://api.github.com/users/Masters-2026-Team-10/followers",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0029942Z               "following_url": "https://api.github.com/users/Masters-2026-Team-10/following{/other_user}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0030302Z               "gists_url": "https://api.github.com/users/Masters-2026-Team-10/gists{/gist_id}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0030567Z               "gravatar_id": "",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0030775Z               "html_url": "https://github.com/Masters-2026-Team-10",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0031279Z               "id": 332900676,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0031429Z               "login": "Masters-2026-Team-10",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0031626Z               "node_id": "O_kgDOE9epRA",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0031898Z               "organizations_url": "https://api.github.com/users/Masters-2026-Team-10/orgs",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0032354Z               "received_events_url": "https://api.github.com/users/Masters-2026-Team-10/received_events",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0032720Z               "repos_url": "https://api.github.com/users/Masters-2026-Team-10/repos",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0032968Z               "site_admin": false,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0033216Z               "starred_url": "https://api.github.com/users/Masters-2026-Team-10/starred{/owner}{/repo}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0033608Z               "subscriptions_url": "https://api.github.com/users/Masters-2026-Team-10/subscriptions",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0033889Z               "type": "Organization",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0034099Z               "url": "https://api.github.com/users/Masters-2026-Team-10",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0034371Z               "user_view_type": "public"
+Build semgrep-worker	Build	2026-12-18T16:19:13.0034555Z             },
+Build semgrep-worker	Build	2026-12-18T16:19:13.0034685Z             "private": false,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0034862Z             "pull_request_creation_policy": "all",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0035166Z             "pulls_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/pulls{/number}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0035446Z             "pushed_at": "2026-12-18T16:15:24Z",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0035731Z             "releases_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/releases{/id}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0036004Z             "size": 40392,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0036214Z             "ssh_url": "git@github.com:Masters-2026-Team-10/SecureHub.git",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0036453Z             "stargazers_count": 0,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0036739Z             "stargazers_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/stargazers",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0037133Z             "statuses_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/statuses/{sha}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0037512Z             "subscribers_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/subscribers",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0037890Z             "subscription_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/subscription",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0038219Z             "svn_url": "https://github.com/Masters-2026-Team-10/SecureHub",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0038494Z             "tags_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/tags",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0038837Z             "teams_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/teams",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0039070Z             "topics": [],
+Build semgrep-worker	Build	2026-12-18T16:19:13.0039321Z             "trees_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/trees{/sha}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0039614Z             "updated_at": "2026-12-10T12:52:42Z",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0039863Z             "url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0040110Z             "visibility": "public",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0040283Z             "watchers": 0,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0040423Z             "watchers_count": 0,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0040612Z             "web_commit_signoff_required": false
+Build semgrep-worker	Build	2026-12-18T16:19:13.0040804Z           },
+Build semgrep-worker	Build	2026-12-18T16:19:13.0041095Z           "sender": {
+Build semgrep-worker	Build	2026-12-18T16:19:13.0041327Z             "avatar_url": "https://avatars.githubusercontent.com/in/15368?v=4",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0041693Z             "events_url": "https://api.github.com/users/github-actions%5Bbot%5D/events{/privacy}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0042073Z             "followers_url": "https://api.github.com/users/github-actions%5Bbot%5D/followers",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0042452Z             "following_url": "https://api.github.com/users/github-actions%5Bbot%5D/following{/other_user}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0042838Z             "gists_url": "https://api.github.com/users/github-actions%5Bbot%5D/gists{/gist_id}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0043283Z             "gravatar_id": "",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0043496Z             "html_url": "https://github.com/apps/github-actions",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0043704Z             "id": 41898282,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0043889Z             "login": "github-actions[bot]",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0044179Z             "node_id": "MDM6Qm90NDE4OTgyODI=",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0044482Z             "organizations_url": "https://api.github.com/users/github-actions%5Bbot%5D/orgs",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0044878Z             "received_events_url": "https://api.github.com/users/github-actions%5Bbot%5D/received_events",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0045285Z             "repos_url": "https://api.github.com/users/github-actions%5Bbot%5D/repos",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0045555Z             "site_admin": false,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0045828Z             "starred_url": "https://api.github.com/users/github-actions%5Bbot%5D/starred{/owner}{/repo}",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0046219Z             "subscriptions_url": "https://api.github.com/users/github-actions%5Bbot%5D/subscriptions",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0046510Z             "type": "Bot",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0046723Z             "url": "https://api.github.com/users/github-actions%5Bbot%5D",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0046965Z             "user_view_type": "public"
+Build semgrep-worker	Build	2026-12-18T16:19:13.0047124Z           },
+Build semgrep-worker	Build	2026-12-18T16:19:13.0047299Z           "workflow": ".github/workflows/04-release.yml"
+Build semgrep-worker	Build	2026-12-18T16:19:13.0047506Z         },
+Build semgrep-worker	Build	2026-12-18T16:19:13.0047630Z         "github_job": "build",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0047804Z         "github_ref": "refs/heads/master",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0047993Z         "github_ref_name": "master",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0048157Z         "github_ref_protected": "false",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0048336Z         "github_ref_type": "branch",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0048553Z         "github_repository": "Masters-2026-Team-10/SecureHub",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0048757Z         "github_repository_id": "1334862201",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0048969Z         "github_repository_owner": "Masters-2026-Team-10",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0049199Z         "github_repository_owner_id": "332900676",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0049399Z         "github_run_attempt": "1",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0049568Z         "github_run_id": "50336311172",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0049763Z         "github_run_number": "40",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0049948Z         "github_runner_arch": "X64",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0050156Z         "github_runner_environment": "github-hosted",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0050388Z         "github_runner_image_os": "ubuntu26",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0050634Z         "github_runner_image_version": "20261214.36.1",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0050849Z         "github_runner_name": "GitHub Actions 1000003641",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0051314Z         "github_runner_os": "Linux",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0051569Z         "github_runner_tracking_id": "github_848e584e-5140-4c4a-81f9-7c42e6811b76",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0051834Z         "github_server_url": "https://github.com",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0052059Z         "github_triggering_actor": "github-actions[bot]",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0052318Z         "github_workflow": "SecureHub 4 - Release",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0052646Z         "github_workflow_ref": "Masters-2026-Team-10/SecureHub/.github/workflows/04-release.yml@refs/heads/master",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0053029Z         "github_workflow_sha": "bf6f17036cea6ddb548fb47d4fda3779f6ebfea0",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0053267Z         "platform": "linux/amd64"
+Build semgrep-worker	Build	2026-12-18T16:19:13.0053409Z       }
+Build semgrep-worker	Build	2026-12-18T16:19:13.0053525Z     }
+Build semgrep-worker	Build	2026-12-18T16:19:13.0053635Z   },
+Build semgrep-worker	Build	2026-12-18T16:19:13.0053944Z   "buildx.build.ref": "builder-45da3497-3387-4e9c-8a03-2df1ca478361/builder-45da3497-3387-4e9c-8a03-2df1ca4783610/yz77hwi2dozg0qdu8xd998y1c",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0054327Z   "containerimage.descriptor": {
+Build semgrep-worker	Build	2026-12-18T16:19:13.0054552Z     "mediaType": "application/vnd.oci.image.manifest.v1+json",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0054850Z     "digest": "sha256:0fd4a79d0cee55982c56cfa9c9f6c103accdd9b87aa202b6b5ff591d2e85534a",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0055121Z     "size": 4656,
+Build semgrep-worker	Build	2026-12-18T16:19:13.0055367Z     "annotations": {
+Build semgrep-worker	Build	2026-12-18T16:19:13.0055551Z       "org.opencontainers.image.created": "2026-12-18T16:18:57Z"
+Build semgrep-worker	Build	2026-12-18T16:19:13.0055735Z     },
+Build semgrep-worker	Build	2026-12-18T16:19:13.0055850Z     "platform": {
+Build semgrep-worker	Build	2026-12-18T16:19:13.0055976Z       "architecture": "amd64",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0056240Z       "os": "linux"
+Build semgrep-worker	Build	2026-12-18T16:19:13.0056409Z     }
+Build semgrep-worker	Build	2026-12-18T16:19:13.0056571Z   },
+Build semgrep-worker	Build	2026-12-18T16:19:13.0056970Z   "containerimage.digest": "sha256:0fd4a79d0cee55982c56cfa9c9f6c103accdd9b87aa202b6b5ff591d2e85534a",
+Build semgrep-worker	Build	2026-12-18T16:19:13.0057761Z   "image.name": "ghcr.io/masters-2026-team-10/securehub-semgrep-worker:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0"
+Build semgrep-worker	Build	2026-12-18T16:19:13.0058279Z }
+Build semgrep-worker	Build	2026-12-18T16:19:13.0058676Z ##[endgroup]
+Build semgrep-worker	Build	2026-12-18T16:19:13.0059020Z ##[group]Reference
+Build semgrep-worker	Build	2026-12-18T16:19:13.0059363Z builder-45da3497-3387-4e9c-8a03-2df1ca478361/builder-45da3497-3387-4e9c-8a03-2df1ca4783610/yz77hwi2dozg0qdu8xd998y1c
+Build semgrep-worker	Build	2026-12-18T16:19:13.0059795Z ##[endgroup]
+Build semgrep-worker	Build	2026-12-18T16:19:13.0060037Z ##[group]Check build summary support
+Build semgrep-worker	Build	2026-12-18T16:19:13.0060323Z Build summary supported!
+Build semgrep-worker	Build	2026-12-18T16:19:13.0060558Z ##[endgroup]
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	﻿2026-12-18T16:19:13.0133671Z ##[group]Run docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.0134050Z ^[[36;1mdocker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \^[[0m
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.0134375Z ^[[36;1m  --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$IMAGE:$SHA"^[[0m
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.0164967Z shell: /usr/bin/bash -e {0}
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.0165120Z env:
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.0165265Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.0165419Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.0165571Z   HELM_VERSION: v4.3.2
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.0165696Z   NAMESPACE: securehub
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.0165834Z   CHARTS: infrastructure/kubernetes/charts
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.0166012Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.0166172Z   PUSH: true
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.0166355Z   IMAGE: ghcr.io/masters-2026-team-10/securehub-semgrep-worker
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.0166553Z ##[endgroup]
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.0338633Z Unable to find image 'aquasec/trivy:0.58.1' locally
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.4628734Z 0.58.1: Pulling from aquasec/trivy
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.6604169Z 98e9e9ec7735: Pulling fs layer
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.6604694Z ed5bb6f43eff: Pulling fs layer
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.6605217Z 6fef56ae8313: Pulling fs layer
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.6605596Z da9db072f522: Pulling fs layer
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.8360897Z ed5bb6f43eff: Download complete
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.8362720Z 98e9e9ec7735: Download complete
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:13.9365050Z da9db072f522: Download complete
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:14.0390740Z da9db072f522: Pull complete
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:14.3361451Z 6fef56ae8313: Download complete
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:14.3377848Z 98e9e9ec7735: Pull complete
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:14.6375997Z ed5bb6f43eff: Pull complete
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:14.6383053Z 6fef56ae8313: Pull complete
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:14.6383481Z Digest: sha256:ab70a02200597efa04748f210f793936eb647cbcdb0ea69cc30b226d6f5a22c7
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:14.6383934Z Status: Downloaded newer image for aquasec/trivy:0.58.1
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:22.1048956Z 2026-12-18T16:19:22Z	INFO	[vulndb] Need to update DB
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:22.1049415Z 2026-12-18T16:19:22Z	INFO	[vulndb] Downloading vulnerability DB...
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:22.1051758Z 2026-12-18T16:19:22Z	INFO	[vulndb] Downloading artifact...	repo="mirror.gcr.io/aquasec/trivy-db:2"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:27.4763613Z 2026-12-18T16:19:27Z	INFO	[vulndb] Artifact successfully downloaded	repo="mirror.gcr.io/aquasec/trivy-db:2"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:27.5163557Z 2026-12-18T16:19:27Z	INFO	[vuln] Vulnerability scanning is enabled
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:27.5164028Z 2026-12-18T16:19:27Z	INFO	[secret] Secret scanning is enabled
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:27.5164497Z 2026-12-18T16:19:27Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:27.5165231Z 2026-12-18T16:19:27Z	INFO	[secret] Please see also https://aquasecurity.github.io/trivy/v0.58/docs/scanner/secret#recommendation for faster secret detection
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:35.5162726Z 2026-12-18T16:19:35Z	WARN	Third-party SBOM may lead to inaccurate vulnerability detection
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:35.5163522Z 2026-12-18T16:19:35Z	WARN	Recommend using Trivy to generate SBOMs
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:35.5164440Z 2026-12-18T16:19:35Z	WARN	[sbom] Ignore the OS package as no OS is detected.	file_path="usr/lib/python3.12/site-packages/cryptography-50.0.2.dist-info/sboms/auditwheel.cdx.json"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:35.6264120Z 2026-12-18T16:19:35Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="mcp" version="1.30.0"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:36.8822500Z 2026-12-18T16:19:36Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="certifi" version="2026.11.20"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:36.8835360Z 2026-12-18T16:19:36Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="pika" version="1.4.4"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:36.8836433Z 2026-12-18T16:19:36Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="requests" version="2.34.2"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.1333814Z 2026-12-18T16:19:39Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="boltons" version="21.0.0"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.1334836Z 2026-12-18T16:19:39Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="certifi" version="2026.11.20"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.1337942Z 2026-12-18T16:19:39Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="glom" version="25.12.0"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.1338976Z 2026-12-18T16:19:39Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="h11" version="0.16.0"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.1340266Z 2026-12-18T16:19:39Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="httpx" version="0.28.1"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.1345563Z 2026-12-18T16:19:39Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="mcp" version="1.29.0"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.1357099Z 2026-12-18T16:19:39Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="requests" version="2.34.2"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.1357982Z 2026-12-18T16:19:39Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="rich" version="15.0.0"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.1359479Z 2026-12-18T16:19:39Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="ruamel.yaml" version="0.19.1"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.1360328Z 2026-12-18T16:19:39Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="ruamel.yaml.clib" version="0.2.15"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.1361117Z 2026-12-18T16:19:39Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="semantic-version" version="2.10.0"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.1367457Z 2026-12-18T16:19:39Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="wrapt" version="1.17.3"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.4678786Z 2026-12-18T16:19:39Z	INFO	Detected OS	family="alpine" version="3.23.8"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.4679323Z 2026-12-18T16:19:39Z	WARN	This OS version is not on the EOL list	family="alpine" version="3.23"
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.4681044Z 2026-12-18T16:19:39Z	INFO	[alpine] Detecting vulnerabilities...	os_version="3.23" repository="3.23" pkg_num=62
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.4772193Z 2026-12-18T16:19:39Z	INFO	Number of language-specific files	num=1
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.4772644Z 2026-12-18T16:19:39Z	INFO	[python-pkg] Detecting vulnerabilities...
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.5337499Z 
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.5338309Z ghcr.io/masters-2026-team-10/securehub-semgrep-worker:bf6f17036cea6ddb548fb47d4fda3779f6ebfea0 (alpine 3.23.8)
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.5338747Z ==============================================================================================================
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.5339256Z Total: 0 (HIGH: 0, CRITICAL: 0)
+Build semgrep-worker	Scan for HIGH and CRITICAL vulnerabilities	2026-12-18T16:19:39.5339368Z 
+Build semgrep-worker	Log in to GHCR	﻿2026-12-18T16:19:44.0646244Z ##[group]Run docker/login-action@v3
+Build semgrep-worker	Log in to GHCR	2026-12-18T16:19:44.0646422Z with:
+Build semgrep-worker	Log in to GHCR	2026-12-18T16:19:44.0646542Z   registry: ghcr.io
+Build semgrep-worker	Log in to GHCR	2026-12-18T16:19:44.0646678Z   username: github-actions[bot]
+Build semgrep-worker	Log in to GHCR	2026-12-18T16:19:44.0648476Z   password: ***
+Build semgrep-worker	Log in to GHCR	2026-12-18T16:19:44.0648601Z   logout: true
+Build semgrep-worker	Log in to GHCR	2026-12-18T16:19:44.0648721Z env:
+Build semgrep-worker	Log in to GHCR	2026-12-18T16:19:44.0648845Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build semgrep-worker	Log in to GHCR	2026-12-18T16:19:44.0649009Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build semgrep-worker	Log in to GHCR	2026-12-18T16:19:44.0649157Z   HELM_VERSION: v4.3.2
+Build semgrep-worker	Log in to GHCR	2026-12-18T16:19:44.0649287Z   NAMESPACE: securehub
+Build semgrep-worker	Log in to GHCR	2026-12-18T16:19:44.0649426Z   CHARTS: infrastructure/kubernetes/charts
+Build semgrep-worker	Log in to GHCR	2026-12-18T16:19:44.0649606Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build semgrep-worker	Log in to GHCR	2026-12-18T16:19:44.0649776Z   PUSH: true
+Build semgrep-worker	Log in to GHCR	2026-12-18T16:19:44.0649894Z ##[endgroup]
+Build semgrep-worker	Log in to GHCR	2026-12-18T16:19:44.2654475Z Logging into ghcr.io...
+Build semgrep-worker	Log in to GHCR	2026-12-18T16:19:44.2668566Z (node:3261) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build semgrep-worker	Log in to GHCR	2026-12-18T16:19:44.2669505Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build semgrep-worker	Log in to GHCR	2026-12-18T16:19:44.7506505Z Login Succeeded!
+Build semgrep-worker	Push	﻿2026-12-18T16:19:44.7675316Z ##[group]Run docker push "$IMAGE:$SHA"
+Build semgrep-worker	Push	2026-12-18T16:19:44.7675539Z ^[[36;1mdocker push "$IMAGE:$SHA"^[[0m
+Build semgrep-worker	Push	2026-12-18T16:19:44.7675791Z ^[[36;1mdigest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$SHA" | cut -d@ -f2)^[[0m
+Build semgrep-worker	Push	2026-12-18T16:19:44.7676066Z ^[[36;1mecho "digest=$digest" >> "$GITHUB_OUTPUT"^[[0m
+Build semgrep-worker	Push	2026-12-18T16:19:44.7707275Z shell: /usr/bin/bash -e {0}
+Build semgrep-worker	Push	2026-12-18T16:19:44.7707431Z env:
+Build semgrep-worker	Push	2026-12-18T16:19:44.7707568Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build semgrep-worker	Push	2026-12-18T16:19:44.7707734Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build semgrep-worker	Push	2026-12-18T16:19:44.7707881Z   HELM_VERSION: v4.3.2
+Build semgrep-worker	Push	2026-12-18T16:19:44.7708017Z   NAMESPACE: securehub
+Build semgrep-worker	Push	2026-12-18T16:19:44.7708159Z   CHARTS: infrastructure/kubernetes/charts
+Build semgrep-worker	Push	2026-12-18T16:19:44.7708365Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build semgrep-worker	Push	2026-12-18T16:19:44.7708531Z   PUSH: true
+Build semgrep-worker	Push	2026-12-18T16:19:44.7708702Z   IMAGE: ghcr.io/masters-2026-team-10/securehub-semgrep-worker
+Build semgrep-worker	Push	2026-12-18T16:19:44.7708900Z ##[endgroup]
+Build semgrep-worker	Push	2026-12-18T16:19:44.7873279Z The push refers to repository [ghcr.io/masters-2026-team-10/securehub-semgrep-worker]
+Build semgrep-worker	Push	2026-12-18T16:19:44.8894433Z ac106a63c063: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8894783Z 4d6a84368bcf: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8894922Z 0b63aa19122c: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8895056Z 5529fbea8a0e: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8895178Z ef388a13c44e: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8895301Z 374bf5176890: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8895423Z 033e01edd299: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8895545Z 5afa99d3c63a: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8895669Z bd9ddc54bea9: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8895793Z e19cecab2eae: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8895918Z e7b960751b9b: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8896037Z 689a3b7bf840: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8896159Z 031dea31ebaa: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8896409Z 3ca584582305: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8896620Z ae61da6e99c5: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8896763Z 488f8406f71d: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8896956Z 9ab7503c2055: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8897168Z 7dc76cb8173d: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8897341Z 74c614fb2c68: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8897558Z a4324a3ca117: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8897737Z 89d1a7b50fa3: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8897932Z 8ace31b16630: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.8898116Z 3efa777ee325: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9898250Z 374bf5176890: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9899235Z 033e01edd299: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9899537Z 5afa99d3c63a: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9899811Z bd9ddc54bea9: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9900008Z e19cecab2eae: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9900200Z e7b960751b9b: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9900399Z 689a3b7bf840: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9900584Z 031dea31ebaa: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9900776Z 3ca584582305: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9901980Z ae61da6e99c5: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9903091Z 488f8406f71d: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9903277Z 9ab7503c2055: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9903459Z 7dc76cb8173d: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9903654Z 74c614fb2c68: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9903846Z a4324a3ca117: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9904038Z 89d1a7b50fa3: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9904231Z 8ace31b16630: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9904408Z 3efa777ee325: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9904598Z ac106a63c063: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9904797Z 4d6a84368bcf: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9904988Z 0b63aa19122c: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9905201Z 5529fbea8a0e: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:44.9905389Z ef388a13c44e: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0897525Z ae61da6e99c5: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0898165Z 488f8406f71d: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0898612Z 9ab7503c2055: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0899008Z 7dc76cb8173d: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0899310Z 74c614fb2c68: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0899505Z a4324a3ca117: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0899752Z 89d1a7b50fa3: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0899978Z 8ace31b16630: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0900157Z 3efa777ee325: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0900353Z ac106a63c063: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0900540Z 4d6a84368bcf: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0900731Z 0b63aa19122c: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0901034Z 5529fbea8a0e: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0901858Z ef388a13c44e: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0902038Z 374bf5176890: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0902223Z 033e01edd299: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0902404Z 5afa99d3c63a: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0902590Z bd9ddc54bea9: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0902764Z e19cecab2eae: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0902889Z e7b960751b9b: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0903010Z 689a3b7bf840: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0903136Z 031dea31ebaa: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.0903258Z 3ca584582305: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1888785Z 374bf5176890: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1889143Z 033e01edd299: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1889337Z 5afa99d3c63a: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1889513Z bd9ddc54bea9: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1889742Z e19cecab2eae: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1889917Z e7b960751b9b: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1890096Z 689a3b7bf840: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1890269Z 031dea31ebaa: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1890448Z 3ca584582305: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1890636Z ae61da6e99c5: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1890836Z 488f8406f71d: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1891353Z 9ab7503c2055: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1891550Z 7dc76cb8173d: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1891710Z 74c614fb2c68: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1891830Z a4324a3ca117: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1892016Z 89d1a7b50fa3: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1892220Z 8ace31b16630: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1892408Z 3efa777ee325: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1892605Z ac106a63c063: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1892793Z 4d6a84368bcf: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1892960Z 0b63aa19122c: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1893136Z 5529fbea8a0e: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.1893340Z ef388a13c44e: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2896892Z 9ab7503c2055: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2897328Z 7dc76cb8173d: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2908209Z 74c614fb2c68: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2908903Z a4324a3ca117: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2909110Z 89d1a7b50fa3: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2909454Z 8ace31b16630: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2909648Z 3efa777ee325: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2909860Z ac106a63c063: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2910051Z 4d6a84368bcf: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2910390Z 0b63aa19122c: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2911116Z 5529fbea8a0e: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2911328Z ef388a13c44e: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2911514Z 374bf5176890: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2911697Z 033e01edd299: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2911883Z 5afa99d3c63a: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2912073Z bd9ddc54bea9: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2912259Z e19cecab2eae: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2912470Z e7b960751b9b: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2912658Z 689a3b7bf840: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2912855Z 031dea31ebaa: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2913037Z 3ca584582305: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2913669Z ae61da6e99c5: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.2913854Z 488f8406f71d: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3891337Z 5529fbea8a0e: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3891712Z ef388a13c44e: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3891899Z 374bf5176890: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3892080Z 033e01edd299: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3892292Z 5afa99d3c63a: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3892487Z bd9ddc54bea9: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3892672Z e19cecab2eae: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3892846Z e7b960751b9b: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3893021Z 689a3b7bf840: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3893207Z 031dea31ebaa: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3893390Z 3ca584582305: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3893569Z ae61da6e99c5: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3893742Z 488f8406f71d: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3893930Z 9ab7503c2055: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3894134Z 7dc76cb8173d: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3894312Z 74c614fb2c68: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3894487Z a4324a3ca117: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3894659Z 89d1a7b50fa3: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3894866Z 8ace31b16630: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3895039Z 3efa777ee325: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3895212Z ac106a63c063: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3895380Z 4d6a84368bcf: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.3895554Z 0b63aa19122c: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.4887112Z 89d1a7b50fa3: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.4888373Z 8ace31b16630: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.4888827Z 3efa777ee325: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.4889107Z ac106a63c063: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.4889375Z 4d6a84368bcf: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.4889564Z 0b63aa19122c: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.4889813Z 5529fbea8a0e: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.4890045Z ef388a13c44e: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.4890264Z 374bf5176890: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.4890459Z 033e01edd299: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.4890669Z 5afa99d3c63a: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.4890888Z bd9ddc54bea9: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.4891226Z e19cecab2eae: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.4891448Z e7b960751b9b: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.4891593Z 689a3b7bf840: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.4891789Z 031dea31ebaa: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.4891984Z 3ca584582305: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.4892184Z ae61da6e99c5: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.4892395Z 488f8406f71d: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.4892643Z 9ab7503c2055: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.4892860Z 7dc76cb8173d: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.4893097Z 74c614fb2c68: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.4893291Z a4324a3ca117: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.5892656Z ac106a63c063: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.5893029Z 4d6a84368bcf: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.5893264Z 374bf5176890: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.5893479Z 033e01edd299: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.5893714Z bd9ddc54bea9: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.5893941Z 689a3b7bf840: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.5894172Z 031dea31ebaa: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.5894439Z 3ca584582305: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.5894632Z ae61da6e99c5: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.5894881Z 74c614fb2c68: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.5895133Z 89d1a7b50fa3: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:45.6893457Z 3ca584582305: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.7895248Z 3ca584582305: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.8891539Z 3ca584582305: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:45.9891589Z 3ca584582305: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:46.0890019Z 3ca584582305: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:46.1889725Z 3ca584582305: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:46.2890137Z 3ca584582305: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:46.3889618Z 3ca584582305: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:46.4889417Z 3ca584582305: Waiting
+Build semgrep-worker	Push	2026-12-18T16:19:46.5896403Z 3ca584582305: Layer already exists
+Build semgrep-worker	Push	2026-12-18T16:19:47.6312399Z bf6f17036cea6ddb548fb47d4fda3779f6ebfea0: digest: sha256:0fd4a79d0cee55982c56cfa9c9f6c103accdd9b87aa202b6b5ff591d2e85534a size: 4656
+Build semgrep-worker	Attest build provenance	﻿2026-12-18T16:19:47.6682819Z ##[group]Run actions/attest-build-provenance@v2
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6683024Z with:
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6683339Z   subject-name: ghcr.io/masters-2026-team-10/securehub-semgrep-worker
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6683650Z   subject-digest: sha256:0fd4a79d0cee55982c56cfa9c9f6c103accdd9b87aa202b6b5ff591d2e85534a
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6683905Z   push-to-registry: true
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6684038Z   show-summary: true
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6685491Z   github-token: ***
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6685606Z env:
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6685729Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6685888Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6686040Z   HELM_VERSION: v4.3.2
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6686166Z   NAMESPACE: securehub
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6686303Z   CHARTS: infrastructure/kubernetes/charts
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6686479Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6686638Z   PUSH: true
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6686751Z ##[endgroup]
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6725335Z ##[start-action display=Run actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01;id=__actions_attest-build-provenance.generate-build-provenance-predicate]
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6746656Z ##[group]Run actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6746917Z env:
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6747039Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6747195Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6747379Z   HELM_VERSION: v4.3.2
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6747507Z   NAMESPACE: securehub
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6747646Z   CHARTS: infrastructure/kubernetes/charts
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6747820Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6747985Z   PUSH: true
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:47.6748100Z ##[endgroup]
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3828194Z ##[end-action id=__actions_attest-build-provenance.generate-build-provenance-predicate;outcome=success;conclusion=success;duration_ms=710]
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3830500Z ##[start-action display=Run actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc;id=__actions_attest-build-provenance.attest]
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3856870Z ##[group]Run actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3857089Z with:
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3857346Z   subject-digest: sha256:0fd4a79d0cee55982c56cfa9c9f6c103accdd9b87aa202b6b5ff591d2e85534a
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3857755Z   subject-name: ghcr.io/masters-2026-team-10/securehub-semgrep-worker
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3858074Z   predicate-type: https://slsa.dev/provenance/v1
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3874989Z   predicate: {"buildDefinition":{"buildType":"https://actions.github.io/buildtypes/workflow/v1","externalParameters":{"workflow":{"ref":"refs/heads/master","repository":"https://github.com/Masters-2026-Team-10/SecureHub","path":".github/workflows/04-release.yml"}},"internalParameters":{"github":{"event_name":"workflow_dispatch","repository_id":"1334862201","repository_owner_id":"332900676","runner_environment":"github-hosted"}},"resolvedDependencies":[{"uri":"git+https://github.com/Masters-2026-Team-10/SecureHub@refs/heads/master","digest":{"gitCommit":"bf6f17036cea6ddb548fb47d4fda3779f6ebfea0"}}]},"runDetails":{"builder":{"id":"https://github.com/Masters-2026-Team-10/SecureHub/.github/workflows/04-release.yml@refs/heads/master"},"metadata":{"invocationId":"https://github.com/Masters-2026-Team-10/SecureHub/actions/runs/50336311172/attempts/1"}}}
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3876611Z   push-to-registry: true
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3876752Z   show-summary: true
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3878352Z   github-token: ***
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3878477Z env:
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3878604Z   AUTO_DEPLOY_ENVIRONMENT: preprod
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3878767Z   TRIVY_IMAGE: aquasec/trivy:0.58.1
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3878920Z   HELM_VERSION: v4.3.2
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3879049Z   NAMESPACE: securehub
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3879196Z   CHARTS: infrastructure/kubernetes/charts
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3879377Z   SHA: bf6f17036cea6ddb548fb47d4fda3779f6ebfea0
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3879541Z   PUSH: true
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:48.3879659Z ##[endgroup]
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1189871Z Attestation created for ghcr.io/masters-2026-team-10/securehub-semgrep-worker@sha256:0fd4a79d0cee55982c56cfa9c9f6c103accdd9b87aa202b6b5ff591d2e85534a
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1192311Z ##[group]^[[36mAttestation signed using certificate from Public Good Sigstore instance^[[39m
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1192770Z -----BEGIN CERTIFICATE-----
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1193126Z MIIHfDCCBwGgAwIBAgIUH/H/gwOMCuhtTbYfnvaYWdz8fogwCgYIKoZIzj0EAwMw
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1193629Z NzEVMBMGA1UEChMMc2lnc3RvcmUuZGV2MR4wHAYDVQQDExVzaWdzdG9yZS1pbnRl
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1194147Z cm1lZGlhdGUwHhcNMjYxMjE4MTYxOTQ4WhcNMjYxMjE4MTYyOTQ4WjAAMFkwEwYH
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1194637Z KoZIzj0CAQYIKoZIzj0DAQcDQgAERHsinhb/mJHXdlLuFQROHYl5SexSoG8vHk+V
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1195074Z 1i4ENJdpSrADqYw7AXMCFabxBWLZODwBn/p24jMdjWzymYfyL6OCBiAwggYcMA4G
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1195588Z A1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDAzAfBgNVHSMEGDAWgBTf
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1196086Z 0+nPViQRlvmo2OkoVaLGLhhkPzByBgNVHREBAf8EaDBmhmRodHRwczovL2dpdGh1
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1196566Z Yi5jb20vTWFzdGVycy0yMDI2LVRlYW0tMTAvU2VjdXJlSHViLy5naXRodWIvd29y
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1197069Z a2Zsb3dzLzA0LXJlbGVhc2UueW1sQHJlZnMvaGVhZHMvbWFzdGVyMDkGCisGAQQB
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1197605Z g78wAQEEK2h0dHBzOi8vdG9rZW4uYWN0aW9ucy5naXRodWJ1c2VyY29udGVudC5j
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1198093Z b20wHwYKKwYBBAGDvzABAgQRd29ya2Zsb3dfZGlzcGF0Y2gwNgYKKwYBBAGDvzAB
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1198587Z AwQoYmY2ZjE3MDM2Y2VhNmRkYjU0OGZiNDdkNGZkYTM3NzlmNmViZmVhMDAjBgor
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1199068Z BgEEAYO/MAEEBBVTZWN1cmVIdWIgNCAtIFJlbGVhc2UwLAYKKwYBBAGDvzABBQQe
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1199555Z TWFzdGVycy0yMDI2LVRlYW0tMTAvU2VjdXJlSHViMB8GCisGAQQBg78wAQYEEXJl
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1200043Z ZnMvaGVhZHMvbWFzdGVyMDsGCisGAQQBg78wAQgELQwraHR0cHM6Ly90b2tlbi5h
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1200533Z Y3Rpb25zLmdpdGh1YnVzZXJjb250ZW50LmNvbTB0BgorBgEEAYO/MAEJBGYMZGh0
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1201160Z dHBzOi8vZ2l0aHViLmNvbS9NYXN0ZXJzLTIwMjYtVGVhbS0xMC9TZWN1cmVIdWIv
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1201611Z LmdpdGh1Yi93b3JrZmxvd3MvMDQtcmVsZWFzZS55bWxAcmVmcy9oZWFkcy9tYXN0
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1201944Z ZXIwOAYKKwYBBAGDvzABCgQqDChiZjZmMTcwMzZjZWE2ZGRiNTQ4ZmI0N2Q0ZmRh
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1202283Z Mzc3OWY2ZWJmZWEwMB0GCisGAQQBg78wAQsEDwwNZ2l0aHViLWhvc3RlZDBBBgor
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1202577Z BgEEAYO/MAEMBDMMMWh0dHBzOi8vZ2l0aHViLmNvbS9NYXN0ZXJzLTIwMjYtVGVh
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1202891Z bS0xMC9TZWN1cmVIdWIwOAYKKwYBBAGDvzABDQQqDChiZjZmMTcwMzZjZWE2ZGRi
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1203210Z NTQ4ZmI0N2Q0ZmRhMzc3OWY2ZWJmZWEwMCEGCisGAQQBg78wAQ4EEwwRcmVmcy9o
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1203518Z ZWFkcy9tYXN0ZXIwGgYKKwYBBAGDvzABDwQMDAoxMzM0ODYyMjAxMDcGCisGAQQB
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1203811Z g78wARAEKQwnaHR0cHM6Ly9naXRodWIuY29tL01hc3RlcnMtMjAyNi1UZWFtLTEw
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1204091Z MBkGCisGAQQBg78wAREECwwJMzMyOTAwNjc2MHQGCisGAQQBg78wARIEZgxkaHR0
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1204369Z cHM6Ly9naXRodWIuY29tL01hc3RlcnMtMjAyNi1UZWFtLTEwL1NlY3VyZUh1Yi8u
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1204653Z Z2l0aHViL3dvcmtmbG93cy8wNC1yZWxlYXNlLnltbEByZWZzL2hlYWRzL21hc3Rl
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1204929Z cjA4BgorBgEEAYO/MAETBCoMKGJmNmYxNzAzNmNlYTZkZGI1NDhmYjQ3ZDRmZGEz
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1205219Z Nzc5ZjZlYmZlYTAwIQYKKwYBBAGDvzABFAQTDBF3b3JrZmxvd19kaXNwYXRjaDBl
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1205701Z BgorBgEEAYO/MAEVBFcMVWh0dHBzOi8vZ2l0aHViLmNvbS9NYXN0ZXJzLTIwMjYt
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1206025Z VGVhbS0xMC9TZWN1cmVIdWIvYWN0aW9ucy9ydW5zLzUwMzM2MzExMTcyL2F0dGVt
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1206329Z cHRzLzEwFgYKKwYBBAGDvzABFgQIDAZwdWJsaWMwXgYKKwYBBAGDvzABGARQDE5y
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1206772Z ZXBvOk1hc3RlcnMtMjAyNi1UZWFtLTEwQDMzMjkwMDY3Ni9TZWN1cmVIdWJAMTMz
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1207073Z NDg2MjIwMTpyZWY6cmVmcy9oZWFkcy9tYXN0ZXIwgYkGCisGAQQB1nkCBAIEewR5
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1207367Z AHcAdQDdPTBqxscRMmMZHhyZZzcCokpeuN48rf+HinKALynujgAAAaKJ89epAAAE
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1207659Z AwBGMEQCIEkJnn8xuQt8ewJpNrVqizv+s8uZZ67db436PkrMUrIZAiAE/ZVP/4st
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1208116Z sJDlk0sQ8E03dlxBLVjveRaKvvOthNEuKzAKBggqhkjOPQQDAwNpADBmAjEA/dMS
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1208523Z ZjSifv1jWPweuyegF8P7hKsmlcfJePuuhmtrhJZWVQ+JpIDM5hLTByFU+3dwAjEA
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1208816Z m/ouV+TimGEAyBsF/0QMpYfFrEafTWyHc+Zf5cgCSxXVzgTySsr+oX0MQvl+EiRd
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1209204Z -----END CERTIFICATE-----
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1209404Z 
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1209592Z ##[endgroup]
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1209869Z ^[[36mAttestation signature uploaded to Rekor transparency log^[[39m
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1210161Z https://search.sigstore.dev?logIndex=4468099753
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1210386Z ^[[36mAttestation uploaded to repository^[[39m
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1210614Z https://github.com/Masters-2026-Team-10/SecureHub/attestations/83554994
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1210864Z ^[[36mAttestation uploaded to registry^[[39m
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1211382Z ghcr.io/masters-2026-team-10/securehub-semgrep-worker@sha256:d0abd6666abe92f1c01a283d5851d1d08071d40a5ea622dbc4538ea061d55d94
+Build semgrep-worker	Attest build provenance	2026-12-18T16:19:54.1327595Z ##[end-action id=__actions_attest-build-provenance.attest;outcome=success;conclusion=success;duration_ms=5749]
+Build semgrep-worker	Post Log in to GHCR	﻿2026-12-18T16:19:54.1394887Z Post job cleanup.
+Build semgrep-worker	Post Log in to GHCR	2026-12-18T16:19:54.3644759Z ##[group]Logout from ghcr.io
+Build semgrep-worker	Post Log in to GHCR	2026-12-18T16:19:54.3659357Z (node:3325) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build semgrep-worker	Post Log in to GHCR	2026-12-18T16:19:54.3660033Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build semgrep-worker	Post Log in to GHCR	2026-12-18T16:19:54.3687287Z [command]/usr/bin/docker logout ghcr.io
+Build semgrep-worker	Post Log in to GHCR	2026-12-18T16:19:54.3871686Z Removing login credentials for ghcr.io
+Build semgrep-worker	Post Log in to GHCR	2026-12-18T16:19:54.3902272Z ##[endgroup]
+Build semgrep-worker	Post Log in to GHCR	2026-12-18T16:19:54.3902906Z ##[group]Post cache
+Build semgrep-worker	Post Log in to GHCR	2026-12-18T16:19:54.3903216Z State not set
+Build semgrep-worker	Post Log in to GHCR	2026-12-18T16:19:54.3903996Z ##[endgroup]
+Build semgrep-worker	Post Build	﻿2026-12-18T16:19:54.4140791Z Post job cleanup.
+Build semgrep-worker	Post Build	2026-12-18T16:19:54.5800635Z ##[group]Generating build summary
+Build semgrep-worker	Post Build	2026-12-18T16:19:54.5803425Z exporting build record to /home/runner/work/_temp/docker-actions-toolkit-JeJ8VT/export
+Build semgrep-worker	Post Build	2026-12-18T16:19:54.5814009Z (node:3346) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build semgrep-worker	Post Build	2026-12-18T16:19:54.5814614Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build semgrep-worker	Post Build	2026-12-18T16:19:54.7581279Z [command]/usr/bin/docker buildx history export --builder builder-45da3497-3387-4e9c-8a03-2df1ca478361 --output /home/runner/work/_temp/docker-actions-toolkit-JeJ8VT/export/Masters-2026-Team-10~SecureHub~YZ77HW.dockerbuild yz77hwi2dozg0qdu8xd998y1c --finalize
+Build semgrep-worker	Post Build	2026-12-18T16:19:54.8703444Z Build record written to /home/runner/work/_temp/docker-actions-toolkit-JeJ8VT/export/Masters-2026-Team-10~SecureHub~YZ77HW.dockerbuild (34.19 KB)
+Build semgrep-worker	Post Build	2026-12-18T16:19:54.8717139Z Uploading Masters-2026-Team-10~SecureHub~YZ77HW.dockerbuild to blob storage
+Build semgrep-worker	Post Build	2026-12-18T16:19:55.1649217Z Beginning upload of artifact content to blob storage
+Build semgrep-worker	Post Build	2026-12-18T16:19:55.1710348Z (node:3346) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Build semgrep-worker	Post Build	2026-12-18T16:19:55.1715932Z Uploaded bytes 35009
+Build semgrep-worker	Post Build	2026-12-18T16:19:55.3094910Z Finished uploading artifact content to blob storage!
+Build semgrep-worker	Post Build	2026-12-18T16:19:55.3099550Z SHA256 hash of uploaded artifact is c74e9b4f5a1027b1286c948f7c79db06390a7fa5b0a94b071669bc53d6da03d2
+Build semgrep-worker	Post Build	2026-12-18T16:19:55.3100509Z Finalizing artifact upload
+Build semgrep-worker	Post Build	2026-12-18T16:19:55.7650172Z Artifact successfully finalized (17243394366)
+Build semgrep-worker	Post Build	2026-12-18T16:19:55.7651249Z Artifact download URL: https://github.com/Masters-2026-Team-10/SecureHub/actions/runs/50336311172/artifacts/17243394366
+Build semgrep-worker	Post Build	2026-12-18T16:19:55.7670560Z Writing summary
+Build semgrep-worker	Post Build	2026-12-18T16:19:55.7680110Z ##[endgroup]
+Build semgrep-worker	Post Build	2026-12-18T16:19:55.7680470Z ##[group]Removing temp folder /home/runner/work/_temp/docker-actions-toolkit-wRJ6aG
+Build semgrep-worker	Post Build	2026-12-18T16:19:55.7685624Z ##[endgroup]
+Build semgrep-worker	Post Build	2026-12-18T16:19:55.7685916Z ##[group]Post cache
+Build semgrep-worker	Post Build	2026-12-18T16:19:55.7687073Z State not set
+Build semgrep-worker	Post Build	2026-12-18T16:19:55.7687377Z ##[endgroup]
+Build semgrep-worker	Post Set up Docker Buildx	﻿2026-12-18T16:19:55.7837309Z Post job cleanup.
+Build semgrep-worker	Post Set up Docker Buildx	2026-12-18T16:19:55.9527200Z ##[group]Removing builder
+Build semgrep-worker	Post Set up Docker Buildx	2026-12-18T16:19:55.9530723Z (node:3496) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Build semgrep-worker	Post Set up Docker Buildx	2026-12-18T16:19:55.9531387Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Build semgrep-worker	Post Set up Docker Buildx	2026-12-18T16:19:56.0623220Z [command]/usr/bin/docker buildx rm builder-45da3497-3387-4e9c-8a03-2df1ca478361
+Build semgrep-worker	Post Set up Docker Buildx	2026-12-18T16:19:56.3281365Z builder-45da3497-3387-4e9c-8a03-2df1ca478361 removed
+Build semgrep-worker	Post Set up Docker Buildx	2026-12-18T16:19:56.3326001Z ##[endgroup]
+Build semgrep-worker	Post Set up Docker Buildx	2026-12-18T16:19:56.3326413Z ##[group]Cleaning up certificates
+Build semgrep-worker	Post Set up Docker Buildx	2026-12-18T16:19:56.3327892Z ##[endgroup]
+Build semgrep-worker	Post Set up Docker Buildx	2026-12-18T16:19:56.3328457Z ##[group]Post cache
+Build semgrep-worker	Post Set up Docker Buildx	2026-12-18T16:19:56.3330234Z State not set
+Build semgrep-worker	Post Set up Docker Buildx	2026-12-18T16:19:56.3330605Z ##[endgroup]
+Build semgrep-worker	Post Check out SecureHub	﻿2026-12-18T16:19:56.3496450Z Post job cleanup.
+Build semgrep-worker	Post Check out SecureHub	2026-12-18T16:19:56.4116183Z [command]/usr/bin/git version
+Build semgrep-worker	Post Check out SecureHub	2026-12-18T16:19:56.4157919Z git version 2.56.1
+Build semgrep-worker	Post Check out SecureHub	2026-12-18T16:19:56.4183309Z Temporarily overriding HOME='/home/runner/work/_temp/429b41ba-ad4f-498e-9eb9-eb51c5afa9c2' before making global git config changes
+Build semgrep-worker	Post Check out SecureHub	2026-12-18T16:19:56.4183961Z Adding repository directory to the temporary git global config as a safe directory
+Build semgrep-worker	Post Check out SecureHub	2026-12-18T16:19:56.4187354Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SecureHub/SecureHub
+Build semgrep-worker	Post Check out SecureHub	2026-12-18T16:19:56.4226362Z Removing SSH command configuration
+Build semgrep-worker	Post Check out SecureHub	2026-12-18T16:19:56.4232588Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Build semgrep-worker	Post Check out SecureHub	2026-12-18T16:19:56.4276821Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Build semgrep-worker	Post Check out SecureHub	2026-12-18T16:19:56.4589712Z Removing HTTP extra header
+Build semgrep-worker	Post Check out SecureHub	2026-12-18T16:19:56.4594977Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Build semgrep-worker	Post Check out SecureHub	2026-12-18T16:19:56.4632804Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Build semgrep-worker	Post Check out SecureHub	2026-12-18T16:19:56.4891372Z Removing includeIf entries pointing to credentials config files
+Build semgrep-worker	Post Check out SecureHub	2026-12-18T16:19:56.4897022Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Build semgrep-worker	Post Check out SecureHub	2026-12-18T16:19:56.4926007Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Build semgrep-worker	Complete job	﻿2026-12-18T16:19:56.5345506Z Cleaning up orphan processes
+Build semgrep-worker	Complete job	2026-12-18T16:19:56.5789356Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01, actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc, docker/build-push-action@v6, docker/login-action@v3, docker/setup-buildx-action@v3. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

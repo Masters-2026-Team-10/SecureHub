@@ -1,0 +1,273 @@
+# docker compose up --build (project sh-ev) - 2026-12-18T00:58:55Z - master f68dcd7 + vite 6.4.6
+ Image sh-ev-zap-worker Building 
+ Image securehub-platform:local Building 
+ Image securehub-platform:local Building 
+ Image sh-ev-scanner-egress-proxy Building 
+ Image sh-ev-semgrep-worker Building 
+ Image sh-ev-vulnerable-web Building 
+ Image sh-ev-web Building 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ Image securehub-platform:local Built 
+ Image securehub-platform:local Built 
+ Image sh-ev-scanner-egress-proxy Built 
+ Image sh-ev-semgrep-worker Built 
+ Image sh-ev-zap-worker Built 
+ Image sh-ev-web Built 
+ Image sh-ev-vulnerable-web Built 
+ Network sh-ev_scanner-egress Creating 
+ Network sh-ev_control Creating 
+ Volume sh-ev_rabbitdata Creating 
+ Volume sh-ev_pgdata Creating 
+ Volume sh-ev_rabbitdata Creating 
+ Network sh-ev_control Creating 
+ Volume sh-ev_pgdata Creating 
+ Network sh-ev_scanner-egress Creating 
+ Network sh-ev_scanner-targets Creating 
+ Network sh-ev_scanner-targets Creating 
+ Network sh-ev_scanner-control Creating 
+ Network sh-ev_scanner-control Creating 
+ Volume sh-ev_rabbitdata Created 
+ Volume sh-ev_rabbitdata Created 
+ Volume sh-ev_pgdata Created 
+ Volume sh-ev_pgdata Created 
+ Network sh-ev_scanner-control Created 
+ Network sh-ev_scanner-control Created 
+ Network sh-ev_scanner-egress Created 
+ Network sh-ev_scanner-egress Created 
+ Network sh-ev_control Created 
+ Network sh-ev_control Created 
+ Container sh-ev-rabbitmq-1 Creating 
+ Container sh-ev-postgres-1 Creating 
+ Network sh-ev_scanner-targets Created 
+ Network sh-ev_scanner-targets Created 
+ Container sh-ev-vulnerable-web-1 Creating 
+ Container sh-ev-vulnerable-web-1 Created 
+ Container sh-ev-rabbitmq-1 Created 
+ Container sh-ev-rabbitmq-scanner-users-1 Creating 
+ Container sh-ev-otel-collector-1 Creating 
+ Container sh-ev-postgres-1 Created 
+ Container sh-ev-migrate-1 Creating 
+ Container sh-ev-rabbitmq-scanner-users-1 Created 
+ Container sh-ev-otel-collector-1 Created 
+ Container sh-ev-migrate-1 Created 
+ Container sh-ev-scans-events-1 Creating 
+ Container sh-ev-scans-outbox-relay-1 Creating 
+ Container sh-ev-findings-consumer-1 Creating 
+ Container sh-ev-scans-recovery-1 Creating 
+ Container sh-ev-platform-1 Creating 
+ Container sh-ev-scans-outbox-relay-1 Created 
+ Container sh-ev-findings-consumer-1 Created 
+ Container sh-ev-scans-events-1 Created 
+ Container sh-ev-platform-1 Created 
+ Container sh-ev-scanner-egress-proxy-1 Creating 
+ Container sh-ev-web-1 Creating 
+ Container sh-ev-scans-recovery-1 Created 
+ Container sh-ev-scanner-egress-proxy-1 Created 
+ Container sh-ev-semgrep-worker-1 Creating 
+ Container sh-ev-zap-worker-1 Creating 
+ Container sh-ev-web-1 Created 
+ Container sh-ev-semgrep-worker-1 Created 
+ Container sh-ev-zap-worker-1 Created 
+ Container sh-ev-vulnerable-web-1 Starting 
+ Container sh-ev-rabbitmq-1 Starting 
+ Container sh-ev-postgres-1 Starting 
+ Container sh-ev-vulnerable-web-1 Started 
+ Container sh-ev-rabbitmq-1 Started 
+ Container sh-ev-rabbitmq-1 Waiting 
+ Container sh-ev-rabbitmq-1 Waiting 
+ Container sh-ev-postgres-1 Started 
+ Container sh-ev-postgres-1 Waiting 
+ Container sh-ev-rabbitmq-1 Healthy 
+ Container sh-ev-otel-collector-1 Starting 
+ Container sh-ev-rabbitmq-1 Healthy 
+ Container sh-ev-rabbitmq-scanner-users-1 Starting 
+ Container sh-ev-otel-collector-1 Started 
+ Container sh-ev-postgres-1 Healthy 
+ Container sh-ev-migrate-1 Starting 
+ Container sh-ev-rabbitmq-scanner-users-1 Started 
+ Container sh-ev-migrate-1 Started 
+ Container sh-ev-postgres-1 Waiting 
+ Container sh-ev-rabbitmq-1 Waiting 
+ Container sh-ev-postgres-1 Waiting 
+ Container sh-ev-migrate-1 Waiting 
+ Container sh-ev-migrate-1 Waiting 
+ Container sh-ev-rabbitmq-1 Waiting 
+ Container sh-ev-rabbitmq-1 Waiting 
+ Container sh-ev-postgres-1 Waiting 
+ Container sh-ev-postgres-1 Waiting 
+ Container sh-ev-migrate-1 Waiting 
+ Container sh-ev-migrate-1 Waiting 
+ Container sh-ev-rabbitmq-1 Waiting 
+ Container sh-ev-migrate-1 Waiting 
+ Container sh-ev-postgres-1 Waiting 
+ Container sh-ev-postgres-1 Healthy 
+ Container sh-ev-rabbitmq-1 Healthy 
+ Container sh-ev-postgres-1 Healthy 
+ Container sh-ev-postgres-1 Healthy 
+ Container sh-ev-postgres-1 Healthy 
+ Container sh-ev-rabbitmq-1 Healthy 
+ Container sh-ev-rabbitmq-1 Healthy 
+ Container sh-ev-postgres-1 Healthy 
+ Container sh-ev-rabbitmq-1 Healthy 
+ Container sh-ev-migrate-1 Exited 
+ Container sh-ev-platform-1 Starting 
+ Container sh-ev-migrate-1 Exited 
+ Container sh-ev-findings-consumer-1 Starting 
+ Container sh-ev-migrate-1 Exited 
+ Container sh-ev-scans-outbox-relay-1 Starting 
+ Container sh-ev-migrate-1 Exited 
+ Container sh-ev-scans-recovery-1 Starting 
+ Container sh-ev-migrate-1 Exited 
+ Container sh-ev-scans-events-1 Starting 
+ Container sh-ev-platform-1 Started 
+ Container sh-ev-platform-1 Waiting 
+ Container sh-ev-platform-1 Waiting 
+ Container sh-ev-findings-consumer-1 Started 
+ Container sh-ev-scans-outbox-relay-1 Started 
+ Container sh-ev-scans-recovery-1 Started 
+ Container sh-ev-scans-events-1 Started 
+ Container sh-ev-platform-1 Healthy 
+ Container sh-ev-scanner-egress-proxy-1 Starting 
+ Container sh-ev-platform-1 Healthy 
+ Container sh-ev-web-1 Starting 
+ Container sh-ev-scanner-egress-proxy-1 Started 
+ Container sh-ev-rabbitmq-scanner-users-1 Waiting 
+ Container sh-ev-platform-1 Waiting 
+ Container sh-ev-scanner-egress-proxy-1 Waiting 
+ Container sh-ev-platform-1 Waiting 
+ Container sh-ev-scanner-egress-proxy-1 Waiting 
+ Container sh-ev-rabbitmq-1 Waiting 
+ Container sh-ev-rabbitmq-1 Waiting 
+ Container sh-ev-rabbitmq-scanner-users-1 Waiting 
+ Container sh-ev-web-1 Started 
+ Container sh-ev-rabbitmq-scanner-users-1 Exited 
+ Container sh-ev-rabbitmq-1 Healthy 
+ Container sh-ev-rabbitmq-1 Healthy 
+ Container sh-ev-platform-1 Healthy 
+ Container sh-ev-platform-1 Healthy 
+ Container sh-ev-rabbitmq-scanner-users-1 Exited 
+ Container sh-ev-scanner-egress-proxy-1 Healthy 
+ Container sh-ev-scanner-egress-proxy-1 Healthy 
+ Container sh-ev-zap-worker-1 Starting 
+ Container sh-ev-semgrep-worker-1 Starting 
+ Container sh-ev-zap-worker-1 Started 
+ Container sh-ev-semgrep-worker-1 Started 
+ Container sh-ev-semgrep-worker-1 Waiting 
+ Container sh-ev-migrate-1 Waiting 
+ Container sh-ev-scans-events-1 Waiting 
+ Container sh-ev-otel-collector-1 Waiting 
+ Container sh-ev-rabbitmq-scanner-users-1 Waiting 
+ Container sh-ev-platform-1 Waiting 
+ Container sh-ev-scans-outbox-relay-1 Waiting 
+ Container sh-ev-scanner-egress-proxy-1 Waiting 
+ Container sh-ev-postgres-1 Waiting 
+ Container sh-ev-rabbitmq-1 Waiting 
+ Container sh-ev-vulnerable-web-1 Waiting 
+ Container sh-ev-web-1 Waiting 
+ Container sh-ev-scans-recovery-1 Waiting 
+ Container sh-ev-findings-consumer-1 Waiting 
+ Container sh-ev-zap-worker-1 Waiting 
+ Container sh-ev-web-1 Healthy 
+ Container sh-ev-migrate-1 Exited 
+ Container sh-ev-postgres-1 Healthy 
+ Container sh-ev-platform-1 Healthy 
+ Container sh-ev-scans-outbox-relay-1 Healthy 
+ Container sh-ev-scans-events-1 Healthy 
+ Container sh-ev-findings-consumer-1 Healthy 
+ Container sh-ev-otel-collector-1 Healthy 
+ Container sh-ev-rabbitmq-scanner-users-1 Exited 
+ Container sh-ev-rabbitmq-1 Healthy 
+ Container sh-ev-scans-recovery-1 Healthy 
+ Container sh-ev-vulnerable-web-1 Healthy 
+ Container sh-ev-scanner-egress-proxy-1 Healthy 
+ Container sh-ev-zap-worker-1 Healthy 
+ Container sh-ev-semgrep-worker-1 Healthy 
+$ docker compose ps
+SERVICE                STATUS
+findings-consumer      Up 16 seconds
+otel-collector         Up 19 seconds
+platform               Up 17 seconds (healthy)
+postgres               Up 24 seconds (healthy)
+rabbitmq               Up 25 seconds (healthy)
+scanner-egress-proxy   Up 11 seconds (healthy)
+scans-events           Up 16 seconds
+scans-outbox-relay     Up 16 seconds
+scans-recovery         Up 16 seconds
+semgrep-worker         Up 5 seconds (healthy)
+vulnerable-web         Up 25 seconds
+web                    Up 11 seconds
+zap-worker             Up 5 seconds (healthy)

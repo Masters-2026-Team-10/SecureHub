@@ -1,0 +1,21 @@
+
+Running 14 tests using 1 worker
+
+(node:24421) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/live/preprod.spec.ts:18:1 › LIVE-01 HTTP is redirected to HTTPS (342ms)
+  ✓   2 tests/live/preprod.spec.ts:26:1 › LIVE-02 security headers on the web app (198ms)
+  ✓   3 tests/live/preprod.spec.ts:35:1 › LIVE-03 the API needs a session (391ms)
+  ✓   4 tests/live/preprod.spec.ts:41:1 › LIVE-04 internal scanner and service routes refuse callers without the service credential (374ms)
+  ✓   5 tests/live/preprod.spec.ts:69:1 › LIVE-05 sign in through the Cognito sign-in form (4.7s)
+  ✓   6 tests/live/preprod.spec.ts:88:1 › LIVE-14 the session cookie is Secure, HttpOnly and SameSite (3ms)
+  ✓   7 tests/live/preprod.spec.ts:111:3 › LIVE-06 Overview page loads with no server error (732ms)
+  ✓   8 tests/live/preprod.spec.ts:111:3 › LIVE-07 Projects page loads with no server error (148ms)
+  ✓   9 tests/live/preprod.spec.ts:111:3 › LIVE-08 Scans page loads with no server error (85ms)
+  ✓  10 tests/live/preprod.spec.ts:111:3 › LIVE-09 Findings page loads with no server error (110ms)
+  ✓  11 tests/live/preprod.spec.ts:111:3 › LIVE-10 Settings page loads with no server error (839ms)
+  ✓  12 tests/live/preprod.spec.ts:139:1 › LIVE-11 an unsafe request without the CSRF token is refused (206ms)
+  ✓  13 tests/live/preprod.spec.ts:146:1 › LIVE-12 a DAST scan of a private address is refused (SSRF guard) (656ms)
+  ✓  14 tests/live/preprod.spec.ts:162:1 › LIVE-13 sign out ends the session (335ms)
+
+  14 passed (9.8s)

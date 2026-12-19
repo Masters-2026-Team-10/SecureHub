@@ -1,0 +1,30 @@
+
+Running 16 tests using 4 workers
+
+(node:6979) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6977) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6978) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   3 [mobile] › tests/e2e/review.spec.ts:29:1 › sign-in page passes axe in a real browser (924ms)
+  ✓   4 [desktop] › tests/e2e/review.spec.ts:29:1 › sign-in page passes axe in a real browser (1.0s)
+  -   1 [mobile] › tests/e2e/performance.spec.ts:122:3 › performance budgets (signed in) › every console page is usable on Slow 3G without layout shift or long tasks
+  ✓   6 [desktop] › tests/e2e/review.spec.ts:51:5 › signed-in workspace › dashboard is reviewed for layout and accessibility (1.8s)
+  ✓   5 [mobile] › tests/e2e/review.spec.ts:51:5 › signed-in workspace › dashboard is reviewed for layout and accessibility (1.9s)
+  ✓   8 [desktop] › tests/e2e/review.spec.ts:51:5 › signed-in workspace › findings is reviewed for layout and accessibility (1.6s)
+  ✓   9 [mobile] › tests/e2e/review.spec.ts:51:5 › signed-in workspace › findings is reviewed for layout and accessibility (1.8s)
+  ✓  10 [desktop] › tests/e2e/review.spec.ts:51:5 › signed-in workspace › scans is reviewed for layout and accessibility (1.6s)
+  ✓  11 [mobile] › tests/e2e/review.spec.ts:51:5 › signed-in workspace › scans is reviewed for layout and accessibility (1.8s)
+  ✓   7 [mobile] › tests/e2e/performance.spec.ts:166:3 › performance budgets (signed in) › pages do not shift on mobile (11.7s)
+  -  12 [mobile] › tests/e2e/performance.spec.ts:190:3 › performance budgets (signed in) › findings filtering stays responsive with 2,000 findings
+  ✓  13 [mobile] › tests/e2e/performance.spec.ts:255:3 › performance budgets (signed in) › brand and theme: one light theme and the logo in its own colours, even in OS dark mode (397ms)
+  ✓   2 [desktop] › tests/e2e/performance.spec.ts:122:3 › performance budgets (signed in) › every console page is usable on Slow 3G without layout shift or long tasks (40.5s)
+  -  14 [desktop] › tests/e2e/performance.spec.ts:166:3 › performance budgets (signed in) › pages do not shift on mobile
+  ✓  15 [desktop] › tests/e2e/performance.spec.ts:190:3 › performance budgets (signed in) › findings filtering stays responsive with 2,000 findings (9.6s)
+  ✓  16 [desktop] › tests/e2e/performance.spec.ts:255:3 › performance budgets (signed in) › brand and theme: one light theme and the logo in its own colours, even in OS dark mode (256ms)
+
+  3 skipped
+  13 passed (52.5s)

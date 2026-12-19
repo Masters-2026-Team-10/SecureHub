@@ -1,0 +1,37 @@
+# Database backup and restore drill - 2026-12-18T17:46:05Z
+Source: the environment's PostgreSQL (connection string from the cluster secret, not recorded)
+Backup: pg_dump --schema=public --format=custom, 324 KiB in 3 s
+Restore: pg_restore into a new PostgreSQL 17 container in 3 s; 0 restore errors
+
+Row counts (source -> restored):
+  ai_analyses                              38 ->       38  OK
+  ai_chat_messages                         30 ->       30  OK
+  ai_conversations                         19 ->       19  OK
+  alembic_version                           1 ->        1  OK
+  audit_logs                               80 ->       80  OK
+  auth_sessions                            32 ->       32  OK
+  comments                                 12 ->       12  OK
+  finding_events                           12 ->       12  OK
+  findings                                156 ->      156  OK
+  inbox_events                             46 ->       46  OK
+  invitations                               8 ->        8  OK
+  notification_preferences                 29 ->       29  OK
+  notifications                            34 ->       34  OK
+  outbox_events                            94 ->       94  OK
+  project_ai_guardrails                     0 ->        0  OK
+  project_ai_settings                       0 ->        0  OK
+  project_members                          21 ->       21  OK
+  projects                                 19 ->       19  OK
+  repositories                             15 ->       15  OK
+  scan_attempt_results                     48 ->       48  OK
+  scan_attempts                            48 ->       48  OK
+  scan_jobs                                33 ->       33  OK
+  scan_profiles                            12 ->       12  OK
+  scan_requests                            33 ->       33  OK
+  telegram_connections                      1 ->        1  OK
+  telegram_deliveries                      12 ->       12  OK
+  telegram_link_tokens                      1 ->        1  OK
+  users                                     7 ->        7  OK
+
+Alembic revision: source 0025, restored 0025
+Backup and restore drill: PASS (28 tables, all row counts equal)

@@ -1,0 +1,8 @@
+# Telegram deliveries for the journey projects (read-only query on the preprod database) - 2026-12-18T17:46:43Z
+          project          |         title          | status | attempts | created_utc 
+---------------------------+------------------------+--------+----------+-------------
+ live-journey-202612181722 | Scanner scan succeeded | SENT   |        1 | 17:27:39
+ live-journey-202612181730 | Scanner scan succeeded | SENT   |        1 | 17:35:25
+ live-journey-202612181737 | Scanner scan succeeded | SENT   |        1 | 17:42:27
+(3 rows)
+

@@ -1,0 +1,683 @@
+Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {f048086b-2d9a-4f49-adbe-485d46469841}
+Region: eastus
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+26.04.1
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-26.04
+Version: 20261129.15.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Download action repository 'aquasecurity/trivy-action@v0.36.0' (SHA:ed142fd0673e97e23eac54620cfb913e5ce36c25)
+Getting action download info
+Download action repository 'aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514' (SHA:3fb12ec12f41e471780db15c232d5dd185dcb514)
+Download action repository 'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae' (SHA:27d5ce7f107fe9357f9df03efb73ab90386fccae)
+Getting action download info
+Download action repository 'actions/cache@9255dc7a253b0ccc959486e2bca901246202afeb' (SHA:9255dc7a253b0ccc959486e2bca901246202afeb)
+Download action repository 'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8' (SHA:8e8c483db84b4bee98b60c0593521ed34d9990e8)
+Complete job name: Stage 4 - Security scan
+##[group]Run actions/checkout@v7
+with:
+  repository: Masters-2026-Team-10/SecureHub
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+##[endgroup]
+Syncing repository: Masters-2026-Team-10/SecureHub
+##[group]Getting Git version info
+Working directory is '/home/runner/work/SecureHub/SecureHub'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/c7a53dce-7c1a-4514-91ed-346c9c19256e' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/SecureHub/SecureHub
+Deleting the contents of '/home/runner/work/SecureHub/SecureHub'
+##[group]Determining repository object format
+##[endgroup]
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/SecureHub/SecureHub
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/SecureHub/SecureHub/.git/
+[command]/usr/bin/git remote add origin https://github.com/Masters-2026-Team-10/SecureHub
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-57038e0a-99f7-43cb-82ea-c53ee5384c49.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+[command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path /home/runner/work/_temp/git-credentials-57038e0a-99f7-43cb-82ea-c53ee5384c49.config
+[command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-57038e0a-99f7-43cb-82ea-c53ee5384c49.config
+[command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-57038e0a-99f7-43cb-82ea-c53ee5384c49.config
+[command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-57038e0a-99f7-43cb-82ea-c53ee5384c49.config
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +f68dcd724c3c982a0767d3085ae0cd81109d5461:refs/remotes/origin/master
+From https://github.com/Masters-2026-Team-10/SecureHub
+ * [new ref]         f68dcd724c3c982a0767d3085ae0cd81109d5461 -> origin/master
+[command]/usr/bin/git branch --list --remote origin/master
+  origin/master
+[command]/usr/bin/git rev-parse refs/remotes/origin/master
+f68dcd724c3c982a0767d3085ae0cd81109d5461
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force -B master refs/remotes/origin/master
+Reset branch 'master'
+branch 'master' set up to track 'origin/master'.
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+f68dcd724c3c982a0767d3085ae0cd81109d5461
+##[group]Run aquasecurity/trivy-action@v0.36.0
+with:
+  scan-type: fs
+  scan-ref: .
+  scanners: vuln
+  severity: HIGH,CRITICAL
+  ignore-unfixed: true
+  exit-code: 1
+  format: table
+  vuln-type: os,library
+  cache-dir: /home/runner/work/SecureHub/SecureHub/.cache/trivy
+  list-all-pkgs: false
+  version: v0.70.0
+  cache: true
+  skip-setup-trivy: false
+  token-setup-trivy: ***
+##[endgroup]
+##[start-action display=Install Trivy;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy]
+##[group]Run aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514
+with:
+  version: v0.70.0
+  cache: true
+  token: ***
+  path: $HOME/.local/bin
+  github-server-url: https://github.com
+##[endgroup]
+##[start-action display=Binary dir;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.binary-dir]
+##[group]Run echo "dir=$HOME/.local/bin/trivy-bin" >> $GITHUB_OUTPUT
+echo "dir=$HOME/.local/bin/trivy-bin" >> $GITHUB_OUTPUT
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+##[endgroup]
+##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.binary-dir;outcome=success;conclusion=success;duration_ms=18]
+##[start-action display=Check the version for caching;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run]
+##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run;outcome=skipped;conclusion=skipped;duration_ms=0]
+##[start-action display=Restore Trivy binary from cache;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.cache]
+##[group]Run actions/cache/restore@9255dc7a253b0ccc959486e2bca901246202afeb
+with:
+  path: /home/runner/.local/bin/trivy-bin
+  key: trivy-binary-v0.70.0-Linux-X64
+  enableCrossOsArchive: false
+  fail-on-cache-miss: false
+  lookup-only: false
+##[endgroup]
+Cache hit for: trivy-binary-v0.70.0-Linux-X64
+Received 43751187 of 43751187 (100.0%), 122.4 MBs/sec
+Cache Size: ~42 MB (43751187 B)
+[command]/usr/bin/tar -xf /home/runner/work/_temp/039a284d-1b20-4228-8f80-c431c206ed61/cache.tzst -P -C /home/runner/work/SecureHub/SecureHub --use-compress-program unzstd
+Cache restored successfully
+Cache restored from key: trivy-binary-v0.70.0-Linux-X64
+##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.cache;outcome=success;conclusion=success;duration_ms=976]
+##[start-action display=Checkout install script;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_checkout]
+##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_checkout;outcome=skipped;conclusion=skipped;duration_ms=0]
+##[start-action display=Install Trivy;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_2]
+##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+##[start-action display=Add Trivy binary to $GITHUB_PATH;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_3]
+##[group]Run echo /home/runner/.local/bin/trivy-bin >> $GITHUB_PATH
+echo /home/runner/.local/bin/trivy-bin >> $GITHUB_PATH
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+##[endgroup]
+##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_3;outcome=success;conclusion=success;duration_ms=11]
+##[start-action display=Save Trivy binary to cache;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_cache]
+##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_cache;outcome=skipped;conclusion=skipped;duration_ms=0]
+##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy;outcome=success;conclusion=success;duration_ms=1029]
+##[start-action display=Get current date;id=__aquasecurity_trivy-action.date]
+##[group]Run echo "date=$(date +'%Y-%m-%d')" >> $GITHUB_OUTPUT
+echo "date=$(date +'%Y-%m-%d')" >> $GITHUB_OUTPUT
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+##[endgroup]
+##[end-action id=__aquasecurity_trivy-action.date;outcome=success;conclusion=success;duration_ms=14]
+##[start-action display=Restore DB from cache;id=__aquasecurity_trivy-action.__actions_cache]
+##[group]Run actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae
+with:
+  path: /home/runner/work/SecureHub/SecureHub/.cache/trivy
+  key: cache-trivy-2026-12-15
+  restore-keys: cache-trivy-
+  enableCrossOsArchive: false
+  fail-on-cache-miss: false
+  lookup-only: false
+  save-always: false
+##[endgroup]
+Cache hit for restore-key: cache-trivy-2026-12-14
+Received 109662878 of 109662878 (100.0%), 172.0 MBs/sec
+Cache Size: ~105 MB (109662878 B)
+[command]/usr/bin/tar -xf /home/runner/work/_temp/637b37d9-29c2-4eec-b4a6-044114ccd16f/cache.tzst -P -C /home/runner/work/SecureHub/SecureHub --use-compress-program unzstd
+Cache restored successfully
+Cache restored from key: cache-trivy-2026-12-14
+##[end-action id=__aquasecurity_trivy-action.__actions_cache;outcome=success;conclusion=success;duration_ms=3845]
+##[start-action display=Set GitHub Path;id=__aquasecurity_trivy-action.__run]
+##[group]Run echo "$GITHUB_ACTION_PATH" >> $GITHUB_PATH
+echo "$GITHUB_ACTION_PATH" >> $GITHUB_PATH
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  GITHUB_ACTION_PATH: /home/runner/work/_actions/aquasecurity/trivy-action/v0.36.0
+##[endgroup]
+##[end-action id=__aquasecurity_trivy-action.__run;outcome=success;conclusion=success;duration_ms=11]
+##[start-action display=Clear Trivy Envs file;id=__aquasecurity_trivy-action.__run_2]
+##[group]Run rm -f trivy_envs.txt
+rm -f trivy_envs.txt
+touch trivy_envs.txt
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+##[endgroup]
+##[end-action id=__aquasecurity_trivy-action.__run_2;outcome=success;conclusion=success;duration_ms=18]
+##[start-action display=Set Trivy environment variables;id=__aquasecurity_trivy-action.__run_3]
+##[group]Run # Note: There is currently no way to distinguish between undefined variables and empty strings in GitHub Actions.
+# Note: There is currently no way to distinguish between undefined variables and empty strings in GitHub Actions.
+# This limitation affects how we handle default values and empty inputs.
+# For more information, see: https://github.com/actions/runner/issues/924
+
+# The following logic implements the configuration priority described in the README:
+#
+# Inputs
+# Environment Variables
+# Config File
+# Defaults
+#
+# As noted above defaults are awkward to handle as GitHub Actions will inject those values as the input
+# if the caller doesn't provide them, thus if the input matches the default we don't set it as we
+# can't tell the difference.  Plus if we did set it when it was the default value then it could potentially
+# override an external environment variable, or something in the callers configuration file, which then wouldn't
+# match the configuration priority that is documented.
+set_env_var_if_provided() {
+  local var_name="$1"
+  local input_value="$2"
+  local default_value="$3"
+
+  if [ -n "$input_value" ] && [ "$input_value" != "$default_value" ]; then
+    # If action was provided with explicit input by the caller set that
+    # Use printf %q to safely escape special characters and prevent command injection
+    printf 'export %s=%q\n' "$var_name" "$input_value" >> trivy_envs.txt
+  fi
+}
+
+# Set environment variables, handling those with default values
+# cf. https://aquasecurity.github.io/trivy/latest/docs/configuration/#environment-variables
+set_env_var_if_provided "TRIVY_INPUT" "$INPUT_INPUT" ""
+set_env_var_if_provided "TRIVY_EXIT_CODE" "$INPUT_EXIT_CODE" ""
+set_env_var_if_provided "TRIVY_IGNORE_UNFIXED" "$INPUT_IGNORE_UNFIXED" "false"
+set_env_var_if_provided "TRIVY_PKG_TYPES" "$INPUT_VULN_TYPE" "os,library"
+set_env_var_if_provided "TRIVY_SEVERITY" "$INPUT_SEVERITY" "UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL"
+set_env_var_if_provided "TRIVY_FORMAT" "$INPUT_FORMAT" "table"
+set_env_var_if_provided "TRIVY_TEMPLATE" "$INPUT_TEMPLATE" ""
+set_env_var_if_provided "TRIVY_OUTPUT" "$INPUT_OUTPUT" ""
+set_env_var_if_provided "TRIVY_SKIP_DIRS" "$INPUT_SKIP_DIRS" ""
+set_env_var_if_provided "TRIVY_SKIP_FILES" "$INPUT_SKIP_FILES" ""
+set_env_var_if_provided "TRIVY_TIMEOUT" "$INPUT_TIMEOUT" ""
+set_env_var_if_provided "TRIVY_IGNORE_POLICY" "$INPUT_IGNORE_POLICY" ""
+set_env_var_if_provided "TRIVY_QUIET" "$INPUT_HIDE_PROGRESS" ""
+set_env_var_if_provided "TRIVY_LIST_ALL_PKGS" "$INPUT_LIST_ALL_PKGS" "false"
+set_env_var_if_provided "TRIVY_SCANNERS" "$INPUT_SCANNERS" ""
+set_env_var_if_provided "TRIVY_CONFIG" "$INPUT_TRIVY_CONFIG" ""
+set_env_var_if_provided "TRIVY_TF_VARS" "$INPUT_TF_VARS" ""
+set_env_var_if_provided "TRIVY_DOCKER_HOST" "$INPUT_DOCKER_HOST" ""
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  INPUT_INPUT: 
+  INPUT_EXIT_CODE: 1
+  INPUT_IGNORE_UNFIXED: true
+  INPUT_VULN_TYPE: os,library
+  INPUT_SEVERITY: HIGH,CRITICAL
+  INPUT_FORMAT: table
+  INPUT_TEMPLATE: 
+  INPUT_OUTPUT: 
+  INPUT_SKIP_DIRS: 
+  INPUT_SKIP_FILES: 
+  INPUT_TIMEOUT: 
+  INPUT_IGNORE_POLICY: 
+  INPUT_HIDE_PROGRESS: 
+  INPUT_LIST_ALL_PKGS: false
+  INPUT_SCANNERS: vuln
+  INPUT_TRIVY_CONFIG: 
+  INPUT_TF_VARS: 
+  INPUT_DOCKER_HOST: 
+##[endgroup]
+##[end-action id=__aquasecurity_trivy-action.__run_3;outcome=success;conclusion=success;duration_ms=48]
+##[start-action display=Run Trivy;id=__aquasecurity_trivy-action.__run_4]
+##[group]Run entrypoint.sh
+entrypoint.sh
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  INPUT_SCAN_TYPE: fs
+  INPUT_IMAGE_REF: 
+  INPUT_SCAN_REF: .
+  INPUT_TRIVYIGNORES: 
+  INPUT_GITHUB_PAT: 
+  INPUT_LIMIT_SEVERITIES_FOR_SARIF: 
+  TRIVY_CACHE_DIR: /home/runner/work/SecureHub/SecureHub/.cache/trivy
+##[endgroup]
+Running Trivy with options: trivy fs .
+2026-12-15T02:09:07Z	INFO	[vulndb] Need to update DB
+2026-12-15T02:09:07Z	INFO	[vulndb] Downloading vulnerability DB...
+2026-12-15T02:09:07Z	INFO	[vulndb] Downloading artifact...	repo="mirror.gcr.io/aquasec/trivy-db:2"
+59.87 MiB / 147.85 MiB [------------------------>___________________________________] 40.50% ? p/s ?125.89 MiB / 147.85 MiB [-------------------------------------------------->________] 85.15% ? p/s ?147.85 MiB / 147.85 MiB [--------------------------------------------------------->] 100.00% ? p/s ?147.85 MiB / 147.85 MiB [------------------------------------------->] 100.00% 146.47 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [------------------------------------------->] 100.00% 146.47 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [------------------------------------------->] 100.00% 146.47 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [------------------------------------------->] 100.00% 137.02 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [------------------------------------------->] 100.00% 137.02 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [------------------------------------------->] 100.00% 137.02 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [------------------------------------------->] 100.00% 128.18 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [------------------------------------------->] 100.00% 128.18 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [------------------------------------------->] 100.00% 128.18 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [------------------------------------------->] 100.00% 119.91 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [------------------------------------------->] 100.00% 119.91 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [------------------------------------------->] 100.00% 119.91 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [------------------------------------------->] 100.00% 112.18 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [------------------------------------------->] 100.00% 112.18 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [------------------------------------------->] 100.00% 112.18 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [------------------------------------------->] 100.00% 104.94 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [------------------------------------------->] 100.00% 104.94 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [------------------------------------------->] 100.00% 104.94 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [-------------------------------------------->] 100.00% 98.17 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [-------------------------------------------->] 100.00% 98.17 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [-------------------------------------------->] 100.00% 98.17 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [-------------------------------------------->] 100.00% 91.84 MiB p/s ETA 0s147.85 MiB / 147.85 MiB [-----------------------------------------------] 100.00% 30.74 MiB p/s 5.0s2026-12-15T02:09:13Z	INFO	[vulndb] Artifact successfully downloaded	repo="mirror.gcr.io/aquasec/trivy-db:2"
+2026-12-15T02:09:13Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-15T02:09:13Z	WARN	[pip] Unable to find python `site-packages` directory. License detection is skipped.	err="site-packages directory not found"
+2026-12-15T02:09:13Z	INFO	[npm] To collect the license information of packages, "npm install" needs to be performed beforehand	dir="frontend/web/node_modules"
+2026-12-15T02:09:13Z	INFO	[npm] To collect the license information of packages, "npm install" needs to be performed beforehand	dir="node_modules"
+2026-12-15T02:09:13Z	INFO	Suppressing dependencies for development and testing. To display them, try the '--include-dev-deps' flag.
+2026-12-15T02:09:13Z	INFO	Number of language-specific files	num=2
+2026-12-15T02:09:13Z	INFO	[npm] Detecting vulnerabilities...
+2026-12-15T02:09:13Z	INFO	[pip] Detecting vulnerabilities...
+
+Report Summary
+
+┌────────────────────────────────┬──────┬─────────────────┐
+│             Target             │ Type │ Vulnerabilities │
+├────────────────────────────────┼──────┼─────────────────┤
+│ backend/requirements.txt       │ pip  │        0        │
+├────────────────────────────────┼──────┼─────────────────┤
+│ frontend/web/package-lock.json │ npm  │        0        │
+└────────────────────────────────┴──────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+📣 Notices:
+  - Version 0.77.0 of Trivy is now available, current version is 0.70.0
+
+To suppress version checks, run Trivy scans with the --skip-version-check flag
+
+##[end-action id=__aquasecurity_trivy-action.__run_4;outcome=success;conclusion=success;duration_ms=6347]
+##[start-action display=Remove Trivy Envs file;id=__aquasecurity_trivy-action.__run_5]
+##[group]Run rm -f trivy_envs.txt
+rm -f trivy_envs.txt
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+##[endgroup]
+##[end-action id=__aquasecurity_trivy-action.__run_5;outcome=success;conclusion=success;duration_ms=12]
+##[group]Run aquasecurity/trivy-action@v0.36.0
+with:
+  scan-type: config
+  scan-ref: .
+  severity: HIGH,CRITICAL
+  exit-code: 1
+  format: table
+  ignore-unfixed: false
+  vuln-type: os,library
+  cache-dir: /home/runner/work/SecureHub/SecureHub/.cache/trivy
+  list-all-pkgs: false
+  version: v0.70.0
+  cache: true
+  skip-setup-trivy: false
+  token-setup-trivy: ***
+env:
+  TRIVY_IGNOREFILE: .trivyignore.yaml
+##[endgroup]
+##[start-action display=Install Trivy;id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy]
+##[group]Run aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514
+with:
+  version: v0.70.0
+  cache: true
+  token: ***
+  path: $HOME/.local/bin
+  github-server-url: https://github.com
+env:
+  TRIVY_IGNOREFILE: .trivyignore.yaml
+##[endgroup]
+##[start-action display=Binary dir;id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.binary-dir]
+##[group]Run echo "dir=$HOME/.local/bin/trivy-bin" >> $GITHUB_OUTPUT
+echo "dir=$HOME/.local/bin/trivy-bin" >> $GITHUB_OUTPUT
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TRIVY_IGNOREFILE: .trivyignore.yaml
+##[endgroup]
+##[end-action id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.binary-dir;outcome=success;conclusion=success;duration_ms=10]
+##[start-action display=Check the version for caching;id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__run]
+##[end-action id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__run;outcome=skipped;conclusion=skipped;duration_ms=0]
+##[start-action display=Restore Trivy binary from cache;id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.cache]
+##[group]Run actions/cache/restore@9255dc7a253b0ccc959486e2bca901246202afeb
+with:
+  path: /home/runner/.local/bin/trivy-bin
+  key: trivy-binary-v0.70.0-Linux-X64
+  enableCrossOsArchive: false
+  fail-on-cache-miss: false
+  lookup-only: false
+env:
+  TRIVY_IGNOREFILE: .trivyignore.yaml
+##[endgroup]
+Cache hit for: trivy-binary-v0.70.0-Linux-X64
+Received 43751187 of 43751187 (100.0%), 137.7 MBs/sec
+Cache Size: ~42 MB (43751187 B)
+[command]/usr/bin/tar -xf /home/runner/work/_temp/45ab3a8b-db5d-4cc9-88dd-3cf222af7809/cache.tzst -P -C /home/runner/work/SecureHub/SecureHub --use-compress-program unzstd
+Cache restored successfully
+Cache restored from key: trivy-binary-v0.70.0-Linux-X64
+##[end-action id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.cache;outcome=success;conclusion=success;duration_ms=958]
+##[start-action display=Checkout install script;id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__actions_checkout]
+##[end-action id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__actions_checkout;outcome=skipped;conclusion=skipped;duration_ms=0]
+##[start-action display=Install Trivy;id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__run_2]
+##[end-action id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+##[start-action display=Add Trivy binary to $GITHUB_PATH;id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__run_3]
+##[group]Run echo /home/runner/.local/bin/trivy-bin >> $GITHUB_PATH
+echo /home/runner/.local/bin/trivy-bin >> $GITHUB_PATH
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TRIVY_IGNOREFILE: .trivyignore.yaml
+##[endgroup]
+##[end-action id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__run_3;outcome=success;conclusion=success;duration_ms=14]
+##[start-action display=Save Trivy binary to cache;id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__actions_cache]
+##[end-action id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy.__actions_cache;outcome=skipped;conclusion=skipped;duration_ms=0]
+##[end-action id=__aquasecurity_trivy-action_2.__aquasecurity_setup-trivy;outcome=success;conclusion=success;duration_ms=999]
+##[start-action display=Get current date;id=__aquasecurity_trivy-action_2.date]
+##[group]Run echo "date=$(date +'%Y-%m-%d')" >> $GITHUB_OUTPUT
+echo "date=$(date +'%Y-%m-%d')" >> $GITHUB_OUTPUT
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TRIVY_IGNOREFILE: .trivyignore.yaml
+##[endgroup]
+##[end-action id=__aquasecurity_trivy-action_2.date;outcome=success;conclusion=success;duration_ms=17]
+##[start-action display=Restore DB from cache;id=__aquasecurity_trivy-action_2.__actions_cache]
+##[group]Run actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae
+with:
+  path: /home/runner/work/SecureHub/SecureHub/.cache/trivy
+  key: cache-trivy-2026-12-15
+  restore-keys: cache-trivy-
+  enableCrossOsArchive: false
+  fail-on-cache-miss: false
+  lookup-only: false
+  save-always: false
+env:
+  TRIVY_IGNOREFILE: .trivyignore.yaml
+##[endgroup]
+Cache hit for restore-key: cache-trivy-2026-12-14
+Received 109662878 of 109662878 (100.0%), 124.7 MBs/sec
+Cache Size: ~105 MB (109662878 B)
+[command]/usr/bin/tar -xf /home/runner/work/_temp/db6e304a-4726-4b95-a507-d852ec2c581a/cache.tzst -P -C /home/runner/work/SecureHub/SecureHub --use-compress-program unzstd
+Cache restored successfully
+Cache restored from key: cache-trivy-2026-12-14
+##[end-action id=__aquasecurity_trivy-action_2.__actions_cache;outcome=success;conclusion=success;duration_ms=4116]
+##[start-action display=Set GitHub Path;id=__aquasecurity_trivy-action_2.__run]
+##[group]Run echo "$GITHUB_ACTION_PATH" >> $GITHUB_PATH
+echo "$GITHUB_ACTION_PATH" >> $GITHUB_PATH
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TRIVY_IGNOREFILE: .trivyignore.yaml
+  GITHUB_ACTION_PATH: /home/runner/work/_actions/aquasecurity/trivy-action/v0.36.0
+##[endgroup]
+##[end-action id=__aquasecurity_trivy-action_2.__run;outcome=success;conclusion=success;duration_ms=11]
+##[start-action display=Clear Trivy Envs file;id=__aquasecurity_trivy-action_2.__run_2]
+##[group]Run rm -f trivy_envs.txt
+rm -f trivy_envs.txt
+touch trivy_envs.txt
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TRIVY_IGNOREFILE: .trivyignore.yaml
+##[endgroup]
+##[end-action id=__aquasecurity_trivy-action_2.__run_2;outcome=success;conclusion=success;duration_ms=72]
+##[start-action display=Set Trivy environment variables;id=__aquasecurity_trivy-action_2.__run_3]
+##[group]Run # Note: There is currently no way to distinguish between undefined variables and empty strings in GitHub Actions.
+# Note: There is currently no way to distinguish between undefined variables and empty strings in GitHub Actions.
+# This limitation affects how we handle default values and empty inputs.
+# For more information, see: https://github.com/actions/runner/issues/924
+
+# The following logic implements the configuration priority described in the README:
+#
+# Inputs
+# Environment Variables
+# Config File
+# Defaults
+#
+# As noted above defaults are awkward to handle as GitHub Actions will inject those values as the input
+# if the caller doesn't provide them, thus if the input matches the default we don't set it as we
+# can't tell the difference.  Plus if we did set it when it was the default value then it could potentially
+# override an external environment variable, or something in the callers configuration file, which then wouldn't
+# match the configuration priority that is documented.
+set_env_var_if_provided() {
+  local var_name="$1"
+  local input_value="$2"
+  local default_value="$3"
+
+  if [ -n "$input_value" ] && [ "$input_value" != "$default_value" ]; then
+    # If action was provided with explicit input by the caller set that
+    # Use printf %q to safely escape special characters and prevent command injection
+    printf 'export %s=%q\n' "$var_name" "$input_value" >> trivy_envs.txt
+  fi
+}
+
+# Set environment variables, handling those with default values
+# cf. https://aquasecurity.github.io/trivy/latest/docs/configuration/#environment-variables
+set_env_var_if_provided "TRIVY_INPUT" "$INPUT_INPUT" ""
+set_env_var_if_provided "TRIVY_EXIT_CODE" "$INPUT_EXIT_CODE" ""
+set_env_var_if_provided "TRIVY_IGNORE_UNFIXED" "$INPUT_IGNORE_UNFIXED" "false"
+set_env_var_if_provided "TRIVY_PKG_TYPES" "$INPUT_VULN_TYPE" "os,library"
+set_env_var_if_provided "TRIVY_SEVERITY" "$INPUT_SEVERITY" "UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL"
+set_env_var_if_provided "TRIVY_FORMAT" "$INPUT_FORMAT" "table"
+set_env_var_if_provided "TRIVY_TEMPLATE" "$INPUT_TEMPLATE" ""
+set_env_var_if_provided "TRIVY_OUTPUT" "$INPUT_OUTPUT" ""
+set_env_var_if_provided "TRIVY_SKIP_DIRS" "$INPUT_SKIP_DIRS" ""
+set_env_var_if_provided "TRIVY_SKIP_FILES" "$INPUT_SKIP_FILES" ""
+set_env_var_if_provided "TRIVY_TIMEOUT" "$INPUT_TIMEOUT" ""
+set_env_var_if_provided "TRIVY_IGNORE_POLICY" "$INPUT_IGNORE_POLICY" ""
+set_env_var_if_provided "TRIVY_QUIET" "$INPUT_HIDE_PROGRESS" ""
+set_env_var_if_provided "TRIVY_LIST_ALL_PKGS" "$INPUT_LIST_ALL_PKGS" "false"
+set_env_var_if_provided "TRIVY_SCANNERS" "$INPUT_SCANNERS" ""
+set_env_var_if_provided "TRIVY_CONFIG" "$INPUT_TRIVY_CONFIG" ""
+set_env_var_if_provided "TRIVY_TF_VARS" "$INPUT_TF_VARS" ""
+set_env_var_if_provided "TRIVY_DOCKER_HOST" "$INPUT_DOCKER_HOST" ""
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TRIVY_IGNOREFILE: .trivyignore.yaml
+  INPUT_INPUT: 
+  INPUT_EXIT_CODE: 1
+  INPUT_IGNORE_UNFIXED: false
+  INPUT_VULN_TYPE: os,library
+  INPUT_SEVERITY: HIGH,CRITICAL
+  INPUT_FORMAT: table
+  INPUT_TEMPLATE: 
+  INPUT_OUTPUT: 
+  INPUT_SKIP_DIRS: 
+  INPUT_SKIP_FILES: 
+  INPUT_TIMEOUT: 
+  INPUT_IGNORE_POLICY: 
+  INPUT_HIDE_PROGRESS: 
+  INPUT_LIST_ALL_PKGS: false
+  INPUT_SCANNERS: 
+  INPUT_TRIVY_CONFIG: 
+  INPUT_TF_VARS: 
+  INPUT_DOCKER_HOST: 
+##[endgroup]
+##[end-action id=__aquasecurity_trivy-action_2.__run_3;outcome=success;conclusion=success;duration_ms=140]
+##[start-action display=Run Trivy;id=__aquasecurity_trivy-action_2.__run_4]
+##[group]Run entrypoint.sh
+entrypoint.sh
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TRIVY_IGNOREFILE: .trivyignore.yaml
+  INPUT_SCAN_TYPE: config
+  INPUT_IMAGE_REF: 
+  INPUT_SCAN_REF: .
+  INPUT_TRIVYIGNORES: 
+  INPUT_GITHUB_PAT: 
+  INPUT_LIMIT_SEVERITIES_FOR_SARIF: 
+  TRIVY_CACHE_DIR: /home/runner/work/SecureHub/SecureHub/.cache/trivy
+##[endgroup]
+Running Trivy with options: trivy config .
+2026-12-15T02:09:18Z	INFO	[misconfig] Misconfiguration scanning is enabled
+2026-12-15T02:09:18Z	INFO	[checks-client] Using existing checks from cache	path="/home/runner/work/SecureHub/SecureHub/.cache/trivy/policy/content"
+2026-12-15T02:09:19Z	WARN	[rego] Module will be skipped as current version of Trivy is older than minimum trivy version required - please update Trivy to use this module	file_path="home/runner/work/SecureHub/SecureHub/.cache/trivy/policy/content/policies/cloud/policies/aws/cloudfront/enable_logging.rego" minimum_trivy_version="0.72.0"
+2026-12-15T02:09:19Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/keda" err="found in Chart.yaml, but missing in charts/ directory: keda"
+2026-12-15T02:09:19Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/securehub" err="execution error at (securehub/templates/web.yaml:24:20): images.registry is required"
+2026-12-15T02:09:20Z	ERROR	[helm scanner] Failed to render Chart files	file_path="infrastructure/kubernetes/charts/traefik" err="found in Chart.yaml, but missing in charts/ directory: traefik"
+2026-12-15T02:09:20Z	INFO	[terraform scanner] Scanning root module	file_path="infrastructure/digitalocean"
+2026-12-15T02:09:20Z	WARN	[terraform parser] Variable values were not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="do_token, domain, image_version, ssh_fingerprint"
+2026-12-15T02:09:20Z	INFO	[terraform scanner] Scanning root module	file_path="infrastructure/digitalocean/doks/stack"
+2026-12-15T02:09:20Z	WARN	[terraform parser] Variable values were not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="do_token, environment, kubernetes_version_prefix, maintenance_day, maintenance_start_time, max_nodes, min_nodes, node_size, region, state_passphrase, vpc_ip_range"
+2026-12-15T02:09:20Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-ingress" range="infrastructure/digitalocean/main.tf:26"
+2026-12-15T02:09:20Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-ingress" range="infrastructure/digitalocean/main.tf:32"
+2026-12-15T02:09:20Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-ingress" range="infrastructure/digitalocean/main.tf:38"
+2026-12-15T02:09:20Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-egress" range="infrastructure/digitalocean/main.tf:45"
+2026-12-15T02:09:20Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-egress" range="infrastructure/digitalocean/main.tf:51"
+2026-12-15T02:09:20Z	INFO	[terraform executor] Ignore finding	rule="digitalocean-compute-no-public-ingress" range="infrastructure/digitalocean/doks/stack/main.tf:98"
+2026-12-15T02:09:20Z	INFO	Detected config files	num=15
+
+Report Summary
+
+
+┌──────────────────────────────────────────────────────────────────────────────┬────────────┬───────────────────┐
+│                                    Target                                    │    Type    │ Misconfigurations │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ backend/Dockerfile                                                           │ dockerfile │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ fixtures/vulnerable-web/Dockerfile                                           │ dockerfile │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ frontend/web/Dockerfile                                                      │ dockerfile │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ infrastructure/digitalocean                                                  │ terraform  │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ infrastructure/digitalocean/doks/stack                                       │ terraform  │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ infrastructure/digitalocean/doks/stack/main.tf                               │ terraform  │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ infrastructure/digitalocean/main.tf                                          │ terraform  │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ infrastructure/kubernetes/charts/cluster-bootstrap/templates/deployer.yaml   │    helm    │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ infrastructure/kubernetes/charts/cluster-bootstrap/templates/namespace.yaml  │    helm    │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ infrastructure/kubernetes/charts/securehub-data/templates/networkpolicy.yaml │    helm    │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ infrastructure/kubernetes/charts/securehub-data/templates/postgres.yaml      │    helm    │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ infrastructure/kubernetes/charts/securehub-data/templates/rabbitmq.yaml      │    helm    │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ services/scanners/egress-proxy/Dockerfile                                    │ dockerfile │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ services/scanners/semgrep/Dockerfile                                         │ dockerfile │         0         │
+├──────────────────────────────────────────────────────────────────────────────┼────────────┼───────────────────┤
+│ services/scanners/zap/Dockerfile                                             │ dockerfile │         0         │
+└──────────────────────────────────────────────────────────────────────────────┴────────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+📣 Notices:
+  - Version 0.77.0 of Trivy is now available, current version is 0.70.0
+
+To suppress version checks, run Trivy scans with the --skip-version-check flag
+
+##[end-action id=__aquasecurity_trivy-action_2.__run_4;outcome=success;conclusion=success;duration_ms=2135]
+##[start-action display=Remove Trivy Envs file;id=__aquasecurity_trivy-action_2.__run_5]
+##[group]Run rm -f trivy_envs.txt
+rm -f trivy_envs.txt
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  TRIVY_IGNOREFILE: .trivyignore.yaml
+##[endgroup]
+##[end-action id=__aquasecurity_trivy-action_2.__run_5;outcome=success;conclusion=success;duration_ms=12]
+Post job cleanup.
+##[start-action display=Restore DB from cache;id=__fe029ab7-f44d-49a0-bff4-fe3df9d53ee6.__actions_cache]
+Post job cleanup.
+[command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/SecureHub/SecureHub --files-from manifest.txt --use-compress-program zstdmt
+Sent 67043328 of 109662487 (61.1%), 63.9 MBs/sec
+Sent 109662487 of 109662487 (100.0%), 52.3 MBs/sec
+Cache saved with key: cache-trivy-2026-12-15
+##[end-action id=__fe029ab7-f44d-49a0-bff4-fe3df9d53ee6.__actions_cache;outcome=success;conclusion=success;duration_ms=4727]
+##[start-action display=Install Trivy;id=__fe029ab7-f44d-49a0-bff4-fe3df9d53ee6.__aquasecurity_setup-trivy]
+Post job cleanup.
+##[end-action id=__fe029ab7-f44d-49a0-bff4-fe3df9d53ee6.__aquasecurity_setup-trivy;outcome=success;conclusion=success;duration_ms=8]
+Post job cleanup.
+##[start-action display=Restore DB from cache;id=__2ee12a41-d4af-4770-873f-20193c53ed8e.__actions_cache]
+Post job cleanup.
+[command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/SecureHub/SecureHub --files-from manifest.txt --use-compress-program zstdmt
+Failed to save: Unable to reserve cache with key cache-trivy-2026-12-15, another job may be creating this cache.
+##[end-action id=__2ee12a41-d4af-4770-873f-20193c53ed8e.__actions_cache;outcome=success;conclusion=success;duration_ms=2429]
+##[start-action display=Install Trivy;id=__2ee12a41-d4af-4770-873f-20193c53ed8e.__aquasecurity_setup-trivy]
+Post job cleanup.
+##[end-action id=__2ee12a41-d4af-4770-873f-20193c53ed8e.__aquasecurity_setup-trivy;outcome=success;conclusion=success;duration_ms=8]
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/dcef7b97-c37f-4879-93e9-c35568db7888' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/SecureHub/SecureHub
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path
+includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path
+includeif.gitdir:/github/workspace/.git.path
+includeif.gitdir:/github/workspace/.git/worktrees/*.path
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path
+/home/runner/work/_temp/git-credentials-57038e0a-99f7-43cb-82ea-c53ee5384c49.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-57038e0a\-99f7\-43cb\-82ea\-c53ee5384c49\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path
+/home/runner/work/_temp/git-credentials-57038e0a-99f7-43cb-82ea-c53ee5384c49.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-57038e0a\-99f7\-43cb\-82ea\-c53ee5384c49\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+/github/runner_temp/git-credentials-57038e0a-99f7-43cb-82ea-c53ee5384c49.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-57038e0a\-99f7\-43cb\-82ea\-c53ee5384c49\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+/github/runner_temp/git-credentials-57038e0a-99f7-43cb-82ea-c53ee5384c49.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-57038e0a\-99f7\-43cb\-82ea\-c53ee5384c49\.config
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Removing credentials config '/home/runner/work/_temp/git-credentials-57038e0a-99f7-43cb-82ea-c53ee5384c49.config'
+Cleaning up orphan processes

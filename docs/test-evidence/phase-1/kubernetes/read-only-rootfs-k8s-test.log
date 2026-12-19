@@ -1,0 +1,64 @@
+# tests/kubernetes/read-only-rootfs.sh - 2026-12-18T01:10:39Z - master f68dcd7, Docker Desktop Kubernetes
+== cluster
+NAME                    STATUS   ROLES           AGE     VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION            CONTAINER-RUNTIME
+desktop-control-plane   Ready    control-plane   5d15h   v1.36.1   172.22.0.2    <none>        Debian GNU/Linux 13 (trixie)   7.0.12-linuxkit (arm64)   containerd://2.3.1
+== install cluster-bootstrap with preprod values (namespace, Pod Security 'baseline', default-deny)
+Release "cluster-bootstrap" does not exist. Installing it now.
+NAME: cluster-bootstrap
+LAST DEPLOYED: Fri Dec 18 09:10:39 2026
+NAMESPACE: default
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NAME        STATUS   AGE   LABELS
+securehub   Active   0s    app.kubernetes.io/managed-by=Helm,kubernetes.io/metadata.name=securehub,pod-security.kubernetes.io/enforce-version=latest,pod-security.kubernetes.io/enforce=baseline,pod-security.kubernetes.io/warn-version=latest,pod-security.kubernetes.io/warn=restricted
+== secrets the data chart expects
+secret/securehub-app created
+secret/keda-rabbitmq created
+== install securehub-data: preprod values, but PostgreSQL enabled and the cluster default storage class
+Release "securehub-data" does not exist. Installing it now.
+NAME: securehub-data
+LAST DEPLOYED: Fri Dec 18 09:10:40 2026
+NAMESPACE: securehub
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NAME         READY   STATUS    RESTARTS   AGE   IP            NODE                    NOMINATED NODE   READINESS GATES
+postgres-0   1/1     Running   0          31s   10.244.0.54   desktop-control-plane   <none>           <none>
+rabbitmq-0   1/1     Running   0          31s   10.244.0.55   desktop-control-plane   <none>           <none>
+== securityContext of each container
+postgres-0: {"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}
+rabbitmq-0: {"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}
+== PostgreSQL: write and read a row
+CREATE TABLE
+INSERT 0 1
+1
+== RabbitMQ: authenticate, declare a durable queue
+Success
+name	durable
+ro-test	true
+== KEDA user job (post-install hook) created the monitoring user
+user	tags
+securehub-dast	[]
+securehub	[administrator]
+keda	[monitoring]
+securehub-sast	[]
+== a write to the root filesystem is refused
+touch: /ro-check: Read-only file system
+touch: /ro-check: Read-only file system
+== delete both pods; StatefulSets recreate them on the same volumes
+pod "postgres-0" deleted from securehub namespace
+pod "rabbitmq-0" deleted from securehub namespace
+pod/postgres-0 condition met
+pod/rabbitmq-0 condition met
+RabbitMQ on node rabbit@rabbitmq-0 is fully booted and running
+1
+name	durable
+ro-test	true
+== read-only errors in the logs
+0
+0
+== DONE
+exit=0

@@ -1,0 +1,49 @@
+## before stress - 2026-12-18T17:52:45Z
+NODE             STATUS                                CREATED
+default-3l3rm7   doks.kubernetes.io/CiliumAgentReady   2026-12-18T16:12:56Z
+POD                                    READY   RESTARTS
+duckdns-updater-29960270-wfckd         false   0
+findings-consumer-958df86d5-t4mjh      true    0
+otel-collector-6c86d77987-p86b8        true    0
+outbox-relay-5bcf968cd-4szwp           true    0
+platform-api-55445bf8dc-lp9w2          true    5
+rabbitmq-0                             true    0
+recovery-78478bdd48-gmr8g              true    0
+scanner-egress-proxy-d56dff6fd-8zk9p   true    0
+scanner-egress-proxy-d56dff6fd-z9j85   true    0
+scanner-image-prepull-kkj2d            true    0
+scans-events-69c688b864-6cbv5          true    0
+semgrep-worker-d48557f79-gg7x7         true    0
+web-746f97577c-prv84                   true    0
+zap-worker-8bcdbd56d-6b89k             true    0
+## after stress - 2026-12-18T17:58:17Z
+NODE             STATUS                                CREATED
+default-3l3rm7   doks.kubernetes.io/CiliumAgentReady   2026-12-18T16:12:56Z
+POD                                    READY   RESTARTS
+duckdns-updater-29960275-5d7sn         false   0
+findings-consumer-958df86d5-t4mjh      true    0
+otel-collector-6c86d77987-p86b8        true    0
+outbox-relay-5bcf968cd-4szwp           true    0
+platform-api-55445bf8dc-lp9w2          true    7
+rabbitmq-0                             true    0
+recovery-78478bdd48-gmr8g              true    0
+scanner-egress-proxy-d56dff6fd-8zk9p   true    0
+scanner-egress-proxy-d56dff6fd-z9j85   true    0
+scanner-image-prepull-kkj2d            true    0
+scans-events-69c688b864-6cbv5          true    0
+web-746f97577c-prv84                   true    0
+42m         Normal    ScalingReplicaSet            deployment/semgrep-worker             Scaled up replica set semgrep-worker-d48557f79 from 0 to 1
+42m         Warning   Unhealthy                    pod/semgrep-worker-d48557f79-gg7x7    Readiness probe failed: Get "http://10.105.0.29:8000/health": dial tcp 10.105.0.29:8000: connect: connection refused
+38m         Normal    Killing                      pod/zap-worker-8bcdbd56d-trngv        Stopping container zap-worker
+31m         Warning   Unhealthy                    pod/zap-worker-8bcdbd56d-hv2b8        Readiness probe failed: Get "http://10.105.0.117:8000/health": dial tcp 10.105.0.117:8000: connect: connection refused
+25m         Normal    Killing                      pod/zap-worker-8bcdbd56d-hv2b8        Stopping container zap-worker
+17m         Normal    Killing                      pod/zap-worker-8bcdbd56d-f4wr4        Stopping container zap-worker
+16m         Normal    ScalingReplicaSet            deployment/zap-worker                 Scaled up replica set zap-worker-8bcdbd56d from 0 to 1
+16m         Warning   Unhealthy                    pod/zap-worker-8bcdbd56d-6b89k        Readiness probe failed: Get "http://10.105.0.18:8000/health": dial tcp 10.105.0.18:8000: connect: connection refused
+10m         Normal    ScalingReplicaSet            deployment/zap-worker                 Scaled down replica set zap-worker-8bcdbd56d from 1 to 0
+10m         Normal    Killing                      pod/zap-worker-8bcdbd56d-6b89k        Stopping container zap-worker
+9m37s       Normal    Killing                      pod/semgrep-worker-d48557f79-gg7x7    Stopping container semgrep-worker
+9m37s       Normal    ScalingReplicaSet            deployment/semgrep-worker             Scaled down replica set semgrep-worker-d48557f79 from 1 to 0
+9m20s       Warning   Unhealthy                    pod/platform-api-55445bf8dc-lp9w2     Readiness probe failed: Get "http://10.105.0.30:8000/health": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+2m30s       Warning   Unhealthy                    pod/platform-api-55445bf8dc-lp9w2     Liveness probe failed: Get "http://10.105.0.30:8000/health": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+50s         Normal    Killing                      pod/platform-api-55445bf8dc-lp9w2     Container platform-api failed liveness probe, will be restarted

@@ -1,0 +1,37 @@
+# KEDA scale to zero after the journey's scans (last scan finished about 17:43 UTC) - 2026-12-18T17:47:19Z
+$ kubectl -n securehub get scaledobject
+NAME             SCALETARGETKIND      SCALETARGETNAME   MIN   MAX   READY   ACTIVE   FALLBACK   PAUSED   TRIGGERS   AUTHENTICATIONS    AGE
+semgrep-worker   apps/v1.Deployment   semgrep-worker    0     2     True    False    False      False    rabbitmq   rabbitmq-monitor   83m
+zap-worker       apps/v1.Deployment   zap-worker        0     2     True    False    False      False    rabbitmq   rabbitmq-monitor   83m
+
+$ kubectl -n securehub get deploy semgrep-worker zap-worker
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+semgrep-worker   1/1     1            1           83m
+zap-worker       1/1     1            1           83m
+
+$ scaler settings
+semgrep-worker: min=0 max=2 cooldown=300s polling=15s
+zap-worker: min=0 max=2 cooldown=300s polling=15s
+
+$ scaling events (KEDA HPA)
+20m         Normal    KEDAScaleTargetActivated     scaledobject/zap-worker               Scaled apps/v1.Deployment securehub/zap-worker from 0 to 1, triggered by s0-rabbitmq-securehub-scanner-dast
+14m         Normal    KEDAScaleTargetDeactivated   scaledobject/zap-worker               Deactivated apps/v1.Deployment securehub/zap-worker from 1 to 0
+12m         Normal    KEDAScaleTargetActivated     scaledobject/zap-worker               Scaled apps/v1.Deployment securehub/zap-worker from 0 to 1, triggered by s0-rabbitmq-securehub-scanner-dast
+5m23s       Normal    KEDAScaleTargetActivated     scaledobject/zap-worker               Scaled apps/v1.Deployment securehub/zap-worker from 0 to 1, triggered by s0-rabbitmq-securehub-scanner-dast
+6m53s       Normal    KEDAScaleTargetDeactivated   scaledobject/zap-worker               Deactivated apps/v1.Deployment securehub/zap-worker from 1 to 0
+47m         Normal    KEDAScaleTargetDeactivated   scaledobject/semgrep-worker           Deactivated apps/v1.Deployment securehub/semgrep-worker from 1 to 0
+31m         Normal    KEDAScaleTargetActivated     scaledobject/semgrep-worker           Scaled apps/v1.Deployment securehub/semgrep-worker from 0 to 1, triggered by s0-rabbitmq-securehub-scanner-sast
+51m         Normal    KEDAScaleTargetActivated     scaledobject/zap-worker               Scaled apps/v1.Deployment securehub/zap-worker from 0 to 1, triggered by s0-rabbitmq-securehub-scanner-dast
+47m         Normal    ScalingReplicaSet            deployment/semgrep-worker             Scaled down replica set semgrep-worker-d48557f79 from 1 to 0
+31m         Normal    ScalingReplicaSet            deployment/semgrep-worker             Scaled up replica set semgrep-worker-d48557f79 from 0 to 1
+6m54s       Normal    ScalingReplicaSet            deployment/zap-worker                 Scaled down replica set zap-worker-8bcdbd56d from 1 to 0
+5m24s       Normal    ScalingReplicaSet            deployment/zap-worker                 Scaled up replica set zap-worker-8bcdbd56d from 0 to 1
+
+# After the cooldown (300 s) - 2026-12-18T17:58:56Z
+$ kubectl -n securehub get deploy semgrep-worker zap-worker
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+semgrep-worker   0/0     0            0           95m
+zap-worker       0/0     0            0           95m
+$ kubectl -n securehub get pods (scanner workers)
+no scanner worker pods running
+Result: both scanner workers scaled to 0 after their scans; scaled up from 0 to 1 again when the next scan was queued (events above). PASS

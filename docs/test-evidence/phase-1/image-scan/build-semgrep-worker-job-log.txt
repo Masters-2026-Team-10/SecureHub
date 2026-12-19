@@ -1,0 +1,1703 @@
+Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {eefcbb77-fbfc-44cb-9c88-659d3f120a8b}
+Region: centralus
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+26.04.1
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-26.04
+Version: 20261129.15.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Attestations: write
+Contents: read
+Metadata: read
+Packages: write
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v7' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+Download action repository 'docker/setup-buildx-action@v3' (SHA:8d2750c68a42422c14e847fe6c8ac0403b4cbd6f)
+Download action repository 'docker/build-push-action@v6' (SHA:10e90e3645eae34f1e60eeb005ba3a3d33f178e8)
+Download action repository 'docker/login-action@v3' (SHA:c94ce9fb468520275223c153574b00df6fe4bcc9)
+Download action repository 'actions/attest-build-provenance@v2' (SHA:e8998f949152b193b063cb0ec769d69d929409be)
+Getting action download info
+Download action repository 'actions/attest-build-provenance@1176ef556905f349f669722abf30bce1a6e16e01' (SHA:1176ef556905f349f669722abf30bce1a6e16e01)
+Download action repository 'actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc' (SHA:ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc)
+Complete job name: Build semgrep-worker
+##[group]Run actions/checkout@v7
+with:
+  ref: 1b9b64c7531b044938e19e9303f2d218c6f01b2a
+  persist-credentials: false
+  repository: Masters-2026-Team-10/SecureHub
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+env:
+  AUTO_DEPLOY_ENVIRONMENT: preprod
+  TRIVY_IMAGE: aquasec/trivy:0.58.1
+  HELM_VERSION: v4.3.2
+  NAMESPACE: securehub
+  CHARTS: infrastructure/kubernetes/charts
+  SHA: 1b9b64c7531b044938e19e9303f2d218c6f01b2a
+  PUSH: true
+##[endgroup]
+Syncing repository: Masters-2026-Team-10/SecureHub
+##[group]Getting Git version info
+Working directory is '/home/runner/work/SecureHub/SecureHub'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/b7753460-cff1-4a63-baa8-063bb2141b29' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/SecureHub/SecureHub
+Deleting the contents of '/home/runner/work/SecureHub/SecureHub'
+##[group]Determining repository object format
+##[endgroup]
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/SecureHub/SecureHub
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/SecureHub/SecureHub/.git/
+[command]/usr/bin/git remote add origin https://github.com/Masters-2026-Team-10/SecureHub
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-f9de3c16-c125-4113-aca3-d90825d110b8.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+[command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path /home/runner/work/_temp/git-credentials-f9de3c16-c125-4113-aca3-d90825d110b8.config
+[command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-f9de3c16-c125-4113-aca3-d90825d110b8.config
+[command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-f9de3c16-c125-4113-aca3-d90825d110b8.config
+[command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-f9de3c16-c125-4113-aca3-d90825d110b8.config
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 1b9b64c7531b044938e19e9303f2d218c6f01b2a
+From https://github.com/Masters-2026-Team-10/SecureHub
+ * branch            1b9b64c7531b044938e19e9303f2d218c6f01b2a -> FETCH_HEAD
+[command]/usr/bin/git rev-parse --verify --quiet 1b9b64c7531b044938e19e9303f2d218c6f01b2a^{object}
+1b9b64c7531b044938e19e9303f2d218c6f01b2a
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force 1b9b64c7531b044938e19e9303f2d218c6f01b2a
+Note: switching to '1b9b64c7531b044938e19e9303f2d218c6f01b2a'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 1b9b64c ci: surface migrate failures and validate the database URL (#151)
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+1b9b64c7531b044938e19e9303f2d218c6f01b2a
+##[group]Removing auth
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path
+includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path
+includeif.gitdir:/github/workspace/.git.path
+includeif.gitdir:/github/workspace/.git/worktrees/*.path
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path
+/home/runner/work/_temp/git-credentials-f9de3c16-c125-4113-aca3-d90825d110b8.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-f9de3c16\-c125\-4113\-aca3\-d90825d110b8\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path
+/home/runner/work/_temp/git-credentials-f9de3c16-c125-4113-aca3-d90825d110b8.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/SecureHub/SecureHub/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-f9de3c16\-c125\-4113\-aca3\-d90825d110b8\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+/github/runner_temp/git-credentials-f9de3c16-c125-4113-aca3-d90825d110b8.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-f9de3c16\-c125\-4113\-aca3\-d90825d110b8\.config
+[command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+/github/runner_temp/git-credentials-f9de3c16-c125-4113-aca3-d90825d110b8.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-f9de3c16\-c125\-4113\-aca3\-d90825d110b8\.config
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Removing credentials config '/home/runner/work/_temp/git-credentials-f9de3c16-c125-4113-aca3-d90825d110b8.config'
+##[endgroup]
+##[group]Run echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/securehub-semgrep-worker" >> "$GITHUB_OUTPUT"
+echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/securehub-semgrep-worker" >> "$GITHUB_OUTPUT"
+shell: /usr/bin/bash -e {0}
+env:
+  AUTO_DEPLOY_ENVIRONMENT: preprod
+  TRIVY_IMAGE: aquasec/trivy:0.58.1
+  HELM_VERSION: v4.3.2
+  NAMESPACE: securehub
+  CHARTS: infrastructure/kubernetes/charts
+  SHA: 1b9b64c7531b044938e19e9303f2d218c6f01b2a
+  PUSH: true
+##[endgroup]
+##[group]Run {
+{
+  echo "args<<EOF"
+  echo "OS_UPDATES_DATE=$(date -u +%F)"
+  if [ "$IMAGE" = web ]; then
+    echo "AUTH_PROVIDER=cognito"
+    echo "COGNITO_USER_POOL_ID=$COGNITO_USER_POOL_ID"
+    echo "COGNITO_USER_POOL_CLIENT_ID=$COGNITO_USER_POOL_CLIENT_ID"
+    echo "VITE_OTEL_ENABLED=true"
+    echo "VITE_OTEL_SAMPLE_RATE=1"
+  fi
+  echo "EOF"
+} >> "$GITHUB_OUTPUT"
+shell: /usr/bin/bash -e {0}
+env:
+  AUTO_DEPLOY_ENVIRONMENT: preprod
+  TRIVY_IMAGE: aquasec/trivy:0.58.1
+  HELM_VERSION: v4.3.2
+  NAMESPACE: securehub
+  CHARTS: infrastructure/kubernetes/charts
+  SHA: 1b9b64c7531b044938e19e9303f2d218c6f01b2a
+  PUSH: true
+  IMAGE: semgrep-worker
+  COGNITO_USER_POOL_ID: ap-southeast-2_9VfPyC4Wx
+  COGNITO_USER_POOL_CLIENT_ID: 27bp4q04760p5vrv9igstt352p
+##[endgroup]
+##[group]Run docker/setup-buildx-action@v3
+with:
+  driver: docker-container
+  use: true
+  keep-state: false
+  cache-binary: true
+  cleanup: true
+  install: false
+env:
+  AUTO_DEPLOY_ENVIRONMENT: preprod
+  TRIVY_IMAGE: aquasec/trivy:0.58.1
+  HELM_VERSION: v4.3.2
+  NAMESPACE: securehub
+  CHARTS: infrastructure/kubernetes/charts
+  SHA: 1b9b64c7531b044938e19e9303f2d218c6f01b2a
+  PUSH: true
+##[endgroup]
+(node:2289) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+##[group]Docker info
+[command]/usr/bin/docker version
+Client: Docker Engine - Community
+ Version:           29.4.2
+ API version:       1.54
+ Go version:        go1.26.2
+ Git commit:        055a478
+ Built:             Fri May  1 10:24:04 2026
+ OS/Arch:           linux/amd64
+ Context:           default
+
+Server: Docker Engine - Community
+ Engine:
+  Version:          29.4.2
+  API version:      1.54 (minimum version 1.40)
+  Go version:       go1.26.2
+  Git commit:       d329809
+  Built:            Fri May  1 10:24:04 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.4.2
+  GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+ runc:
+  Version:          1.5.3
+  GitCommit:        v1.5.3-0-g46365c62
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+[command]/usr/bin/docker info
+Client: Docker Engine - Community
+ Version:    29.4.2
+ Context:    default
+ Debug Mode: false
+ Plugins:
+  buildx: Docker Buildx (Docker Inc.)
+    Version:  v0.39.1
+    Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+  compose: Docker Compose (Docker Inc.)
+    Version:  v5.1.3
+    Path:     /usr/libexec/docker/cli-plugins/docker-compose
+
+Server:
+ Containers: 0
+  Running: 0
+  Paused: 0
+  Stopped: 0
+ Images: 6
+ Server Version: 29.4.2
+ Storage Driver: overlayfs
+  driver-type: io.containerd.snapshotter.v1
+ Logging Driver: json-file
+ Cgroup Driver: systemd
+ Cgroup Version: 2
+ Plugins:
+  Volume: local
+  Network: bridge host ipvlan macvlan null overlay
+  Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+ CDI spec directories:
+  /etc/cdi
+  /var/run/cdi
+ Swarm: inactive
+ Runtimes: io.containerd.runc.v2 runc
+ Default Runtime: runc
+ Init Binary: docker-init
+ containerd version: b7a25261e029d68978bbf290df0a62fc819b3c51
+ runc version: v1.5.3-0-g46365c62
+ init version: de40ad0
+ Security Options:
+  apparmor
+  seccomp
+   Profile: builtin
+  cgroupns
+ Kernel Version: 7.0.0-1020-azure
+ Operating System: Ubuntu 26.04.1 LTS
+ OSType: linux
+ Architecture: x86_64
+ CPUs: 4
+ Total Memory: 15.61GiB
+ Name: runnervm5g69j
+ ID: 5e6d5f43-d65b-4607-ab1a-5e3524e9d4fe
+ Docker Root Dir: /var/lib/docker
+ Debug Mode: false
+ Username: githubactions
+ Experimental: false
+ Insecure Registries:
+  ::1/128
+  127.0.0.0/8
+ Live Restore Enabled: false
+ Firewall Backend: iptables
+
+##[endgroup]
+##[group]Buildx version
+[command]/usr/bin/docker buildx version
+github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+##[endgroup]
+##[group]Inspecting default docker context
+[
+  {
+    "Name": "default",
+    "Metadata": {},
+    "Endpoints": {
+      "docker": {
+        "Host": "unix:///var/run/docker.sock",
+        "SkipTLSVerify": false
+      }
+    },
+    "TLSMaterial": {},
+    "Storage": {
+      "MetadataPath": "<IN MEMORY>",
+      "TLSPath": "<IN MEMORY>"
+    }
+  }
+]
+##[endgroup]
+##[group]Creating a new builder instance
+[command]/usr/bin/docker buildx create --name builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f --driver docker-container --buildkitd-flags --allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host --use
+builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f
+##[endgroup]
+##[group]Booting builder
+[command]/usr/bin/docker buildx inspect --bootstrap --builder builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f
+#1 [internal] booting buildkit
+#1 pulling image moby/buildkit:buildx-stable-1
+#1 pulling image moby/buildkit:buildx-stable-1 2.8s done
+#1 creating container buildx_buildkit_builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f0
+#1 creating container buildx_buildkit_builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f0 3.1s done
+#1 DONE 7.0s
+Name:          builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f
+Driver:        docker-container
+Last Activity: 2026-12-14 12:37:47 +0000 UTC
+
+Nodes:
+Name:                  builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f0
+Endpoint:              unix:///var/run/docker.sock
+Status:                running
+BuildKit daemon flags: --allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host
+BuildKit version:      v0.35.2
+Platforms:             linux/amd64, linux/amd64/v2, linux/amd64/v3, linux/amd64/v4, linux/386
+Labels:
+ org.mobyproject.buildkit.worker.executor:         oci
+ org.mobyproject.buildkit.worker.hostname:         9a9d65960941
+ org.mobyproject.buildkit.worker.network:          host
+ org.mobyproject.buildkit.worker.oci.process-mode: sandbox
+ org.mobyproject.buildkit.worker.selinux.enabled:  false
+ org.mobyproject.buildkit.worker.snapshotter:      overlayfs
+GC Policy rule#0:
+ All:            false
+ Filters:        type==source.local type==exec.cachemount type==source.git.checkout
+ Keep Duration:  48h0m0s
+ Max Used Space: 488.3MiB
+GC Policy rule#1:
+ All:            false
+ Keep Duration:  1440h0m0s
+ Reserved Space: 9.313GiB
+ Max Used Space: 93.13GiB
+ Min Free Space: 27.01GiB
+GC Policy rule#2:
+ All:            false
+ Reserved Space: 9.313GiB
+ Max Used Space: 93.13GiB
+ Min Free Space: 27.01GiB
+GC Policy rule#3:
+ All:            true
+ Reserved Space: 9.313GiB
+ Max Used Space: 93.13GiB
+ Min Free Space: 27.01GiB
+##[endgroup]
+##[group]Inspect builder
+{
+  "nodes": [
+    {
+      "name": "builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f0",
+      "endpoint": "unix:///var/run/docker.sock",
+      "status": "running",
+      "buildkitd-flags": "--allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host",
+      "buildkit": "v0.35.2",
+      "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/amd64/v4,linux/386",
+      "features": {
+        "Automatically load images to the Docker Engine image store": true,
+        "Cache export": true,
+        "Direct push": true,
+        "Docker exporter": true,
+        "Multi-platform build": true,
+        "OCI exporter": true
+      },
+      "labels": {
+        "org.mobyproject.buildkit.worker.executor": "oci",
+        "org.mobyproject.buildkit.worker.hostname": "9a9d65960941",
+        "org.mobyproject.buildkit.worker.network": "host",
+        "org.mobyproject.buildkit.worker.oci.process-mode": "sandbox",
+        "org.mobyproject.buildkit.worker.selinux.enabled": "false",
+        "org.mobyproject.buildkit.worker.snapshotter": "overlayfs"
+      },
+      "gcPolicy": [
+        {
+          "all": false,
+          "filter": [
+            "type==source.local type==exec.cachemount type==source.git.checkout"
+          ],
+          "keepDuration": "48h0m0s",
+          "maxUsedSpace": "488.3MiB"
+        },
+        {
+          "all": false,
+          "keepDuration": "1440h0m0s",
+          "reservedSpace": "9.313GiB",
+          "maxUsedSpace": "93.13GiB",
+          "minFreeSpace": "27.01GiB"
+        },
+        {
+          "all": false,
+          "reservedSpace": "9.313GiB",
+          "maxUsedSpace": "93.13GiB",
+          "minFreeSpace": "27.01GiB"
+        },
+        {
+          "all": true,
+          "reservedSpace": "9.313GiB",
+          "maxUsedSpace": "93.13GiB",
+          "minFreeSpace": "27.01GiB"
+        }
+      ]
+    }
+  ],
+  "name": "builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f",
+  "driver": "docker-container",
+  "lastActivity": "2026-12-14T12:37:47.000Z"
+}
+##[endgroup]
+##[group]BuildKit version
+builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f0: v0.35.2
+##[endgroup]
+##[group]Run docker/build-push-action@v6
+with:
+  context: services/scanners
+  file: services/scanners/semgrep/Dockerfile
+  platforms: linux/amd64
+  load: true
+  push: false
+  tags: ghcr.io/masters-2026-team-10/securehub-semgrep-worker:1b9b64c7531b044938e19e9303f2d218c6f01b2a
+  build-args: OS_UPDATES_DATE=2026-12-14
+  labels: org.opencontainers.image.source=https://github.com/Masters-2026-Team-10/SecureHub
+org.opencontainers.image.revision=1b9b64c7531b044938e19e9303f2d218c6f01b2a
+
+  cache-from: type=gha,scope=semgrep-worker
+  cache-to: type=gha,scope=semgrep-worker,mode=max
+  no-cache: false
+  pull: false
+  github-token: ***
+env:
+  AUTO_DEPLOY_ENVIRONMENT: preprod
+  TRIVY_IMAGE: aquasec/trivy:0.58.1
+  HELM_VERSION: v4.3.2
+  NAMESPACE: securehub
+  CHARTS: infrastructure/kubernetes/charts
+  SHA: 1b9b64c7531b044938e19e9303f2d218c6f01b2a
+  PUSH: true
+##[endgroup]
+(node:2772) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+##[group]GitHub Actions runtime token ACs
+refs/heads/master: read/write
+##[endgroup]
+##[group]Docker info
+[command]/usr/bin/docker version
+Client: Docker Engine - Community
+ Version:           29.4.2
+ API version:       1.54
+ Go version:        go1.26.2
+ Git commit:        055a478
+ Built:             Fri May  1 10:24:04 2026
+ OS/Arch:           linux/amd64
+ Context:           default
+
+Server: Docker Engine - Community
+ Engine:
+  Version:          29.4.2
+  API version:      1.54 (minimum version 1.40)
+  Go version:       go1.26.2
+  Git commit:       d329809
+  Built:            Fri May  1 10:24:04 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.4.2
+  GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+ runc:
+  Version:          1.5.3
+  GitCommit:        v1.5.3-0-g46365c62
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+[command]/usr/bin/docker info
+Client: Docker Engine - Community
+ Version:    29.4.2
+ Context:    default
+ Debug Mode: false
+ Plugins:
+  buildx: Docker Buildx (Docker Inc.)
+    Version:  v0.39.1
+    Path:     /usr/libexec/docker/cli-plugins/docker-buildx
+  compose: Docker Compose (Docker Inc.)
+    Version:  v5.1.3
+    Path:     /usr/libexec/docker/cli-plugins/docker-compose
+
+Server:
+ Containers: 1
+  Running: 1
+  Paused: 0
+  Stopped: 0
+ Images: 7
+ Server Version: 29.4.2
+ Storage Driver: overlayfs
+  driver-type: io.containerd.snapshotter.v1
+ Logging Driver: json-file
+ Cgroup Driver: systemd
+ Cgroup Version: 2
+ Plugins:
+  Volume: local
+  Network: bridge host ipvlan macvlan null overlay
+  Log: awslogs fluentd gcplogs gelf journald json-file local splunk syslog
+ CDI spec directories:
+  /etc/cdi
+  /var/run/cdi
+ Swarm: inactive
+ Runtimes: io.containerd.runc.v2 runc
+ Default Runtime: runc
+ Init Binary: docker-init
+ containerd version: b7a25261e029d68978bbf290df0a62fc819b3c51
+ runc version: v1.5.3-0-g46365c62
+ init version: de40ad0
+ Security Options:
+  apparmor
+  seccomp
+   Profile: builtin
+  cgroupns
+ Kernel Version: 7.0.0-1020-azure
+ Operating System: Ubuntu 26.04.1 LTS
+ OSType: linux
+ Architecture: x86_64
+ CPUs: 4
+ Total Memory: 15.61GiB
+ Name: runnervm5g69j
+ ID: 5e6d5f43-d65b-4607-ab1a-5e3524e9d4fe
+ Docker Root Dir: /var/lib/docker
+ Debug Mode: false
+ Username: githubactions
+ Experimental: false
+ Insecure Registries:
+  ::1/128
+  127.0.0.0/8
+ Live Restore Enabled: false
+ Firewall Backend: iptables
+
+##[endgroup]
+##[group]Proxy configuration
+No proxy configuration found
+##[endgroup]
+##[group]Buildx version
+[command]/usr/bin/docker buildx version
+github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+##[endgroup]
+##[group]Builder info
+{
+  "nodes": [
+    {
+      "name": "builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f0",
+      "endpoint": "unix:///var/run/docker.sock",
+      "status": "running",
+      "buildkitd-flags": "--allow-insecure-entitlement security.insecure --allow-insecure-entitlement network.host",
+      "buildkit": "v0.35.2",
+      "platforms": "linux/amd64,linux/amd64/v2,linux/amd64/v3,linux/amd64/v4,linux/386",
+      "features": {
+        "Automatically load images to the Docker Engine image store": true,
+        "Cache export": true,
+        "Direct push": true,
+        "Docker exporter": true,
+        "Multi-platform build": true,
+        "OCI exporter": true
+      },
+      "labels": {
+        "org.mobyproject.buildkit.worker.executor": "oci",
+        "org.mobyproject.buildkit.worker.hostname": "9a9d65960941",
+        "org.mobyproject.buildkit.worker.network": "host",
+        "org.mobyproject.buildkit.worker.oci.process-mode": "sandbox",
+        "org.mobyproject.buildkit.worker.selinux.enabled": "false",
+        "org.mobyproject.buildkit.worker.snapshotter": "overlayfs"
+      },
+      "gcPolicy": [
+        {
+          "all": false,
+          "filter": [
+            "type==source.local type==exec.cachemount type==source.git.checkout"
+          ],
+          "keepDuration": "48h0m0s",
+          "maxUsedSpace": "488.3MiB"
+        },
+        {
+          "all": false,
+          "keepDuration": "1440h0m0s",
+          "reservedSpace": "9.313GiB",
+          "maxUsedSpace": "93.13GiB",
+          "minFreeSpace": "27.01GiB"
+        },
+        {
+          "all": false,
+          "reservedSpace": "9.313GiB",
+          "maxUsedSpace": "93.13GiB",
+          "minFreeSpace": "27.01GiB"
+        },
+        {
+          "all": true,
+          "reservedSpace": "9.313GiB",
+          "maxUsedSpace": "93.13GiB",
+          "minFreeSpace": "27.01GiB"
+        }
+      ]
+    }
+  ],
+  "name": "builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f",
+  "driver": "docker-container",
+  "lastActivity": "2026-12-14T12:37:47.000Z"
+}
+##[endgroup]
+[command]/usr/bin/docker buildx build --build-arg OS_UPDATES_DATE=2026-12-14 --cache-from type=gha,scope=semgrep-worker --cache-to type=gha,scope=semgrep-worker,mode=max --file services/scanners/semgrep/Dockerfile --iidfile /home/runner/work/_temp/docker-actions-toolkit-SDRqOU/build-iidfile-7429d1f0eb.txt --label org.opencontainers.image.source=https://github.com/Masters-2026-Team-10/SecureHub --label org.opencontainers.image.revision=1b9b64c7531b044938e19e9303f2d218c6f01b2a --platform linux/amd64 --tag ghcr.io/masters-2026-team-10/securehub-semgrep-worker:1b9b64c7531b044938e19e9303f2d218c6f01b2a --load --metadata-file /home/runner/work/_temp/docker-actions-toolkit-SDRqOU/build-metadata-53dd5b88c6.json services/scanners
+#0 building with "builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f" instance using docker-container driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.15kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/semgrep/semgrep:1.187.0
+#2 ...
+
+#3 [auth] semgrep/semgrep:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/semgrep/semgrep:1.187.0
+#2 DONE 0.8s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [1/9] FROM docker.io/semgrep/semgrep:1.187.0@sha256:0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062
+#6 resolve docker.io/semgrep/semgrep:1.187.0@sha256:0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062 done
+#6 DONE 0.0s
+
+#7 importing cache manifest from gha:6450152555875128256
+#7 DONE 0.3s
+
+#5 [internal] load build context
+#5 transferring context: 588.12kB 0.0s done
+#5 DONE 0.0s
+
+#8 [8/9] COPY semgrep/rules/gitlab/ /rules/gitlab/
+#8 CACHED
+
+#9 [2/9] WORKDIR /app
+#9 CACHED
+
+#10 [3/9] RUN apk upgrade --no-cache &&     python3 -m pip install --no-cache-dir --break-system-packages --no-deps mcp==1.30.0
+#10 CACHED
+
+#11 [4/9] RUN python3 -m pip install --no-cache-dir --target=/opt/securehub-python pika==1.4.4     opentelemetry-sdk==1.45.2 opentelemetry-exporter-otlp-proto-http==1.45.2
+#11 CACHED
+
+#12 [5/9] COPY runtime.py securehub_messaging.py scanner_telemetry.py ./
+#12 CACHED
+
+#13 [6/9] COPY semgrep/worker.py ./worker.py
+#13 CACHED
+
+#14 [7/9] COPY semgrep/rules/securehub/ /rules/securehub/
+#14 CACHED
+
+#15 [9/9] COPY semgrep/rules/gitlab/GITLAB-LICENSE.txt semgrep/rules/gitlab/APACHE-2.0-LICENSE.txt /licenses/
+#15 CACHED
+
+#16 exporting to oci image format
+#16 exporting layers done
+#16 exporting manifest sha256:1202ed7508a7a55c057407f875b6c56174a86467b2ba9ae9e0777d19f4702f9e done
+#16 exporting config sha256:10e1b15961a1ff24fdd305044b4e1fc82b1434c1b1d9e841ef0dddbf1f42293d done
+#16 ...
+
+#15 [9/9] COPY semgrep/rules/gitlab/GITLAB-LICENSE.txt semgrep/rules/gitlab/APACHE-2.0-LICENSE.txt /licenses/
+#15 sha256:033e01edd299cf208bbeb603f6b913990603f7ebe4e3d08d0fd37bbc29a39697 1.72kB / 1.72kB 0.1s done
+#15 sha256:fd17400070030a8170a9d666c447d5643f3d5f30560dc0a6f9f4756ff0d6b249 4.88kB / 4.88kB 0.1s done
+#15 sha256:74c614fb2c68574f50c582dcc9c18c46618bd6ff2019768190aacfb861ce51d2 3.85MB / 3.85MB 0.3s done
+#15 sha256:5afa99d3c63aef5404227e73758b95aaabc994ceb1de5d1b163e39e17f5d313f 40.71MB / 40.71MB 1.3s done
+#15 sha256:bd9ddc54bea929a22b334e73e026d4136e5b73f5cc29942896c72e4ece69b13d 34B / 34B 0.1s done
+#15 sha256:3efa777ee3254e01861ade93553bb7d519245a33e7af36a92c83b2d486a864fa 149B / 149B 0.2s done
+#15 sha256:0b63aa19122c3cd913c4c20b52ce60b4b5d3f1464b53e6942c81282f3f52b34d 3.02MB / 3.02MB 0.4s done
+#15 sha256:5529fbea8a0e95eea803734007dbe50821c6bb0cf09bbd4993a711d13de45bd9 179.37MB / 179.37MB 4.1s done
+#15 sha256:9ab7503c2055638ebf2827685713c970e3049a0ceb79d67bbc5261a064baa1fe 215.81MB / 215.81MB 5.0s
+#15 sha256:ac106a63c063dcae58e11c76eb68062505827a9e36251175888cbf1764f29ff6 4.16MB / 4.16MB 0.4s done
+#15 sha256:89d1a7b50fa36eecde9e4d52da595fe49513400ca2b6f5ea04ff5a01351c41d8 748B / 748B 0.3s done
+#15 sha256:8ace31b16630578603fdd14d1711da36ba83f8ecfc6466ace83e15cee8007cd5 978B / 978B 0.1s done
+#15 sha256:488f8406f71dfdbd1351c44bab6aca6250af37d91fd634366536ac393f9a2915 171B / 171B 0.1s done
+#15 sha256:ef388a13c44e2a2d5ed111faa6d6b481ddb3e50b96135894948e76d915e1df16 712B / 712B 0.1s done
+#15 sha256:465e86f2f6965bacfea6129be695bbd7752fd16af5dcaf4c28fc96c6138b87aa 5.71MB / 5.71MB 0.2s done
+#15 sha256:4d6a84368bcf2483a05b2fea4a2cf77139c6bc7a250aca4b4655ccb00a002666 203B / 203B 0.1s done
+#15 sha256:8c14764f14b3fb4c64a2dd92db57333e17cd29b5c9a53454f43606b5c05b5122 2.89kB / 2.89kB 0.1s done
+#15 sha256:6d422a04d23cc4cca0b94023ac680749dce9e1e4fab8af7dc18bc884c9bf5f54 1.61kB / 1.61kB 0.1s done
+#15 sha256:3056095007a0e500ec266b2e253a856b7602041783121a3459a920919e6147fb 6.83kB / 6.83kB 0.0s done
+#15 sha256:db36eaa94592f7694555dd98c488e85c3e86b70444210ebd799e6722408d5a06 107.99kB / 107.99kB 0.2s done
+#15 sha256:7dc76cb8173d360aa6d8bca73fbddd8faf0b4cc48a40835bba856e3c8bbe650c 93B / 93B 0.1s done
+#15 sha256:e7b960751b9b52b935dadab2ad9936ed3ee40fd4afea43e1111bf044c8555dc6 99B / 99B 0.0s done
+#15 sha256:fe67336220ae7cd31121db5d8c5a5d1327e8373d7556bab77547d4d92b2458e1 3.11MB / 3.11MB 0.4s done
+#15 sha256:9ab7503c2055638ebf2827685713c970e3049a0ceb79d67bbc5261a064baa1fe 215.81MB / 215.81MB 5.1s done
+#15 DONE 5.7s
+
+#16 exporting to oci image format
+#16 sending tarball
+#16 ...
+
+#17 importing to docker
+#17 DONE 0.0s
+
+#16 exporting to oci image format
+#16 sending tarball 9.3s done
+#16 DONE 14.8s
+
+#18 exporting to GitHub Actions Cache
+#18 preparing build cache for export 0.1s done
+#18 sending cache export
+#18 sending cache export 1.5s done
+#18 DONE 1.6s
+
+#19 resolving provenance for metadata file
+#19 DONE 0.0s
+##[group]ImageID
+sha256:1202ed7508a7a55c057407f875b6c56174a86467b2ba9ae9e0777d19f4702f9e
+##[endgroup]
+##[group]Digest
+sha256:1202ed7508a7a55c057407f875b6c56174a86467b2ba9ae9e0777d19f4702f9e
+##[endgroup]
+##[group]Metadata
+{
+  "buildx.build.provenance": {
+    "builder": {
+      "id": ""
+    },
+    "buildType": "https://mobyproject.org/buildkit@v1",
+    "materials": [
+      {
+        "uri": "pkg:docker/semgrep/semgrep@1.187.0?platform=linux%2Famd64",
+        "digest": {
+          "sha256": "0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062"
+        }
+      }
+    ],
+    "invocation": {
+      "configSource": {
+        "entryPoint": "Dockerfile"
+      },
+      "parameters": {
+        "frontend": "dockerfile.v0",
+        "args": {
+          "build-arg:OS_UPDATES_DATE": "2026-12-14",
+          "label:org.opencontainers.image.revision": "1b9b64c7531b044938e19e9303f2d218c6f01b2a",
+          "label:org.opencontainers.image.source": "https://github.com/Masters-2026-Team-10/SecureHub"
+        },
+        "locals": [
+          {
+            "name": "context"
+          },
+          {
+            "name": "dockerfile"
+          }
+        ],
+        "root": {
+          "configSource": {
+            "path": "Dockerfile"
+          },
+          "request": {
+            "args": {
+              "build-arg:OS_UPDATES_DATE": "2026-12-14",
+              "label:org.opencontainers.image.revision": "1b9b64c7531b044938e19e9303f2d218c6f01b2a",
+              "label:org.opencontainers.image.source": "https://github.com/Masters-2026-Team-10/SecureHub",
+              "vcs:localdir:context": "services/scanners",
+              "vcs:localdir:dockerfile": "services/scanners/semgrep",
+              "vcs:revision": "1b9b64c7531b044938e19e9303f2d218c6f01b2a",
+              "vcs:source": "https://github.com/Masters-2026-Team-10/SecureHub"
+            }
+          }
+        },
+        "compatibilityVersion": 30
+      },
+      "environment": {
+        "dockerfileVersion": "1.29.0",
+        "github_actor": "GrimPerspective",
+        "github_actor_id": "45945593",
+        "github_event_name": "workflow_run",
+        "github_event_payload": {
+          "action": "completed",
+          "organization": {
+            "avatar_url": "https://avatars.githubusercontent.com/u/332900676?v=4",
+            "description": null,
+            "events_url": "https://api.github.com/orgs/Masters-2026-Team-10/events",
+            "hooks_url": "https://api.github.com/orgs/Masters-2026-Team-10/hooks",
+            "id": 332900676,
+            "issues_url": "https://api.github.com/orgs/Masters-2026-Team-10/issues",
+            "login": "Masters-2026-Team-10",
+            "members_url": "https://api.github.com/orgs/Masters-2026-Team-10/members{/member}",
+            "node_id": "O_kgDOE9epRA",
+            "public_members_url": "https://api.github.com/orgs/Masters-2026-Team-10/public_members{/member}",
+            "repos_url": "https://api.github.com/orgs/Masters-2026-Team-10/repos",
+            "url": "https://api.github.com/orgs/Masters-2026-Team-10"
+          },
+          "repository": {
+            "allow_forking": true,
+            "archive_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/{archive_format}{/ref}",
+            "archived": false,
+            "assignees_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/assignees{/user}",
+            "blobs_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/blobs{/sha}",
+            "branches_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/branches{/branch}",
+            "clone_url": "https://github.com/Masters-2026-Team-10/SecureHub.git",
+            "collaborators_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/collaborators{/collaborator}",
+            "comments_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/comments{/number}",
+            "commits_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/commits{/sha}",
+            "compare_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/compare/{base}...{head}",
+            "contents_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/contents/{+path}",
+            "contributors_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/contributors",
+            "created_at": "2026-08-15T06:49:45Z",
+            "custom_properties": {},
+            "default_branch": "master",
+            "deployments_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/deployments",
+            "description": null,
+            "disabled": false,
+            "downloads_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/downloads",
+            "events_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/events",
+            "fork": false,
+            "forks": 0,
+            "forks_count": 0,
+            "forks_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/forks",
+            "full_name": "Masters-2026-Team-10/SecureHub",
+            "git_commits_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/commits{/sha}",
+            "git_refs_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/refs{/sha}",
+            "git_tags_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/tags{/sha}",
+            "git_url": "git://github.com/Masters-2026-Team-10/SecureHub.git",
+            "has_discussions": false,
+            "has_downloads": false,
+            "has_issues": true,
+            "has_pages": false,
+            "has_projects": true,
+            "has_pull_requests": true,
+            "has_wiki": false,
+            "homepage": null,
+            "hooks_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/hooks",
+            "html_url": "https://github.com/Masters-2026-Team-10/SecureHub",
+            "id": 1334862201,
+            "is_template": false,
+            "issue_comment_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues/comments{/number}",
+            "issue_events_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues/events{/number}",
+            "issues_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues{/number}",
+            "keys_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/keys{/key_id}",
+            "labels_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/labels{/name}",
+            "language": "Python",
+            "languages_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/languages",
+            "license": null,
+            "merges_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/merges",
+            "milestones_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/milestones{/number}",
+            "mirror_url": null,
+            "name": "SecureHub",
+            "node_id": "R_kgDOT5BheQ",
+            "notifications_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/notifications{?since,all,participating}",
+            "open_issues": 15,
+            "open_issues_count": 15,
+            "owner": {
+              "avatar_url": "https://avatars.githubusercontent.com/u/332900676?v=4",
+              "events_url": "https://api.github.com/users/Masters-2026-Team-10/events{/privacy}",
+              "followers_url": "https://api.github.com/users/Masters-2026-Team-10/followers",
+              "following_url": "https://api.github.com/users/Masters-2026-Team-10/following{/other_user}",
+              "gists_url": "https://api.github.com/users/Masters-2026-Team-10/gists{/gist_id}",
+              "gravatar_id": "",
+              "html_url": "https://github.com/Masters-2026-Team-10",
+              "id": 332900676,
+              "login": "Masters-2026-Team-10",
+              "node_id": "O_kgDOE9epRA",
+              "organizations_url": "https://api.github.com/users/Masters-2026-Team-10/orgs",
+              "received_events_url": "https://api.github.com/users/Masters-2026-Team-10/received_events",
+              "repos_url": "https://api.github.com/users/Masters-2026-Team-10/repos",
+              "site_admin": false,
+              "starred_url": "https://api.github.com/users/Masters-2026-Team-10/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/Masters-2026-Team-10/subscriptions",
+              "type": "Organization",
+              "url": "https://api.github.com/users/Masters-2026-Team-10",
+              "user_view_type": "public"
+            },
+            "private": false,
+            "pull_request_creation_policy": "all",
+            "pulls_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/pulls{/number}",
+            "pushed_at": "2026-12-14T12:20:28Z",
+            "releases_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/releases{/id}",
+            "size": 17435,
+            "ssh_url": "git@github.com:Masters-2026-Team-10/SecureHub.git",
+            "stargazers_count": 0,
+            "stargazers_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/stargazers",
+            "statuses_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/statuses/{sha}",
+            "subscribers_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/subscribers",
+            "subscription_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/subscription",
+            "svn_url": "https://github.com/Masters-2026-Team-10/SecureHub",
+            "tags_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/tags",
+            "teams_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/teams",
+            "topics": [],
+            "trees_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/trees{/sha}",
+            "updated_at": "2026-12-10T12:52:42Z",
+            "url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub",
+            "visibility": "public",
+            "watchers": 0,
+            "watchers_count": 0,
+            "web_commit_signoff_required": false
+          },
+          "sender": {
+            "avatar_url": "https://avatars.githubusercontent.com/u/45945593?v=4",
+            "events_url": "https://api.github.com/users/GrimPerspective/events{/privacy}",
+            "followers_url": "https://api.github.com/users/GrimPerspective/followers",
+            "following_url": "https://api.github.com/users/GrimPerspective/following{/other_user}",
+            "gists_url": "https://api.github.com/users/GrimPerspective/gists{/gist_id}",
+            "gravatar_id": "",
+            "html_url": "https://github.com/GrimPerspective",
+            "id": 45945593,
+            "login": "GrimPerspective",
+            "node_id": "MDQ6VXNlcjQ1OTQ1NTkz",
+            "organizations_url": "https://api.github.com/users/GrimPerspective/orgs",
+            "received_events_url": "https://api.github.com/users/GrimPerspective/received_events",
+            "repos_url": "https://api.github.com/users/GrimPerspective/repos",
+            "site_admin": false,
+            "starred_url": "https://api.github.com/users/GrimPerspective/starred{/owner}{/repo}",
+            "subscriptions_url": "https://api.github.com/users/GrimPerspective/subscriptions",
+            "type": "User",
+            "url": "https://api.github.com/users/GrimPerspective",
+            "user_view_type": "public"
+          },
+          "workflow": {
+            "badge_url": "https://github.com/Masters-2026-Team-10/SecureHub/workflows/SecureHub%201%20-%20Build,%20Test%20and%20Acceptance/badge.svg",
+            "created_at": "2026-12-13T07:00:24.000Z",
+            "html_url": "https://github.com/Masters-2026-Team-10/SecureHub/blob/master/.github/workflows/01-ci.yml",
+            "id": 452006073,
+            "name": "SecureHub 1 - Build, Test and Acceptance",
+            "node_id": "W_kwDOT5Bhec4a8RC5",
+            "path": ".github/workflows/01-ci.yml",
+            "state": "active",
+            "updated_at": "2026-12-13T07:12:47.000Z",
+            "url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/actions/workflows/452006073"
+          },
+          "workflow_run": {
+            "actor": {
+              "avatar_url": "https://avatars.githubusercontent.com/u/45945593?v=4",
+              "events_url": "https://api.github.com/users/GrimPerspective/events{/privacy}",
+              "followers_url": "https://api.github.com/users/GrimPerspective/followers",
+              "following_url": "https://api.github.com/users/GrimPerspective/following{/other_user}",
+              "gists_url": "https://api.github.com/users/GrimPerspective/gists{/gist_id}",
+              "gravatar_id": "",
+              "html_url": "https://github.com/GrimPerspective",
+              "id": 45945593,
+              "login": "GrimPerspective",
+              "node_id": "MDQ6VXNlcjQ1OTQ1NTkz",
+              "organizations_url": "https://api.github.com/users/GrimPerspective/orgs",
+              "received_events_url": "https://api.github.com/users/GrimPerspective/received_events",
+              "repos_url": "https://api.github.com/users/GrimPerspective/repos",
+              "site_admin": false,
+              "starred_url": "https://api.github.com/users/GrimPerspective/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/GrimPerspective/subscriptions",
+              "type": "User",
+              "url": "https://api.github.com/users/GrimPerspective",
+              "user_view_type": "public"
+            },
+            "artifacts_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/actions/runs/49284700267/artifacts",
+            "cancel_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/actions/runs/49284700267/cancel",
+            "check_suite_id": 133228190287,
+            "check_suite_node_id": "CS_kwDOT5Bhec8AAAAfBQTaTw",
+            "check_suite_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/check-suites/133228190287",
+            "conclusion": "success",
+            "created_at": "2026-12-14T12:19:43Z",
+            "display_title": "SecureHub CI - master",
+            "event": "push",
+            "head_branch": "master",
+            "head_commit": {
+              "author": {
+                "email": "45945593+GrimPerspective@users.noreply.github.com",
+                "name": "GrimPerspective"
+              },
+              "committer": {
+                "email": "noreply@github.com",
+                "name": "GitHub"
+              },
+              "id": "1b9b64c7531b044938e19e9303f2d218c6f01b2a",
+              "message": "ci: surface migrate failures and validate the database URL (#151)\n\nA failed migrate hook left no trace in the workflow, so the preprod deploy\nfailures could not be diagnosed without cluster access. The Deploy step now\ndumps the surviving hook Job's logs into the run summary on failure, and\npreflight/secret rendering reject the Supabase transaction pooler port 6543\n(which cannot run migrations) and warn when sslmode is missing.\n\nThis is the diagnostics and validation slice of fix/migrate-job-failure\n(86c027c); its unrelated Semgrep pinning and Stage-5 timeout are excluded.",
+              "timestamp": "2026-12-14T12:19:40Z",
+              "tree_id": "8afb45043edfaca87ed5c0a19e1b4e405025e2c8"
+            },
+            "head_repository": {
+              "archive_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/{archive_format}{/ref}",
+              "assignees_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/assignees{/user}",
+              "blobs_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/blobs{/sha}",
+              "branches_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/branches{/branch}",
+              "collaborators_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/collaborators{/collaborator}",
+              "comments_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/comments{/number}",
+              "commits_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/commits{/sha}",
+              "compare_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/compare/{base}...{head}",
+              "contents_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/contents/{+path}",
+              "contributors_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/contributors",
+              "deployments_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/deployments",
+              "description": null,
+              "downloads_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/downloads",
+              "events_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/events",
+              "fork": false,
+              "forks_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/forks",
+              "full_name": "Masters-2026-Team-10/SecureHub",
+              "git_commits_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/commits{/sha}",
+              "git_refs_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/refs{/sha}",
+              "git_tags_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/tags{/sha}",
+              "hooks_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/hooks",
+              "html_url": "https://github.com/Masters-2026-Team-10/SecureHub",
+              "id": 1334862201,
+              "issue_comment_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues/comments{/number}",
+              "issue_events_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues/events{/number}",
+              "issues_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues{/number}",
+              "keys_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/keys{/key_id}",
+              "labels_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/labels{/name}",
+              "languages_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/languages",
+              "merges_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/merges",
+              "milestones_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/milestones{/number}",
+              "name": "SecureHub",
+              "node_id": "R_kgDOT5BheQ",
+              "notifications_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/notifications{?since,all,participating}",
+              "owner": {
+                "avatar_url": "https://avatars.githubusercontent.com/u/332900676?v=4",
+                "events_url": "https://api.github.com/users/Masters-2026-Team-10/events{/privacy}",
+                "followers_url": "https://api.github.com/users/Masters-2026-Team-10/followers",
+                "following_url": "https://api.github.com/users/Masters-2026-Team-10/following{/other_user}",
+                "gists_url": "https://api.github.com/users/Masters-2026-Team-10/gists{/gist_id}",
+                "gravatar_id": "",
+                "html_url": "https://github.com/Masters-2026-Team-10",
+                "id": 332900676,
+                "login": "Masters-2026-Team-10",
+                "node_id": "O_kgDOE9epRA",
+                "organizations_url": "https://api.github.com/users/Masters-2026-Team-10/orgs",
+                "received_events_url": "https://api.github.com/users/Masters-2026-Team-10/received_events",
+                "repos_url": "https://api.github.com/users/Masters-2026-Team-10/repos",
+                "site_admin": false,
+                "starred_url": "https://api.github.com/users/Masters-2026-Team-10/starred{/owner}{/repo}",
+                "subscriptions_url": "https://api.github.com/users/Masters-2026-Team-10/subscriptions",
+                "type": "Organization",
+                "url": "https://api.github.com/users/Masters-2026-Team-10",
+                "user_view_type": "public"
+              },
+              "private": false,
+              "pulls_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/pulls{/number}",
+              "releases_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/releases{/id}",
+              "stargazers_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/stargazers",
+              "statuses_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/statuses/{sha}",
+              "subscribers_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/subscribers",
+              "subscription_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/subscription",
+              "tags_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/tags",
+              "teams_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/teams",
+              "trees_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/trees{/sha}",
+              "url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub"
+            },
+            "head_sha": "1b9b64c7531b044938e19e9303f2d218c6f01b2a",
+            "html_url": "https://github.com/Masters-2026-Team-10/SecureHub/actions/runs/49284700267",
+            "id": 49284700267,
+            "jobs_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/actions/runs/49284700267/jobs",
+            "logs_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/actions/runs/49284700267/logs",
+            "name": "SecureHub CI - master",
+            "node_id": "WFR_kwLOT5Bhec8AAAALeZjYaw",
+            "path": ".github/workflows/01-ci.yml",
+            "previous_attempt_url": null,
+            "pull_requests": [],
+            "referenced_workflows": [],
+            "repository": {
+              "archive_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/{archive_format}{/ref}",
+              "assignees_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/assignees{/user}",
+              "blobs_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/blobs{/sha}",
+              "branches_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/branches{/branch}",
+              "collaborators_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/collaborators{/collaborator}",
+              "comments_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/comments{/number}",
+              "commits_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/commits{/sha}",
+              "compare_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/compare/{base}...{head}",
+              "contents_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/contents/{+path}",
+              "contributors_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/contributors",
+              "deployments_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/deployments",
+              "description": null,
+              "downloads_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/downloads",
+              "events_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/events",
+              "fork": false,
+              "forks_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/forks",
+              "full_name": "Masters-2026-Team-10/SecureHub",
+              "git_commits_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/commits{/sha}",
+              "git_refs_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/refs{/sha}",
+              "git_tags_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/tags{/sha}",
+              "hooks_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/hooks",
+              "html_url": "https://github.com/Masters-2026-Team-10/SecureHub",
+              "id": 1334862201,
+              "issue_comment_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues/comments{/number}",
+              "issue_events_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues/events{/number}",
+              "issues_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/issues{/number}",
+              "keys_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/keys{/key_id}",
+              "labels_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/labels{/name}",
+              "languages_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/languages",
+              "merges_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/merges",
+              "milestones_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/milestones{/number}",
+              "name": "SecureHub",
+              "node_id": "R_kgDOT5BheQ",
+              "notifications_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/notifications{?since,all,participating}",
+              "owner": {
+                "avatar_url": "https://avatars.githubusercontent.com/u/332900676?v=4",
+                "events_url": "https://api.github.com/users/Masters-2026-Team-10/events{/privacy}",
+                "followers_url": "https://api.github.com/users/Masters-2026-Team-10/followers",
+                "following_url": "https://api.github.com/users/Masters-2026-Team-10/following{/other_user}",
+                "gists_url": "https://api.github.com/users/Masters-2026-Team-10/gists{/gist_id}",
+                "gravatar_id": "",
+                "html_url": "https://github.com/Masters-2026-Team-10",
+                "id": 332900676,
+                "login": "Masters-2026-Team-10",
+                "node_id": "O_kgDOE9epRA",
+                "organizations_url": "https://api.github.com/users/Masters-2026-Team-10/orgs",
+                "received_events_url": "https://api.github.com/users/Masters-2026-Team-10/received_events",
+                "repos_url": "https://api.github.com/users/Masters-2026-Team-10/repos",
+                "site_admin": false,
+                "starred_url": "https://api.github.com/users/Masters-2026-Team-10/starred{/owner}{/repo}",
+                "subscriptions_url": "https://api.github.com/users/Masters-2026-Team-10/subscriptions",
+                "type": "Organization",
+                "url": "https://api.github.com/users/Masters-2026-Team-10",
+                "user_view_type": "public"
+              },
+              "private": false,
+              "pulls_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/pulls{/number}",
+              "releases_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/releases{/id}",
+              "stargazers_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/stargazers",
+              "statuses_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/statuses/{sha}",
+              "subscribers_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/subscribers",
+              "subscription_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/subscription",
+              "tags_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/tags",
+              "teams_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/teams",
+              "trees_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/git/trees{/sha}",
+              "url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub"
+            },
+            "rerun_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/actions/runs/49284700267/rerun",
+            "run_attempt": 1,
+            "run_number": 13,
+            "run_started_at": "2026-12-14T12:19:43Z",
+            "status": "completed",
+            "triggering_actor": {
+              "avatar_url": "https://avatars.githubusercontent.com/u/45945593?v=4",
+              "events_url": "https://api.github.com/users/GrimPerspective/events{/privacy}",
+              "followers_url": "https://api.github.com/users/GrimPerspective/followers",
+              "following_url": "https://api.github.com/users/GrimPerspective/following{/other_user}",
+              "gists_url": "https://api.github.com/users/GrimPerspective/gists{/gist_id}",
+              "gravatar_id": "",
+              "html_url": "https://github.com/GrimPerspective",
+              "id": 45945593,
+              "login": "GrimPerspective",
+              "node_id": "MDQ6VXNlcjQ1OTQ1NTkz",
+              "organizations_url": "https://api.github.com/users/GrimPerspective/orgs",
+              "received_events_url": "https://api.github.com/users/GrimPerspective/received_events",
+              "repos_url": "https://api.github.com/users/GrimPerspective/repos",
+              "site_admin": false,
+              "starred_url": "https://api.github.com/users/GrimPerspective/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/GrimPerspective/subscriptions",
+              "type": "User",
+              "url": "https://api.github.com/users/GrimPerspective",
+              "user_view_type": "public"
+            },
+            "updated_at": "2026-12-14T12:31:24Z",
+            "url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/actions/runs/49284700267",
+            "workflow_id": 452006073,
+            "workflow_url": "https://api.github.com/repos/Masters-2026-Team-10/SecureHub/actions/workflows/452006073"
+          }
+        },
+        "github_job": "build",
+        "github_ref": "refs/heads/master",
+        "github_ref_name": "master",
+        "github_ref_protected": "false",
+        "github_ref_type": "branch",
+        "github_repository": "Masters-2026-Team-10/SecureHub",
+        "github_repository_id": "1334862201",
+        "github_repository_owner": "Masters-2026-Team-10",
+        "github_repository_owner_id": "332900676",
+        "github_run_attempt": "1",
+        "github_run_id": "49286806452",
+        "github_run_number": "16",
+        "github_runner_arch": "X64",
+        "github_runner_environment": "github-hosted",
+        "github_runner_image_os": "ubuntu26",
+        "github_runner_image_version": "20261129.15.1",
+        "github_runner_name": "GitHub Actions 1000003256",
+        "github_runner_os": "Linux",
+        "github_runner_tracking_id": "github_269ad0d6-2212-4b5c-819c-57bbc8557f4b",
+        "github_server_url": "https://github.com",
+        "github_triggering_actor": "GrimPerspective",
+        "github_workflow": "SecureHub 4 - Release",
+        "github_workflow_ref": "Masters-2026-Team-10/SecureHub/.github/workflows/04-release.yml@refs/heads/master",
+        "github_workflow_sha": "1b9b64c7531b044938e19e9303f2d218c6f01b2a",
+        "platform": "linux/amd64"
+      }
+    }
+  },
+  "buildx.build.ref": "builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f/builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f0/gd8k4mflll219s3k7u8iapzuz",
+  "containerimage.descriptor": {
+    "mediaType": "application/vnd.oci.image.manifest.v1+json",
+    "digest": "sha256:1202ed7508a7a55c057407f875b6c56174a86467b2ba9ae9e0777d19f4702f9e",
+    "size": 4656,
+    "annotations": {
+      "org.opencontainers.image.created": "2026-12-14T12:37:57Z"
+    },
+    "platform": {
+      "architecture": "amd64",
+      "os": "linux"
+    }
+  },
+  "containerimage.digest": "sha256:1202ed7508a7a55c057407f875b6c56174a86467b2ba9ae9e0777d19f4702f9e",
+  "image.name": "ghcr.io/masters-2026-team-10/securehub-semgrep-worker:1b9b64c7531b044938e19e9303f2d218c6f01b2a"
+}
+##[endgroup]
+##[group]Reference
+builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f/builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f0/gd8k4mflll219s3k7u8iapzuz
+##[endgroup]
+##[group]Check build summary support
+Build summary supported!
+##[endgroup]
+##[group]Run docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
+  --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$IMAGE:$SHA"
+shell: /usr/bin/bash -e {0}
+env:
+  AUTO_DEPLOY_ENVIRONMENT: preprod
+  TRIVY_IMAGE: aquasec/trivy:0.58.1
+  HELM_VERSION: v4.3.2
+  NAMESPACE: securehub
+  CHARTS: infrastructure/kubernetes/charts
+  SHA: 1b9b64c7531b044938e19e9303f2d218c6f01b2a
+  PUSH: true
+  IMAGE: ghcr.io/masters-2026-team-10/securehub-semgrep-worker
+##[endgroup]
+Unable to find image 'aquasec/trivy:0.58.1' locally
+0.58.1: Pulling from aquasec/trivy
+98e9e9ec7735: Pulling fs layer
+6fef56ae8313: Pulling fs layer
+ed5bb6f43eff: Pulling fs layer
+da9db072f522: Pulling fs layer
+ed5bb6f43eff: Download complete
+da9db072f522: Download complete
+98e9e9ec7735: Download complete
+6fef56ae8313: Download complete
+da9db072f522: Pull complete
+98e9e9ec7735: Pull complete
+ed5bb6f43eff: Pull complete
+6fef56ae8313: Pull complete
+Digest: sha256:ab70a02200597efa04748f210f793936eb647cbcdb0ea69cc30b226d6f5a22c7
+Status: Downloaded newer image for aquasec/trivy:0.58.1
+2026-12-14T12:38:22Z	INFO	[vulndb] Need to update DB
+2026-12-14T12:38:22Z	INFO	[vulndb] Downloading vulnerability DB...
+2026-12-14T12:38:22Z	INFO	[vulndb] Downloading artifact...	repo="mirror.gcr.io/aquasec/trivy-db:2"
+2026-12-14T12:38:27Z	INFO	[vulndb] Artifact successfully downloaded	repo="mirror.gcr.io/aquasec/trivy-db:2"
+2026-12-14T12:38:27Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-14T12:38:27Z	INFO	[secret] Secret scanning is enabled
+2026-12-14T12:38:27Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+2026-12-14T12:38:27Z	INFO	[secret] Please see also https://aquasecurity.github.io/trivy/v0.58/docs/scanner/secret#recommendation for faster secret detection
+2026-12-14T12:38:38Z	WARN	Third-party SBOM may lead to inaccurate vulnerability detection
+2026-12-14T12:38:38Z	WARN	Recommend using Trivy to generate SBOMs
+2026-12-14T12:38:38Z	WARN	[sbom] Ignore the OS package as no OS is detected.	file_path="usr/lib/python3.12/site-packages/cryptography-50.0.2.dist-info/sboms/auditwheel.cdx.json"
+2026-12-14T12:38:38Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="mcp" version="1.30.0"
+2026-12-14T12:38:40Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="certifi" version="2026.11.20"
+2026-12-14T12:38:40Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="pika" version="1.4.4"
+2026-12-14T12:38:40Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="requests" version="2.34.2"
+2026-12-14T12:38:42Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="boltons" version="21.0.0"
+2026-12-14T12:38:42Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="certifi" version="2026.11.20"
+2026-12-14T12:38:42Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="glom" version="25.12.0"
+2026-12-14T12:38:42Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="h11" version="0.16.0"
+2026-12-14T12:38:42Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="httpx" version="0.28.1"
+2026-12-14T12:38:42Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="mcp" version="1.29.0"
+2026-12-14T12:38:42Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="requests" version="2.34.2"
+2026-12-14T12:38:42Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="rich" version="15.0.0"
+2026-12-14T12:38:42Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="ruamel.yaml" version="0.19.1"
+2026-12-14T12:38:42Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="ruamel.yaml.clib" version="0.2.15"
+2026-12-14T12:38:42Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="semantic-version" version="2.10.0"
+2026-12-14T12:38:42Z	INFO	[python] License acquired from METADATA classifiers may be subject to additional terms	name="wrapt" version="1.17.3"
+2026-12-14T12:38:43Z	INFO	Detected OS	family="alpine" version="3.23.8"
+2026-12-14T12:38:43Z	WARN	This OS version is not on the EOL list	family="alpine" version="3.23"
+2026-12-14T12:38:43Z	INFO	[alpine] Detecting vulnerabilities...	os_version="3.23" repository="3.23" pkg_num=62
+2026-12-14T12:38:43Z	INFO	Number of language-specific files	num=1
+2026-12-14T12:38:43Z	INFO	[python-pkg] Detecting vulnerabilities...
+
+ghcr.io/masters-2026-team-10/securehub-semgrep-worker:1b9b64c7531b044938e19e9303f2d218c6f01b2a (alpine 3.23.8)
+==============================================================================================================
+Total: 0 (HIGH: 0, CRITICAL: 0)
+
+##[group]Run docker/login-action@v3
+with:
+  registry: ghcr.io
+  username: GrimPerspective
+  password: ***
+  logout: true
+env:
+  AUTO_DEPLOY_ENVIRONMENT: preprod
+  TRIVY_IMAGE: aquasec/trivy:0.58.1
+  HELM_VERSION: v4.3.2
+  NAMESPACE: securehub
+  CHARTS: infrastructure/kubernetes/charts
+  SHA: 1b9b64c7531b044938e19e9303f2d218c6f01b2a
+  PUSH: true
+##[endgroup]
+Logging into ghcr.io...
+(node:3312) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Login Succeeded!
+##[group]Run docker push "$IMAGE:$SHA"
+docker push "$IMAGE:$SHA"
+digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$SHA" | cut -d@ -f2)
+echo "digest=$digest" >> "$GITHUB_OUTPUT"
+shell: /usr/bin/bash -e {0}
+env:
+  AUTO_DEPLOY_ENVIRONMENT: preprod
+  TRIVY_IMAGE: aquasec/trivy:0.58.1
+  HELM_VERSION: v4.3.2
+  NAMESPACE: securehub
+  CHARTS: infrastructure/kubernetes/charts
+  SHA: 1b9b64c7531b044938e19e9303f2d218c6f01b2a
+  PUSH: true
+  IMAGE: ghcr.io/masters-2026-team-10/securehub-semgrep-worker
+##[endgroup]
+The push refers to repository [ghcr.io/masters-2026-team-10/securehub-semgrep-worker]
+74c614fb2c68: Waiting
+8c14764f14b3: Waiting
+3efa777ee325: Waiting
+9ab7503c2055: Waiting
+fd1740007003: Waiting
+e7b960751b9b: Waiting
+fe67336220ae: Waiting
+5afa99d3c63a: Waiting
+bd9ddc54bea9: Waiting
+db36eaa94592: Waiting
+7dc76cb8173d: Waiting
+ef388a13c44e: Waiting
+8ace31b16630: Waiting
+5529fbea8a0e: Waiting
+465e86f2f696: Waiting
+89d1a7b50fa3: Waiting
+3056095007a0: Waiting
+4d6a84368bcf: Waiting
+033e01edd299: Waiting
+6d422a04d23c: Waiting
+0b63aa19122c: Waiting
+488f8406f71d: Waiting
+ac106a63c063: Waiting
+488f8406f71d: Waiting
+ac106a63c063: Waiting
+74c614fb2c68: Waiting
+8c14764f14b3: Waiting
+3efa777ee325: Waiting
+9ab7503c2055: Waiting
+fd1740007003: Waiting
+e7b960751b9b: Waiting
+fe67336220ae: Waiting
+5afa99d3c63a: Waiting
+bd9ddc54bea9: Waiting
+db36eaa94592: Waiting
+7dc76cb8173d: Waiting
+ef388a13c44e: Waiting
+8ace31b16630: Waiting
+5529fbea8a0e: Waiting
+465e86f2f696: Waiting
+89d1a7b50fa3: Waiting
+3056095007a0: Waiting
+4d6a84368bcf: Waiting
+033e01edd299: Waiting
+6d422a04d23c: Waiting
+0b63aa19122c: Waiting
+74c614fb2c68: Waiting
+8c14764f14b3: Waiting
+3efa777ee325: Waiting
+9ab7503c2055: Waiting
+fd1740007003: Waiting
+e7b960751b9b: Waiting
+fe67336220ae: Waiting
+5afa99d3c63a: Waiting
+bd9ddc54bea9: Waiting
+db36eaa94592: Waiting
+7dc76cb8173d: Waiting
+ef388a13c44e: Waiting
+8ace31b16630: Waiting
+5529fbea8a0e: Waiting
+465e86f2f696: Waiting
+89d1a7b50fa3: Waiting
+3056095007a0: Waiting
+4d6a84368bcf: Waiting
+033e01edd299: Waiting
+6d422a04d23c: Waiting
+0b63aa19122c: Waiting
+488f8406f71d: Waiting
+ac106a63c063: Waiting
+db36eaa94592: Waiting
+7dc76cb8173d: Waiting
+ef388a13c44e: Waiting
+8ace31b16630: Waiting
+5529fbea8a0e: Waiting
+465e86f2f696: Waiting
+89d1a7b50fa3: Waiting
+3056095007a0: Waiting
+4d6a84368bcf: Waiting
+033e01edd299: Waiting
+6d422a04d23c: Waiting
+0b63aa19122c: Waiting
+488f8406f71d: Waiting
+ac106a63c063: Waiting
+74c614fb2c68: Waiting
+8c14764f14b3: Waiting
+3efa777ee325: Waiting
+9ab7503c2055: Waiting
+fd1740007003: Waiting
+e7b960751b9b: Waiting
+fe67336220ae: Waiting
+5afa99d3c63a: Waiting
+bd9ddc54bea9: Waiting
+db36eaa94592: Waiting
+7dc76cb8173d: Waiting
+ef388a13c44e: Waiting
+8ace31b16630: Waiting
+5529fbea8a0e: Waiting
+465e86f2f696: Waiting
+89d1a7b50fa3: Waiting
+3056095007a0: Waiting
+4d6a84368bcf: Waiting
+033e01edd299: Waiting
+6d422a04d23c: Waiting
+0b63aa19122c: Waiting
+488f8406f71d: Waiting
+ac106a63c063: Waiting
+74c614fb2c68: Waiting
+8c14764f14b3: Waiting
+3efa777ee325: Waiting
+9ab7503c2055: Waiting
+fd1740007003: Waiting
+e7b960751b9b: Waiting
+fe67336220ae: Waiting
+5afa99d3c63a: Waiting
+bd9ddc54bea9: Waiting
+fd1740007003: Waiting
+e7b960751b9b: Waiting
+fe67336220ae: Waiting
+5afa99d3c63a: Waiting
+bd9ddc54bea9: Waiting
+db36eaa94592: Waiting
+7dc76cb8173d: Waiting
+ef388a13c44e: Waiting
+8ace31b16630: Waiting
+5529fbea8a0e: Waiting
+465e86f2f696: Waiting
+89d1a7b50fa3: Waiting
+3056095007a0: Waiting
+4d6a84368bcf: Waiting
+033e01edd299: Waiting
+6d422a04d23c: Waiting
+0b63aa19122c: Waiting
+488f8406f71d: Waiting
+ac106a63c063: Waiting
+74c614fb2c68: Waiting
+8c14764f14b3: Waiting
+3efa777ee325: Waiting
+9ab7503c2055: Waiting
+fd1740007003: Waiting
+e7b960751b9b: Layer already exists
+fe67336220ae: Layer already exists
+5afa99d3c63a: Layer already exists
+bd9ddc54bea9: Waiting
+db36eaa94592: Waiting
+7dc76cb8173d: Waiting
+ef388a13c44e: Waiting
+8ace31b16630: Waiting
+5529fbea8a0e: Waiting
+465e86f2f696: Layer already exists
+89d1a7b50fa3: Waiting
+3056095007a0: Waiting
+4d6a84368bcf: Layer already exists
+033e01edd299: Layer already exists
+6d422a04d23c: Waiting
+0b63aa19122c: Waiting
+488f8406f71d: Layer already exists
+ac106a63c063: Waiting
+74c614fb2c68: Waiting
+8c14764f14b3: Waiting
+3efa777ee325: Waiting
+9ab7503c2055: Layer already exists
+8ace31b16630: Layer already exists
+5529fbea8a0e: Layer already exists
+89d1a7b50fa3: Layer already exists
+3056095007a0: Layer already exists
+6d422a04d23c: Layer already exists
+0b63aa19122c: Layer already exists
+ac106a63c063: Layer already exists
+74c614fb2c68: Layer already exists
+8c14764f14b3: Layer already exists
+3efa777ee325: Layer already exists
+fd1740007003: Waiting
+bd9ddc54bea9: Layer already exists
+db36eaa94592: Layer already exists
+7dc76cb8173d: Layer already exists
+ef388a13c44e: Layer already exists
+fd1740007003: Layer already exists
+1b9b64c7531b044938e19e9303f2d218c6f01b2a: digest: sha256:1202ed7508a7a55c057407f875b6c56174a86467b2ba9ae9e0777d19f4702f9e size: 4656
+##[group]Run actions/attest-build-provenance@v2
+with:
+  subject-name: ghcr.io/masters-2026-team-10/securehub-semgrep-worker
+  subject-digest: sha256:1202ed7508a7a55c057407f875b6c56174a86467b2ba9ae9e0777d19f4702f9e
+  push-to-registry: true
+  show-summary: true
+  github-token: ***
+env:
+  AUTO_DEPLOY_ENVIRONMENT: preprod
+  TRIVY_IMAGE: aquasec/trivy:0.58.1
+  HELM_VERSION: v4.3.2
+  NAMESPACE: securehub
+  CHARTS: infrastructure/kubernetes/charts
+  SHA: 1b9b64c7531b044938e19e9303f2d218c6f01b2a
+  PUSH: true
+##[endgroup]
+##[start-action display=Run actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01;id=__actions_attest-build-provenance.generate-build-provenance-predicate]
+##[group]Run actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01
+env:
+  AUTO_DEPLOY_ENVIRONMENT: preprod
+  TRIVY_IMAGE: aquasec/trivy:0.58.1
+  HELM_VERSION: v4.3.2
+  NAMESPACE: securehub
+  CHARTS: infrastructure/kubernetes/charts
+  SHA: 1b9b64c7531b044938e19e9303f2d218c6f01b2a
+  PUSH: true
+##[endgroup]
+##[end-action id=__actions_attest-build-provenance.generate-build-provenance-predicate;outcome=success;conclusion=success;duration_ms=703]
+##[start-action display=Run actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc;id=__actions_attest-build-provenance.attest]
+##[group]Run actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc
+with:
+  subject-digest: sha256:1202ed7508a7a55c057407f875b6c56174a86467b2ba9ae9e0777d19f4702f9e
+  subject-name: ghcr.io/masters-2026-team-10/securehub-semgrep-worker
+  predicate-type: https://slsa.dev/provenance/v1
+  predicate: {"buildDefinition":{"buildType":"https://actions.github.io/buildtypes/workflow/v1","externalParameters":{"workflow":{"ref":"refs/heads/master","repository":"https://github.com/Masters-2026-Team-10/SecureHub","path":".github/workflows/04-release.yml"}},"internalParameters":{"github":{"event_name":"workflow_run","repository_id":"1334862201","repository_owner_id":"332900676","runner_environment":"github-hosted"}},"resolvedDependencies":[{"uri":"git+https://github.com/Masters-2026-Team-10/SecureHub@refs/heads/master","digest":{"gitCommit":"1b9b64c7531b044938e19e9303f2d218c6f01b2a"}}]},"runDetails":{"builder":{"id":"https://github.com/Masters-2026-Team-10/SecureHub/.github/workflows/04-release.yml@refs/heads/master"},"metadata":{"invocationId":"https://github.com/Masters-2026-Team-10/SecureHub/actions/runs/49286806452/attempts/1"}}}
+  push-to-registry: true
+  show-summary: true
+  github-token: ***
+env:
+  AUTO_DEPLOY_ENVIRONMENT: preprod
+  TRIVY_IMAGE: aquasec/trivy:0.58.1
+  HELM_VERSION: v4.3.2
+  NAMESPACE: securehub
+  CHARTS: infrastructure/kubernetes/charts
+  SHA: 1b9b64c7531b044938e19e9303f2d218c6f01b2a
+  PUSH: true
+##[endgroup]
+Attestation created for ghcr.io/masters-2026-team-10/securehub-semgrep-worker@sha256:1202ed7508a7a55c057407f875b6c56174a86467b2ba9ae9e0777d19f4702f9e
+##[group]Attestation signed using certificate from Public Good Sigstore instance
+-----BEGIN CERTIFICATE-----
+MIIHcjCCBvigAwIBAgIUD+QAu1IcufzoK0yrjAiYFI7VbwUwCgYIKoZIzj0EAwMw
+NzEVMBMGA1UEChMMc2lnc3RvcmUuZGV2MR4wHAYDVQQDExVzaWdzdG9yZS1pbnRl
+cm1lZGlhdGUwHhcNMjYxMjE0MTIzODUxWhcNMjYxMjE0MTI0ODUxWjAAMFkwEwYH
+KoZIzj0CAQYIKoZIzj0DAQcDQgAET1S4uU6+rIxVvKxBNlioB1+he/WNDuGWoqLT
+JFCGMM7SinsZ0oxkQi2SBHolQdZ/6loD8+zy8u4rbYhojV0TaaOCBhcwggYTMA4G
+A1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEFBQcDAzAfBgNVHSMEGDAWgBTf
+0+nPViQRlvmo2OkoVaLGLhhkPzByBgNVHREBAf8EaDBmhmRodHRwczovL2dpdGh1
+Yi5jb20vTWFzdGVycy0yMDI2LVRlYW0tMTAvU2VjdXJlSHViLy5naXRodWIvd29y
+a2Zsb3dzLzA0LXJlbGVhc2UueW1sQHJlZnMvaGVhZHMvbWFzdGVyMDkGCisGAQQB
+g78wAQEEK2h0dHBzOi8vdG9rZW4uYWN0aW9ucy5naXRodWJ1c2VyY29udGVudC5j
+b20wGgYKKwYBBAGDvzABAgQMd29ya2Zsb3dfcnVuMDYGCisGAQQBg78wAQMEKDFi
+OWI2NGM3NTMxYjA0NDkzOGUxOWU5MzAzZjJkMjE4YzZmMDFiMmEwIwYKKwYBBAGD
+vzABBAQVU2VjdXJlSHViIDQgLSBSZWxlYXNlMCwGCisGAQQBg78wAQUEHk1hc3Rl
+cnMtMjAyNi1UZWFtLTEwL1NlY3VyZUh1YjAfBgorBgEEAYO/MAEGBBFyZWZzL2hl
+YWRzL21hc3RlcjA7BgorBgEEAYO/MAEIBC0MK2h0dHBzOi8vdG9rZW4uYWN0aW9u
+cy5naXRodWJ1c2VyY29udGVudC5jb20wdAYKKwYBBAGDvzABCQRmDGRodHRwczov
+L2dpdGh1Yi5jb20vTWFzdGVycy0yMDI2LVRlYW0tMTAvU2VjdXJlSHViLy5naXRo
+dWIvd29ya2Zsb3dzLzA0LXJlbGVhc2UueW1sQHJlZnMvaGVhZHMvbWFzdGVyMDgG
+CisGAQQBg78wAQoEKgwoMWI5YjY0Yzc1MzFiMDQ0OTM4ZTE5ZTkzMDNmMmQyMThj
+NmYwMWIyYTAdBgorBgEEAYO/MAELBA8MDWdpdGh1Yi1ob3N0ZWQwQQYKKwYBBAGD
+vzABDAQzDDFodHRwczovL2dpdGh1Yi5jb20vTWFzdGVycy0yMDI2LVRlYW0tMTAv
+U2VjdXJlSHViMDgGCisGAQQBg78wAQ0EKgwoMWI5YjY0Yzc1MzFiMDQ0OTM4ZTE5
+ZTkzMDNmMmQyMThjNmYwMWIyYTAhBgorBgEEAYO/MAEOBBMMEXJlZnMvaGVhZHMv
+bWFzdGVyMBoGCisGAQQBg78wAQ8EDAwKMTMzNDg2MjIwMTA3BgorBgEEAYO/MAEQ
+BCkMJ2h0dHBzOi8vZ2l0aHViLmNvbS9NYXN0ZXJzLTIwMjYtVGVhbS0xMDAZBgor
+BgEEAYO/MAERBAsMCTMzMjkwMDY3NjB0BgorBgEEAYO/MAESBGYMZGh0dHBzOi8v
+Z2l0aHViLmNvbS9NYXN0ZXJzLTIwMjYtVGVhbS0xMC9TZWN1cmVIdWIvLmdpdGh1
+Yi93b3JrZmxvd3MvMDQtcmVsZWFzZS55bWxAcmVmcy9oZWFkcy9tYXN0ZXIwOAYK
+KwYBBAGDvzABEwQqDCgxYjliNjRjNzUzMWIwNDQ5MzhlMTllOTMwM2YyZDIxOGM2
+ZjAxYjJhMBwGCisGAQQBg78wARQEDgwMd29ya2Zsb3dfcnVuMGUGCisGAQQBg78w
+ARUEVwxVaHR0cHM6Ly9naXRodWIuY29tL01hc3RlcnMtMjAyNi1UZWFtLTEwL1Nl
+Y3VyZUh1Yi9hY3Rpb25zL3J1bnMvNDkyODY4MDY0NTIvYXR0ZW1wdHMvMTAWBgor
+BgEEAYO/MAEWBAgMBnB1YmxpYzBeBgorBgEEAYO/MAEYBFAMTnJlcG86TWFzdGVy
+cy0yMDI2LVRlYW0tMTBAMzMyOTAwNjc2L1NlY3VyZUh1YkAxMzM0ODYyMjAxOnJl
+ZjpyZWZzL2hlYWRzL21hc3RlcjCBigYKKwYBBAHWeQIEAgR8BHoAeAB2AN09MGrG
+xxEyYxkeHJlnNwKiSl643jyt/4eKcoAvKe6OAAABonSQG9kAAAQDAEcwRQIhAPCS
+B00qkp7X3R8coa0TT+RxzALv3NsTx/LiR4Ap3OMOAiBfiY0rdBzDJJeDcOvD2/md
++V9pfYoCu32GlzigRQYheTAKBggqhkjOPQQDAwNoADBlAjEAuTe78Bczx3tlyW9N
+nPuHexC+nArKKTeGr6AnFKt/lFnTFGnzru988BwSNPbS6aWWAjBugNYHMRHBNSAt
+5uJJ/PRZ4RvUIoAgIKYdlOOOnWECxy+JSBvshMCka48VN2iHO4g=
+-----END CERTIFICATE-----
+
+##[endgroup]
+Attestation signature uploaded to Rekor transparency log
+https://search.sigstore.dev?logIndex=4397685380
+Attestation uploaded to repository
+https://github.com/Masters-2026-Team-10/SecureHub/attestations/80978362
+Attestation uploaded to registry
+ghcr.io/masters-2026-team-10/securehub-semgrep-worker@sha256:31e05bed75280af9096108d201218518078005b08761c8971c9a2e20f92364fa
+##[end-action id=__actions_attest-build-provenance.attest;outcome=success;conclusion=success;duration_ms=6638]
+Post job cleanup.
+##[group]Logout from ghcr.io
+(node:3380) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[command]/usr/bin/docker logout ghcr.io
+Removing login credentials for ghcr.io
+##[endgroup]
+##[group]Post cache
+State not set
+##[endgroup]
+Post job cleanup.
+##[group]Generating build summary
+exporting build record to /home/runner/work/_temp/docker-actions-toolkit-FYCZ7c/export
+(node:3400) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[command]/usr/bin/docker buildx history export --builder builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f --output /home/runner/work/_temp/docker-actions-toolkit-FYCZ7c/export/Masters-2026-Team-10~SecureHub~GD8K4M.dockerbuild gd8k4mflll219s3k7u8iapzuz --finalize
+Build record written to /home/runner/work/_temp/docker-actions-toolkit-FYCZ7c/export/Masters-2026-Team-10~SecureHub~GD8K4M.dockerbuild (37.4 KB)
+Uploading Masters-2026-Team-10~SecureHub~GD8K4M.dockerbuild to blob storage
+Beginning upload of artifact content to blob storage
+(node:3400) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Uploaded bytes 38297
+Finished uploading artifact content to blob storage!
+SHA256 hash of uploaded artifact is 5eac59990a00a99493b6442b46fc76559ddf8c178462effd58ebd35265b2fd14
+Finalizing artifact upload
+Artifact successfully finalized (16750214871)
+Artifact download URL: https://github.com/Masters-2026-Team-10/SecureHub/actions/runs/49286806452/artifacts/16750214871
+Writing summary
+##[endgroup]
+##[group]Removing temp folder /home/runner/work/_temp/docker-actions-toolkit-SDRqOU
+##[endgroup]
+##[group]Post cache
+State not set
+##[endgroup]
+Post job cleanup.
+##[group]Removing builder
+(node:3549) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[command]/usr/bin/docker buildx rm builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f
+builder-8d34a187-0bf2-47b8-ab68-f036cc66f07f removed
+##[endgroup]
+##[group]Cleaning up certificates
+##[endgroup]
+##[group]Post cache
+State not set
+##[endgroup]
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/adee22ea-850d-46fe-9535-b962380a9509' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/SecureHub/SecureHub
+Removing SSH command configuration
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Removing HTTP extra header
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Removing includeIf entries pointing to credentials config files
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/attest-build-provenance/predicate@1176ef556905f349f669722abf30bce1a6e16e01, actions/attest@ce27ba3b4a9a139d9a20a4a07d69fabb52f1e5bc, docker/build-push-action@v6, docker/login-action@v3, docker/setup-buildx-action@v3. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
