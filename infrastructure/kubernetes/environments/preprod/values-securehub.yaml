@@ -23,6 +23,8 @@ config:
   # Broad /api/ fixed-window limit. Both values must be positive integers.
   API_RATE_LIMIT_REQUESTS: "120"
   API_RATE_LIMIT_WINDOW_SECONDS: "60"
+  # Room for a full retry of a SAST scan (two Semgrep runs of up to 420 s).
+  SCAN_HARD_DEADLINE_SECONDS: "900"
   # The API sees the web proxy as its immediate peer, so forwarded addresses
   # are ignored until that proxy's address is listed here.
   TRUSTED_PROXY_IPS: ""
@@ -72,11 +74,22 @@ scannerScaling:
   maxReplicas: 2
   pollingInterval: 15
   cooldownPeriod: 300
+  # Above the Semgrep timeout below.
+  terminationGracePeriodSeconds: 450
 scannerResources:
   # Keep a scanner bounded while leaving room for larger Git checkouts.
   # Raise ephemeral-storage if the largest authorized repository needs more.
   requests: {cpu: 250m, memory: 1Gi, ephemeral-storage: 2Gi}
   limits: {cpu: "1", memory: 1536Mi, ephemeral-storage: 30Gi}
+scanners:
+  semgrep-worker:
+    # A scan of the test repository takes 204-217 s on preprod; 420 s leaves room
+    # when the node is busy. The full CPU request keeps it from being starved.
+    env:
+      SEMGREP_TIMEOUT_SECONDS: "420"
+    resources:
+      requests: {cpu: "1", memory: 1Gi, ephemeral-storage: 2Gi}
+      limits: {cpu: "1", memory: 1536Mi, ephemeral-storage: 30Gi}
 
 otelCollector:
   tracePercent: "100"

@@ -50,7 +50,8 @@ workerResources: {}
 web:
   resources: {}
 
-# Scanner workers: KEDA scales each by its queue depth.
+# Scanner workers: KEDA scales each by its queue depth. A scanner may also set
+# `env` (extra variables) and `resources` (replaces scannerResources).
 scanners:
   semgrep-worker:
     image: semgrepWorker
@@ -77,7 +78,8 @@ scannerScaling:
   maxReplicas: 1
   pollingInterval: 30
   cooldownPeriod: 300
-  # Above the Semgrep (300 s) and ZAP (240 s) timeouts, so a running scan can finish.
+  # Above the Semgrep (SEMGREP_TIMEOUT_SECONDS, 300 s by default) and ZAP (240 s)
+  # timeouts, so a running scan can finish.
   terminationGracePeriodSeconds: 330
 scannerResources: {}
 

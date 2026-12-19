@@ -216,7 +216,7 @@ test("J-03 connect a public GitHub repository", async () => {
 });
 
 test("J-04 add, edit and run a SAST scan configuration; the Semgrep scan completes", async () => {
-  test.setTimeout(15 * 60_000);
+  test.setTimeout(18 * 60_000);
   const created = await post(`/api/v1/projects/${project}/scan-profiles`, {
     scan_type: "SAST",
     name: "Live SAST",
@@ -244,7 +244,7 @@ test("J-04 add, edit and run a SAST scan configuration; the Semgrep scan complet
   );
   expect(run.status()).toBe(202);
   scans.SAST = (await run.json()).requestId;
-  const scan = await waitForScan(scans.SAST, 12);
+  const scan = await waitForScan(scans.SAST, 16);
   record("J-04", "SAST configuration added, edited, run", {
     status: scan?.status,
     findings: scan?.findingCount,
@@ -408,7 +408,7 @@ test("J-10 the results are visible in the web app", async () => {
 
 test("J-11 add, edit and run a DAST scan configuration of an authorized HTTPS website; the ZAP scan completes", async () => {
   test.skip(!dastUrl, "Set LIVE_DAST_TARGET to an HTTPS test website you own");
-  test.setTimeout(15 * 60_000);
+  test.setTimeout(18 * 60_000);
   const refused = await post(`/api/v1/projects/${project}/scan-profiles`, {
     scan_type: "DAST",
     name: "No authorization",
@@ -437,7 +437,7 @@ test("J-11 add, edit and run a DAST scan configuration of an authorized HTTPS we
   );
   expect(run.status()).toBe(202);
   scans.DAST = (await run.json()).requestId;
-  const scan = await waitForScan(scans.DAST, 12);
+  const scan = await waitForScan(scans.DAST, 16);
   record("J-11", "DAST configuration added, edited, run", {
     withoutAuthorization: refused.status(),
     status: scan?.status,
