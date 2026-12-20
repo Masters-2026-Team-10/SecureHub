@@ -1,6 +1,6 @@
 # SecureHub architecture
 
-This directory is the entrypoint to SecureHub's architecture documentation. The primary view is [05-logical-architecture.md](05-logical-architecture.md), a PlantUML component diagram describing the system's logical architecture and trust boundaries; it replaces the earlier per-topology Mermaid diagrams, `docs/architecture.md`, and `docs/acceptance.md`. Supporting sequence diagrams and specifications expand on the runtime flows that view hints at.
+This directory is the entrypoint to SecureHub's architecture documentation. The primary view is [05-logical-architecture.md](05-logical-architecture.md), a PlantUML component diagram describing the system's logical architecture and trust boundaries; it replaces the earlier per-topology Mermaid diagrams, `docs/architecture.md`, and `docs/acceptance.md`. The sequence diagrams explain the main runtime flows. The entity relationship diagram documents the PostgreSQL schema, and the use case specifications describe user workflows and project roles.
 
 ## What's in this package
 
@@ -9,7 +9,8 @@ This directory is the entrypoint to SecureHub's architecture documentation. The 
 | [05-logical-architecture.md](05-logical-architecture.md) | Logical architecture | Current scanner design, trust boundaries, shared transitional PostgreSQL schema, RabbitMQ queues, and the separately scalable worker and recovery roles. |
 | [06-scan-creation.md](06-scan-creation.md) | Sequence diagram | Scan creation and transactional outbox, worker claim, report persistence, Findings ingestion, and final scan status. |
 | [07-worker-claim.md](07-worker-claim.md) | Sequence diagram | Lease expiry recovery: RabbitMQ redelivery, DB-authoritative claim checks, recovery scheduling, a new fenced attempt, and stale result handling. |
-| [08-entity-relationship-diagram.md](08-entity-relationship-diagram.md) | ER diagram | Current scanner tables from migration `018`: requests, jobs, attempts, DB-only raw JSON result evidence, outbox/inbox, and finding lineage. |
+| [08-entity-relationship-diagram.md](08-entity-relationship-diagram.md) | Relational database ER diagram | Shared PostgreSQL schema covering identity and project access, scan configuration and execution, findings and audit records, AI, notifications and Telegram, and event processing. |
+| [09-use-case-specifications.md](09-use-case-specifications.md) | Use case specifications | 41 use case tables covering identity and projects, scan management, findings and AI, and notifications and Telegram. Includes actors, conditions, flows, and a Draw.io page cross-reference. |
 | [12-digitalocean-doks-preprod.md](12-digitalocean-doks-preprod.md) | Deployment architecture (current preprod) | Preprod on DigitalOcean Kubernetes: one workload per process on a single autoscaling node pool, scanner scale-to-zero, monthly cost, data retention, CI-to-CD flow, and access scopes. |
 | [13-physical-architecture.md](13-physical-architecture.md) | Physical architecture (target production) | Where the target system runs on DigitalOcean in `sgp1`: VPC, load balancer, two node pools, managed PostgreSQL, and external services. Infrastructure and trust perimeters, not replica counts. |
 | [14-deployment-diagram.md](14-deployment-diagram.md) | UML deployment diagram (target production) | Which artifacts run on which nodes and namespaces in the target, with target replica counts and sizing values that are explicitly targets to be load-tested. |
