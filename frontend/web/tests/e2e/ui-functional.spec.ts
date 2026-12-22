@@ -84,9 +84,14 @@ test.describe("UI behaviour (signed in)", () => {
 
   test("create project: loading state, then a server error shows a dismissable toast", async () => {
     await page.goto("/projects");
+    // The mocked POST is held until the busy state has been checked.
+    let releaseCreate = () => {};
+    const createReleased = new Promise<void>((resolve) => {
+      releaseCreate = resolve;
+    });
     await page.route("**/api/v1/projects", async (route) => {
       if (route.request().method() !== "POST") return route.fallback();
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      await createReleased;
       await route.fulfill({
         status: 500,
         contentType: "application/json",
@@ -101,6 +106,7 @@ test.describe("UI behaviour (signed in)", () => {
     const busy = dialog.getByRole("button", { name: "Creating…" });
     await expect(busy).toBeVisible();
     await expect(busy).toBeDisabled();
+    releaseCreate();
 
     const error = toasts(page).getByRole("alert");
     await expect(error).toBeVisible();
@@ -121,10 +127,17 @@ test.describe("UI behaviour (signed in)", () => {
     await page.getByRole("button", { name: "Add project" }).click();
     const dialog = page.getByRole("dialog", { name: "Create project" });
     await dialog.getByLabel("Project name").fill(`UI test ${Date.now()}`);
+    const created = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        new URL(response.url()).pathname === "/api/v1/projects" &&
+        response.ok(),
+    );
     await dialog.getByRole("button", { name: "Create project" }).click();
-    await page.waitForURL(/\/projects\/[^/]+\/overview/);
+    const { id } = (await (await created).json()) as { id: string };
+    await page.waitForURL(`**/projects/${id}/overview`);
     await expect(dialog).toBeHidden();
-    projectPath = new URL(page.url()).pathname.replace(/\/overview$/, "");
+    projectPath = `/projects/${id}`;
   });
 
   test("scan lifecycle: Run now queues a scan and the badge follows the status", async () => {

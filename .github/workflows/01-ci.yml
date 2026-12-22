@@ -283,12 +283,35 @@ jobs:
         env:
           SECUREHUB_E2E_BASE_URL: http://127.0.0.1:8080
           SECUREHUB_E2E_EMAIL: owner@demo.local
-        run: SECUREHUB_E2E_PASSWORD="$(sed -n 's/^LOCAL_DEMO_PASSWORD=//p' ../../.env)" npm run test:ui
+        # The specs skip without a password, so an empty one must fail the step instead.
+        run: |
+          SECUREHUB_E2E_PASSWORD="$(sed -n 's/^LOCAL_DEMO_PASSWORD=//p' ../../.env)"
+          [ -n "$SECUREHUB_E2E_PASSWORD" ] || { echo "::error::LOCAL_DEMO_PASSWORD is empty"; exit 1; }
+          SECUREHUB_E2E_PASSWORD="$SECUREHUB_E2E_PASSWORD" npm run test:ui
       - name: Keep UI behaviour results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ui-functional-results
+          path: |
+            frontend/web/playwright-report
+            frontend/web/test-results
+          if-no-files-found: ignore
+      - name: Frontend review (WCAG 2.2 AA with axe, no horizontal scroll; desktop and mobile)
+        if: always()
+        working-directory: frontend/web
+        env:
+          SECUREHUB_E2E_BASE_URL: http://127.0.0.1:8080
+          SECUREHUB_E2E_EMAIL: owner@demo.local
+        run: |
+          SECUREHUB_E2E_PASSWORD="$(sed -n 's/^LOCAL_DEMO_PASSWORD=//p' ../../.env)"
+          [ -n "$SECUREHUB_E2E_PASSWORD" ] || { echo "::error::LOCAL_DEMO_PASSWORD is empty"; exit 1; }
+          SECUREHUB_E2E_PASSWORD="$SECUREHUB_E2E_PASSWORD" npm run test:review
+      - name: Keep review results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: review-results
           path: |
             frontend/web/playwright-report
             frontend/web/test-results
