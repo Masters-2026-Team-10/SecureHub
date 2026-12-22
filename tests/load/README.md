@@ -22,4 +22,4 @@ docker compose -f infrastructure/compose.yml -f infrastructure/local/compose.yml
   -f tests/load/preprod-resources.yml up -d --build --wait
 ```
 
-The Docker host needs at least 8 CPUs. Results of the Phase 1 runs are in `docs/test-evidence/phase-1/load-stress/`; `container-limits-load.txt` records the limits of the load run.
+The Docker host needs at least 8 CPUs. Results of the Phase 1 runs are in `test-results/phase-1/load/`; `container-limits-load.txt` records the limits of the load run.

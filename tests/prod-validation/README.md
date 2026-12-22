@@ -15,7 +15,7 @@ Checks run against preprod (and later production) after workflow 03 has created 
 | Passive DAST of the public web app | OWASP ZAP baseline | `zap-baseline.py -t https://<host>` |
 
 ```sh
-tests/prod-validation/infra-audit.sh docs/test-evidence/phase-1/preprod-live
+tests/prod-validation/infra-audit.sh test-results/phase-1/prod-validation
 cd frontend/web
 set -a; . ~/.securehub-preprod-test.env; set +a   # SECUREHUB_E2E_EMAIL, SECUREHUB_E2E_PASSWORD, SECUREHUB_E2E_EDITOR_EMAIL, SECUREHUB_E2E_VIEWER_EMAIL
 SECUREHUB_LIVE_URL=https://securehub-preprod.duckdns.org npx playwright test --config playwright.live.config.ts

@@ -47,6 +47,8 @@ Backend unit tests stay under `tests/unit` while they span multiple backend doma
 
 The browser checks of a deployed environment stay under `frontend/web/` because they import `@playwright/test` from its `node_modules`.
 
+Recorded results go to `test-results/<phase>/`, in folders that follow the test folders (see `test-results/README.md`).
+
 Frontend changes:
 
 ```bash
