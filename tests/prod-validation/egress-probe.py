@@ -1,6 +1,6 @@
 """Probe the scanner egress proxy from inside its own pod (no new pod is created).
 
-Run with: kubectl -n securehub exec -i <egress-proxy pod> -- python3 - < tests/live/egress-probe.py
+Run with: kubectl -n securehub exec -i <egress-proxy pod> -- python3 - < tests/prod-validation/egress-probe.py
 
 Sends CONNECT requests to the proxy on 127.0.0.1:3128 the way a scanner would,
 but without a valid scan-attempt credential, and prints the proxy's answer.

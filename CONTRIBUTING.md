@@ -33,7 +33,19 @@ python3.12 -m py_compile backend/main.py backend/app/*.py backend/domains/*/*.py
 python3.12 -m pytest -q tests/unit
 ```
 
-Backend unit tests stay under `tests/unit` while they span multiple backend domains and infrastructure; frontend unit tests remain under `frontend/web/tests/unit`, and running-stack tests under `tests/acceptance`.
+Backend unit tests stay under `tests/unit` while they span multiple backend domains and infrastructure; frontend unit tests remain under `frontend/web/tests/unit`, and running-stack tests under `tests/acceptance`. The other test folders:
+
+| Folder | What | Runs |
+|---|---|---|
+| `tests/integration/` | API tests against a real PostgreSQL (planned, see its README) | CI |
+| `tests/load/` | k6 load and stress | by hand |
+| `tests/dast/` | ZAP against the local stack | by hand |
+| `tests/kubernetes/` | read-only root filesystem check on a local Kubernetes cluster | by hand |
+| `tests/prod-validation/` | checks of a deployed environment: infrastructure audit, backup drill, egress probe, chaos, signed-in ZAP | by hand |
+| `frontend/web/tests/e2e/` | Playwright against the local stack | CI |
+| `frontend/web/tests/prod-validation/` | Playwright against a deployed environment (browser smoke and journey) | workflow 04 after each deploy |
+
+The browser checks of a deployed environment stay under `frontend/web/` because they import `@playwright/test` from its `node_modules`.
 
 Frontend changes:
 

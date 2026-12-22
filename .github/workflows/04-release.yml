@@ -630,7 +630,7 @@ jobs:
             cat "$RUNNER_TEMP/tags.md"
           } >> "$GITHUB_STEP_SUMMARY"
   # Live test of the deployed environment, as a user and from the internet:
-  # frontend/web/tests/live/ signs in through the real Cognito form, checks the
+  # frontend/web/tests/prod-validation/ signs in through the real Cognito form, checks the
   # security controls, then runs a user journey - project, repository, SAST and
   # DAST scan configurations run by the real scanners, finding triage, AI
   # explanation and chat, Telegram link. The DAST target is the repository's

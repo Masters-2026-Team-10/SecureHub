@@ -4,7 +4,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
-  testDir: "./tests/live",
+  testDir: "./tests/prod-validation",
   timeout: 60_000,
   workers: 1,
   reporter: [
