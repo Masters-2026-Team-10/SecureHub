@@ -7,7 +7,7 @@ Recorded results of the tests, one folder per phase. Inside a phase the folders 
 | `unit/backend/`, `unit/frontend/` | `tests/unit/`, `frontend/web/tests/unit/` |
 | `integration/` | `tests/integration/`, Alembic migrations and the Compose stack start |
 | `e2e/` | `tests/acceptance/`, `frontend/web/tests/e2e/` |
-| `prod-validation/` | `tests/prod-validation/`, `frontend/web/tests/prod-validation/` |
+| `prod-validation/` | `tests/prod-validation/` |
 | `load/` | `tests/load/` |
 | `dast/` | `tests/dast/` |
 | `kubernetes/` | `tests/kubernetes/` |

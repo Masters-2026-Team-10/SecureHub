@@ -41,11 +41,10 @@ Backend unit tests stay under `tests/unit` while they span multiple backend doma
 | `tests/load/` | k6 load and stress | by hand |
 | `tests/dast/` | ZAP against the local stack | by hand |
 | `tests/kubernetes/` | read-only root filesystem check on a local Kubernetes cluster | by hand |
-| `tests/prod-validation/` | checks of a deployed environment: infrastructure audit, backup drill, egress probe, chaos, signed-in ZAP | by hand |
+| `tests/prod-validation/` | checks of a deployed environment: infrastructure audit, backup drill, egress probe, chaos, signed-in ZAP (by hand); browser smoke and journey (Playwright, workflow 04 after each deploy) | by hand and workflow 04 |
 | `frontend/web/tests/e2e/` | Playwright against the local stack | CI |
-| `frontend/web/tests/prod-validation/` | Playwright against a deployed environment (browser smoke and journey) | workflow 04 after each deploy |
 
-The browser checks of a deployed environment stay under `frontend/web/` because they import `@playwright/test` from its `node_modules`.
+The browser specs in `tests/prod-validation/` run with `frontend/web/playwright.live.config.ts`, which points Node at `frontend/web/node_modules` for `@playwright/test`; `npm run typecheck`, `lint` and `format:check` in `frontend/web` cover them.
 
 Recorded results go to `test-results/<phase>/`, in folders that follow the test folders (see `test-results/README.md`).
 
