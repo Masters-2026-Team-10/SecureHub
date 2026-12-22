@@ -8,8 +8,11 @@ RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/*
 # Keep the dependency outside Debian's externally managed system Python. The base
 # upgrades pip, whose vendored setuptools 70.3.0 Trivy flags (CVE-2025-47273);
 # nothing runs pip afterwards, so it is removed and Debian's pip remains.
+# Upstream awscli caps docutils at 0.19 (CVE-2026-144963); ZAP does not run
+# awscli, so upgrade docutils past 0.23.1 in system Python before removing pip.
 RUN python3 -m pip install --no-cache-dir --target=/opt/securehub-python pika==1.4.4 \
     opentelemetry-sdk==1.45.2 opentelemetry-exporter-otlp-proto-http==1.45.2 \
+    && python3 -m pip install --no-cache-dir --break-system-packages --upgrade --no-deps docutils==0.23.1 \
     && mkdir -p /zap/wrk && chown -R zap:zap /zap/wrk \
     && python3 -m pip uninstall -y --break-system-packages pip
 # Keep the database add-on required by the spider, but update its bundled
