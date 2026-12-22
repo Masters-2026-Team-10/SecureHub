@@ -12,7 +12,9 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "test:perf": "playwright test tests/e2e/performance.spec.ts"
+    "test:perf": "playwright test tests/e2e/performance.spec.ts",
+    "test:ui": "playwright test tests/e2e/ui-functional.spec.ts --project=desktop",
+    "test:review": "playwright test tests/e2e/review.spec.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.0",
