@@ -37,7 +37,7 @@ Backend unit tests stay under `tests/unit` while they span multiple backend doma
 
 | Folder | What | Runs |
 |---|---|---|
-| `tests/integration/` | API tests against a real PostgreSQL (planned, see its README) | CI |
+| `tests/integration/` | Alembic migrations on an empty PostgreSQL; API tests against a real PostgreSQL (planned, see its README) | CI Stage 3 |
 | `tests/load/` | k6 load and stress | by hand |
 | `tests/dast/` | ZAP against the local stack | by hand |
 | `tests/kubernetes/` | read-only root filesystem check on a local Kubernetes cluster | by hand |

@@ -1,6 +1,22 @@
-# Integration tests (planned)
+# Integration tests
 
-API tests that run the platform API against a real PostgreSQL started by testcontainers, instead of the in-memory doubles of `tests/unit`. They are meant to run in CI next to `pytest -q tests/unit`.
+Tests against a real PostgreSQL, instead of the in-memory doubles of `tests/unit`.
+
+| Script | Covers | Runs |
+|---|---|---|
+| `alembic-migrations.sh` | Applies every Alembic migration to an empty PostgreSQL and checks the database ends at head with no pending revision | CI Stage 3 (PostgreSQL 16.4 service) |
+
+Run it against any empty database:
+
+```sh
+DATABASE_URL=postgresql+psycopg://securehub:<password>@localhost/securehub tests/integration/alembic-migrations.sh
+```
+
+The full stack start (`infrastructure/compose.yml`, all services healthy) is checked in Stage 7 before the acceptance test.
+
+## Planned: API tests with testcontainers
+
+API tests that run the platform API against a real PostgreSQL started by testcontainers. They are meant to run in CI next to `pytest -q tests/unit`.
 
 | File | Covers |
 |---|---|

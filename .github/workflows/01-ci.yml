@@ -35,7 +35,7 @@ jobs:
       - name: Lint shell scripts with shellcheck
         run: |
           shellcheck --version
-          shellcheck --severity=warning scripts/local_setup/securehub scripts/*.sh tests/acceptance/run.sh
+          shellcheck --severity=warning scripts/local_setup/securehub scripts/*.sh tests/acceptance/run.sh tests/integration/*.sh
       - name: Lint GitHub Actions workflows with actionlint
         uses: raven-actions/actionlint@v2
 
@@ -89,26 +89,10 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - name: Install Alembic and dependencies
         run: pip install -r backend/requirements.txt
-      - name: Run Alembic migrations from scratch
-        working-directory: backend
+      - name: Run Alembic migrations from scratch and assert the database is at head
         env:
           DATABASE_URL: postgresql+psycopg://securehub:test@localhost/securehub
-        run: |
-          alembic upgrade head
-      - name: Assert database is at head with no pending revisions
-        working-directory: backend
-        env:
-          DATABASE_URL: postgresql+psycopg://securehub:test@localhost/securehub
-        run: |
-          alembic current
-          alembic heads
-          # `alembic current` prints "(head)" only when the database is at the
-          # latest revision. A non-head database prints the current revision
-          # without that marker, which means a revision is still pending.
-          if ! alembic current | grep -q "(head)"; then
-            echo "Database is not at head; a revision is still pending." >&2
-            exit 1
-          fi
+        run: tests/integration/alembic-migrations.sh
 
   security-scan:
     name: Stage 4 - Security scan
