@@ -1,7 +1,7 @@
 #!/bin/sh
 # Backup and restore drill for an environment's database.
 #
-#   DATABASE_URL=postgres://... tests/live/db-backup-restore.sh <out-dir>
+#   DATABASE_URL=postgres://... tests/prod-validation/backup-drill.sh <out-dir>
 #
 # Reads only from the source: pg_dump of the application schema (public),
 # restored into a throwaway local PostgreSQL 17 container, then compares the

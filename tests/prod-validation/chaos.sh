@@ -5,7 +5,7 @@
 #   2. Records the KEDA ScaledObjects and watches the Semgrep and ZAP workers
 #      scale back to 0 once their queues are empty.
 # Changes nothing else; needs kubectl pointed at the environment's cluster.
-# Usage: tests/live/resilience.sh <host> <out-dir>
+# Usage: tests/prod-validation/chaos.sh <host> <out-dir>
 set -eu
 HOST=${1:?host, e.g. securehub-preprod.duckdns.org}
 OUT=${2:?output directory}

@@ -21,7 +21,7 @@ infrastructure/kubernetes/charts/*/charts/
 backend.hcl
 graphify-out/
 playwright-report/
-test-results/
+/frontend/web/test-results/
 lighthouse-report/
 # Application charts rendered for the IaC scan (CI Stage 4)
 rendered-charts/

@@ -3,7 +3,7 @@
 # rules and cluster settings, TLS certificate, HTTP headers, open ports and the
 # Kubernetes security settings. Needs doctl authenticated to the project (read
 # access) and kubectl. Writes text files to <out-dir>; no secret is printed.
-# Usage: tests/live/collect-preprod-evidence.sh <out-dir> [cluster] [host]
+# Usage: tests/prod-validation/infra-audit.sh <out-dir> [cluster] [host]
 set -euo pipefail
 out=${1:?output directory}; cluster=${2:-securehub-preprod}; host=${3:-securehub-preprod.duckdns.org}
 mkdir -p "$out"

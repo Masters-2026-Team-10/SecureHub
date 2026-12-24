@@ -7,4 +7,4 @@
 
 `compose-dast.yml` starts the stack without host ports, so it runs beside a developer stack. Raise `API_RATE_LIMIT_REQUESTS` in its `.env` so the scan measures the application rather than the rate limiter. Commands are in the header of `run-dast.sh`.
 
-Results of the Phase 1 run are in `docs/test-evidence/phase-1/dast/`.
+Results of the Phase 1 run are in `test-results/phase-1/dast/`.

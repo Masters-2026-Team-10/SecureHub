@@ -3,7 +3,7 @@
 # of a test account with every request and attacks each API operation of one
 # project that account owns. Logout and password change are left out so the
 # session survives the scan. The session token is removed from every report.
-# Usage: SECUREHUB_SESSION=<cookie value> tests/live/zap-auth-scan.sh <host> <project-id> <out-dir>
+# Usage: SECUREHUB_SESSION=<cookie value> tests/prod-validation/zap-auth-scan.sh <host> <project-id> <out-dir>
 # ZAP_DELAY_MS (default 600) paces the active scan to one thread with that delay
 # between requests, so it stays under the API rate limit (120 per minute per
 # session) instead of measuring the limiter. The environment does not publish its
