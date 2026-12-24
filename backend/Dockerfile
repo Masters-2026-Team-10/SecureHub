@@ -6,7 +6,7 @@ RUN pip install uv
 WORKDIR /app
 
 # Copy the canonical project definition and lockfile before any source.
-COPY backend/pyproject.toml backend/uv.lock .
+COPY backend/pyproject.toml backend/uv.lock ./
 # Install only the locked runtime dependencies, without the project itself.
 RUN uv sync --frozen --no-install-project --no-dev
 
