@@ -52,14 +52,17 @@ jobs:
           python-version: "3.12"
       - name: Set up uv
         uses: astral-sh/setup-uv@v4
+        with:
+          version: "0.12.13"
+          enable-cache: true
       - name: Install Python test dependencies
-        run: uv sync --frozen --group dev --project backend
+        run: uv sync --locked --group dev --project backend
       - name: Validate contributor engineering standards
         run: ./scripts/validate-engineering-standards.sh
       - name: Compile backend and run unit tests
         run: |
-          uv run --project backend python -m py_compile backend/main.py backend/app/*.py backend/shared/securehub/*.py backend/domains/*/*.py backend/domains/*/*/*.py backend/workers/*/*.py services/scanners/*/worker.py
-          uv run --project backend pytest -q tests/unit
+          uv run --no-sync --project backend python -m py_compile backend/main.py backend/app/*.py backend/shared/securehub/*.py backend/domains/*/*.py backend/domains/*/*/*.py backend/workers/*/*.py services/scanners/*/worker.py
+          uv run --no-sync --project backend pytest -q tests/unit
 
   alembic-migrations:
     name: Stage 3 - Database migrations
@@ -87,8 +90,11 @@ jobs:
           python-version: "3.12"
       - name: Set up uv
         uses: astral-sh/setup-uv@v4
+        with:
+          version: "0.12.13"
+          enable-cache: true
       - name: Install Alembic and dependencies
-        run: uv sync --frozen --no-dev --project backend
+        run: uv sync --locked --no-dev --project backend
       - name: Run Alembic migrations from scratch
         working-directory: backend
         env:

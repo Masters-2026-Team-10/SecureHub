@@ -783,9 +783,10 @@ Scanner workers do not receive `DATABASE_URL`, the backend `INTERNAL_TOKEN`, or 
 
 ## Database migrations
 
-Schema migrations are handled by [Alembic](https://alembic.sqlalchemy.org/), which records every applied revision in an `alembic_version` table. The revision chain lives at `backend/alembic/versions/` and is run from `backend/`. These manual commands read `DATABASE_URL` from the process environment; the setup script does not export it to your shell. Copy the `DATABASE_URL` line from `.env` and change its host to `localhost` when running from your shell.
+Schema migrations are handled by [Alembic](https://alembic.sqlalchemy.org/), which records every applied revision in an `alembic_version` table. The revision chain lives at `backend/alembic/versions/` and is run from `backend/`. These manual commands read `DATABASE_URL` from the process environment; the setup script does not export it to your shell. Export it in your shell before running Alembic so child processes inherit it, then copy the `DATABASE_URL` line from `.env` and change its host to `localhost` when running from your shell.
 
 ```bash
+export DATABASE_URL=postgresql+psycopg://securehub:test@localhost/securehub
 cd backend
 alembic upgrade head
 ```

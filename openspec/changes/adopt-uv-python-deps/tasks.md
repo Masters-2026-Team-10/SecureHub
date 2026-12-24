@@ -34,7 +34,7 @@
 
 - [ ] 6.1 Run full CI pipeline locally or via push — verify all stages pass (lint, backend-validation, alembic-migrations, security-scan, semgrep, frontend-build, local-acceptance)
 - [ ] 6.2 Build backend Docker image locally — verify `docker build -f backend/Dockerfile .` succeeds and image runs
-- [x] 6.3 Verify local developer workflow: `cd backend && uv sync` installs all deps, `pytest` runs, `alembic upgrade head` works
+- [ ] 6.3 Verify local developer workflow: `cd backend && uv sync` installs all deps, `uv run --project backend pytest -q tests/unit` runs from the repository root, and `alembic upgrade head` works; update CONTRIBUTING.md with the root-level command before marking verified
 
 ## Workflow follow-up
 
